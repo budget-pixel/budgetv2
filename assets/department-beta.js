@@ -1,4 +1,4 @@
-/* Shared Board department layout, based on the Emergency Management page.
+/* Shared department page layout, based on the Emergency Management page.
    Runs after budget-data.js / department-services.js have rendered the page
    and rearranges it under key figures and topic tabs:
      Overview                -- statement of function beside the video, and
@@ -14,6 +14,248 @@
    shows every tab. */
 (function () {
   "use strict";
+
+  // Agreements with a current term or other current-status evidence. Keep
+  // completed, expired, and unverified agreements out of the department tabs.
+  var DEPARTMENT_AGREEMENTS = {
+    "county-administration": [
+      {
+        title: "2025–2028 Senior Center Interlocal Agreement",
+        partner: "City of DeFuniak Springs",
+        support: "The City operates the center. County support includes the facility, van and transit support, lawn and janitorial service, building and equipment maintenance, and upkeep of sidewalks, parking, and lighting.",
+        term: "2025–2028; Board approved Mar. 11, 2025.",
+        documentUrl: ""
+      },
+      {
+        title: "Fair Association MOU — Use and Maintenance of Fair Property and Facilities",
+        partner: "Walton County Fair Association",
+        support: "The Fair Association provides complimentary booth space and free use of its facilities for County functions, Extension programs, and gardens. The County provides grounds and parking maintenance, garbage service, repair labor, fair preparation labor and equipment, and insurance for official County events.",
+        term: "Agreement No. 26-2095; Board approved Sep. 8, 2026; three years from full execution. Either party may terminate with six months' written notice.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46006/MOU_Fair_Association_26-2095"
+      },
+      {
+        title: "CareerSource Okaloosa Walton Interlocal Agreement",
+        partner: "Okaloosa County and CareerSource Okaloosa Walton",
+        support: "Walton and Okaloosa Counties share chief elected official responsibilities for the workforce development area and delegate workforce program administration and fiscal agent duties to CareerSource Okaloosa Walton.",
+        term: "Executed in 2024; effective through June 30, 2028, unless replaced by a new interlocal agreement.",
+        documentUrl: "https://careersourceokaloosawalton.com/wp-content/uploads/2024/07/Interlocal-Agreement.pdf"
+      }
+    ],
+    "building-construction-and-maintenance": [
+      {
+        title: "Red Bay Community Center Lease",
+        partner: "Red Bay Community Center",
+        support: "County pays utilities and handles necessary interior and exterior repairs and maintenance while the center serves a public purpose.",
+        term: "Jan. 8, 2008–Jan. 7, 2038.",
+        documentUrl: ""
+      }
+    ],
+    "building-department": [
+      {
+        title: "DeFuniak Springs Building Department Services Interlocal Agreement",
+        partner: "City of DeFuniak Springs",
+        support: "Walton County provides building inspection services for the City, including plan review, permits, and inspections.",
+        term: "Approved Sep. 25, 2012; the City currently identifies Walton County as its building inspection department.",
+        documentUrl: ""
+      }
+    ],
+    "emergency-management": [
+      {
+        title: "School Board Emergency Resources Interlocal MOU",
+        partner: "Walton County School District",
+        support: "The County and School District coordinate use of school facilities, equipment, transportation, staff, shelters, and staging areas during emergencies and disasters.",
+        term: "Executed Sep. 17, 2018; continues indefinitely and is reviewed at least every 10 years.",
+        documentUrl: ""
+      },
+      {
+        title: "Fair Association Emergency Use MOU",
+        partner: "Walton County Fair Association",
+        support: "The Fair Association makes its property and facilities available for County emergency and disaster operations, including staging and points of distribution. The County coordinates access through Emergency Management and covers insurance, repairs arising from County use, and cleanup.",
+        term: "Board approved Sep. 8, 2026; three years from full execution. Either party may terminate with 30 days' written notice.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/45996/26-1434_MOU_WC_Fair_Association"
+      },
+      {
+        title: "Franklin County Emergency Operations MOU",
+        partner: "Franklin County, Florida",
+        support: "Walton County provides mutually agreed County sites where Franklin County may place a mobile command trailer as a temporary Emergency Operations Center, a command support trailer and equipment, and related emergency response resources. The sites support Franklin County disaster operations, points of distribution, staging, and mass care. The command trailer is self-sustaining with a generator, fuel, restroom, and sleeping quarters.",
+        term: "Effective when a fully executed copy was filed with the Clerk; recorded Sep. 4, 2026. Fifteen-year term from execution unless either party terminates on 60 days' advance written notice.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46001/Emergency_Management_211"
+      },
+      {
+        title: "Emergency Operations and Disaster Use MOU — Stronghold SOF Solutions",
+        partner: "Stronghold SOF Solutions",
+        support: "Stronghold makes its property and facilities at 150 Warfighter Way in DeFuniak Springs available for County emergency and disaster operations, including a point of distribution, staging area, and other response activities for Walton County residents and visitors.",
+        term: "Approved June 30, 2026; executed Aug. 6–7, 2026. Initial three-year term, with two optional one-year renewals; either party may terminate with at least six months' advance written notice.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46007/MOU_with_Stronghold_SOF_Solutions"
+      },
+      {
+        title: "Freeport POD Interlocal Agreement — Hammock Bay Park",
+        partner: "City of Freeport",
+        support: "The City allows Walton County to operate a point of distribution at Hammock Bay Park, 665 Hammock Trail East, during a declared state of emergency. The City provides access for County personnel and response partners to deliver emergency relief, supplies, and equipment.",
+        term: "Dated July 14, 2026; approved by the Board June 30, 2026. The agreement applies during a declared state of emergency; no fixed expiration date is stated.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46002/Freeport_Interlocal_POD_Hammock_Bay_Park"
+      },
+      {
+        title: "Paxton POD Interlocal Agreement 2026",
+        partner: "City of Paxton",
+        support: "The City grants Walton County access to the Paxton Agricultural Center, 22036 U.S. Highway 331 North, to operate a point of distribution during a declared emergency and stage emergency relief, supplies, and equipment.",
+        term: "Agreement dated Sep. 10, 2026; approved by the Board June 30, 2026. No fixed expiration date is stated in the agreement.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46009/Paxton_POD_Interlocal_Agreement_2026"
+      },
+      {
+        title: "FDEM Vehicle Barrier Trailer MOA 26-1641",
+        partner: "Florida Division of Emergency Management",
+        support: "FDEM loans Walton County physical possession and operational custody of vehicle-barrier equipment for local and regional emergency preparedness. The equipment includes a Triple LG Meridian trailer, Meridian Archer barriers, and associated rapid-gate and safety components. FDEM retains ownership; the County assumes storage, protection, maintenance, inspections, and operating costs while it holds the equipment.",
+        term: "Effective on the last signature; approved by the Board Oct. 13, 2026. No fixed expiration date is stated.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46010/26-1641_FDEM_Vehicle_Barrier_Trailer_MOA"
+      }
+    ],
+    "clerk-of-courts-and-county-comptroller": [
+      {
+        title: "MOA with County Clerk of Courts — County Ordinance Citations",
+        partner: "Walton County Clerk of Courts",
+        support: "The County uses the Clerk’s case-management, payment, staff, and collection resources to process citations issued under Chapters 20 and 22 of the Walton County Code of Ordinances. The Clerk handles citation case processing and collections; the County compensates the Clerk under the agreement’s fee terms.",
+        term: "Agreement dated July 1, 2024; amended Aug. 20, 2026 to add citations under Chapter 24. The agreement remains in effect as amended; no fixed end date is stated.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46005/MOA_with_County_Clerk_of_Courts_re_County_Ordinance_Citations"
+      },
+      {
+        title: "Amendment No. 1 to MOA with County Clerk of Courts — County Ordinance Citations",
+        partner: "Walton County Clerk of Courts",
+        support: "Adds citations issued under Chapter 24 of the Walton County Code to the Clerk’s existing case-management and processing services for County ordinance citations.",
+        term: "Amendment dated Aug. 20, 2026 to the July 1, 2024 MOA; continues the underlying agreement with the added Chapter 24 citations.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/45997/Amendment_1_MOA_with_WCCC_County_Ordinance_Citations"
+      }
+    ],
+    "engineering-department": [
+      {
+        title: "DeFuniak Springs Airport Expansion Interlocal Agreement",
+        partner: "City of DeFuniak Springs",
+        support: "The County passes through Coronavirus State and Local Fiscal Recovery Funds to the City for construction services to expand DeFuniak Springs Airport Runway 9/27. The City performs the runway project; the County processes eligible project invoices under the grant-funded arrangement.",
+        term: "Agreement dated May 24, 2022; Amendment No. 1 dated Oct. 14, 2024 extended it through Dec. 31, 2026. Project invoices and reimbursement documentation through Nov. 30, 2026 are due by Dec. 10, 2026.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46003/Interlocal_City_of_DFS_Airport_Expansion"
+      },
+      {
+        title: "Amendment No. 1 to DeFuniak Springs Airport Expansion Interlocal Agreement",
+        partner: "City of DeFuniak Springs",
+        support: "Extends the County’s grant-funded pass-through arrangement with the City for construction services on the Airport Runway 9/27 expansion and sets the final invoice and reimbursement submission deadlines.",
+        term: "Amendment dated Oct. 14, 2024; extends the May 24, 2022 agreement through Dec. 31, 2026.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/45998/Amendment_No._1_to_Interlocal_DFS_Airport_Expansion"
+      },
+      {
+        title: "FDOT Right-of-Way MOA — SR 30, FPID 450962-1-52-01",
+        partner: "Florida Department of Transportation",
+        support: "After FDOT completes the SR 30 (U.S. 98) project from west of CR 30A east to the Bay County line and accepts the installation and establishment phases, Walton County maintains the additional landscaping installed in the project area.",
+        term: "Agreement dated Aug. 24, 2026; County Commission action Aug. 11, 2026. Effective on the last signature; no fixed expiration date is stated.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46004/MOA_FPID_450962-1-52-01_FDOT_ROW_SR30"
+      }
+    ],
+    "public-works": [
+      {
+        title: "Walton/Okaloosa/Santa Rosa Regional Utility Authority Interlocal Agreement",
+        partner: "Okaloosa and Santa Rosa Counties; Cities of Destin, Fort Walton Beach, Freeport, and Gulf Breeze",
+        support: "Walton County participates in the regional authority, which coordinates water supply and, as needed, wastewater reclamation and reuse and solid waste facilities for member governments.",
+        term: "Created by interlocal agreement effective Sep. 23, 1986; the Authority remains listed in Florida Administrative Rules and held Board and committee meetings in 2024.",
+        documentUrl: ""
+      },
+      {
+        title: "Second Amended Interlocal Road Maintenance Agreement",
+        partner: "City of Freeport",
+        support: "County maintains specified City streets and rights of way, including pavement patching, drainage, sidewalks, mowing, litter removal, and other routine maintenance. The County may also provide resurfacing labor and equipment; the City pays applicable materials costs and quarterly invoices.",
+        term: "Original interlocal dated Jan. 8, 1991; second amended agreement executed Dec. 13, 2022. Either party may terminate with 30 days' written notice.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/43961/City-of-Freeport-Amend-2-Interlocal-Road-Maintenance"
+      },
+      {
+        title: "Interlocal Road Maintenance and Materials / Labor Assistance Agreement",
+        partner: "Holmes County",
+        support: "The counties can request and provide public works labor, materials, and equipment assistance; Walton County has provided road-striping assistance under it.",
+        term: "Executed Mar. 8, 2022; either county may terminate with 30 days' written notice; Board approved Feb. 22, 2022.",
+        documentUrl: ""
+      },
+      {
+        title: "DeFuniak Springs Interlocal Road Maintenance — Road and Bridge Ad Valorem Tax ILA, Amendment No. 3",
+        partner: "City of DeFuniak Springs",
+        support: "Updates payment timing and the road maintenance list, and provides for future annual updates to the list.",
+        term: "Board approved Nov. 13, 2023; current underlying agreement term not identified. Public Works' FY2027 budget lists $50,000 for this interlocal road-maintenance service.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/43960/City-of-DFS-Amend-3-Road-and-Bridges"
+      }
+    ],
+    "recreation": [
+      {
+        title: "Padgett Park Community Garden Agreement — 2024–2029 Renewal",
+        partner: "Cultivate Community Gardens, Inc.",
+        support: "County provides use of the Padgett Park site; Cultivate manages and maintains the community garden.",
+        term: "Mar. 13, 2024–Mar. 12, 2029; Board approved Feb. 27, 2024.",
+        documentUrl: ""
+      }
+    ],
+    "extension-office": [
+      {
+        title: "UF/IFAS Extension Services MOU",
+        partner: "University of Florida Board of Trustees",
+        support: "County and UF/IFAS jointly provide Extension services. The County contributes local program approval, county staff and faculty support, office space, equipment, utilities, supplies, and operational funding; UF/IFAS provides Extension faculty oversight, specialists, training, and educational resources.",
+        term: "MOU dated July 13, 2016; continues unless modified or terminated, with one year's written notice. Its use was reaffirmed on the June 30, 2026 Board agenda.",
+        documentUrl: ""
+      }
+    ],
+    "planning": [
+      {
+        title: "Okaloosa-Walton Transportation Planning Organization Interlocal Agreement",
+        partner: "Okaloosa County and participating municipalities in the TPO area",
+        support: "Walton County participates in the regional transportation policy board and its continuing transportation planning process, including regional plans and project priorities.",
+        term: "TPO established by interlocal agreement in 1981; current agreement approved Feb. 19, 2015. The TPO continues to publish current plans and work programs.",
+        documentUrl: ""
+      },
+      {
+        title: "Public School Facilities Planning Interlocal Agreement",
+        partner: "Walton County School District and the Cities of DeFuniak Springs, Freeport, and Paxton",
+        support: "The County, School District, and municipalities coordinate school enrollment forecasts, development information, school site planning, and shared facility planning.",
+        term: "Amended and restated in 2021; any party may withdraw after official action and 60 days' written notice. The County's current Comprehensive Plan continues to rely on the agreement.",
+        documentUrl: ""
+      }
+    ],
+    "solid-waste": [
+      {
+        title: "Paxton Solid Waste Disposal Interlocal Agreement",
+        partner: "City of Paxton",
+        support: "Walton County provides the City a disposal site at the County landfill and waives tipping fees for municipal solid waste generated in Paxton, excluding construction and demolition debris and tires brought by City residents. In return, Paxton turns over sales-tax proceeds it receives under the one-cent tax during the agreement term; remaining funds are distributed at each fiscal year-end under the state sales-tax formula. The County also agreed to remove the City's existing green box.",
+        term: "Dated Jan. 27, 1995; renews automatically for successive 12-month periods unless either party gives 60 days' written notice before the end of a fiscal year.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46014/Paxton-Interlocalpdf--Solid-Waste"
+      },
+      {
+        title: "DeFuniak Springs Solid Waste Disposal Interlocal Agreement",
+        partner: "City of DeFuniak Springs",
+        support: "The City collects residential solid waste in DeFuniak Springs, excluding construction and demolition debris and tires, and delivers it to the County landfill. The City remits one-third of applicable sales-tax proceeds to the County; the parties reconcile costs annually. The County does not charge the City tipping fees for the covered waste.",
+        term: "Original agreement dated Apr. 9, 2013, with 12-month renewals. Amendment No. 1 sets the termination date at Dec. 31, 2026; recorded Jan. 27, 2026.",
+        documentLinks: [
+          { label: "Original agreement", url: "https://www.mywaltonfl.gov/DocumentCenter/View/45999/City_of_DeFuniak_Springs_023" },
+          { label: "Amendment No. 1", url: "https://www.mywaltonfl.gov/DocumentCenter/View/46000/City_of_DeFuniak_Springs_041" }
+        ]
+      }
+    ],
+    "tourism-administration": [
+      {
+        title: "Volunteer Beach Ambassador Program MOU",
+        partner: "Friends of South Walton Sea Turtles",
+        support: "Separate in-kind partnership for volunteer beach ambassadors, sea turtle education, and coastal cleanup. This is distinct from the paid sea turtle monitoring contract with South Walton Turtle Watch Group.",
+        term: "Board approved Oct. 28, 2025; effective upon full execution and continues indefinitely unless terminated, with review every three years.",
+        documentUrl: ""
+      }
+    ],
+    "tourism-beach-operations": [
+      {
+        title: "US 98 / US 331 Roadside Maintenance MOA",
+        partner: "Florida Department of Transportation",
+        support: "County assists FDOT with routine mowing, edging, sweeping, and litter removal along specified state-road areas; FDOT provides quarterly compensation.",
+        term: "Oct. 1, 2025–Sep. 30, 2028; Board approved May 13, 2025.",
+        documentUrl: ""
+      }
+    ]
+  };
+
+  // Shared with the Contractual Services Ledger's current-agreement register.
+  window.WCDepartmentAgreements = DEPARTMENT_AGREEMENTS;
+  if (document.currentScript && document.currentScript.hasAttribute("data-agreements-data-only")) return;
+
   var content = document.getElementById("content");
   var heading = content && content.querySelector(".page-title");
   if (!heading) return;
@@ -791,6 +1033,41 @@
     if (comparisonTemplate || comparisonData) tabs.splice(2, 0, ["comparison", "Comparison"]);
     var stateAidMount = content.querySelector("#department-state-aid-tables");
     if (stateAidMount) tabs.splice(2, 0, ["state-aid", "State Aid"]);
+
+    var departmentSlug = location.pathname.split("/").pop().replace(/\.html$/, "");
+    var departmentAgreements = DEPARTMENT_AGREEMENTS[departmentSlug] || [];
+
+    // Build rows through the same cleanup used by the Contractual Services
+    // Ledger so each item uses the same service, funding, and document link.
+    var contractRows = [];
+    var budgetApi = window.WCBudgetData;
+    if (budgetApi && typeof budgetApi.getContractualServicesRowsFromExpenses === "function") {
+      if (officeSnapshots.length && typeof budgetApi.getCombinedDepartmentOffices === "function") {
+        var officeData = budgetApi.getCombinedDepartmentOffices(departmentName) || [];
+        officeSnapshots.forEach(function (officeSnapshot) {
+          var office = officeSnapshot.closest(".tourism-admin-section");
+          var officeDataItem = officeData.find(function (item) { return office && item.id === office.id; });
+          budgetApi.getContractualServicesRowsFromExpenses(officeDataItem && officeDataItem.expenses || []).forEach(function (row) {
+            contractRows.push({ row: row, office: officeDataItem.label || "" });
+          });
+        });
+      } else {
+        budgetApi.getContractualServicesRowsFromExpenses(budgetApi.getDepartmentExpenses(departmentName) || []).forEach(function (row) {
+          contractRows.push({ row: row, office: "" });
+        });
+      }
+    }
+    // The DeFuniak Springs road-maintenance line is an interlocal agreement,
+    // so show it in the agreements table below instead of as a procured
+    // contracted service on the Public Works profile. It remains in the
+    // budget ledgers and retains its budget amount and agreement document.
+    contractRows = contractRows.filter(function (entry) {
+      return !(departmentSlug === "public-works" &&
+        /defuniak springs interlocal road maintenance/i.test(String(entry.row.Item_Description || "")) &&
+        String(entry.row.Contract_Status || "").trim() === "Interlocal Agreement");
+    });
+    if (contractRows.length || departmentAgreements.length) tabs.splice(2, 0, ["contracts", "Contracts & Agreements"]);
+
     var bar = document.createElement("div");
     bar.className = "wc-click-through-tabs wc-dept-beta-tabs";
     bar.setAttribute("role", "tablist");
@@ -815,6 +1092,62 @@
     var revenue = panel("revenue");
     var staffing = panel("staffing");
     var services = panel("services");
+    var contracts = panel("contracts");
+
+    if (contractRows.length) {
+      var contractsSection = document.createElement("section");
+      contractsSection.className = "wc-dept-beta-ledger wc-dept-beta-contracts";
+      contractsSection.innerHTML = '<h2 class="wc-profile-section-title">Contracted Services</h2><p class="wc-data-source-note">Department-reported contract and service lines with FY2027 budget funding.</p>';
+      var tableWrap = document.createElement("div");
+      tableWrap.className = "wc-data-table-wrap";
+      var table = document.createElement("table");
+      table.className = "wc-data-table";
+      table.innerHTML = '<thead><tr><th scope="col">Service</th><th scope="col">Vendor / Payee</th><th scope="col">Status</th><th scope="col">Agreement</th><th scope="col" class="num">FY2027 Budget</th></tr></thead><tbody></tbody>';
+      var tableBody = table.querySelector("tbody");
+      contractRows.forEach(function (entry) {
+        var row = entry.row;
+        var item = String(row.Item_Description || "Contracted service").trim();
+        if (entry.office) item = entry.office + " · " + item;
+        var vendor = String(row.Vendor || "").trim() || "Not listed";
+        var agreement = String(row.Contract_No || "").trim() || "Not provided";
+        var agreementHtml = row.Contract_Link
+          ? '<a class="wc-contract-document-link" href="' + escapeHtml(row.Contract_Link) + '" target="_blank" rel="noopener">View document</a>'
+          : escapeHtml(agreement);
+        var tr = document.createElement("tr");
+        tr.innerHTML = '<td>' + escapeHtml(item) + '</td><td>' + escapeHtml(vendor) + '</td><td>' + escapeHtml(row.Contract_Status) + '</td><td>' + agreementHtml + '</td><td class="num">' + escapeHtml(window.WCBudgetData.formatCurrency(row.Amount)) + '</td>';
+        tableBody.appendChild(tr);
+      });
+      tableWrap.appendChild(table);
+      contractsSection.appendChild(tableWrap);
+      contracts.appendChild(contractsSection);
+    }
+
+    if (departmentAgreements.length) {
+      var agreementsSection = document.createElement("section");
+      agreementsSection.className = "wc-dept-beta-ledger wc-dept-beta-agreements";
+      agreementsSection.innerHTML = '<h2 class="wc-profile-section-title">MOUs, MOAs &amp; Interlocal Agreements</h2><p class="wc-data-source-note">County agreements covering in-kind support, shared facilities, and emergency use.</p>';
+      var agreementsWrap = document.createElement("div");
+      agreementsWrap.className = "wc-data-table-wrap";
+      var agreementsTable = document.createElement("table");
+      agreementsTable.className = "wc-data-table";
+      agreementsTable.innerHTML = '<thead><tr><th scope="col">Agreement</th><th scope="col">Partner</th><th scope="col">Support / responsibilities</th><th scope="col">Term / status</th><th scope="col">Document</th></tr></thead><tbody></tbody>';
+      var agreementsBody = agreementsTable.querySelector("tbody");
+      departmentAgreements.forEach(function (agreement) {
+        var documentCell = agreement.documentLinks && agreement.documentLinks.length
+          ? agreement.documentLinks.map(function (document) {
+            return '<a class="wc-contract-document-link" href="' + escapeHtml(document.url) + '" target="_blank" rel="noopener">' + escapeHtml(document.label) + '</a>';
+          }).join("<br>")
+          : agreement.documentUrl
+            ? '<a class="wc-contract-document-link" href="' + escapeHtml(agreement.documentUrl) + '" target="_blank" rel="noopener">View document</a>'
+            : "Document link to be added";
+        var tr = document.createElement("tr");
+        tr.innerHTML = '<th scope="row">' + escapeHtml(agreement.title) + '</th><td>' + escapeHtml(agreement.partner) + '</td><td>' + escapeHtml(agreement.support) + '</td><td>' + escapeHtml(agreement.term) + '</td><td>' + documentCell + '</td>';
+        agreementsBody.appendChild(tr);
+      });
+      agreementsWrap.appendChild(agreementsTable);
+      agreementsSection.appendChild(agreementsWrap);
+      contracts.appendChild(agreementsSection);
+    }
 
     // Overview: statement + goal/challenge in the left column, video on the
     // right, so the text column fills the space beside the video.
@@ -1158,7 +1491,7 @@
         '</div>' +
         '<iframe class="wc-dept-beta-submitted-frame" src="' + pdfUrl + '#view=FitH" title="' + escapeHtml(departmentName) + ' submitted budget request" loading="lazy"></iframe>';
     }
-    var panels = { overview: overview, budget: budget, "state-aid": stateAidPanel, "budget-graph": budgetGraph, revenue: revenue, staffing: staffing, services: services, submitted: submitted, comparison: comparison };
+    var panels = { overview: overview, budget: budget, contracts: contracts, "state-aid": stateAidPanel, "budget-graph": budgetGraph, revenue: revenue, staffing: staffing, services: services, submitted: submitted, comparison: comparison };
     tabs = tabs.filter(function ([key]) {
       if (key === "submitted") return !!submittedDoc;
       if (key === "budget-graph") return budgetGraph.hasChildNodes();

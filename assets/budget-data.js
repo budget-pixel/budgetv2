@@ -2343,6 +2343,12 @@
     return baseRows;
   }
 
+  // Department profiles use the same row cleanup and document fields as the
+  // Contractual Services Ledger instead of rebuilding contract rows on their own.
+  function getContractualServicesRowsFromExpenses(rows) {
+    return buildContractualServicesRowsFromExpenditures(rows || []);
+  }
+
 
 
 
@@ -15227,6 +15233,66 @@
       "wcContractualServicesDept",
       "No department services data is available."
     );
+
+    renderCurrentAgreementsRegister(container);
+  }
+
+  // Current intergovernmental and in-kind agreements are shown separately
+  // from the adopted-budget vendor ledger above; they are not budget amounts.
+  function renderCurrentAgreementsRegister(container) {
+    const agreementsByDepartment = window.WCDepartmentAgreements || {};
+    const departmentLabels = {
+      "county-administration": "County Administration",
+      "clerk-of-courts-and-county-comptroller": "Clerk of Courts and County Comptroller",
+      "building-construction-and-maintenance": "Building Construction and Maintenance",
+      "building-department": "Building Department",
+      "emergency-management": "Emergency Management",
+      "engineering-department": "Engineering Department",
+      "public-works": "Public Works",
+      recreation: "Recreation",
+      "extension-office": "Extension Office",
+      "office-of-management-and-budget": "Office of Management and Budget",
+      planning: "Planning",
+      "solid-waste": "Solid Waste",
+      "tourism-administration": "Tourism Administration",
+      "tourism-beach-operations": "Tourism Beach Operations"
+    };
+    const rows = [];
+
+    Object.keys(agreementsByDepartment).forEach((departmentSlug) => {
+      const departmentName = departmentLabels[departmentSlug];
+      if (!departmentName) return;
+      (agreementsByDepartment[departmentSlug] || []).forEach((agreement) => {
+        const documentCell = agreement.documentLinks && agreement.documentLinks.length
+          ? agreement.documentLinks.map((document) =>
+            '<a class="wc-contract-document-link" href="' + escapeHtml(document.url) + '" target="_blank" rel="noopener">' + escapeHtml(document.label) + '</a>'
+          ).join("<br>")
+          : agreement.documentUrl
+            ? '<a class="wc-contract-document-link" href="' + escapeHtml(agreement.documentUrl) + '" target="_blank" rel="noopener">View document</a>'
+            : "Document link to be added";
+        rows.push(
+          "<tr>" +
+          '<td><a href="' + escapeHtml(departmentSlug + ".html") + '">' + escapeHtml(departmentName) + "</a></td>" +
+          "<td>" + escapeHtml(agreement.title || "") + "</td>" +
+          "<td>" + escapeHtml(agreement.partner || "") + "</td>" +
+          "<td>" + escapeHtml(agreement.support || "") + "</td>" +
+          "<td>" + escapeHtml(agreement.term || "") + "</td>" +
+          "<td>" + documentCell + "</td></tr>"
+        );
+      });
+    });
+    if (!rows.length) return;
+
+    const section = document.createElement("section");
+    section.className = "wc-contract-ledger-section wc-current-agreement-register";
+    section.innerHTML =
+      "<h2>Current MOUs, MOAs &amp; Interlocal Agreements</h2>" +
+      '<p class="wc-contract-ledger-section-note">Current county agreements for shared services, facilities, and in-kind support. These records are listed separately from budgeted contractual services and do not represent FY 2027 amounts.</p>' +
+      '<div class="wc-data-table-wrap"><table class="wc-data-table"><thead><tr>' +
+      "<th scope=\"col\">Department</th><th scope=\"col\">Agreement</th><th scope=\"col\">Partner</th>" +
+      "<th scope=\"col\">Support / responsibilities</th><th scope=\"col\">Term / status</th><th scope=\"col\">Document</th>" +
+      "</tr></thead><tbody>" + rows.join("") + "</tbody></table></div>";
+    container.appendChild(section);
   }
 
   function initContractualServicesSummaryPage() {
@@ -19749,6 +19815,7 @@
     getDepartmentBudgetTotal,
     isLibraryMaterialsRow,
     getContractualServicesBudgetTotal,
+    getContractualServicesRowsFromExpenses,
     getDepartmentBudgetBreakdown,
     totalCountywideExpenditureBudget,
     isNonProgramExpenseRow,

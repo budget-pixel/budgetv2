@@ -6290,6 +6290,7 @@ html.wc-dept-beta .wc-dept-beta-ledger-body .wc-data-source-note+.wc-data-source
 .wc-dept-beta-ledger td.wc-beta-who-pays-col strong{display:block;color:var(--navy);font-weight:700}
 .wc-dept-beta-ledger td.wc-beta-who-pays-col small{display:block;margin-top:3px;color:var(--muted);font-size:var(--fs-small);line-height:1.4}
 /* Capital items and contracts folded into the beta Budget Ledger. */
+.wc-dept-beta-agreements .wc-data-table tbody th[scope="row"]{font-weight:400}
 
 .wc-dept-beta-ledger .wc-budget-lines-card:not(.show-prior-years) tr.wc-beta-show,.wc-dept-beta-ledger .wc-budget-lines-card:not(.show-prior-years) .wc-data-table tr.wc-beta-show{display:table-row!important}
 .wc-dept-beta-ledger .wc-snapshot-chart-body{max-width:none;margin:0}
