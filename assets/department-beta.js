@@ -254,6 +254,10 @@
 
   // Shared with the Contractual Services Ledger's current-agreement register.
   window.WCDepartmentAgreements = DEPARTMENT_AGREEMENTS;
+  // Keep the collected records in source while the register is being
+  // prepared. Set this to true when the MOU/MOA/interlocal content is ready
+  // to appear on department pages and the Contractual Services Ledger.
+  window.WC_SHOW_CURRENT_AGREEMENTS = false;
   if (document.currentScript && document.currentScript.hasAttribute("data-agreements-data-only")) return;
 
   var content = document.getElementById("content");
@@ -1036,6 +1040,7 @@
 
     var departmentSlug = location.pathname.split("/").pop().replace(/\.html$/, "");
     var departmentAgreements = DEPARTMENT_AGREEMENTS[departmentSlug] || [];
+    var showCurrentAgreements = window.WC_SHOW_CURRENT_AGREEMENTS === true;
 
     // Build rows through the same cleanup used by the Contractual Services
     // Ledger so each item uses the same service, funding, and document link.
@@ -1066,7 +1071,7 @@
         /defuniak springs interlocal road maintenance/i.test(String(entry.row.Item_Description || "")) &&
         String(entry.row.Contract_Status || "").trim() === "Interlocal Agreement");
     });
-    if (contractRows.length || departmentAgreements.length) tabs.splice(2, 0, ["contracts", "Contracts & Agreements"]);
+    if (contractRows.length || (showCurrentAgreements && departmentAgreements.length)) tabs.splice(2, 0, ["contracts", "Contracts & Agreements"]);
 
     var bar = document.createElement("div");
     bar.className = "wc-click-through-tabs wc-dept-beta-tabs";
@@ -1122,7 +1127,7 @@
       contracts.appendChild(contractsSection);
     }
 
-    if (departmentAgreements.length) {
+    if (showCurrentAgreements && departmentAgreements.length) {
       var agreementsSection = document.createElement("section");
       agreementsSection.className = "wc-dept-beta-ledger wc-dept-beta-agreements";
       agreementsSection.innerHTML = '<h2 class="wc-profile-section-title">MOUs, MOAs &amp; Interlocal Agreements</h2><p class="wc-data-source-note">County agreements covering in-kind support, shared facilities, and emergency use.</p>';

@@ -15240,6 +15240,9 @@
   // Current intergovernmental and in-kind agreements are shown separately
   // from the adopted-budget vendor ledger above; they are not budget amounts.
   function renderCurrentAgreementsRegister(container) {
+    // Retain the collected data for the upcoming release while the public
+    // register stays hidden until explicitly enabled.
+    if (window.WC_SHOW_CURRENT_AGREEMENTS !== true) return;
     const agreementsByDepartment = window.WCDepartmentAgreements || {};
     const departmentLabels = {
       "county-administration": "County Administration",
