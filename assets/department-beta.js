@@ -1324,9 +1324,6 @@
       staffingLedger.innerHTML = '<h2 class="wc-profile-section-title">Personnel Ledger</h2><div class="wc-dept-beta-ledger-body"></div>';
       var staffingBody = staffingLedger.querySelector(".wc-dept-beta-ledger-body");
       staffingBody.innerHTML = personnelHtml;
-      // The "Budgeted position costs" note reads better under the table.
-      var staffingNote = staffingBody.querySelector(":scope > .wc-data-source-note");
-      if (staffingNote) staffingBody.appendChild(staffingNote);
       var staffingTitle = staffingBody.querySelector(".wc-staffing-notes-title");
       var staffingHeader = staffingTitle?.closest(".wc-staffing-notes-title-row");
       if (staffingHeader) {
@@ -1337,6 +1334,14 @@
       // Phones: the two ledger toggles sit to the right of the director
       // name instead of on their own rows above the table.
       var staffingDirector = staffing.querySelector(":scope > .wc-profile-snapshot-director");
+      var staffingNote = staffingBody.querySelector(":scope > .wc-data-source-note");
+      if (staffingDirector && staffingNote) {
+        var staffingDirectorRow = document.createElement("div");
+        staffingDirectorRow.className = "wc-staffing-director-row";
+        staffingDirector.before(staffingDirectorRow);
+        staffingDirectorRow.appendChild(staffingDirector);
+        staffingDirectorRow.appendChild(staffingNote);
+      }
       var staffingToggles = staffingLedger.querySelector(".wc-staffing-notes-title-row-toggles");
       if (staffingDirector && staffingToggles && window.matchMedia("(max-width: 760px)").matches) {
         var staffingTopRow = document.createElement("div");
@@ -1404,8 +1409,6 @@
         officeStaffing.innerHTML = '<h2 class="wc-profile-section-title">' + escapeHtml(titlePrefix + "Personnel Ledger") + '</h2><div class="wc-dept-beta-ledger-body"></div>';
         var officeStaffingBody = officeStaffing.querySelector(".wc-dept-beta-ledger-body");
         officeStaffingBody.innerHTML = officePersonnelHtml;
-        var officeStaffingNote = officeStaffingBody.querySelector(":scope > .wc-data-source-note");
-        if (officeStaffingNote) officeStaffingBody.appendChild(officeStaffingNote);
         var officeStaffingTitle = officeStaffingBody.querySelector(".wc-staffing-notes-title");
         var officeStaffingHeader = officeStaffingTitle && officeStaffingTitle.closest(".wc-staffing-notes-title-row");
         if (officeStaffingHeader) {

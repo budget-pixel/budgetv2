@@ -475,7 +475,7 @@
           (card.badge ? '<div class="wc-revenue-card-badge-stack"><span class="wc-personnel-dept-fte-badge">' + escapeHtml(card.badge) + '</span></div>' : '') +
           '</div></a>';
       }).join("");
-      modalBody.innerHTML = '<section class="wc-department-explorer"><div class="wc-department-explorer-head"><div><h2>Capital Budget</h2><p>Find a capital project or choose a ledger to explore infrastructure, facilities, machinery, and equipment. Ledgers can cover overlapping scopes, so their totals should not be added together.</p>' +
+      modalBody.innerHTML = '<section class="wc-department-explorer"><div class="wc-department-explorer-head"><div><h2>Capital Budget</h2><p>Find a capital project or choose a ledger to explore infrastructure, facilities, machinery, and equipment. The machinery and equipment schedule can overlap fund capital budgets, so adding all ledger totals may double-count spending.</p>' +
           '<div class="wc-capital-head-tools">' +
           '<div class="wc-home-search-input-wrap wc-capital-head-search">' +
             '<form class="wc-home-search-form" data-capital-project-search-form role="search" aria-label="Search capital projects">' +

@@ -5788,8 +5788,7 @@ main .tourism-admin-overview h3{font-size:17px}
   .wc-dept-measure-table thead th.is-target{width:14%}
 }
 
-/* Department Goal and Challenge: one white card in the same style as the
-   Core Services cards, goal and challenge side by side with a divider. */
+/* Department Goal and Challenge: shared two-column layout with a divider. */
 .wc-dept-goal-pair{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #e4ebe7;border-radius:16px;background:#fff}
 .wc-dept-goal-pair.is-single{grid-template-columns:1fr}
 main .wc-dept-goal-pair .wc-dept-goal-quote{min-height:0;margin:0;padding:20px 22px;border:0;border-radius:0;background:transparent;box-shadow:none}
@@ -5805,15 +5804,14 @@ main :is(#department-narrative,.wc-dept-function-services) .wc-dept-goal-pair .w
 }
 
 /* No card boxes around Department Goal/Challenge or Core Services: they sit
-   directly on the page, separated by spacing. The "Department Goal" /
-   "Department Challenge" labels use the core service title type (Georgia
-   17px/800, deep green, no color bars); the goal/challenge text uses the
-   service description type (14px Arial, #52665c). */
+   directly on the page, separated by spacing. */
 main .wc-dept-goal-pair{border:0;border-radius:0;background:transparent;column-gap:40px}
 main .wc-dept-goal-pair .wc-dept-goal-quote{padding:0}
 main .wc-dept-goal-pair .wc-dept-goal-quote+.wc-dept-goal-quote{padding-left:40px}
-main :is(#department-narrative,.wc-dept-function-services) .wc-dept-goal-pair .wc-dept-goal-quote>span{display:block;margin:0 0 4px;color:#003f28;font:800 17px/1.3 Georgia,"Times New Roman",serif;letter-spacing:normal;text-transform:none}
 .wc-dept-goal-pair .wc-dept-goal-quote>span::before{content:none;display:none}
+/* Keep legacy and beta department goal blocks on the current site type scale. */
+main :is(#department-narrative,.wc-dept-function-services,.wc-dept-beta-intro-text,.wc-tourism-office-profile) .wc-dept-goal-pair .wc-dept-goal-quote>:is(span,.wc-profile-section-title){display:block;margin:0 0 12px;padding:0 0 0 10px;border:0;border-left:4px solid var(--gold);color:var(--navy);font:800 var(--fs-body,14px)/1.3 Arial,Helvetica,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+main :is(#department-narrative,.wc-dept-function-services,.wc-dept-beta-intro-text,.wc-tourism-office-profile) .wc-dept-goal-pair .wc-dept-goal-quote>p{margin:0;color:var(--body-text);font:400 var(--fs-quote,17px)/1.5 Arial,Helvetica,sans-serif;text-align:left}
 main .wc-dept-service-measure-list{gap:32px}
 main .wc-dept-service-block{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 @media(max-width:700px){
@@ -6267,9 +6265,10 @@ html.wc-dept-beta .wc-dept-beta-single .wc-profile-snapshot-grid{grid-template-c
 .wc-dept-beta-ledger>h2{margin:0 0 14px}
 
 /* Beta round 4: neutral FY 2027 column in the inline ledgers, Who Pays
-   under the revenue ledger, personnel note under its table. */
+   under the revenue ledger, personnel note above its table. */
 html.wc-dept-beta .wc-dept-beta-ledger-body>.wc-data-source-note:last-child{margin:14px 0 0}
 html.wc-dept-beta .wc-dept-beta-ledger-body .wc-data-source-note{margin:14px 0 0}
+html.wc-dept-beta .wc-dept-beta-ledger-body>.wc-data-source-note:not(:last-child){margin-bottom:14px}
 html.wc-dept-beta .wc-dept-beta-ledger-body .wc-data-source-note+.wc-data-source-note{margin-top:10px}
 
 /* Beta round 5: ledgers open as page sections. */
@@ -6300,6 +6299,9 @@ html.wc-dept-beta .wc-dept-beta-ledger-body .wc-data-source-note+.wc-data-source
 .wc-dept-beta-ledger .wc-staffing-notes-title-row{justify-content:flex-end}
 .wc-dept-beta-ledger .wc-dept-beta-personnel-header{justify-content:space-between}
 .wc-dept-beta-personnel-header>h2{margin:0}
+.wc-staffing-director-row{display:flex;align-items:center;gap:24px;margin:16px 0 24px}
+.wc-staffing-director-row>.wc-profile-snapshot-director{flex:0 0 auto;margin:0}
+.wc-staffing-director-row>.wc-data-source-note{flex:1 1 auto;margin:0}
 
 .wc-dept-beta-intro--text{grid-template-columns:minmax(0,1fr)}
 .wc-dept-beta-panel,.wc-dept-beta-ledger,.wc-dept-beta-ledger-body{min-width:0}
@@ -6704,6 +6706,7 @@ html.wc-mobile-pages.wc-mobile-detail-page nav#nav-menu:not(.is-search-open),htm
 .wc-staffing-top-left>h2{margin:0}
 .wc-staffing-top-row>.wc-staffing-notes-title-row-toggles{display:flex;flex:0 1 190px;flex-direction:column;align-items:stretch;gap:8px;margin:0}
 .wc-staffing-top-row .wc-view-budget-lines-toggle{width:100%;margin:0;padding:7px 12px;font-size:12px;line-height:1.3;white-space:normal;text-align:center}
+@media(max-width:760px){.wc-staffing-director-row{align-items:stretch;flex-direction:column;gap:12px}}
 /* Phones: a revenue source shows as its own page, not over the list. */
 html.wc-revenue-source-page-view .wc-revenue-source-host>:not(.wc-revenue-source-dialog){display:none!important}
 html.wc-revenue-source-page-view .wc-home-explorer-modal-head{display:none!important}

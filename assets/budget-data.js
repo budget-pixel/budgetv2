@@ -3193,16 +3193,32 @@
     return (rows || []).reduce((sum, row) => sum + (row[column.field] || 0), 0);
   }
 
+  function defaultRevenueItemizedDescription(row) {
+    const revenueName = String((row && row.Revenue_Name) || "").trim();
+    const normalizedName = normalizeDeptName(revenueName);
+    if (/interest/i.test(revenueName)) {
+      return "Interest earned on cash balances and investments held by the County.";
+    }
+    if (normalizedName === "surplus equipment sales") {
+      return "Proceeds from the sale of County-owned surplus equipment and other property.";
+    }
+    if (normalizedName === "miscellaneous revenue") {
+      return "Other receipts not classified under a more specific revenue source; details vary by fund or department.";
+    }
+    return "";
+  }
+
   function itemizedDescriptionForBudgetLine(row, descriptionField, isExpense) {
     if (!descriptionField && isExpense) {
       if (row.Project_Name && row.Note && row.Project_Name !== row.Note) return row.Project_Name + " — " + row.Note;
       return row.Project_Name || row.Note || "";
     }
-    if (!descriptionField) return row.Note || row.Project_Name || "";
+    if (!descriptionField) return row.Note || row.Project_Name || (isExpense ? "" : defaultRevenueItemizedDescription(row));
     const primary = row[descriptionField] || "";
     const fallback = isExpense ? (row.Project_Name || row.Note || "") : (row.Note || row.Project_Name || "");
     if (primary && fallback && primary !== fallback) return primary + " — " + fallback;
-    return primary || fallback || "";
+    if (primary || fallback) return primary || fallback;
+    return isExpense ? "" : defaultRevenueItemizedDescription(row);
   }
 
   function slugParam(value) {
