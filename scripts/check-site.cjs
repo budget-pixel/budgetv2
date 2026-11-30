@@ -18,8 +18,7 @@ let scripts = 0, pages = 0;
 const failures = [];
 // Only current public PDFs belong in the publication folder; workpapers use tmp/.
 const publicationPdfs = new Set([
-  'walton-county-fy2027-budget-book.pdf',
-  'walton-county-fy2027-budget-in-brief.pdf'
+  'walton-county-fy2027-budget-book.pdf'
 ]);
 for (const entry of fs.readdirSync(path.join(root, 'output/pdf'), { withFileTypes: true })) {
   if (!entry.isFile() || !/\.pdf$/i.test(entry.name)) continue;

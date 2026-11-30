@@ -245,7 +245,7 @@ const rpOtherLines = [
   ]],
   ["Tourist Development Reserve", [
     ["Beach renourishment", RESERVE.tourism.beach, "Future beach renourishment projects, set by the Board in line with the tourism strategic plan."],
-    ["Beach and facility recovery", RESERVE.tourism.recovery, "Half of Beach Operations&rsquo; estimated demolition, design, engineering, and construction cost to rebuild the regional beach accesses and boardwalks after a Category 5 hurricane, including uninsured dune crossovers and beach facilities."],
+    ["Beach and facility recovery", RESERVE.tourism.recovery, "Beach Operations&rsquo; estimated demolition, design, engineering, and construction cost to rebuild regional beach accesses and boardwalks after a natural disaster, including uninsured dune crossovers and beach facilities."],
     ["Insurance deductibles", RESERVE.tourism.deductible, "The 5% deductible on $8.3M of insured beach facilities."]
   ]],
   ["Solid Waste Reserve", [

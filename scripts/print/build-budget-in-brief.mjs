@@ -388,7 +388,7 @@ const html = `<!doctype html>
 
 const startPage = Number(process.argv[3] || 15);
 const outPath = process.argv[2] || "/private/tmp/budget-book-budget-in-brief.pdf";
-const handoutPath = process.argv[4] || "output/pdf/walton-county-fy2027-budget-in-brief.pdf";
+const handoutPath = process.argv[4];
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
 const bookHtml = html.replace("PAGE_A", startPage);
@@ -396,12 +396,14 @@ await page.setContent(bookHtml, { waitUntil: "networkidle" });
 await assertPublicationFits(page);
 await capturePublicationHtml(page, outPath);
 await page.pdf({ path: outPath, format: "Letter", printBackground: true, preferCSSPageSize: true, tagged: true, margin: { top: "0", right: "0", bottom: "0", left: "0" } });
-const handoutHtml = bookHtml.replace(
-  `<footer><span>FY 2027 Final Budget</span><b>${startPage}</b></footer>`,
-  `<footer><span>FY 2027 Final Budget</span><b>Budget in Brief</b></footer>`
-);
-await page.setContent(handoutHtml, { waitUntil: "networkidle" });
-await page.pdf({ path: handoutPath, format: "Letter", printBackground: true, preferCSSPageSize: true, tagged: true, margin: { top: "0", right: "0", bottom: "0", left: "0" } });
+if (handoutPath) {
+  const handoutHtml = bookHtml.replace(
+    `<footer><span>FY 2027 Final Budget</span><b>${startPage}</b></footer>`,
+    `<footer><span>FY 2027 Final Budget</span><b>Budget in Brief</b></footer>`
+  );
+  await page.setContent(handoutHtml, { waitUntil: "networkidle" });
+  await page.pdf({ path: handoutPath, format: "Letter", printBackground: true, preferCSSPageSize: true, tagged: true, margin: { top: "0", right: "0", bottom: "0", left: "0" } });
+  console.log("Wrote " + handoutPath);
+}
 await browser.close();
 console.log("Wrote " + outPath);
-console.log("Wrote " + handoutPath);
