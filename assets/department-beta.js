@@ -16,10 +16,11 @@
   "use strict";
 
   // FY 2028 department budget request form (the Submitted Budget tab on
-  // Board department pages). Off until OMB opens the request cycle: set to
-  // true to turn it on. Adding ?requestForm=1 to a page URL previews it.
+  // Board department pages). Hidden until it is ready for deployment; set to
+  // true to show it. Adding ?requestForm=1 to a page URL previews it while hidden.
   // Constitutional officers' Supporting Document tab is not affected.
   var REQUEST_FORM_ENABLED = false;
+  var BUDGET_REQUEST_ENDPOINT = "https://script.google.com/macros/s/AKfycbz1TrwBLrLKp_MA99cdk8cstmMy8R3t4ACYJz1EJQL5Bpe1o04f8FRDdeePXgXAO-VxBg/exec";
   var requestFormOn = REQUEST_FORM_ENABLED || new URLSearchParams(location.search).get("requestForm") === "1";
 
   // Agreements with a current term or other current-status evidence. Keep
@@ -1051,7 +1052,7 @@
     // Tabs
     var tabs = [
       ["overview", "Overview"],
-      ["submitted", "Submitted Budget"],
+      ["submitted", "Requested Budget"],
       ["budget", "Approved Budget"],
       ["budget-graph", "Budget Graph"],
       ["revenue", "Revenue"],
@@ -1995,7 +1996,7 @@
       return fetch("../assets/static-data/cip-projects.csv", { cache: "no-cache" }).then(function (response) {
         return response.ok ? response.text() : "";
       }).then(function (text) {
-        if (!text) return;
+        if (!text || sharedRevision) return;
         var money = function (value) { var number = parseRequestMoney(value); return number ? number.toFixed(2) : ""; };
         parseCsv(text).filter(function (record) {
           var dept = requestNormalizeName(record.Dept);
@@ -2150,7 +2151,7 @@
     }
     requested.innerHTML =
       '<form class="wc-request-workspace" novalidate>' +
-        '<section class="wc-request-total"><div><span>FY 2028 Request Total</span></div><div class="wc-request-total-actions"><button type="button" class="wc-request-primary" data-request-action="review">Review &amp; Submit</button><button type="button" class="wc-request-secondary" data-request-action="save">Save draft</button></div><strong data-request-grand-total>$0</strong></section>' +
+        '<section class="wc-request-total"><div><span>FY 2028 Request Total</span></div><div class="wc-request-total-actions"><span class="wc-request-version" data-request-version>Not saved yet</span><button type="button" class="wc-request-primary" data-request-action="review">Review &amp; Submit</button><button type="button" class="wc-request-secondary" data-request-action="save">Save draft</button></div><strong data-request-grand-total>$0</strong></section>' +
         '<h3 class="wc-request-categories-title">Request Categories</h3>' +
         '<div class="wc-request-categories">' +
         requestGroups.map(function (group, groupIndex) {
@@ -2159,9 +2160,30 @@
         '</div>' +
         '<p class="wc-request-save-status" role="status" aria-live="polite"></p>' +
         '<dialog class="wc-request-review wc-request-checklist" aria-labelledby="wc-request-checklist-title"><div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + ' · Review &amp; Submit</span><h2 id="wc-request-checklist-title">Finish these items first</h2><p data-checklist-count></p></div><button type="button" class="wc-request-dialog-close" data-request-action="close-checklist" aria-label="Close">×</button></div><ol class="wc-request-checklist-items" data-checklist-items></ol><div class="wc-request-actions"><button type="button" class="wc-request-primary" data-request-action="close-checklist">Keep editing</button></div></dialog>' +
-        '<dialog class="wc-request-review" aria-labelledby="wc-request-review-title"><h2 id="wc-request-review-title">Review budget request</h2><p>This sends the department request details and budget line items to the Office of Management and Budget through the County budget submission service.</p><div data-request-review-summary></div><p class="wc-request-review-status" role="status"></p><div class="wc-request-actions"><button type="button" class="wc-request-secondary" data-request-action="back">Back to editing</button><button type="button" class="wc-request-primary" data-request-action="submit">Send Budget Request</button></div></dialog>' +
+        '<dialog class="wc-request-review" aria-labelledby="wc-request-review-title"><h2 id="wc-request-review-title">Review budget request</h2><p>Review your totals before sending your request to the Office of Management and Budget.</p><div data-request-review-summary></div><p class="wc-request-review-status" role="status"></p><div class="wc-request-actions"><button type="button" class="wc-request-secondary" data-request-action="back">Back to editing</button><button type="button" class="wc-request-primary" data-request-action="submit">Send Budget Request</button></div></dialog>' +
       '</form>';
     var requestForm = requested.querySelector(".wc-request-workspace");
+    var requestAccess = document.createElement("form");
+    requestAccess.className = "wc-request-section wc-request-access";
+    requestAccess.innerHTML =
+      '<h3>Requested Budget</h3>' +
+      '<p class="wc-request-access-instructions">Enter your department access code to view the budget request.</p>' +
+      '<label class="wc-request-field">' +
+      '<input type="password" aria-label="Department access code" required autocomplete="off" autocapitalize="none" spellcheck="false"></label>' +
+      '<div class="wc-request-actions"><button type="submit" class="wc-request-primary">Unlock</button></div>' +
+      '<p class="wc-request-save-status" role="status"></p>';
+    var requestContent = document.createElement("div");
+    requestContent.hidden = true;
+    requested.prepend(requestAccess, requestContent);
+    requestContent.appendChild(requestForm);
+    requestAccess.addEventListener("submit", function (event) {
+      event.preventDefault();
+      syncSharedRequest("unlock", requestAccess.querySelector("button"));
+    });
+
+    // Both dialogs share review styling; select the confirmation by its
+    // unique heading so a valid request cannot reopen the stale checklist.
+    var requestReviewDialog = requested.querySelector('dialog[aria-labelledby="wc-request-review-title"]');
     var requestStorageKey = "wc-budget-request-" + departmentSlug + (requestOffice ? "-" + requestOfficeSlug(requestOffice) : "") + "-fy2028-v5";
     var requestLineCounter = 0;
     requestForm.addEventListener("submit", function (event) { event.preventDefault(); });
@@ -2273,72 +2295,266 @@
     }
     function downloadRequestSummaryPdf(submission, receipt) {
       if (!submission || !receipt) return;
-      var printWindow = window.open("", "_blank");
+      var printWindow = window.open("", "_blank", "width=1180,height=900");
       if (!printWindow) {
-        requested.querySelector(".wc-request-save-status").textContent = "Allow pop-ups for this site to create the PDF summary.";
+        requestForm.querySelector(".wc-request-save-status").textContent = "Allow pop-ups for this site to create the PDF summary.";
         return;
       }
+      var sections = submission.sections || {};
+      var narrative = submission.narrative || {};
+      var department = submission.department || departmentName;
+      function blank(value) { return value == null || String(value).trim() === ""; }
       function money(value) { return requestMoney(parseRequestMoney(value)); }
-      function valueLabel(key) { return key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/\b(fy)(\d{4})\b/ig, "FY $2").replace(/^./, function (letter) { return letter.toUpperCase(); }); }
-      function displayValue(key, value) {
-        if (value == null || value === "") return "—";
-        if (/amount|budget|actual|salary|benefit|cost|revenue|fy20\d\d/i.test(key) && /^\$?[\d,]+(?:\.\d+)?$/.test(String(value))) return money(value);
-        return String(value);
-      }
-      function detailsFor(line) {
-        var excluded = { items: true };
-        return Object.keys(line).filter(function (key) { return !excluded[key] && line[key] !== "" && line[key] != null; }).map(function (key) {
-          return '<div class="detail"><dt>' + escapeHtml(valueLabel(key)) + '</dt><dd>' + escapeHtml(displayValue(key, line[key])) + '</dd></div>';
-        }).join("");
-      }
+      function change(value) { return (value > 0 ? "+" : "") + requestMoney(value); }
+      function count(value) { return (Number(String(value).replace(/,/g, "")) || 0).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
+      function plural(n, word) { return count(n) + " " + word + (Number(n) === 1 ? "" : "s"); }
       function lineRequest(groupKey, line) {
         if (groupKey === "capital") return (Number(line.quantity) || 0) * parseRequestMoney(line.unitCost);
         if (groupKey === "cip") return parseRequestMoney(line.fy2028);
         return parseRequestMoney(line.amount || line.annualCost);
       }
-      var sections = submission.sections || {};
-      var comparisons = requestGroups.filter(function (group) { return group.key !== "narrative"; }).map(function (group) {
-        var lines = sections[group.key] || [];
-        var requestedTotal = lines.reduce(function (sum, line) { return sum + lineRequest(group.key, line); }, 0);
-        var baselineTotal = lines.reduce(function (sum, line) { return sum + parseRequestMoney(line.currentBudget); }, 0);
-        var comparable = lines.some(function (line) { return line.currentBudget !== "" && line.currentBudget != null; });
-        return '<tr><th scope="row">' + escapeHtml(group.title) + '</th><td class="num">' + (comparable ? money(baselineTotal) : '—') + '</td><td class="num">' + money(requestedTotal) + '</td><td class="num">' + (comparable ? money(requestedTotal - baselineTotal) : '—') + '</td></tr>';
+      function linesOf(key) { return sections[key] || []; }
+      function sumOf(lines, read) { return lines.reduce(function (sum, line) { return sum + read(line); }, 0); }
+      // Shorter print headings where the form's category name is long.
+      var PRINT_TITLES = { personnel: "Personnel" };
+      function groupTitle(key) { return PRINT_TITLES[key] || (requestGroups.find(function (group) { return group.key === key; }) || {}).title || key; }
+      // How each stored field prints. Account and project codes are
+      // identifiers, so they never pick up currency formatting.
+      function columnKind(key) {
+        if (/Code$/.test(key)) return "code";
+        if (/^(fte|quantity)$/.test(key)) return "count";
+        if (/^(actual20\d\d|currentBudget|amount|salary|benefits|unitCost|fy20\d\d)$/.test(key)) return "money";
+        if (key === "status" || key === "type" || key === "fleetReview") return "tag";
+        return "text";
+      }
+      function formatValue(kind, value) {
+        if (blank(value)) return "—";
+        if (kind === "money") return money(value);
+        if (kind === "count") return count(value);
+        return String(value);
+      }
+      function cellClass(kind) { return kind === "money" || kind === "count" ? "num" : kind === "code" || kind === "tag" ? "nowrap" : "text"; }
+
+      // Generic ledger: one row per line, columns with no data anywhere are
+      // dropped, and a totals row is added for the sheet's summed columns.
+      function detailTable(group, lines) {
+        var sheet = REQUEST_SHEETS[group.key];
+        function read(line, key) { return group.key === "capital" && key === "amount" ? lineRequest("capital", line) : line[key]; }
+        var columns = sheet.cells.map(function (cell, index) {
+          var kind = columnKind(cell.f);
+          // Total every dollar column except unit prices.
+          return { key: cell.f, label: sheet.headers[index], kind: kind, sum: (sheet.sums && sheet.sums[index]) || (kind === "money" && cell.f !== "unitCost") };
+        }).filter(function (column, index) {
+          return column.key && (index === 0 || lines.some(function (line) { return !blank(read(line, column.key)); }));
+        });
+        var header = columns.map(function (column) {
+          return '<th scope="col" class="' + cellClass(column.kind) + '">' + escapeHtml(column.label) + '</th>';
+        }).join("");
+        var amountIndex = columns.findIndex(function (column) { return column.key === "amount"; });
+        var body = lines.map(function (line) {
+          var cells = columns.map(function (column, index) {
+            var tag = index === 0 ? "th" : "td";
+            return '<' + tag + (index === 0 ? ' scope="row"' : '') + ' class="' + cellClass(column.kind) + '">' + escapeHtml(formatValue(column.kind, read(line, column.key))) + '</' + tag + '>';
+          }).join("");
+          var items = (Array.isArray(line.items) ? line.items : []).map(function (item) {
+            var text = [item.description, item.vendorName, item.notes].filter(function (value) { return !blank(value); }).map(escapeHtml).join(" · ");
+            if (!text && blank(item.amount)) return "";
+            if (amountIndex < 1) return '<tr class="item"><td colspan="' + columns.length + '">' + text + (blank(item.amount) ? "" : " · " + money(item.amount)) + '</td></tr>';
+            var rest = columns.length - amountIndex - 1;
+            return '<tr class="item"><td colspan="' + amountIndex + '">' + text + '</td><td class="num">' + (blank(item.amount) ? "—" : money(item.amount)) + '</td>' + (rest ? '<td colspan="' + rest + '"></td>' : "") + '</tr>';
+          }).join("");
+          return '<tbody><tr>' + cells + '</tr>' + items + '</tbody>';
+        }).join("");
+        var foot = "";
+        if (lines.length > 1 && columns.some(function (column) { return column.sum; })) {
+          foot = '<tfoot><tr>' + columns.map(function (column, index) {
+            if (index === 0) return '<th scope="row">Total</th>';
+            if (!column.sum) return '<td></td>';
+            var total = sumOf(lines, function (line) { var value = read(line, column.key); return column.kind === "count" ? Number(value) || 0 : parseRequestMoney(value); });
+            return '<td class="num">' + (column.kind === "count" ? count(total) : requestMoney(total)) + '</td>';
+          }).join("") + '</tr></tfoot>';
+        }
+        return '<table class="ledger ledger--' + group.key + '"><thead><tr>' + header + '</tr></thead>' + body + foot + '</table>';
+      }
+
+      // Services: each service heads its measures, and measures print as
+      // plain counts or percentages, not dollars.
+      function servicesTable(lines) {
+        var measureColumns = [["actual2025", "FY 2025 actual"], ["actual2026", "FY 2026 actual"], ["target2027", "FY 2027 target"], ["target2028", "FY 2028 target"], ["notes", "Notes"]];
+        var measures = [].concat.apply([], lines.map(function (line) { return Array.isArray(line.items) ? line.items : []; }));
+        measureColumns = measureColumns.filter(function (column) { return measures.some(function (item) { return !blank(item[column[0]]); }); });
+        function measureValue(value) { return blank(value) ? "—" : /^\d+(\.\d+)?$/.test(String(value).trim()) ? count(value) : String(value); }
+        var span = measureColumns.length + 1;
+        var body = lines.map(function (line) {
+          var head = '<tr class="service"><th scope="rowgroup" colspan="' + span + '">' + escapeHtml(line.service || "Service") +
+            (blank(line.description) ? "" : '<span class="service-desc">' + escapeHtml(line.description) + '</span>') + '</th></tr>';
+          var rows = (Array.isArray(line.items) ? line.items : []).filter(function (item) { return !blank(item.measure); }).map(function (item) {
+            return '<tr class="measure"><td class="text">' + escapeHtml(item.measure) + '</td>' + measureColumns.map(function (column) {
+              return column[0] === "notes" ? '<td class="text">' + escapeHtml(blank(item.notes) ? "" : item.notes) + '</td>' : '<td class="num">' + escapeHtml(measureValue(item[column[0]])) + '</td>';
+            }).join("") + '</tr>';
+          }).join("");
+          return '<tbody>' + head + rows + '</tbody>';
+        }).join("");
+        return '<table class="ledger ledger--services"><thead><tr><th scope="col">Service / measure</th>' + measureColumns.map(function (column) {
+          return '<th scope="col" class="' + (column[0] === "notes" ? "text" : "num") + '">' + column[1] + '</th>';
+        }).join("") + '</tr></thead>' + body + '</table>';
+      }
+
+      // Lead-in line under a section heading.
+      function sectionSummary(key, lines) {
+        if (key === "personnel") {
+          var statuses = {};
+          lines.forEach(function (line) { var status = line.status || "Filled"; statuses[status] = (statuses[status] || 0) + 1; });
+          var fte = sumOf(lines, function (line) { return Number(line.fte) || 0; });
+          return plural(lines.length, "line") + " · " + count(fte) + " FTE · " + Object.keys(statuses).map(function (status) { return statuses[status] + " " + status.toLowerCase(); }).join(", ");
+        }
+        if (key === "operations") {
+          var zero = lines.filter(function (line) { return !parseRequestMoney(line.amount) && parseRequestMoney(line.currentBudget); }).length;
+          return plural(lines.length, "account") + (zero ? " · " + plural(zero, "account") + " budgeted in FY 2027 with no FY 2028 request" : "");
+        }
+        if (key === "cip") {
+          var changed = lines.filter(function (line) { return line.status && line.status !== "No change"; }).length;
+          return plural(lines.length, "project") + " · " + (changed ? plural(changed, "project") + " with updates" : "no status changes");
+        }
+        if (key === "revenue") return plural(lines.length, "revenue source");
+        if (key === "capital") return plural(lines.length, "item");
+        if (key === "reductions") return plural(lines.length, "reduction");
+        if (key === "services") return plural(lines.length, "service");
+        return "";
+      }
+      var detailSections = requestGroups.filter(function (group) {
+        return REQUEST_SHEETS[group.key] && linesOf(group.key).length;
+      }).map(function (group) {
+        var lines = linesOf(group.key);
+        var summary = sectionSummary(group.key, lines);
+        return '<section class="report-section report-section--' + group.key + '"><h2>' + escapeHtml(groupTitle(group.key)) + '</h2>' +
+          (summary ? '<p class="section-summary">' + escapeHtml(summary) + '</p>' : "") +
+          (group.key === "services" ? servicesTable(lines) : detailTable(group, lines)) + '</section>';
       }).join("");
-      var detailSections = requestGroups.filter(function (group) { return group.key !== "narrative" && (sections[group.key] || []).length; }).map(function (group) {
-        var lines = sections[group.key] || [];
-        return '<section class="report-section"><h2>' + escapeHtml(group.title) + '</h2>' + lines.map(function (line, index) {
-          var nested = Array.isArray(line.items) && line.items.length ? '<div class="nested"><strong>Item details</strong><ul>' + line.items.map(function (item) { return '<li>' + Object.keys(item).filter(function (key) { return item[key] !== "" && item[key] != null; }).map(function (key) { return '<span><b>' + escapeHtml(valueLabel(key)) + ':</b> ' + escapeHtml(displayValue(key, item[key])) + '</span>'; }).join(' · ') + '</li>'; }).join("") + '</ul></div>' : "";
-          return '<article class="line"><h3>' + escapeHtml(group.unit.charAt(0).toUpperCase() + group.unit.slice(1)) + ' ' + (index + 1) + ' <span>' + money(lineRequest(group.key, line)) + '</span></h3><dl>' + detailsFor(line) + '</dl>' + nested + '</article>';
-        }).join("") + '</section>';
+
+      // FY 2027 budget by category, summed from the department's budget
+      // accounts so the total ties to the published FY 2027 budget. Accounts
+      // outside the three request categories (infrastructure and building
+      // projects, transfers) are listed so nothing drops out of the total.
+      var adopted = { personnel: 0, operations: 0, capital: 0 };
+      var adoptedOther = {};
+      var budgetRows = (requestDepartmentRows || []).filter(function (row) { return Number(row.FY2027_Proposed); });
+      budgetRows.forEach(function (row) {
+        var amount = Number(row.FY2027_Proposed) || 0;
+        var type = String(row.Object_Type || "");
+        var code = String(row.Object_Code || "").trim();
+        var key = /^personnel/i.test(type) ? "personnel" : /^operating/i.test(type) ? "operations" : /^564/.test(code) || row.ME_Type ? "capital" : "";
+        if (key) { adopted[key] += amount; return; }
+        var label = /^56[0-3]/.test(code) ? "Capital projects" : String(row.Object_Name || "").trim() || type || "Other";
+        adoptedOther[label] = (adoptedOther[label] || 0) + amount;
+      });
+      var useAdopted = budgetRows.length > 0;
+      // Expenditure request: the three categories that make up the total.
+      var expenditureKeys = ["personnel", "operations", "capital"];
+      var total = 0;
+      var baseline = 0;
+      var expenditureRows = expenditureKeys.map(function (key) {
+        var lines = linesOf(key);
+        var requested = sumOf(lines, function (line) { return lineRequest(key, line); });
+        var base = useAdopted ? adopted[key] : sumOf(lines, function (line) { return parseRequestMoney(line.currentBudget); });
+        var comparable = useAdopted || lines.some(function (line) { return !blank(line.currentBudget); });
+        total += requested;
+        baseline += base;
+        return '<tr><th scope="row">' + escapeHtml(groupTitle(key)) + '</th><td class="num">' + (comparable ? requestMoney(base) : '—') + '</td><td class="num">' + requestMoney(requested) + '</td><td class="num">' + (comparable ? change(requested - base) : '—') + '</td></tr>';
       }).join("");
-      var narrative = submission.narrative || {};
-      var narrativeHtml = NARRATIVE_FIELDS.filter(function (field) { return narrative[field[0]]; }).map(function (field) { return '<section class="narrative"><h3>' + escapeHtml(field[1]) + '</h3><p>' + escapeHtml(narrative[field[0]]).replace(/\n/g, "<br>") + '</p></section>'; }).join("");
+      var otherBudget = 0;
+      var otherBudgetRows = Object.keys(adoptedOther).map(function (label) {
+        otherBudget += adoptedOther[label];
+        return '<tr><th scope="row">' + escapeHtml(label) + '</th><td class="num">' + requestMoney(adoptedOther[label]) + '</td><td class="num">—</td><td class="num">—</td></tr>';
+      }).join("");
+      var budgetTotal = baseline + otherBudget;
+
+      var narrativeHtml = NARRATIVE_FIELDS.filter(function (field) { return !blank(narrative[field[0]]); }).map(function (field) {
+        return '<section class="narrative"><h3>' + escapeHtml(field[1]) + '</h3><p>' + escapeHtml(narrative[field[0]]).replace(/\n/g, "<br>") + '</p></section>';
+      }).join("");
       var attachmentHtml = (submission.attachments || []).length ? '<p class="attachments"><b>Supporting files:</b> ' + submission.attachments.map(function (file) { return escapeHtml(file.name); }).join(", ") + '</p>' : "";
-      var total = parseRequestMoney(submission.totalRequested);
-      var comparableLines = (sections.personnel || []).concat(sections.operations || []);
-      var baseline = comparableLines.reduce(function (sum, line) { return sum + parseRequestMoney(line.currentBudget); }, 0);
-      var comparableRequestTotal = comparableLines.reduce(function (sum, line) { return sum + parseRequestMoney(line.amount); }, 0);
-      var report = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + escapeHtml(submission.department) + ' FY 2028 Budget Request Summary</title><style>' +
-        '@page{size:letter landscape;margin:.55in}*{box-sizing:border-box}body{font:10pt/1.45 Arial,Helvetica,sans-serif;color:#24344d;margin:0}header{border-bottom:3px solid #006231;padding-bottom:14px;margin-bottom:20px}header .brand{color:#006231;font-size:9pt;font-weight:800;letter-spacing:.1em;text-transform:uppercase}h1{margin:7px 0 3px;color:#172033;font-size:25pt;line-height:1.1}header p{margin:3px 0;color:#5a6e7f}.meta{display:flex;gap:28px;flex-wrap:wrap;margin:16px 0}.meta div{display:grid}.meta b,.eyebrow{color:#5a6e7f;font-size:8pt;letter-spacing:.06em;text-transform:uppercase}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat{padding:13px 15px;border:1px solid #dfe8e3;border-radius:9px;background:#f4f7f5}.stat b{display:block;color:#006231;font-size:20pt}.stat span{color:#5a6e7f;font-size:8pt;font-weight:bold;letter-spacing:.04em;text-transform:uppercase}h2{margin:22px 0 9px;padding-left:9px;border-left:3px solid #d1be78;color:#172033;font-size:14pt}.comparison{width:100%;border-collapse:collapse}.comparison th,.comparison td{padding:8px 10px;border-bottom:1px solid #dfe8e3;text-align:left}.comparison thead th{background:#f4f7f5;color:#52677a;font-size:8pt;text-transform:uppercase}.comparison .num{text-align:right;font-variant-numeric:tabular-nums}.note{margin:8px 0;color:#5a6e7f;font-size:8.5pt}.report-section{break-before:page;page-break-before:always}.report-section h2{margin-top:0}.line{margin:10px 0;padding:10px 12px;border:1px solid #dfe8e3;border-radius:7px;break-inside:avoid}.line h3{display:flex;justify-content:space-between;margin:0 0 7px;color:#172033;font-size:10pt}.line h3 span{color:#006231}.line dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 14px;margin:0}.detail dt{color:#5a6e7f;font-size:8pt}.detail dd{margin:0;font-weight:600;overflow-wrap:anywhere}.nested{margin-top:8px;padding-top:7px;border-top:1px solid #e5ece8}.nested ul{margin:5px 0 0;padding-left:18px}.nested li{margin:3px 0}.narrative{margin:9px 0;break-inside:avoid}.narrative h3{margin:0 0 3px;color:#172033;font-size:10pt}.narrative p{margin:0;white-space:normal}.attachments{color:#5a6e7f}.print-action{position:fixed;right:18px;top:18px;padding:10px 16px;border:0;border-radius:999px;background:#006231;color:#fff;font-weight:bold;cursor:pointer}@media print{.print-action{display:none}}' +
-        '</style></head><body><button class="print-action" onclick="window.print()">Print / Save as PDF</button><header><div class="brand">Walton County · Board Departments</div><h1>' + escapeHtml(submission.department) + '</h1><p>FY 2028 Budget Submission Summary</p></header><div class="meta"><div><span class="eyebrow">Fiscal year</span><b>FY 2028</b></div><div><span class="eyebrow">Request ID</span><b>' + escapeHtml(receipt.requestId || "Submitted") + '</b></div><div><span class="eyebrow">Submitted</span><b>' + escapeHtml(new Date(receipt.submittedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })) + '</b></div></div><div class="stats"><div class="stat"><span>FY 2028 request</span><b>' + money(total) + '</b></div><div class="stat"><span>FY 2027 comparable budget</span><b>' + money(baseline) + '</b></div><div class="stat"><span>Change in comparable lines</span><b>' + money(comparableRequestTotal - baseline) + '</b></div></div><h2>Budget comparison</h2><table class="comparison"><thead><tr><th>Category</th><th class="num">FY 2027 budget</th><th class="num">FY 2028 request</th><th class="num">Change</th></tr></thead><tbody>' + comparisons + '</tbody></table><p class="note">FY 2027 comparisons appear only where the source budget provides a comparable baseline. Revenue, reductions, and CIP funding are reported separately from the expenditure request total.</p><h2>Department overview</h2>' + (narrativeHtml || '<p>No narrative information was included.</p>') + attachmentHtml + detailSections + '<footer><p>Generated from the submitted department request. Official record: ' + escapeHtml(receipt.requestId || "Submitted") + '.</p></footer></body></html>';
+      var submittedAt = new Date(receipt.submittedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Chicago" });
+      var cssString = function (value) { return '"' + String(value).replace(/["\\]/g, "\\$&").replace(/[\r\n]+/g, " ") + '"'; };
+
+      var report = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + escapeHtml(department) + ' FY 2028 Budget Request Summary</title><style>' +
+        `
+        @page { size: letter landscape; margin: .5in .5in .6in;
+          @bottom-left { content: ` + cssString(department + " · FY 2028 Budget Submission Summary") + `; font: 7.5pt Arial, Helvetica, sans-serif; color: #6b7c8c; }
+          @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.5pt Arial, Helvetica, sans-serif; color: #6b7c8c; } }
+        * { box-sizing: border-box; }
+        html, body, button, table { font-family: Arial, Helvetica, sans-serif; }
+        body { font-size: 9pt; line-height: 1.4; color: #24344d; margin: 0; }
+        header { border-top: 5px solid #003f28; padding: 12px 0 10px; border-bottom: 1px solid #dce6e0; display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; }
+        .brand { color: #006231; font-size: 8pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+        h1 { margin: 3px 0 0; color: #172033; font-size: 18pt; line-height: 1.2; font-weight: 700; }
+        header p { margin: 2px 0 0; font-size: 10.5pt; }
+        .submitted { text-align: right; font-size: 8.5pt; color: #52677a; white-space: nowrap; }
+        .submitted b { display: block; color: #24344d; font-size: 9.5pt; }
+        .submitted .version { display: block; margin-bottom: 4px; color: #24344d; font-weight: 700; }
+        .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 4px; break-inside: avoid; }
+        .stat { padding: 7px 11px; border: 1px solid #dce6e0; border-top: 3px solid #006231; background: #f4f7f5; }
+        .stat span { color: #52677a; font-size: 7.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+        .stat b { display: block; color: #003f28; font-size: 15pt; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        h2 { margin: 18px 0 6px; padding-left: 8px; border-left: 3px solid #b29a50; color: #172033; font-size: 12pt; line-height: 1.25; break-after: avoid; }
+        h2 + .section-summary { margin: -2px 0 6px; }
+        .section-summary { font-size: 8.5pt; color: #52677a; break-after: avoid; }
+        table { width: 100%; border-collapse: collapse; }
+        thead { display: table-header-group; }
+        tfoot { display: table-row-group; }
+        th, td { padding: 4px 7px; border-bottom: 1px solid #e3eae6; text-align: left; vertical-align: top; }
+        thead th { background: #e9f1ec; color: #003f28; border-bottom: 1.5px solid #789485; font-size: 8pt; line-height: 1.25; vertical-align: bottom; }
+        tbody th { font-weight: 700; color: #172033; }
+        tfoot th, tfoot td { border-top: 1.5px solid #789485; border-bottom: 0; font-weight: 700; color: #172033; background: #f4f7f5; }
+        tr, tbody { break-inside: avoid; }
+        .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; width: 1%; }
+        .nowrap { white-space: nowrap; width: 1%; }
+        .text { overflow-wrap: break-word; }
+        .comparison { margin-bottom: 4px; }
+        .comparison th, .comparison td { padding: 5px 8px; }
+        .comparison tbody tr:nth-child(even) { background: #f6f8f7; }
+        .ledger { font-size: 8.5pt; line-height: 1.3; }
+        .ledger > tbody:nth-of-type(even) { background: #f6f8f7; }
+        .ledger .item td { padding-top: 1px; padding-left: 20px; color: #52677a; border-bottom-style: dotted; }
+        .ledger--services .service th { padding-top: 7px; background: #f4f7f5; border-bottom: 0; }
+        .ledger--services > tbody:nth-of-type(even) { background: transparent; }
+        .service-desc { display: block; font-weight: 400; color: #52677a; }
+        .ledger--services .measure td:first-child { padding-left: 18px; }
+        .ledger--personnel tbody th { font-weight: 400; color: #24344d; white-space: nowrap; }
+        .ledger tbody th.text:first-child { min-width: 2.2in; }
+        .ledger--cip tbody th.text:first-child { min-width: 2.2in; }
+        .note, .attachments { font-size: 8.5pt; color: #52677a; margin: 6px 0 0; }
+        .narrative { margin: 8px 0 12px; }
+        .narrative h3 { margin: 0 0 2px; color: #172033; font-size: 10pt; break-after: avoid; }
+        .narrative p { margin: 0; orphans: 3; widows: 3; overflow-wrap: break-word; }
+        .print-action { position: fixed; right: 18px; top: 18px; padding: 10px 16px; border: 0; border-radius: 999px; background: #006231; color: #fff; font-weight: 700; cursor: pointer; }
+        @media screen { html { background: #e9eeeb; } body { width: 11in; margin: 24px auto; padding: .5in; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.15); } }
+        @media print { .print-action { display: none; } body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+        ` +
+        '</style></head><body><button class="print-action" onclick="window.print()">Print / Save as PDF</button>' +
+        '<header><div><div class="brand">Walton County · Board Departments</div><h1>' + escapeHtml(department) + '</h1><p>FY 2028 Budget Submission Summary</p></div>' +
+          '<div class="submitted">' + (receipt.revision ? '<span class="version">Version ' + escapeHtml(String(receipt.revision)) + '</span>' : '') + 'Submitted<b>' + escapeHtml(submittedAt) + '</b></div></header>' +
+        '<div class="stats"><div class="stat"><span>FY 2028 request</span><b>' + requestMoney(total) + '</b></div><div class="stat"><span>FY 2027 total budget</span><b>' + requestMoney(budgetTotal) + '</b></div><div class="stat"><span>Change</span><b>' + change(total - budgetTotal) + '</b></div></div>' +
+        '<h2>Budget comparison</h2><table class="comparison"><thead><tr><th scope="col">Category</th><th scope="col" class="num">FY 2027 budget</th><th scope="col" class="num">FY 2028 request</th><th scope="col" class="num">Change</th></tr></thead>' +
+          '<tbody>' + expenditureRows + otherBudgetRows + '</tbody>' +
+          '<tfoot><tr><th scope="row">Total</th><td class="num">' + requestMoney(budgetTotal) + '</td><td class="num">' + requestMoney(total) + '</td><td class="num">' + change(total - budgetTotal) + '</td></tr></tfoot>' +
+        '</table>' +
+        '<h2>Department overview</h2>' + (narrativeHtml || '<p>No narrative information was included.</p>') + attachmentHtml + detailSections + '</body></html>';
       printWindow.document.open();
       printWindow.document.write(report);
       printWindow.document.close();
       window.setTimeout(function () { printWindow.focus(); printWindow.print(); }, 500);
     }
-    function saveRequestDraft(quiet) {
+    function saveRequestDraft() {
       updateRequestTotal();
       try {
         localStorage.setItem(requestStorageKey, JSON.stringify(requestDraftData()));
-        if (!quiet) requested.querySelector(".wc-request-save-status").textContent = "Draft saved on this device. Use a trusted device for budget information.";
       } catch (error) {
-        requested.querySelector(".wc-request-save-status").textContent = "This browser could not save the draft. Keep this page open and try again.";
+        requestForm.querySelector(".wc-request-save-status").textContent = "This browser could not save the draft. Keep this page open and try again.";
       }
     }
     // Personnel, operating, and contractual categories start from the FY 2027
     // final budget, one line per account, so departments edit amounts rather
     // than retyping their base budget.
-    var CONTRACTUAL_OBJECT = /^53[124]/;
     function baseRequestLines() {
       var groups = { personnel: {}, operations: {} };
       (requestDepartmentRows || []).forEach(function (row) {
@@ -2546,18 +2762,18 @@
         subBody.insertAdjacentHTML("beforeend", requestSheetChildHtml(addSubButton.dataset.addRequestSubline, null));
         syncRequestSheetRow(subBody);
         subBody.lastElementChild.querySelector("input").focus();
-        saveRequestDraft(true);
+        saveRequestDraft();
         return;
       }
       if (removeSubButton) {
         var parentBody = removeSubButton.closest(".wc-request-line");
         removeSubButton.closest("tr").remove();
         syncRequestSheetRow(parentBody);
-        saveRequestDraft(true);
+        saveRequestDraft();
         return;
       }
-      if (addButton) { addRequestLine(addButton.dataset.addRequestLine); saveRequestDraft(true); }
-      if (removeButton) { removeButton.closest(".wc-request-line").remove(); saveRequestDraft(true); }
+      if (addButton) { addRequestLine(addButton.dataset.addRequestLine); saveRequestDraft(); }
+      if (removeButton) { removeButton.closest(".wc-request-line").remove(); saveRequestDraft(); }
       if (!actionButton) return;
       if (actionButton.dataset.requestAction === "close-group") actionButton.closest("dialog").close();
       if (actionButton.dataset.requestAction === "review") {
@@ -2566,15 +2782,17 @@
           showRequestChecklist(remaining);
           return;
         }
-        var previewData = requestPayload();
-        requested.querySelector("[data-request-review-summary]").innerHTML = '<dl><div><dt>Department</dt><dd>' + escapeHtml(previewData.department.name) + ' (' + escapeHtml(previewData.department.code) + ')</dd></div><div><dt>Fiscal year</dt><dd>FY2028</dd></div><div><dt>FY 2028 request total</dt><dd>' + escapeHtml(requested.querySelector("[data-request-grand-total]").textContent) + '</dd></div></dl>';
+        requested.querySelector("[data-request-review-summary]").innerHTML = '<dl><div><dt>Department</dt><dd>' + escapeHtml((requestOffice || departmentName)) + ' (' + escapeHtml(requestDepartmentCode) + ')</dd></div><div><dt>Fiscal year</dt><dd>FY2028</dd></div><div><dt>FY 2028 request total</dt><dd>' + escapeHtml(requested.querySelector("[data-request-grand-total]").textContent) + '</dd></div></dl>';
         requested.querySelector(".wc-request-review-status").textContent = "";
-        requested.querySelector(".wc-request-review").showModal();
+        requestReviewDialog.showModal();
       }
-      if (actionButton.dataset.requestAction === "back") requested.querySelector(".wc-request-review").close();
+      if (actionButton.dataset.requestAction === "back") requestReviewDialog.close();
       if (actionButton.dataset.requestAction === "close-checklist") requested.querySelector(".wc-request-checklist").close();
-      if (actionButton.dataset.requestAction === "submit") sendRequest(actionButton);
-      if (actionButton.dataset.requestAction === "save") saveRequestDraft(false);
+      if (actionButton.dataset.requestAction === "submit") syncSharedRequest("submit", actionButton);
+      if (actionButton.dataset.requestAction === "save") {
+        saveRequestDraft();
+        syncSharedRequest("save", actionButton);
+      }
       if (actionButton.dataset.requestAction === "clear") {
         if (!window.confirm("Clear this department's FY 2028 request draft from this device and reset to the FY 2027 budget?")) return;
         localStorage.removeItem(requestStorageKey);
@@ -2584,7 +2802,7 @@
         renderAttachmentList();
         loadBaseRequestLines();
         loadBaseCipLines();
-        requested.querySelector(".wc-request-save-status").textContent = "Draft cleared. Categories are reset to the FY 2027 budget.";
+        requestForm.querySelector(".wc-request-save-status").textContent = "Draft cleared. Categories are reset to the FY 2027 budget.";
         updateRequestTotal();
       }
     });
@@ -2595,7 +2813,7 @@
       var sheetRow = event.target.closest(".wc-request-sheet .wc-request-line");
       if (sheetRow) syncRequestSheetRow(sheetRow);
     }, true);
-    requestForm.addEventListener("input", function () { saveRequestDraft(true); });
+    requestForm.addEventListener("input", function () { saveRequestDraft(); });
     requestForm.addEventListener("change", function (event) {
       if (!event.target.matches("[data-request-files]")) return;
       var files = Array.from(event.target.files || []);
@@ -2603,7 +2821,7 @@
       var used = requestAttachments.reduce(function (sum, file) { return sum + file.size; }, 0);
       files.forEach(function (file) {
         if (used + file.size > ATTACHMENT_LIMIT) {
-          requested.querySelector(".wc-request-save-status").textContent = file.name + " was not added: attachments are limited to 10 MB in all.";
+          requestForm.querySelector(".wc-request-save-status").textContent = file.name + " was not added: attachments are limited to 10 MB in all.";
           return;
         }
         used += file.size;
@@ -2616,98 +2834,143 @@
       renderAttachmentList();
       updateRequestTotal();
     });
-    requestForm.addEventListener("change", function () { saveRequestDraft(true); });
+    requestForm.addEventListener("change", function () { saveRequestDraft(); });
     updateRequestTotal();
-    function requestPayload() {
-      var values = {};
-      requestForm.querySelectorAll(".wc-request-section:not([data-request-group]) [data-field]").forEach(function (input) { values[input.dataset.field] = input.value.trim(); });
-      function lines(groupKey, mapLine) {
-        return Array.from(requested.querySelectorAll('[data-request-group="' + groupKey + '"] .wc-request-line')).map(function (row) {
-          var line = {};
-          row.querySelectorAll("[data-field]").forEach(function (input) { line[input.dataset.field] = input.hasAttribute("data-money") && input.value.trim() ? parseRequestMoney(input.value).toFixed(2) : input.value.trim(); });
-          if (REQUEST_SHEETS[groupKey] && REQUEST_SHEETS[groupKey].child) line.items = requestSheetItems(row);
-          return mapLine(line);
-        });
-      }
-      function accountLine(line) {
-        return { account: { code: line.accountCode, name: line.accountName }, projectCode: line.projectCode || "", currentFiscalYearBudget: line.currentBudget || "", amount: line.amount, justification: line.justification };
-      }
-      return {
-        requestType: "budgetRequest", date: new Date().toISOString().slice(0, 10), requesterName: values.requesterName || "", title: values.requesterTitle || "",
-        requesterEmail: values.requesterEmail || "", department: { code: requestDepartmentCode, name: requestOffice || departmentName, page: departmentName }, fiscalYear: "2027-2028",
-        // Positions are one sheet; new positions and vacancies are also sent
-        // in their own lists so the submission service keeps its sections.
-        staffingBudget: lines("personnel", function (line) { return { positionId: line.positionId || "", positionTitle: line.positionTitle, status: line.status, fte: line.fte, currentFiscalYearBudget: line.currentBudget || "", salary: line.salary, benefits: line.benefits, amount: line.amount, justification: line.justification }; }),
-        newStaffing: lines("personnel", function (line) { return line; }).filter(function (line) { return line.status === "New position"; }).map(function (line) { return { positionTitle: line.positionTitle, numberOfPositions: line.fte, estimatedAnnualCost: line.amount, justification: line.justification }; }),
-        vacancies: lines("personnel", function (line) { return line; }).filter(function (line) { return /^Vacant/.test(line.status); }).map(function (line) { return { positionTitle: line.positionTitle, positionNumber: line.positionId || "", vacantSince: "", timeVacant: "", planToFill: line.status === "Vacant - will fill" ? "Yes" : "No", notes: line.status + (line.justification ? ": " + line.justification : "") }; }),
-        operations: lines("operations", function (line) { return line; }).filter(function (line) { return !CONTRACTUAL_OBJECT.test(line.accountCode); }).map(function (line) { var result = accountLine(line); result.items = (line.items || []).map(function (item) { return { description: item.description, vendorName: item.vendorName, amount: item.amount, notes: item.notes }; }); return result; }),
-        // Contractual accounts (531/532/534) share the operating sheet but are
-        // still sent as their own section, one entry per itemized vendor line.
-        contractualServices: lines("operations", function (line) { return line; }).filter(function (line) { return CONTRACTUAL_OBJECT.test(line.accountCode); }).map(function (line) { var result = accountLine(line); result.items = (line.items || []).map(function (item) { return { description: item.description, vendorName: item.vendorName, amount: item.amount, notes: item.notes }; }); return result; }),
-        capital: lines("capital", function (line) { return { type: line.type, description: line.description, quantity: line.quantity, unitCost: line.unitCost, replacing: line.replacing, fleetReview: line.fleetReview, justification: line.justification }; }),
-        servicesAndMeasures: lines("services", function (line) { return { service: line.service, description: line.description, measures: line.items || [] }; }),
-        narrative: narrativeValues(),
-        revenueEstimates: lines("revenue", function (line) { return { revenueCode: line.revenueCode, revenueName: line.revenueName, fiscalYear2025Actual: line.actual2025 || "", currentFiscalYearBudget: line.currentBudget || "", estimate: line.amount, explanation: line.justification, allocated: line.allocated === "1" }; }),
-        cipUpdates: lines("cip", function (line) { return { project: line.project, projectCode: line.projectCode, status: line.status, fy2027: line.fy2027, fy2028: line.fy2028, fy2029: line.fy2029, fy2030: line.fy2030, fy2031: line.fy2031, fy2032: line.fy2032, notes: line.notes, existingProject: line.base === "1" }; }),
-        possibleReductions: lines("reductions", function (line) { return { target: line.target, description: line.description, amount: line.amount, serviceImpact: line.impact }; }),
-        reductionTarget: reductionTarget().toFixed(2),
-      };
+    function revealRequest() {
+      requestAccess.querySelector("input").value = "";
+      requestAccess.hidden = true;
+      requestContent.hidden = false;
     }
-    function sendRequest(button) {
-      var reviewDialog = requested.querySelector(".wc-request-review");
-      var status = requested.querySelector(".wc-request-review-status");
-      var controller = new AbortController();
-      var timedOut = false;
-      var timeoutId = window.setTimeout(function () { timedOut = true; controller.abort(); }, 45000);
+    var saveLabelTimer;
+    var sharedRevision = 0;
+    // The saved record's revision, shown beside the save buttons and on the
+    // PDF summary. A department with no shared draft yet sees "Not saved yet".
+    function showRequestVersion() {
+      var label = requested.querySelector("[data-request-version]");
+      if (label) label.textContent = sharedRevision ? "Version " + sharedRevision : "Not saved yet";
+    }
+    var departmentAccessCode = "";
+    async function syncSharedRequest(action, button) {
+      var unlocking = action === "unlock";
+      var saving = action === "save";
+      var saved = false;
+      if (button.disabled || (!unlocking && !departmentAccessCode)) return;
+      var status = unlocking ? requestAccess.querySelector("[role=status]") :
+        requestForm.querySelector(action === "submit" ? ".wc-request-review-status" : ".wc-request-save-status");
+      var codeInput = requestAccess.querySelector("input");
+      var accessCode = (unlocking ? codeInput.value : departmentAccessCode).trim();
+      if (!accessCode) {
+        status.textContent = "Enter your department access code.";
+        return;
+      }
+      if (!unlocking && requestAttachments.some(function (file) { return !file.data; })) {
+        status.textContent = "An attachment has not finished loading. Remove it and reattach it if the problem continues.";
+        return;
+      }
+      var body = { action: unlocking ? "load" : action, key: departmentSlug + (requestOffice ? "-" + requestOfficeSlug(requestOffice) : ""),
+        departmentCode: requestDepartmentCode, code: accessCode.trim(), revision: sharedRevision };
+      if (!unlocking) {
+        body.draft = requestDraftData();
+        body.draft.attachments = requestAttachments;
+      }
       button.disabled = true;
-      status.textContent = "Submitting request…";
-      fetch("https://script.google.com/macros/s/AKfycbz1lQBstvwVbbqvcfk7vEgp3ccp-FXUb9xAr7a4LIolf0gR2RZNYvXDJgy1NiqsZexvQA/exec", { method: "POST", body: JSON.stringify(requestPayload()), signal: controller.signal })
-        .then(function (response) { window.clearTimeout(timeoutId); if (!response.ok) throw new Error("The submission service returned HTTP " + response.status + "."); return response.json(); })
-        .then(function (result) {
-          if (!result || !result.success) throw new Error(result && result.error || "The request could not be submitted. Please try again.");
-          reviewDialog.close();
-          try { localStorage.removeItem(requestStorageKey); } catch (error) {}
-          var receipt = { requestId: result.requestId, submittedAt: new Date().toISOString(), department: departmentName, submission: requestDraftData() };
-          priorReceipt = receipt;
-          try { localStorage.setItem(requestReceiptKey, JSON.stringify(receipt)); } catch (error) {}
-          requestForm.querySelectorAll("input,select,textarea,button").forEach(function (input) { input.disabled = true; });
-          requested.querySelector(".wc-request-save-status").textContent = "Budget request submitted. Request ID: " + receipt.requestId;
-          submittedArchive.hidden = false;
-          submittedArchive.innerHTML = '<h3>Submission received</h3><p>Your request was received by the Office of Management and Budget.</p><div class="wc-request-submitted-receipt"><span>Request ID</span><strong>' + escapeHtml(receipt.requestId) + '</strong></div><button type="button" class="wc-request-primary wc-request-download-summary" data-download-request-summary>Download PDF Summary</button>';
-        })
-        .catch(function (error) {
-          window.clearTimeout(timeoutId);
-          status.textContent = timedOut || error.name === "AbortError"
-            ? "The request is taking longer than expected and may have been received. Check with the Budget Office before trying again to avoid a duplicate."
-            : error.message || "The request could not be submitted. Please try again.";
-          button.disabled = false;
+      if (unlocking || saving) {
+        if (saving) window.clearTimeout(saveLabelTimer);
+        status.textContent = "";
+        button.textContent = saving ? "Saving…" : "Loading…";
+      } else {
+        status.textContent = "Contacting the budget sheet…";
+      }
+      try {
+        var response = await fetch(BUDGET_REQUEST_ENDPOINT, {
+          method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(45000)
         });
+        if (!response.ok) throw new Error("The budget sheet could not be reached.");
+        var result = await response.json();
+        if (!result.success) throw new Error(result.error || "The budget sheet could not complete the request.");
+        departmentAccessCode = body.code;
+        var record = result.record;
+        if (!record && unlocking) {
+          revealRequest();
+          requestForm.querySelector('[data-request-action="review"]').focus();
+          return;
+        }
+        if (!record) {
+          status.textContent = "There is no shared draft for this department yet.";
+          return;
+        }
+        sharedRevision = record.revision;
+        showRequestVersion();
+        if (unlocking || record.receipt) {
+          requested.querySelectorAll("[data-request-lines] .wc-request-line").forEach(function (row) { row.remove(); });
+          requested.querySelectorAll("[data-narrative]").forEach(function (input) {
+            input.value = record.draft.narrative?.[input.dataset.narrative] || "";
+          });
+          requestGroups.forEach(function (group) {
+            (record.draft.sections[group.key] || []).forEach(function (line) { addRequestLine(group.key, line, true); });
+          });
+          requestAttachments = record.draft.attachments || [];
+          renderAttachmentList();
+          updateRequestTotal();
+        }
+        if (unlocking) revealRequest();
+        if (record.receipt) {
+          if (requestReviewDialog.open) requestReviewDialog.close();
+          priorReceipt = Object.assign({}, record.receipt, { revision: record.revision, submission: requestDraftData() });
+          requestForm.querySelector(".wc-request-save-status").textContent = "";
+          submittedArchive.hidden = false;
+          submittedArchive.classList.add("wc-request-archive--confirmation");
+          requestContent.prepend(submittedArchive);
+          submittedArchive.innerHTML = '<h3>Submission received</h3>' +
+            '<button type="button" class="wc-request-primary" data-download-request-summary>Download PDF Summary</button>';
+          requestForm.querySelectorAll("input:not([type=file]), textarea").forEach(function (input) {
+            input.readOnly = true;
+          });
+          requestForm.querySelectorAll("select").forEach(function (input) { input.disabled = true; });
+          requestForm.querySelectorAll(".wc-request-file, .wc-request-field em")
+            .forEach(function (element) { element.remove(); });
+          requestForm.querySelectorAll('button:not([data-open-request-group]):not([data-request-action="close-group"])')
+            .forEach(function (control) { control.remove(); });
+          requestForm.querySelectorAll("[data-open-request-group]").forEach(function (control) {
+            control.textContent = "View";
+            control.setAttribute("aria-label", control.getAttribute("aria-label").replace(/^Add or edit /, "View "));
+          });
+          requestForm.querySelectorAll(".wc-request-dialog-foot [data-request-action=close-group]")
+            .forEach(function (control) { control.textContent = "Close"; });
+          submittedArchive.querySelector("button").focus();
+        } else if (unlocking) {
+          requestForm.querySelector('[data-request-action="review"]').focus();
+        } else {
+          saved = true;
+          button.textContent = "Saved";
+        }
+      } catch (error) {
+        status.textContent = error.message || "The budget sheet could not be reached.";
+      } finally {
+        if (unlocking) button.textContent = "Unlock";
+        if (saving) {
+          if (saved) {
+            saveLabelTimer = window.setTimeout(function () { button.textContent = "Save draft"; }, 2500);
+          } else {
+            button.textContent = "Save draft";
+          }
+        }
+        if (!priorReceipt) button.disabled = false;
+      }
     }
     var submittedPdfUrl = submittedDoc ? (submittedDoc.file ? "../assets/documents/submitted-budgets/" + submittedDoc.file : submittedDoc.source) : "";
-    var requestReceiptKey = "wc-budget-request-receipt-" + departmentSlug + (requestOffice ? "-" + requestOfficeSlug(requestOffice) : "");
     var priorReceipt = null;
-    try { priorReceipt = JSON.parse(localStorage.getItem(requestReceiptKey) || (!requestOffice ? localStorage.getItem("wc-budget-request-receipt-" + departmentSlug) : "null") || "null"); } catch (error) {}
-    if (priorReceipt) {
-      requestForm.querySelectorAll("input,select,textarea,button").forEach(function (input) { input.disabled = true; });
-      requested.querySelector(".wc-request-save-status").textContent = "This FY2028 request was already submitted. Request ID: " + (priorReceipt.requestId || "Submitted");
-    }
     var submittedArchive = document.createElement("section");
     submittedArchive.className = "wc-request-archive";
     submittedArchive.innerHTML = '<h3>Submitted request</h3>' +
-      (priorReceipt
-        ? '<p>Your latest request was received by the Office of Management and Budget.</p><div class="wc-request-submitted-receipt"><span>Request ID</span><strong>' + escapeHtml(priorReceipt.requestId || "Submitted") + '</strong></div>' + (priorReceipt.submission ? '<button type="button" class="wc-request-primary wc-request-download-summary" data-download-request-summary>Download PDF Summary</button>' : '')
-        : submittedDoc
+      (submittedDoc
           ? '<p>Published budget submission document. <a class="wc-request-archive-link" href="' + submittedPdfUrl + '" target="_blank" rel="noopener">Open PDF in a new tab</a></p><iframe class="wc-dept-beta-submitted-frame" src="' + submittedPdfUrl + '#view=FitH" title="' + escapeHtml(departmentName) + ' submitted budget request" loading="lazy"></iframe>'
           : '<p>No submitted budget document is available for this department yet.</p>');
-    if (!priorReceipt && !submittedDoc) submittedArchive.hidden = true;
-    submitted.appendChild(submittedArchive);
+    if (!submittedDoc) submittedArchive.hidden = true;
+    requestContent.appendChild(submittedArchive);
     submittedArchive.addEventListener("click", function (event) {
       if (!event.target.closest("[data-download-request-summary]")) return;
-      var receipt = priorReceipt;
-      if (!receipt) {
-        try { receipt = JSON.parse(localStorage.getItem(requestReceiptKey) || "null"); } catch (error) {}
-      }
-      if (receipt && receipt.submission) downloadRequestSummaryPdf(receipt.submission, receipt);
+      if (priorReceipt && priorReceipt.submission) downloadRequestSummaryPdf(priorReceipt.submission, priorReceipt);
     });
     if (officerSubmission || hasSupportingDocuments) {
       submitted.innerHTML = hasSupportingDocuments
@@ -2754,6 +3017,11 @@
     }
     anchor.parentNode.insertBefore(bar, anchor);
     bar.after(...tabs.map(function ([key]) { return panels[key]; }));
+    // The form is built/restored while detached, when updateRequestTotal
+    // intentionally skips it. Calculate once it is mounted so saved drafts
+    // show their personnel footer, request total, and reduction target
+    // without requiring an edit or an asynchronous CIP refresh.
+    updateRequestTotal();
     // Keep remaining narrative content, including office sections, maps and
     // program snapshots that were not part of the Emergency Management page.
     if (goalChain) {

@@ -38,6 +38,13 @@ Nothing on screen goes below these floors unless there is a specific, documented
 
 Never size text in `em` below these floors (e.g. `.78em` inside a 13px row is 10px). Print styles may go smaller.
 
+Budget request popups use a larger reading/form scale: body text, field labels,
+inputs, textareas, and primary actions use `1rem` (16px by default); supporting
+labels, required indicators, attachment hints, and table headings use `.875rem`
+(14px by default). These scoped roles override the compact site tokens inside
+request category, checklist, and submission review dialogs. Narrative text uses
+1.6 line spacing. Keep these sizes relative to respect browser text preferences.
+
 ## Color
 | Token | Value | Use |
 |---|---|---|
