@@ -1033,6 +1033,11 @@
     // form. Officers with a published submission get the Supporting Document
     // tab (right after Budget); everyone else in these groups gets no tab.
     var officerSubmission = /^(constitutional officers|autonomous entities)$/i.test(profileType || "");
+    var constitutionalOfficer = /^constitutional officers$/i.test(profileType || "");
+    var isBoardCommissioners = /(?:^|\/)board-of-county-commissioners\.html$/i.test(location.pathname);
+    if (constitutionalOfficer && !isBoardCommissioners) {
+      tabs = tabs.filter(function ([key]) { return key !== "staffing"; });
+    }
     if (officerSubmission) {
       tabs = tabs.filter(function ([key]) { return key !== "submitted"; });
       tabs.splice(2, 0, ["submitted", "Supporting Document"]);
