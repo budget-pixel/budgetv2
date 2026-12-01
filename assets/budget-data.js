@@ -17150,9 +17150,6 @@
     "building construction and maintenance": [
       "The Custodian - Building position listed here is funded by the Building Fund (Building Department), so it's shown here at $0 to avoid double-counting -- it's kept on this list for FTE visibility only."
     ],
-    "circuit court": [
-      "The Administrative Assistant II - Circuit Court position is partially funded with Court Innovation funds."
-    ],
     "code compliance": [
       "The Land Use Attorney position is 25% paid through the Code Compliance department, with the remaining 75% in Planning."
     ],

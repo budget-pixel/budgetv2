@@ -6422,7 +6422,10 @@ a.wc-ledger-card-button.wc-ledger-pill:hover,a.wc-ledger-card-button.wc-ledger-p
 .wc-dept-beta-submitted-card h3{margin:0 0 6px;color:var(--green);font-size:var(--fs-card-title);line-height:1.25}
 .wc-dept-beta-submitted-card p{margin:0;color:var(--text);font-size:var(--fs-small);line-height:1.55}
 .wc-dept-beta-submitted-empty{margin:0;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-card);background:#f7fbf7;color:var(--muted);font-size:var(--fs-small)}
-.wc-dept-beta-submitted-frame{display:block;width:100%;height:min(1100px,82vh);border:1px solid var(--border);border-radius:var(--radius-card);background:#fff}
+.wc-dept-beta-submitted-frame{display:block;width:100%;min-width:0;max-width:100%;height:760px;border:1px solid var(--border);border-radius:var(--radius-card);background:#fff}
+.wc-dept-beta-supporting-document+.wc-dept-beta-supporting-document{margin-top:28px}
+.wc-supporting-document-notice{padding:20px;border:1px solid var(--border);border-radius:var(--radius-card);background:var(--light);color:var(--text)}
+html.wc-embedded-department #content{transition:none}
 .wc-request-workspace{display:grid;gap:12px}
 .wc-request-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:24px 28px;border:1px solid var(--border);border-radius:var(--radius-card);background:#fff;box-shadow:var(--shadow-card)}
 .wc-request-eyebrow{color:var(--green);font-size:var(--fs-eyebrow);font-weight:900;letter-spacing:.12em;text-transform:uppercase}
@@ -6983,7 +6986,10 @@ html.wc-mobile-panel-page .wc-mobile-page-panel .wc-budget-detail-close{display:
 }
 
 /* State Aid tab: title row and table text match the Approved Budget ledgers. */
-.wc-dept-beta-state-aid .wc-budget-lines-detail{margin-top:0;padding-top:0;border-top:0}
-.wc-dept-beta-state-aid .wc-dept-beta-ledger-tools .wc-fy-column-toggle-wrap{position:static!important;top:auto!important;right:auto!important;transform:none!important}
-.wc-dept-beta-state-aid .wc-data-table th,.wc-dept-beta-state-aid .wc-data-table td{font-size:13px}
-.wc-dept-beta-state-aid .wc-data-table thead th{white-space:nowrap}
+.wc-dept-beta-moved-ledger .wc-budget-lines-detail{margin-top:0;padding-top:0;border-top:0}
+.wc-dept-beta-moved-ledger .wc-dept-beta-ledger-tools .wc-fy-column-toggle-wrap{position:static!important;top:auto!important;right:auto!important;transform:none!important}
+.wc-dept-beta-moved-ledger .wc-data-table th,.wc-dept-beta-moved-ledger .wc-data-table td{font-size:13px}
+.wc-dept-beta-moved-ledger .wc-data-table thead th{white-space:nowrap}
+.wc-dept-beta-court-innovations{margin-top:32px}
+.wc-dept-beta-moved-ledger{margin-top:32px}
+main .wc-dept-beta-court-innovations p{font-size:14px}

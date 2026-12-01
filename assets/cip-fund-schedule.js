@@ -1201,13 +1201,13 @@ function renderFundSchedule(config){
                 ${config.pdfExport ? `<button type="button" class="wc-cip-export-pdf" id="wcCipExportPdf" aria-label="Export ${escapeHtml(yearLabel)} ${escapeHtml(config.label)} ledger as PDF">Export PDF</button>` : ""}
               </div>
             </div>
-            <div class="wc-cip-year-picker wc-click-through-tabs wc-dept-beta-tabs" role="tablist" aria-label="Select capital schedule year">
+            ${config.hideSingleYearPicker && availableYears.length === 1 ? "" : `<div class="wc-cip-year-picker wc-click-through-tabs wc-dept-beta-tabs" role="tablist" aria-label="Select capital schedule year">
               ${availableYears.map(year => `
                 <button class="wc-cip-year-button${year === activeYear ? " is-active" : ""}" type="button" data-cip-year="${escapeHtml(year)}" role="tab" aria-selected="${year === activeYear ? "true" : "false"}">
                   ${escapeHtml(displayYear(year))}
                 </button>
               `).join("")}
-            </div>
+            </div>`}
           </div>
           <div class="wc-cip-year-body">
             ${isHistoricalYear ? `<p class="wc-cip-historical-notice">This combined list includes projects from the County&rsquo;s FY 2022 through FY 2026 capital work plans. Project information will be reviewed and updated as project statuses change.</p>` : ""}

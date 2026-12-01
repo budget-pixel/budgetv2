@@ -956,6 +956,36 @@
       link.remove();
       if (holder && !holder.textContent.trim()) holder.remove();
     });
+    var pageSupportingDocs = {
+      "circuit-court": { title: "Circuit Court Budget", file: "circuit-court-submitted-budget.pdf", source: "https://www.mywaltonfl.gov/DocumentCenter/View/45226/Circuit-Court-Budget" },
+      "court-technology-and-innovations": { title: "Court Administration Budget", file: "court-administration-submitted-budget.pdf", source: "https://www.mywaltonfl.gov/DocumentCenter/View/45230/Court-Administration-Budget" },
+      "county-court": { title: "County Court Budget", file: "county-court-submitted-budget.pdf", source: "https://www.mywaltonfl.gov/DocumentCenter/View/45228/County-Court-Budget" },
+      "medical-examiner": { title: "Medical Examiner Budget", file: "medical-examiner-submitted-budget.pdf", source: "https://www.mywaltonfl.gov/DocumentCenter/View/45253/D1MEO-2026-2027-Budget-Proposal-6-1-26" },
+      "public-defender": { title: "Public Defender Court Technology Request", file: "public-defender-submitted-budget.pdf", source: "https://www.mywaltonfl.gov/DocumentCenter/View/45229/Public-Defender" },
+      "south-walton-fire-and-state-control": [
+        { title: "South Walton Fire & State Control Budget", file: "south-walton-fire-submitted-budget.pdf", source: "https://www.mywaltonfl.gov/DocumentCenter/View/45232/South-Walton-Fire--State-Control-Budget" },
+        { title: "South Walton Lifeguard Agreement", file: "../program-requests/south-walton-lifeguard-agreement.pdf", source: "https://www.mywaltonfl.gov/DocumentCenter/View/45233/South-Walton-Lifeguard-Agreement" }
+      ],
+      "state-attorney": { title: "State Attorney Court Technology Request", file: "state-attorney-submitted-budget.pdf", source: "https://www.mywaltonfl.gov/DocumentCenter/View/45231/State-Attorney-Technology-Budget" },
+      "walton-county-health-department": { title: "Walton County Health Department Budget", file: "health-department-submitted-budget.pdf", source: "https://www.mywaltonfl.gov/DocumentCenter/View/45235/Walton-County-Health-Department-Budget" }
+    };
+    if (!submittedDoc && pageSupportingDocs[pageSlug]) {
+      submittedDoc = Array.isArray(pageSupportingDocs[pageSlug]) ? pageSupportingDocs[pageSlug][0] : pageSupportingDocs[pageSlug];
+    }
+    var supportingDocuments = pageSupportingDocs[pageSlug]
+      ? (Array.isArray(pageSupportingDocs[pageSlug]) ? pageSupportingDocs[pageSlug] : [pageSupportingDocs[pageSlug]])
+      : submittedDoc ? [submittedDoc] : [];
+    // Remove links to documents now presented in this page's supporting tab.
+    var supportingDocumentIds = Object.values(pageSupportingDocs).flat().concat(supportingDocuments).map(function (doc) {
+      return (String(doc.source || "").match(/DocumentCenter\/View\/(\d+)/i) || [])[1];
+    }).filter(Boolean);
+    content.querySelectorAll("a[href]").forEach(function (link) {
+      var id = (link.getAttribute("href").match(/DocumentCenter\/View\/(\d+)/i) || [])[1];
+      if (!id || supportingDocumentIds.indexOf(id) === -1) return;
+      var paragraph = link.closest("p");
+      link.remove();
+      if (paragraph && !paragraph.textContent.trim() && !paragraph.querySelector("img,iframe,object")) paragraph.remove();
+    });
     var statementText = Array.prototype.filter.call(functionSection ? functionSection.children : [], function (el) { return el.tagName === "P"; });
     var goalChain = content.querySelector(".wc-dept-goal-chain");
     var goalLabel = goalChain && goalChain.querySelector(".wc-dept-services-label");
@@ -1028,6 +1058,8 @@
       ["staffing", "Staffing"],
       ["services", "Services & Performance"]
     ];
+    var hasSupportingDocuments = supportingDocuments.length > 0;
+    if (hasSupportingDocuments) tabs.forEach(function (tab) { if (tab[0] === "submitted") tab[1] = "Supporting Document"; });
     // Constitutional officers and autonomous entities submit their budgets
     // outside the Board department process, so they never get the request
     // form. Officers with a published submission get the Supporting Document
@@ -1326,7 +1358,8 @@
     content.querySelectorAll(".wc-profile-snapshot-fte-requests").forEach(function (callout) {
       callout.remove();
     });
-    var useOfficeStaffingSummary = independent && departmentName !== "Board of County Commissioners";
+    var isCircuitCourtPage = /(?:^|\/)circuit-court\.html$/i.test(location.pathname);
+    var useOfficeStaffingSummary = independent && departmentName !== "Board of County Commissioners" && !isCircuitCourtPage;
     if (useOfficeStaffingSummary) {
       var positionButton = positionCard?.querySelector("[data-independent-personnel-ledger-trigger]");
       var positionLedger = ledgerSection(positionButton, "Personnel Ledger");
@@ -2650,7 +2683,7 @@
           button.disabled = false;
         });
     }
-    var submittedPdfUrl = submittedDoc ? "../assets/documents/submitted-budgets/" + submittedDoc.file : "";
+    var submittedPdfUrl = submittedDoc ? (submittedDoc.file ? "../assets/documents/submitted-budgets/" + submittedDoc.file : submittedDoc.source) : "";
     var requestReceiptKey = "wc-budget-request-receipt-" + departmentSlug + (requestOffice ? "-" + requestOfficeSlug(requestOffice) : "");
     var priorReceipt = null;
     try { priorReceipt = JSON.parse(localStorage.getItem(requestReceiptKey) || (!requestOffice ? localStorage.getItem("wc-budget-request-receipt-" + departmentSlug) : "null") || "null"); } catch (error) {}
@@ -2676,18 +2709,34 @@
       }
       if (receipt && receipt.submission) downloadRequestSummaryPdf(receipt.submission, receipt);
     });
-    if (officerSubmission) {
-      submitted.innerHTML = submittedDoc
-        ? '<div class="wc-dept-beta-submitted-head">' +
-            '<h2 class="wc-profile-section-title">Submitted Budget Request</h2>' +
-            '<a class="wc-request-archive-link" href="' + submittedPdfUrl + '" target="_blank" rel="noopener">Open PDF in a new tab</a>' +
-          '</div>' +
-          '<iframe class="wc-dept-beta-submitted-frame" src="' + submittedPdfUrl + '#view=FitH" title="' + escapeHtml(departmentName) + ' submitted budget request" loading="lazy"></iframe>'
+    if (officerSubmission || hasSupportingDocuments) {
+      submitted.innerHTML = hasSupportingDocuments
+        ? supportingDocuments.map(function (doc) {
+            var documentUrl = doc.file ? "../assets/documents/submitted-budgets/" + doc.file : doc.source;
+            var viewer = doc.file
+              ? '<iframe class="wc-dept-beta-submitted-frame" data-local-document="' + escapeHtml(documentUrl) + '" data-county-document="' + escapeHtml(doc.source || "") + '" src="' + documentUrl + '#view=FitH" title="' + escapeHtml(doc.title || (departmentName + " supporting budget document")) + '" loading="lazy"></iframe>'
+              : '<p class="wc-supporting-document-notice">This document is hosted by Walton County. <a href="' + documentUrl + '" target="_blank" rel="noopener">Open the supporting PDF</a>. An embedded copy is not available yet.</p>';
+            return '<section class="wc-dept-beta-supporting-document"><div class="wc-dept-beta-submitted-head"><h2 class="wc-profile-section-title">' + escapeHtml(doc.title || "Supporting Document") + '</h2><a class="wc-request-archive-link" href="' + documentUrl + '" target="_blank" rel="noopener">Open PDF in a new tab</a></div>' + viewer + '</section>';
+          }).join("")
         : "";
     }
+    // Local copies are used because the County site blocks embedding. Until a
+    // copy is saved in assets/documents/submitted-budgets, link to the County.
+    submitted.querySelectorAll("iframe[data-local-document]").forEach(function (frame) {
+      var county = frame.dataset.countyDocument;
+      fetch(frame.dataset.localDocument, { method: "HEAD", cache: "no-cache" }).then(function (response) {
+        return response.ok && /pdf/i.test(response.headers.get("content-type") || "pdf");
+      }).catch(function () { return false; }).then(function (found) {
+        if (found || !county) return;
+        var section = frame.closest(".wc-dept-beta-supporting-document");
+        var link = section && section.querySelector(".wc-request-archive-link");
+        if (link) link.href = county;
+        frame.outerHTML = '<p class="wc-supporting-document-notice">This document is hosted by Walton County. <a href="' + escapeHtml(county) + '" target="_blank" rel="noopener">Open the supporting PDF</a>.</p>';
+      });
+    });
     var panels = { overview: overview, submitted: submitted, budget: budget, contracts: contracts, "state-aid": stateAidPanel, "budget-graph": budgetGraph, revenue: revenue, staffing: staffing, services: services, comparison: comparison };
     tabs = tabs.filter(function ([key]) {
-      if (key === "submitted") return officerSubmission ? !!submittedDoc : requestFormOn;
+      if (key === "submitted") return officerSubmission ? !!submittedDoc : (hasSupportingDocuments || requestFormOn);
       if (key === "overview" || key === "budget") return true;
       if (key === "budget-graph") return budgetGraph.hasChildNodes();
       // No core services or measures (e.g. Tourism Administration): the
@@ -2726,43 +2775,68 @@
     content.querySelectorAll(".public-works-map-section").forEach(function (section) {
       overview.appendChild(section);
     });
-    var stateAid = content.querySelector("#department-state-aid-tables");
-    if (stateAid) {
-      stateAid.querySelectorAll(".wc-budget-lines-detail").forEach(function (detail, index) {
-        // Same title row as the Approved Budget ledgers: the prior-years
-        // toggle sits beside the heading, and the empty toolbar (with its
-        // dashed rule) is dropped.
-        var section = document.createElement("section");
-        section.className = "wc-dept-beta-ledger wc-dept-beta-state-aid";
-        section.innerHTML = '<div class="wc-dept-beta-ledger-head"><h2 class="wc-profile-section-title"></h2><div class="wc-dept-beta-ledger-tools"></div></div>';
-        section.querySelector("h2").textContent = index === 0 ? "State Aid Expenditures" : "State Aid Revenue";
-        var stateAidTools = section.querySelector(".wc-dept-beta-ledger-tools");
-        detail.querySelectorAll(".wc-budget-lines-tools .wc-fy-column-toggle-wrap").forEach(function (toggle) {
-          toggle.classList.remove("wc-budget-lines-detail-header");
-          stateAidTools.appendChild(toggle);
-        });
-        detail.querySelectorAll(".wc-budget-lines-tools").forEach(function (toolbar) {
-          if (!toolbar.textContent.trim() && !toolbar.querySelector("button, select, input")) toolbar.remove();
-        });
-        // One section per table, so category subtotals only repeat the total.
+    // Budget-lines tables that the page renders outside the tabs (State Aid,
+    // Court Innovations) become ledger sections like the Approved Budget's:
+    // title row with the prior-years toggle, no extra toolbar rule.
+    function movedLedgerSection(detail, titleText, options) {
+      options = options || {};
+      var section = document.createElement("section");
+      section.className = "wc-dept-beta-ledger wc-dept-beta-moved-ledger" + (options.className ? " " + options.className : "");
+      section.innerHTML = '<div class="wc-dept-beta-ledger-head"><h2 class="wc-profile-section-title"></h2><div class="wc-dept-beta-ledger-tools"></div></div>';
+      section.querySelector("h2").textContent = titleText;
+      var tools = section.querySelector(".wc-dept-beta-ledger-tools");
+      detail.querySelectorAll(".wc-budget-lines-tools .wc-fy-column-toggle-wrap").forEach(function (toggle) {
+        toggle.classList.remove("wc-budget-lines-detail-header");
+        tools.appendChild(toggle);
+      });
+      detail.querySelectorAll(".wc-budget-lines-tools").forEach(function (toolbar) {
+        if (!toolbar.textContent.trim() && !toolbar.querySelector("button, select, input")) toolbar.remove();
+      });
+      if (options.dropSubtotals) {
         detail.querySelectorAll("tbody tr").forEach(function (row) {
           var label = row.cells[0] ? row.cells[0].textContent.trim() : "";
           if (/subtotal$/i.test(label)) row.remove();
         });
-        // Some itemized descriptions arrive with an all-caps prefix
-        // ("GRANT MOSQUITO CONTROL STATE AID — ..."); show it in title case.
-        detail.querySelectorAll("td").forEach(function (cell) {
-          if (cell.children.length) return;
-          var match = cell.textContent.match(/^([A-Z0-9&'()\/ -]{4,}?)(\s+—\s+.*)$/);
-          if (!match || match[1] !== match[1].toUpperCase() || !/[A-Z]{3}/.test(match[1])) return;
-          cell.textContent = match[1].toLowerCase().replace(/\b([a-z])/g, function (letter) { return letter.toUpperCase(); }) + match[2];
-        });
-        detail.hidden = false;
-        detail.classList.add("wc-dept-beta-ledger-body");
-        section.appendChild(detail);
-        stateAidPanel.appendChild(section);
+      }
+      // Some itemized descriptions arrive with an all-caps prefix
+      // ("GRANT MOSQUITO CONTROL STATE AID — ..."); show it in title case.
+      detail.querySelectorAll("td").forEach(function (cell) {
+        if (cell.children.length) return;
+        var match = cell.textContent.match(/^([A-Z0-9&'()\/ -]{4,}?)(\s+—\s+.*)$/);
+        if (!match || match[1] !== match[1].toUpperCase() || !/[A-Z]{3}/.test(match[1])) return;
+        cell.textContent = match[1].toLowerCase().replace(/\b([a-z])/g, function (letter) { return letter.toUpperCase(); }) + match[2];
+      });
+      detail.hidden = false;
+      detail.classList.add("wc-dept-beta-ledger-body");
+      section.appendChild(detail);
+      return section;
+    }
+    var stateAid = content.querySelector("#department-state-aid-tables");
+    if (stateAid) {
+      // One section per table, so category subtotals only repeat the total.
+      stateAid.querySelectorAll(".wc-budget-lines-detail").forEach(function (detail, index) {
+        stateAidPanel.appendChild(movedLedgerSection(detail, index === 0 ? "State Aid Expenditures" : "State Aid Revenue", { className: "wc-dept-beta-state-aid", dropSubtotals: true }));
       });
       stateAid.remove();
+    }
+    // Court Innovations (Court Technology & Innovations page): its narrative
+    // joins the Overview, and its ledgers join Approved Budget and Revenue.
+    var courtInnovations = content.querySelector("#department-court-innovations-tables");
+    if (courtInnovations) {
+      var innovationsText = courtInnovations.querySelector(".court-innovations-supplemental-tables");
+      if (innovationsText) {
+        var innovationsOverview = document.createElement("section");
+        innovationsOverview.className = "wc-dept-beta-court-innovations " + ((overview.querySelector(".statement-of-function") || {}).className || "statement-of-function");
+        innovationsOverview.innerHTML = '<h2 class="wc-profile-section-title">Court Innovations</h2>';
+        innovationsText.querySelectorAll("p").forEach(function (paragraph) { innovationsOverview.appendChild(paragraph); });
+        overview.appendChild(innovationsOverview);
+      }
+      var innovationDetails = courtInnovations.querySelectorAll(".wc-budget-lines-detail");
+      innovationDetails.forEach(function (detail) {
+        var isRevenue = !!detail.closest(".wc-print-kind-revenue");
+        (isRevenue ? revenue : budget).appendChild(movedLedgerSection(detail, isRevenue ? "Court Innovations Revenue Ledger" : "Court Innovations Budget Ledger"));
+      });
+      courtInnovations.remove();
     }
     if (placeholder && !placeholder.textContent.trim()) placeholder.hidden = true;
 
