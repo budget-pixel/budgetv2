@@ -18,7 +18,7 @@
     ["Other Agency Funding", "other-agency-funding.html"],
     ["DeFuniak Springs CRA", "defuniak-springs-cra.html"],
     ["E911 Fund", "e911-fund.html"],
-    ["Municipal Service Benefit Unit Fund", "municipal-service-benefit-unit-fund.html"],
+    ["Municipal Service Benefit Unit Fund (Daughette Canal)", "municipal-service-benefit-unit-fund.html"],
     ["Walton County Health Department", "walton-county-health-department.html"]
   ];
   var ALIAS_MAP = {
@@ -40,7 +40,7 @@
       "statutory other"
     ],
     "e911 fund": ["e911", "e 911"],
-    "municipal service benefit unit fund": ["municipal service benefit unit", "msbu", "msbu fund"]
+    "municipal service benefit unit fund daughette canal": ["municipal service benefit unit fund", "municipal service benefit unit", "msbu", "msbu fund"]
   };
 
   function normalize(value){

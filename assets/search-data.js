@@ -56,7 +56,7 @@ var wcCoreBudgetPages = [
   { title:"Other Agency Funding", section:"Autonomous Entities", href:"other-agency-funding.html" },
   { title:"DeFuniak Springs CRA", section:"Autonomous Entities", href:"defuniak-springs-cra.html" },
   { title:"E911 Fund", section:"Autonomous Entities", href:"e911-fund.html" },
-  { title:"Municipal Service Benefit Unit Fund", section:"Autonomous Entities", href:"municipal-service-benefit-unit-fund.html" },
+  { title:"Municipal Service Benefit Unit Fund (Daughette Canal)", section:"Autonomous Entities", href:"municipal-service-benefit-unit-fund.html" },
   { title:"Recreation Plat Fee Fund Capital Ledger", section:"Capital Improvement Plan", href:"recreation-plat-fee-fund.html" },
   { title:"Sidewalk Fund Capital Ledger", section:"Capital Improvement Plan", href:"sidewalk-fund.html" },
   { title:"Walton County Health Department", section:"Autonomous Entities", href:"https://stories.opengov.com/countyofwaltonfl/cf6eaa7a-a98d-479a-9869-b20398ee38e5/published/re0lJHwus?currentPageId=6989dbbd55c6cf9367a9f70d" },
@@ -293,8 +293,8 @@ var wcHiddenBudgetPageTitles = new Set([
       "e911", "e 911", "911", "emergency communications", "emergency dispatch", "public safety communications", "non-major fund"
     ],
 
-    "Municipal Service Benefit Unit Fund": [
-      "municipal service benefit unit", "msbu", "assessment", "special assessment", "benefit unit", "non-major fund"
+    "Municipal Service Benefit Unit Fund (Daughette Canal)": [
+      "municipal service benefit unit", "msbu", "daughette canal", "daughette", "assessment", "special assessment", "benefit unit", "non-major fund"
     ],
 
     "Recreation Plat Fee Fund Capital Ledger": [
@@ -519,7 +519,7 @@ var wcHiddenBudgetPageTitles = new Set([
     "Other Agency Funding": "other-agency-funding.html",
     "DeFuniak Springs CRA": "defuniak-springs-cra.html",
     "E911 Fund": "e911-fund.html",
-    "Municipal Service Benefit Unit Fund": "municipal-service-benefit-unit-fund.html",
+    "Municipal Service Benefit Unit Fund (Daughette Canal)": "municipal-service-benefit-unit-fund.html",
     "Recreation Plat Fee Fund Capital Ledger": "recreation-plat-fee-fund.html",
     "Sidewalk Fund Capital Ledger": "sidewalk-fund.html",
     "Walton County Health Department": "walton-county-health-department.html",

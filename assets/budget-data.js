@@ -33,7 +33,9 @@
     "probation": ["probation services"],
     "purchasing": ["procurement"],
     "e911 fund": ["e911", "e 911"],
-    "municipal service benefit unit fund": ["municipal service benefit unit", "msbu", "msbu fund"],
+    "municipal service benefit unit fund": ["municipal service benefit unit", "msbu", "msbu fund", "municipal service benefit unit fund daughette canal"],
+    // Page title shows the Daughette Canal name; data rows use the fund name.
+    "municipal service benefit unit fund daughette canal": ["municipal service benefit unit fund", "municipal service benefit unit", "msbu", "msbu fund"],
     "recreation plat fee fund": ["recreation plat fee"],
     "sidewalk fund": ["sidewalk"],
     // "Court Innovations" is deliberately NOT an alias here -- its rows
@@ -129,6 +131,7 @@
     ["e911 fund", "E911 Fund"],
     ["municipal service benefit unit", "Municipal Service Benefit Unit Fund"],
     ["municipal service benefit unit fund", "Municipal Service Benefit Unit Fund"],
+    ["municipal service benefit unit fund daughette canal", "Municipal Service Benefit Unit Fund"],
     ["msbu", "Municipal Service Benefit Unit Fund"],
     ["msbu fund", "Municipal Service Benefit Unit Fund"],
     ["recreation plat fee", "Recreation Plat Fee Fund"],
@@ -1043,7 +1046,7 @@
   // simply didn't exist yet in those early years, as opposed to one whose
   // historical actuals were genuinely lost to a later accounting change.
   const GENERATED_ACTUALS_NOTE_EXCLUDED_DEPT_NAMES = new Set(
-    ["Eagle Springs Grill", "Engineering Services"].map(normalizeDeptName)
+    ["Eagle Springs Grill", "Engineering Services", "DeFuniak Springs CRA"].map(normalizeDeptName)
   );
 
   function applyActualsToRows(rows, rawActualRows) {
@@ -1729,6 +1732,13 @@
       if (name) departmentNames.add(name);
     });
     return departmentNames.size <= 1;
+  }
+
+  // A revenue line shared by several departments (or a General Fund plug
+  // like ad valorem / half-cent sales tax): its actuals are countywide, and
+  // each department's budget is an allocation, not its own collections.
+  function isAllocatedRevenueRow(row) {
+    return !revenueActualsAreDedicatedToDepartmentRow(row) || isGeneralFundRevenuePlugRow(row);
   }
 
   function isGeneralFundRevenuePlugRow(row) {
@@ -3361,6 +3371,13 @@
     const entries = TRANSACTION_SOURCE_OVERRIDES[key];
     if (!entries) return null;
     return entries.find((entry) => entry.years.indexOf(Number(year)) !== -1) || null;
+  }
+
+  // Transaction-detail link for one expense row's actuals in a given year
+  // (same link the department ledgers use), or "" when none is available.
+  function getExpenseTransactionHref(row, year) {
+    return transactionHrefForBudgetLine(row, { actual: true, year: year, field: "FY" + year + "_Actual" },
+      { categoryField: "Object_Type", codeField: "Object_Code", nameField: "Object_Name", kind: "expense" });
   }
 
   function transactionHrefForBudgetLine(row, column, fields) {
@@ -16821,6 +16838,20 @@
     return buildPersonnelCostTotalsByDeptForObjectCode(PERSONNEL_COST_UNEMPLOYMENT_CODE);
   }
 
+  // Cost-roster titles that differ from the staffing sheet's title for the
+  // same job. Mapped to the staffing title so the Personnel Ledger lists each
+  // position once and FTE totals match the budgeted positions.
+  const ROSTER_POSITION_TITLE_ALIASES = {
+    "solid waste": {
+      "recycling technician": "Solid Waste & Recycling Technician",
+      "solid waste technician": "Lead Solid Waste & Recycling Technician"
+    }
+  };
+  function rosterPositionTitle(deptName, title) {
+    const aliases = ROSTER_POSITION_TITLE_ALIASES[normalizeDeptName(deptName)];
+    return (aliases && aliases[normalizeDeptName(title)]) || title;
+  }
+
   function buildPersonnelPositionCostsByDept() {
     const deptNameByCode = new Map();
     (cache.expenditures || []).forEach((row) => {
@@ -16900,7 +16931,7 @@
       // personnelCostDetailForRows) can still subtotal by the office each
       // position actually belongs to.
       const office = personnelCostDeptDisplayName(rawDeptName);
-      byDept.get(deptName).push({ PositionId: index + 1, Position_Name: row.Position_Name, Fte: fte, Cost: cost, SourceRow: row, Office: office, excludeFromReconciliation: excludeFromReconciliation, hideFte: hideFte });
+      byDept.get(deptName).push({ PositionId: index + 1, Position_Name: rosterPositionTitle(deptName, row.Position_Name), Fte: fte, Cost: cost, SourceRow: row, Office: office, excludeFromReconciliation: excludeFromReconciliation, hideFte: hideFte });
     });
 
     // The "Custodian - Building" position is costed under Building
@@ -17444,6 +17475,78 @@
   // labels, etc.) don't always equal the plain department-page name passed
   // in. Returns null when there's no Personnel Services cost row at all for
   // this department (rather than an empty/placeholder sheet).
+  // Plain per-position FY 2027 costs for a department (reconciled to its
+  // personnel budget, see buildPersonnelPositionCostsByDept), plus the
+  // department-level overtime, seasonal, and unemployment amounts that are
+  // not tied to one position. Used to seed the FY 2028 request form.
+  function getDepartmentPositionCosts(deptName) {
+    const norm = normalizeDeptName(deptName);
+    const matchKey = personnelCostFteMatchKey(deptName);
+    const aliases = matchNames(deptName);
+    let positions;
+    let matchedKey = deptName;
+    buildPersonnelPositionCostsByDept().forEach((value, key) => {
+      if (normalizeDeptName(key) === norm ||
+          (!positions && (personnelCostFteMatchKey(key) === matchKey || aliases.has(normalizeDeptName(key))))) { positions = value; matchedKey = key; }
+    });
+    if (!positions) return null;
+    const round = (value) => Math.round((Number(value) || 0) * 100) / 100;
+    // FY 2027 budgeted FTE by title (staffing sheet). Roster positions beyond
+    // that count were not budgeted for FY 2027 (e.g. an eliminated position).
+    const staffingRows = buildStaffingPositionListByDept().get(personnelCostFteMatchKey(matchedKey)) || [];
+    const budgetedByTitle = {};
+    staffingRows.forEach((s) => { const key = normalizeDeptName(s.Position_Name); budgetedByTitle[key] = (budgetedByTitle[key] || 0) + (s.CurrentFte || 0); });
+    const usedByTitle = {};
+    return {
+      positions: positions.filter((p) => p.Cost && (p.Cost.Total || (!p.hideFte && p.Fte))).map((p) => {
+        const titleKey = normalizeDeptName(p.Position_Name);
+        let notBudgeted = false;
+        if (!p.hideFte && staffingRows.length) {
+          const used = usedByTitle[titleKey] || 0;
+          notBudgeted = used + (p.Fte || 0) > (budgetedByTitle[titleKey] || 0) + 0.001;
+          if (!notBudgeted) usedByTitle[titleKey] = used + (p.Fte || 0);
+        }
+        // Share of each salary dollar that goes to pay-based benefits (FICA,
+        // Medicare, LTD, pension, workers' comp), from the same formula
+        // computePersonnelPositionCost uses. Health and life are flat.
+        const f = cache.personnelCostFormula || PERSONNEL_COST_FORMULA_DEFAULTS;
+        const row = p.SourceRow || {};
+        const salaryRate = (f.ficaRate || 0) + (f.medicareRate || 0) + (f.defaultLtdRate || 0) +
+          ((f.pensionPlanRate || {})[row.Pension_Plan] || 0) + ((f.riskCodeRate || {})[row.Risk_Code] || 0);
+        return {
+          positionId: p.PositionId,
+          title: p.Position_Name,
+          // hideFte: costed here but counted in another department's headcount.
+          fte: p.hideFte || notBudgeted ? 0 : Math.round((p.Fte || 0) * 100) / 100,
+          fteCountedElsewhere: !!p.hideFte,
+          notBudgeted: notBudgeted,
+          costElsewhere: !p.Cost.Total,
+          salary: round(p.Cost.Salaries),
+          benefits: round(p.Cost.Retirement + p.Cost.HealthInsurance + p.Cost.OtherBenefits),
+          salaryRate: Math.round(salaryRate * 1e6) / 1e6,
+          total: round(p.Cost.Total)
+        };
+      }),
+      // Budgeted (staffing sheet) FTE with no cost-roster position yet.
+      uncosted: (() => {
+        const staffing = staffingRows;
+        const costed = {};
+        positions.forEach((p) => { if (!p.hideFte) costed[normalizeDeptName(p.Position_Name)] = (costed[normalizeDeptName(p.Position_Name)] || 0) + (p.Fte || 0); });
+        const budgeted = {};
+        staffing.forEach((s) => {
+          const key = normalizeDeptName(s.Position_Name);
+          budgeted[key] = budgeted[key] || { title: s.Position_Name, fte: 0 };
+          budgeted[key].fte += s.CurrentFte || 0;
+        });
+        return Object.keys(budgeted).map((key) => ({ title: budgeted[key].title, fte: Math.round((budgeted[key].fte - (costed[key] || 0)) * 100) / 100 }))
+          .filter((entry) => entry.fte > 0.001);
+      })(),
+      overtime: round(positions.overtimeTotal),
+      seasonal: positions.seasonalPositions ? { salary: round(positions.seasonalPositions.Salaries), benefits: round(positions.seasonalPositions.OtherBenefits) } : null,
+      unemployment: round(positions.unemploymentTotal)
+    };
+  }
+
   function getDepartmentPersonnelCostDetail(deptName) {
     const norm = normalizeDeptName(deptName);
     const costRows = buildPersonnelCostRows();
@@ -19864,6 +19967,9 @@
     getDepartmentNarrative,
     openBudgetDetailPanel,
     getDepartmentPersonnelCostDetail,
+    getDepartmentPositionCosts,
+    getExpenseTransactionHref,
+    isAllocatedRevenueRow,
     getPersonnelCostChangeAnalysis,
     renderTable,
     filterComboFieldHtml,
