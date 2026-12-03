@@ -277,8 +277,8 @@ const DEPARTMENTS = [
     ]
   },
   {
-    name: "Emergency Management", fte: 6, ftePrior: 5.5, ftePositions: ["Technology Coordinator"], personnel: 704526, operating: 176829, contractual: 6100, capital: 25000,
-    deltaP: 43275, deltaO: 40029, deltaC: 0, video: "7arI_NS6Q2U", fund: "General Fund",
+    name: "Emergency Management", fte: 6, ftePrior: 5.5, ftePositions: ["Technology Coordinator"], personnel: 704526, operating: 160291, contractual: 22638, capital: 25000,
+    deltaP: 43275, deltaO: 23491, deltaC: 16538, video: "7arI_NS6Q2U", fund: "General Fund",
     sof: "Emergency Management coordinates preparedness, response, recovery, and mitigation around the clock. During disasters, the Emergency Operations Center connects government agencies, nonprofit organizations, businesses, and community partners for communications, command, and resource coordination.",
     goal: "Enhance community preparedness, readiness, and resilience through education, training, outreach, and volunteer engagement.",
     services: [
@@ -294,7 +294,8 @@ const DEPARTMENTS = [
     ],
     contracts: [
       { service: "Disaster Management Software", provider: "ESI Acquisition, Inc", amount: 4100 },
-      { service: "Weather Monitoring Services", provider: "WeatherSTEM, Inc", amount: 2000 }
+      { service: "Weather Monitoring Services", provider: "WeatherSTEM, Inc", amount: 2000 },
+      { service: "Evacuation Planning and Public Information Platform", provider: "Perimeter, Inc", amount: 16538 }
     ],
     pms: [
       { q: "Number of community outreach events held, and total participants reached per fiscal year", obj: "Enhance community preparedness through outreach and education", y: ["23 / 20,000", "23 / 20,000", "23 / 21,000", "24 / 22,000"], target: "24 / 22,000", svc: 0 },
