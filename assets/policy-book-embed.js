@@ -24,7 +24,7 @@
     frame.src = url.href;
     frame.title = el.getAttribute('data-title') || 'Walton County Financial Policy Book';
     frame.setAttribute('loading', 'lazy');
-    frame.style.cssText = 'display:block;width:100%;height:1200px;border:0;overflow:hidden;background:#fff';
+    frame.style.cssText = 'display:block;width:100%;height:1200px;border:0;overflow:hidden;background:#f5faff';
     el.appendChild(frame);
     frames.push({ frame: frame, loads: 0 });
   }
