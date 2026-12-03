@@ -27,14 +27,14 @@ const row = ([name, fy26, fy27, change, pct], rowClass) => {
 const tableHead = `<div class="dept-row head"><div class="dept-name">Department</div><div class="num">FY 2026 Budget</div><div class="num">FY 2027 Budget</div><div class="num">Change</div><div class="num">%</div></div>`;
 
 const CONSTITUTIONAL = [
-  ["Board of County Commissioners", "$11,340,758", "$11,230,889", "-$109,869", "-1.0%"],
+  ["Board of County Commissioners", "$11,340,758", "$11,271,930", "-$68,828", "-0.6%"],
   ["Clerk of Court", "$5,984,728", "$6,871,175", "+$886,447", "+14.8%"],
   ["Property Appraiser", "$4,829,596", "$4,954,338", "+$124,742", "+2.6%"],
   ["Supervisor of Elections", "$1,615,107", "$1,663,865", "+$48,758", "+3.0%"],
   ["Tax Collector", "$7,900,000", "$8,500,000", "+$600,000", "+7.6%"],
   ["Walton County Sheriff's Office", "$114,116,228", "$114,116,228", "$0", "+0.0%"]
 ];
-const CONSTITUTIONAL_TOTAL = ["Total Constitutional Officers and Board Office", "$145,786,417", "$147,336,495", "+$1,550,078", "+1.1%"];
+const CONSTITUTIONAL_TOTAL = ["Total Constitutional Officers and Board Office", "$145,786,417", "$147,377,536", "+$1,591,119", "+1.1%"];
 
 const INDEPENDENT = [
   ["Circuit Court", "$260,511", "$261,493", "+$982", "+0.4%"],
@@ -46,7 +46,7 @@ const INDEPENDENT = [
   ["Public Defender", "$152,439", "$290,833", "+$138,394", "+90.8%"],
   ["South Walton Fire", "$919,693", "$947,284", "+$27,591", "+3.0%"],
   ["State Attorney", "$260,633", "$297,111", "+$36,478", "+14.0%"],
-  ["Statutory & Other", "$3,109,643", "$3,452,844", "+$343,201", "+11.0%"]
+  ["Statutory & Other", "$3,109,643", "$3,411,803", "+$302,160", "+9.7%"]
 ];
 INDEPENDENT.push(
   ["Walton County Health Department", "$1,724,397", "$1,724,397", "$0", "0.0%"],
@@ -54,7 +54,7 @@ INDEPENDENT.push(
   ["State Fire", "$32,790", "$32,790", "$0", "0.0%"],
   ["Guardian Ad Litem", "$9,000", "$9,000", "$0", "0.0%"]
 );
-const INDEPENDENT_TOTAL = ["Total Independent Agencies", "$8,555,563", "$8,544,899", "-$10,664", "-0.1%"];
+const INDEPENDENT_TOTAL = ["Total Independent Agencies", "$8,555,563", "$8,503,858", "-$51,705", "-0.6%"];
 
 const BOARD_DEPTS = [
   ["Tourism Administration", "$27,447,176", "$29,673,729", "+$2,226,553", "+8.1%"],
@@ -271,7 +271,7 @@ const page1 = `
     </div>
     <p class="footnote"><b>Medical Examiner:</b> The $469,768 decrease reflects facility funding included in FY 2026 that does not recur in FY 2027.</p>
     <p class="footnote"><b>Court budgets:</b> Public Defender funding includes $91,270 in IT salary reimbursements. Court Administration includes $120,678 in salaries and benefits; its $300,000 FY 2026 equipment appropriation is shown under capital.</p>
-    <p class="footnote"><b>Board of County Commissioners:</b> The $12,935,889 office budget comprises $11,230,889 shown here, including $400,000 contingency and $5,000 grants, plus $1,705,000 capital.</p>
+    <p class="footnote"><b>Board of County Commissioners:</b> The $12,976,930 office budget comprises $11,271,930 shown here, including $400,000 contingency and $5,000 grants, plus $1,705,000 capital.</p>
 
     <footer><span>FY 2027 Final Budget</span><b>PAGE_A</b></footer>
   </section>

@@ -37,14 +37,14 @@ const CONSTITUTIONAL = [
   ["Sheriff's Office", "$98,004,256", "64.65%"],
   ["Clerk of Court", "$6,871,175", "4.53%"],
   ["Property Appraiser", "$4,954,338", "3.27%"],
-  ["Board of County Commissioners", "$4,672,553", "2.96%"],
+  ["Board of County Commissioners", "$4,713,594", "2.96%"],
   ["Tax Collector", "$4,449,400", "2.94%"],
   ["Supervisor of Elections", "$1,663,865", "1.10%"]
 ];
-const CONSTITUTIONAL_TOTAL = ["Total Constitutional Officers", "$120,615,587", "79.45%"];
+const CONSTITUTIONAL_TOTAL = ["Total Constitutional Officers", "$120,656,628", "79.45%"];
 
 const INDEPENDENT = [
-  ["Statutory & Other Agency Funding", "$3,197,957", "2.11%"],
+  ["Statutory & Other Agency Funding", "$3,156,916", "2.11%"],
   ["Walton County Health Department", "$1,724,397", "1.14%"],
   ["South Walton Fire", "$980,074", "0.65%"],
   ["Medical Examiner", "$881,930", "0.58%"],
@@ -54,7 +54,7 @@ const INDEPENDENT = [
   ["Circuit Court", "$111,493", "0.07%"],
   ["County Court", "$70,056", "0.05%"]
 ];
-const INDEPENDENT_TOTAL = ["Total Independent Agencies", "$7,822,351", "5.17%"];
+const INDEPENDENT_TOTAL = ["Total Independent Agencies", "$7,781,310", "5.17%"];
 
 // These are the named recipients in the published expenditure sheet's
 // Statutory & Other rollup. The revenue sheet assigns property tax to the
@@ -74,7 +74,7 @@ const statutoryRecipientAmounts = new Map(STATUTORY_RECIPIENTS.map(name => [name
   statutoryExpenseRows.filter(row => row.Project_Name === name)
     .reduce((sum, row) => sum + (Number(row.FY2027_Proposed) || 0), 0)
 ]));
-assert.equal([...statutoryRecipientAmounts.values()].reduce((sum, amount) => sum + amount, 0), 3197957,
+assert.equal([...statutoryRecipientAmounts.values()].reduce((sum, amount) => sum + amount, 0), 3156916,
   "Statutory recipient amounts must reconcile to the property tax allocation");
 
 const CAPITAL = [
@@ -109,9 +109,9 @@ const EXAMPLE_SHARES = [
   ["Transportation and Infrastructure", 9988464],
   ["Clerk of Court", 6871175],
   ["Property Appraiser", 4954338],
-  ["Board of County Commissioners", 4672553],
+  ["Board of County Commissioners", 4713594],
   ["Tax Collector", 4449400],
-  ["All Other Entities", COUNTY_ALLOCATION_TOTAL - 98004256 - 16988464 - 6871175 - 4954338 - 4672553 - 4449400]
+  ["All Other Entities", COUNTY_ALLOCATION_TOTAL - 98004256 - 16988464 - 6871175 - 4954338 - 4713594 - 4449400]
 ];
 let allocatedCents = 0;
 const EXAMPLE_ROWS = EXAMPLE_SHARES.map(([name, amount], index) => {

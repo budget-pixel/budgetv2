@@ -16,10 +16,10 @@
   "use strict";
 
   // FY 2028 department budget request form (the Submitted Budget tab on
-  // Board department pages). Off until OMB opens the request cycle: set to
-  // true to turn it on. Adding ?requestForm=1 to a page URL previews it.
+  // Board department pages). Enabled for review; set to false to hide it.
+  // Adding ?requestForm=1 to a page URL previews it while hidden.
   // Constitutional officers' Supporting Document tab is not affected.
-  var REQUEST_FORM_ENABLED = false;
+  var REQUEST_FORM_ENABLED = true;
   var requestFormOn = REQUEST_FORM_ENABLED || new URLSearchParams(location.search).get("requestForm") === "1";
 
   // Agreements with a current term or other current-status evidence. Keep

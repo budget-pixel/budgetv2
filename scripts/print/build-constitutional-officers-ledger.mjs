@@ -56,27 +56,27 @@ function photoDataUrl(filename) {
 // implying a funding gap, each office's revenue line notes this plainly.
 
 const STATS = [
-  ["$149.0M", "Total FY 2027 Budget"],
+  ["$149.1M", "Total FY 2027 Budget"],
   ["+$1.7M", "Net Change from FY 2026"],
   ["+1.2%", "Net Percent Change"],
   ["847", "Total FTE, 6 Offices"]
 ];
 const SPLIT = [
-  ["Personnel", "$104.10M", "69.9%"],
-  ["Operating", "$33.30M", "22.3%"],
+  ["Personnel", "$104.30M", "70.0%"],
+  ["Operating", "$33.14M", "22.2%"],
   ["Capital & Other", "$11.64M", "7.8%"]
 ];
 
 // [office, fte, fy26, fy27, personnel, operating, capitalOther]
 const SUMMARY_ROWS = [
   ["Walton County Sheriff's Office", 669, 114116228, 114116228, 83607042, 21348864, 9160322],
-  ["Board of County Commissioners", 11, 12889938, 12935889, 2754289, 8071600, 2110000],
+  ["Board of County Commissioners", 11, 12889938, 12976930, 2951830, 7915100, 2110000],
   ["Tax Collector", 40, 7900000, 8500000, 7512920, 987080, 0],
   ["Clerk of Courts & County Comptroller", 80, 5984728, 6871175, 4905230, 1845945, 120000],
   ["Property Appraiser", 37, 4829596, 4954338, 4123584, 697382, 133372],
   ["Supervisor of Elections", 10, 1615107, 1663865, 1198763, 348682, 116420]
 ];
-const SUMMARY_TOTAL = ["Total Constitutional Officers and Board Office", 847, 147335597, 149041495, 104101828, 33299553, 11640114];
+const SUMMARY_TOTAL = ["Total Constitutional Officers and Board Office", 847, 147335597, 149082536, 104299369, 33143053, 11640114];
 
 const OFFICES = [
   {
@@ -98,21 +98,22 @@ const OFFICES = [
       ["District 4", "Donna Johns", "commissioner-donna-johns.jpeg"],
       ["District 5", "Tony Anderson", "commissioner-tony-anderson.jpeg"]
     ],
-    fte: 11, ftePrior: 11, fteDelta: 0, fy26: 12889938, fy27: 12935889,
-    personnel: 2754289, contractual: 2473100, operating: 5598500, capital: 2110000,
+    fte: 11, ftePrior: 11, fteDelta: 0, fy26: 12889938, fy27: 12976930,
+    personnel: 2951830, contractual: 2473100, operating: 5442000, capital: 2110000,
     sof: "The Board of County Commissioners (BCC) is the legislative and policy-making body of County government. Representatives from five Walton County districts are elected countywide and serve four-year terms. The BCC establishes policies through ordinances and resolutions, appoints the County Administrator, Chief Financial Officer, and County Attorney, and adopts the budget, making all decisions on appropriating funds to County departments, divisions, and Constitutional offices, in accordance with Florida State statutes.",
     revenue: "General Government Taxes $4.7M &middot; Miscellaneous Revenue $4.3M &middot; Intergovernmental Revenues $2.4M &middot; Permits, Fees &amp; Special Assessments $1.5M",
     contracts: [
       { service: "Board ERP Finance, HR, Planning &amp; Permit Software", provider: "Tyler Technologies", amount: 420000 },
       { service: "Enhanced South Walton Right-of-Way Landscaping (portion paid by Tourist Fund)", provider: "ZIIC Outdoors, LLC; Harper Landscaping, LLC", amount: 1175000 },
       { service: "Comprehensive Annual Financial Audit Services", provider: "Carr, Riggs, &amp; Ingram", amount: 310000 },
-      { service: "Employee Benefits Consultant", provider: "The Gehring Group", amount: 95000 },
+      { service: "Insurance Brokerage Services", provider: "Arthur J. Gallagher &amp; Co.", amount: 132066 },
+      { service: "Employee Benefits Consultant", provider: "RSC Insurance Brokerage, Inc.", amount: 95000 },
       { service: "State Lobbyist (75/25 split with Tourist Fund)", provider: "Heffley &amp; Associates, Inc.", amount: 66000 },
-      { service: "Federal Lobbyist (50/50 split with Tourist Fund)", provider: "Not yet awarded", amount: 48000 },
+      { service: "Federal Lobbyist (50/50 split with Tourist Fund)", provider: "Becker &amp; Poliakoff, PA", amount: 42000 },
       { service: "County Website, ADA Compliance &amp; Archive Services", provider: "CivicPlus", amount: 80000 },
       { service: "Financial Advisor Services for Debt Issuance", provider: "PFM Financial Advisors LLC", amount: 10000 },
       { service: "Cost Allocation Service Study", provider: "Maximus US Services, Inc", amount: 11100 },
-      { service: "OPEB/GASB 75 Valuation", provider: "McGriff Insurance Services", amount: 8000 }
+      { service: "OPEB/GASB 75 Valuation", provider: "McGriff Insurance Services", amount: 12000 }
     ],
     capitalItems: [
       { item: "Board-Approved Capital Improvements (Managed Vendor Program Revenue)", amount: 1530000 },
@@ -184,7 +185,7 @@ function splitPropertyTax(amount, detail) {
 // accumulated fund balance are not classified as current property taxes.
 const OFFICE_PROPERTY_TAX = {
   "Walton County Sheriff's Office": 98004256,
-  "Board of County Commissioners": 4672553,
+  "Board of County Commissioners": 4713594,
   "Tax Collector": 4449400,
   "Clerk of Courts & County Comptroller": 6871175,
   "Property Appraiser": 4954338,
@@ -200,7 +201,7 @@ function whoPaysFor(o) {
       ["Total funding", 114116228, "Matches the full FY 2027 Sheriff Fund budget."]
     ],
     "Board of County Commissioners": [
-      ["Property taxes", 4672553, "Assigned County property-tax revenue."],
+      ["Property taxes", 4713594, "Assigned County property-tax revenue."],
       ["State-shared revenues", 2417874, "Revenue sharing, state taxes and licenses, boating funds, and payments in lieu of taxes."],
       ["Beach vending permits", 1530000, "Managed beach vendor permit revenue."],
       ["Interest and investment earnings", 2205000, "Fund earnings, including Constitutional Officer interest; not new taxes."],
@@ -533,7 +534,7 @@ const overviewPage = `
     <header><span>Walton County, Florida</span><em>Fiscal Year 2027</em></header>
     <small class="kicker">Constitutional Officer Budget</small>
     <h1>Constitutional Officers and Board Office Ledger</h1>
-    <p class="intro">Walton County's five independently elected offices and the Board of County Commissioners Office budget a combined $149.0M and employ 847 FTE for FY 2027. Totals include the Board Office's capital and contingency. The Personnel Ledger's broader group totals 848 FTE because it also counts one County-funded Circuit Court position. Each office's own page follows.</p>
+    <p class="intro">Walton County's five independently elected offices and the Board of County Commissioners Office budget a combined $149.1M and employ 847 FTE for FY 2027. Totals include the Board Office's capital and contingency. The Personnel Ledger's broader group totals 848 FTE because it also counts one County-funded Circuit Court position. Each office's own page follows.</p>
     <div class="stat-strip">${STATS.map(([v, l]) => `<div class="stat-card"><b>${v}</b><span>${l}</span></div>`).join("")}</div>
     <div class="split-row">${SPLIT.map(([l, v, p]) => `<div class="split-card"><b>${v}</b><span>${l}</span><em>${p} of the total</em></div>`).join("")}</div>
     <h2>Office Summary</h2>

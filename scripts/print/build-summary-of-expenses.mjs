@@ -33,12 +33,12 @@ const YEARS = ["FY 2022 Actual", "FY 2023 Actual", "FY 2024 Actual", "FY 2025 Ac
 
 // [function, FY 2022, FY 2023, FY 2024, FY 2025, FY 2026, FY 2027]
 const ROWS = [
-  ["General Government", "$53,689,718", "$56,037,956", "$50,769,465", "$57,653,480", "$58,963,062", "$59,460,254"],
+  ["General Government", "$53,689,718", "$56,037,956", "$50,769,465", "$57,653,480", "$58,963,062", "$59,501,295"],
   ["Public Safety", "$73,956,672", "$89,648,696", "$118,293,187", "$134,981,059", "$126,652,374", "$126,571,918"],
   ["Physical Environment", "$15,448,028", "$17,139,861", "$20,480,144", "$20,797,576", "$23,738,840", "$24,559,033"],
   ["Transportation", "$41,530,734", "$36,422,624", "$42,302,193", "$39,852,608", "$48,143,047", "$58,121,849"],
   ["Economic Environment", "$41,878,146", "$51,789,996", "$55,678,766", "$51,137,982", "$54,818,996", "$62,761,100"],
-  ["Human Services", "$8,549,206", "$10,130,937", "$5,961,827", "$5,923,141", "$7,676,272", "$6,128,822"],
+  ["Human Services", "$8,549,206", "$10,130,937", "$5,961,827", "$5,923,141", "$7,676,272", "$6,087,781"],
   ["Culture and Recreation", "$5,564,360", "$5,348,253", "$5,953,833", "$5,476,961", "$6,306,200", "$6,106,603"],
   ["Court-Related Cost", "$492,465", "$601,473", "$697,756", "$653,352", "$1,146,297", "$1,113,929"],
   ["Other Uses", "$0", "$0", "$0", "$0", "$500,000", "$400,000"]
@@ -46,13 +46,12 @@ const ROWS = [
 const TOTAL = ["Department Budget Total", "$241,109,330", "$267,119,794", "$300,137,173", "$316,476,159", "$327,945,088", "$345,223,508"];
 
 // Pages 2–3: FY 2027 department detail grouped by the published activity
-// sheet. The final-budget reconciliation retains $181,500 in BCC operating
-// expenses following the confirmed nonprofit budget of $268,500, leaving
-// a net $41,041 moved from the Board to Human Services.
+// sheet. Board of County Commissioners and Medicaid Services match the
+// adopted FY 2027 budget (org 00101000 and project 10259).
 // Each function below now sums to the consolidated budget ledger.
 const DEPT_GROUPS = [
   ["General Government", [
-    ["Board of County Commissioners", "$12,435,889"],
+    ["Board of County Commissioners", "$12,476,930"],
     ["Building Construction and Maintenance", "$8,912,305"],
     ["Tax Collector", "$8,500,000"],
     ["Clerk of Court", "$6,871,175"],
@@ -113,7 +112,7 @@ const DEPT_GROUPS = [
     // The former "Human Services" line is listed as its four programs.
     ["Walton County Health Department", "$1,724,397"],
     ["Mosquito Control", "$1,426,937"],
-    ["Medicaid Services", "$1,284,516"],
+    ["Medicaid Services", "$1,243,475"],
     ["DeFuniak Community Redevelopment Agency", "$726,897"],
     ["Non-Profit Funding Program", "$268,500"],
     ["Opioid Settlement Programs", "$254,887"],
@@ -258,7 +257,7 @@ const HUMAN_SERVICES_PROGRAMS = [
   ["DeFuniak Community Redevelopment Agency", row => row.Project_Name === "DeFuniak Community Redevelopment Agency"],
   ["Opioid Settlement Programs", row => String(row.Dept_Code) === "00102012" && /opioid settlement/i.test(row.Project_Name || "")]
 ].map(([name, matches]) => [name, humanServicesExpenseRows.filter(matches).reduce((sum, row) => sum + (Number(row.FY2027_Proposed) || 0), 0)]);
-assert.equal(HUMAN_SERVICES_PROGRAMS.reduce((sum, [, amount]) => sum + amount, 0), 2316300);
+assert.equal(HUMAN_SERVICES_PROGRAMS.reduce((sum, [, amount]) => sum + amount, 0), 2275259);
 // Each program row's FY 2027 amount must match the budget data.
 const humanServicesRows = DEPT_GROUPS.find(([name]) => name === "Human Services")[1];
 HUMAN_SERVICES_PROGRAMS.forEach(([name, amount]) => assert.equal(amountOf(humanServicesRows.find(([label]) => label === name)[1]), amount, name));
@@ -548,7 +547,7 @@ const page2 = `
     <div class="dtable">
       ${buildDeptSections(DEPT_GROUPS_A)}
     </div>
-    <p class="footnote"><b>Board of County Commissioners:</b> The Board's $12,935,889 total is classified as $12,435,889 General Government, $100,000 Culture and Recreation, and $400,000 Other Uses.</p>
+    <p class="footnote"><b>Board of County Commissioners:</b> The Board's $12,976,930 total is classified as $12,476,930 General Government, $100,000 Culture and Recreation, and $400,000 Other Uses.</p>
     <footer><span>FY 2027 Final Budget</span><b>${startPage + 1}</b></footer>
   </section>
 `;
