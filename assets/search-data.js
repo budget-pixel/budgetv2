@@ -21,6 +21,18 @@ var wcCoreBudgetPages = [
   { title:"Fund Descriptions and Structure", section:"Financial Structure, Policies, and Process", href:"https://stories.opengov.com/countyofwaltonfl/cf6eaa7a-a98d-479a-9869-b20398ee38e5/published/re0lJHwus?currentPageId=6989dbbd623edf6822e6e54d" },
   { title:"Department to Fund Relationship", section:"Financial Structure, Policies, and Process", href:"https://stories.opengov.com/countyofwaltonfl/cf6eaa7a-a98d-479a-9869-b20398ee38e5/published/re0lJHwus?currentPageId=6989dbbdcf5e99561d6ee920" },
   { title:"Financial Policies", section:"Financial Structure, Policies, and Process", href:"https://stories.opengov.com/countyofwaltonfl/cf6eaa7a-a98d-479a-9869-b20398ee38e5/published/re0lJHwus?currentPageId=6989dbbd42737a8f8389d90a" },
+  { title:"Budget Policy", section:"Financial Policies", href:"policy-budget.html", keywords:["budget policy", "chapter 129", "chapter 200", "balanced budget", "tentative budget"] },
+  { title:"Budget Transfers and Amendments Policy", section:"Financial Policies", href:"policy-budget-transfers.html", keywords:["budget transfer", "budget amendment", "interfund transfer", "appropriation unit", "roll-forward"] },
+  { title:"Investment Policy", section:"Financial Policies", href:"policy-investment.html", keywords:["investment policy", "investments", "portfolio", "investment committee", "liquidity"] },
+  { title:"Cash Handling Policy", section:"Financial Policies", href:"policy-cash-handling.html", keywords:["cash handling", "deposits", "receipts", "refunds", "deposit transmittal"] },
+  { title:"Capital Asset Policy", section:"Financial Policies", href:"policy-capital-asset.html", keywords:["capital asset", "capitalization threshold", "depreciation", "useful life", "fixed assets"] },
+  { title:"Grants Administration Handbook", section:"Financial Policies", href:"policy-grants.html", keywords:["grants", "grant administration", "subrecipient", "grant closeout", "2 cfr 200"] },
+  { title:"Indirect Administrative Cost Allocation Policy", section:"Financial Policies", href:"policy-indirect-cost-allocation.html", keywords:["indirect cost", "cost allocation", "cost allocation plan", "administrative cost"] },
+  { title:"Library Donation Policy", section:"Financial Policies", href:"policy-library-donation.html", keywords:["library donation", "donations", "library"] },
+  { title:"Anti-Fraud Policy", section:"Financial Policies", href:"policy-anti-fraud.html", keywords:["fraud", "anti-fraud", "misappropriation", "investigation"] },
+  { title:"Whistleblower Protection Policy", section:"Financial Policies", href:"policy-whistleblower.html", keywords:["whistleblower", "retaliation", "report misconduct"] },
+  { title:"Personally Identifiable Information Policy", section:"Financial Policies", href:"policy-pii.html", keywords:["pii", "personally identifiable information", "privacy", "data breach", "protected pii"] },
+  { title:"Travel Policy", section:"Financial Policies", href:"policy-travel.html", keywords:["travel", "mileage", "per diem", "meal allowance", "lodging", "travel reimbursement"] },
   { title:"Consolidated Budget Ledger", section:"Financial Overview", href:"consolidated-financial-schedules.html" },
   { title:"Fund Financial Ledger", section:"Financial Overview", href:"fund-financial-schedules.html" },
   { title:"Revenue Budget", section:"Financial Overview", href:"../index.html?explorer=revenue" },
@@ -169,7 +181,7 @@ var wcHiddenBudgetPageTitles = new Set([
     ],
 
     "Financial Policies": [
-      "policies", "financial policy", "reserve policy", "fund balance", "debt policy", "investment policy", "budget policy", "accounting policy", "fiscal policy", "reserves"
+      "policies", "financial policy", "reserve policy", "fund balance", "debt policy", "investment policy", "budget policy", "accounting policy", "fiscal policy", "reserves", "policy book", "travel policy", "cash handling", "grants handbook", "capital asset policy", "anti-fraud", "whistleblower", "personally identifiable information"
     ],
 
     "Consolidated Budget Ledger": [
@@ -485,6 +497,18 @@ var wcHiddenBudgetPageTitles = new Set([
     "Department to Fund Relationship": "department-to-fund-relationship.html",
     "Property Tax Allocation Ledger": "summary-of-property-tax-allocations.html",
     "Financial Policies": "financial-policies.html",
+    "Budget Policy": "policy-budget.html",
+    "Budget Transfers and Amendments Policy": "policy-budget-transfers.html",
+    "Investment Policy": "policy-investment.html",
+    "Cash Handling Policy": "policy-cash-handling.html",
+    "Capital Asset Policy": "policy-capital-asset.html",
+    "Grants Administration Handbook": "policy-grants.html",
+    "Indirect Administrative Cost Allocation Policy": "policy-indirect-cost-allocation.html",
+    "Library Donation Policy": "policy-library-donation.html",
+    "Anti-Fraud Policy": "policy-anti-fraud.html",
+    "Whistleblower Protection Policy": "policy-whistleblower.html",
+    "Personally Identifiable Information Policy": "policy-pii.html",
+    "Travel Policy": "policy-travel.html",
     "Consolidated Budget Ledger": "consolidated-financial-schedules.html",
     "TRIM Newspaper Advertisements": "trim-newspaper-advertisements.html",
     "Fund Financial Ledger": "fund-financial-schedules.html",

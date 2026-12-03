@@ -6,6 +6,8 @@
 <title>Financial Policies — Walton County FY 2027 Budget</title>
 <link rel="stylesheet" href="../assets/style.min.css?v=302658379c">
 <link rel="stylesheet" href="../assets/budget-process-resources.css">
+<link rel="stylesheet" href="../assets/policy-book.css">
+<script>try{if(new URLSearchParams(location.search).get("embed")==="policy-book")document.documentElement.classList.add("pb-embed")}catch(e){}</script>
 </head>
 <body>
 
@@ -31,44 +33,13 @@
 
     <h2>Objectives of Financial Policies</h2>
 
-    <div class="wc-pillars">
-
-      <div class="wc-pillar-card">
-        <div class="wc-pillar-title">Fiscal Responsibility</div>
-        <div class="wc-pillar-description">
-          Promote prudent fiscal planning and support the long-term financial health of Walton County through responsible management of public resources.
-        </div>
-      </div>
-
-      <div class="wc-pillar-card">
-        <div class="wc-pillar-title">Long-Term Financial Planning</div>
-        <div class="wc-pillar-description">
-          Provide clear direction to County staff in managing the County's finances, developing and adopting budgets, and ensuring the efficient and effective delivery of public services.
-        </div>
-      </div>
-
-      <div class="wc-pillar-card">
-        <div class="wc-pillar-title">Legal Compliance &amp; Governance</div>
-        <div class="wc-pillar-description">
-          Ensure compliance with applicable Florida Statutes, County ordinances, and recognized best practices established by the Government Finance Officers Association (GFOA).
-        </div>
-      </div>
-
-      <div class="wc-pillar-card">
-        <div class="wc-pillar-title">Transparency &amp; Accountability</div>
-        <div class="wc-pillar-description">
-          Promote transparency, accountability, and consistency in financial decision-making and budgeting practices.
-        </div>
-      </div>
-
-      <div class="wc-pillar-card">
-        <div class="wc-pillar-title">Service Delivery</div>
-        <div class="wc-pillar-description">
-          Support sustainable service delivery while preserving the County's financial stability for future generations.
-        </div>
-      </div>
-
-    </div>
+    <ul class="wc-objectives-list">
+      <li><strong>Fiscal Responsibility.</strong> Promote prudent fiscal planning and support the long-term financial health of Walton County through responsible management of public resources.</li>
+      <li><strong>Long-Term Financial Planning.</strong> Provide clear direction to County staff in managing the County's finances, developing and adopting budgets, and ensuring the efficient and effective delivery of public services.</li>
+      <li><strong>Legal Compliance &amp; Governance.</strong> Ensure compliance with applicable Florida Statutes, County ordinances, and recognized best practices established by the Government Finance Officers Association (GFOA).</li>
+      <li><strong>Transparency &amp; Accountability.</strong> Promote transparency, accountability, and consistency in financial decision-making and budgeting practices.</li>
+      <li><strong>Service Delivery.</strong> Support sustainable service delivery while preserving the County's financial stability for future generations.</li>
+    </ul>
 
   </div>
 
@@ -89,54 +60,28 @@
   font-family:Arial, Helvetica, sans-serif;
   font-size:var(--fs-figure);
   color:var(--text);
-  margin:0 0 20px 0;
+  margin:0 0 14px 0;
   text-align:left;
 }
 
-.wc-pillars{
-  display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
-  gap:12px;
-  margin-top:30px;
-  align-items:stretch;
-}
-
-.wc-pillar-card{
-  background:#fff;
-  border:1px solid var(--border);
-  border-top:6px solid var(--green);
-  border-radius:var(--radius-card);
-  padding:18px;
-  height:100%;
-  box-shadow:var(--shadow-card);
-  transition:transform .2s ease, box-shadow .2s ease;
-  box-sizing:border-box;
-}
-
-.wc-pillar-card:hover{
-  transform:translateY(-4px);
-  box-shadow:var(--shadow-card);
-}
-
-.wc-pillar-title{
-  font-family:Arial, Helvetica, sans-serif;
-  font-size:var(--fs-card-title);
-  font-weight:700;
-  color:var(--text);
-  margin-bottom:12px;
-}
-
-.wc-pillar-description{
+.wc-objectives-list{
+  margin:0;
+  padding:0 0 0 22px;
   color:var(--muted);
-  line-height:1.55;
   font-size:var(--fs-body);
+  line-height:1.6;
 }
 
-@media(min-width:1001px){
-  #content .wc-pillars{grid-template-columns:repeat(6,minmax(0,1fr))}
-  #content .wc-pillars .wc-pillar-card{grid-column:span 2}
-  #content .wc-pillars .wc-pillar-card:nth-child(4){grid-column:2 / span 2}
+.wc-objectives-list li{
+  margin:0 0 8px;
+  padding-left:4px;
 }
+
+.wc-objectives-list li:last-child{margin-bottom:0}
+
+.wc-objectives-list li::marker{color:var(--green)}
+
+.wc-objectives-list strong{color:var(--text)}
 
 @media(max-width:900px){
   .wc-policy-objectives{
@@ -146,21 +91,12 @@
   .wc-policy-objectives-content h2{
     font-size:var(--fs-figure-md);
   }
-  .wc-pillars{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-  }
-}
-
-@media(max-width:640px){
-  .wc-pillars{
-    grid-template-columns:1fr;
-  }
 }
 </style>
 
 <section class="statement-of-function content-section">
   <h2>Balanced Budget</h2>
-  <p>Walton County follows the State of Florida&rsquo;s definition in Section 129.01(2)(b), Florida Statutes: the budget must be balanced, meaning the total of estimated receipts available from taxation and other sources, including balances brought forward from prior fiscal years, must equal the total of appropriations for expenditures and reserves.</p>
+  <p>Walton County follows the State of Florida&rsquo;s definition in Section 129.01(2)(c), Florida Statutes: the budget must be balanced, meaning the total of estimated receipts available from taxation and other sources, including balances brought forward from prior fiscal years, must equal the total of appropriations for expenditures and reserves.</p>
 </section>
 
 <section class="statement-of-function content-section">
@@ -189,205 +125,25 @@
   </div>
 </section>
 
-<h2 class="align-center">Summary of Financial Policies</h2><p style="text-align:left; max-width:800px; margin:0 0 24px 0; color:var(--muted); line-height:1.7; font-family:Arial, Helvetica, sans-serif;">
-  Select a policy below to view a summary and access the adopted policy document.
-</p><style>
-h2.align-center{
-  font-family:Arial, Helvetica, sans-serif;
-  font-size:var(--fs-page-title);
-  font-weight:700;
-  color:var(--text);
-  margin:44px 0 12px 0;
-  position:relative;
-  text-align:left;
-}
-
-h2.align-center::after{
-  content:'';
-  display:block;
-  width:90px;
-  height:4px;
-  background:var(--green);
-  margin:12px 0 0 0;
-  border-radius:999px;
-}
-.wc-policy-item{
-  border:1px solid var(--border);
-  border-radius:var(--radius-card);
-  margin-bottom:14px;
-  overflow:hidden;
-  background:#fff;
-  box-shadow:var(--shadow-card);
-  outline:none;
-}
-
-.wc-policy-item summary{
-  list-style:none;
-  cursor:pointer;
-  padding:20px 24px;
-  font-size:var(--fs-card-title);
-  font-weight:700;
-  color:var(--text);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  font-family:Arial, Helvetica, sans-serif;
-  outline:none;
-}
-
-.wc-policy-item summary:focus,
-.wc-policy-item summary:focus-visible,
-.wc-policy-item summary:active{
-  outline:none !important;
-  box-shadow:none !important;
-  border:none !important;
-}
-
-.wc-policy-item:focus,
-.wc-policy-item:focus-visible,
-.wc-policy-item[open] summary{
-  outline:none !important;
-  box-shadow:none !important;
-}
-
-.wc-policy-item summary::-webkit-details-marker{
-  display:none;
-}
-
-.wc-policy-item summary::after{
-  content:"+";
-  color:var(--green);
-  font-size:var(--fs-figure-md);
-}
-
-.wc-policy-item[open] summary::after{
-  content:"\2212";
-}
-
-.wc-policy-content{
-  padding:0 24px 24px;
-}
-
-
-.wc-policy-content p{
-  line-height:1.7;
-  color:var(--muted);
-}
-
-.wc-policy-link{
-  display:inline-block;
-  margin-top:12px;
-  background:var(--green);
-  color:#fff !important;
-  text-decoration:none;
-  padding:10px 16px;
-  border-radius:999px;
-  font-size:var(--fs-row);
-  font-weight:800;
-}
-
-
-.wc-policy-link:hover{
-  background:var(--green2);
-}
-
-.wc-policy-group{
-  display:grid;
-  grid-template-columns:repeat(2, minmax(0, 1fr));
-  gap:16px;
-  align-items:start;
-}
-
-.wc-policy-item{
-  margin-bottom:0;
-}
-
-@media(max-width:900px){
-  .wc-policy-group{
-    grid-template-columns:1fr;
-  }
-}
-
-</style><div class="wc-policy-group">
-<details class="wc-policy-item" name="financial-policies">
-<summary>Fund Balance Policy</summary>
-<div class="wc-policy-content">
-<p>Establishes guidelines for maintaining adequate fund balances to support financial stability, liquidity, emergency preparedness, investment-grade credit ratings, and long-term fiscal sustainability. The policy defines the County's fund balance classifications and establishes reserve targets designed to protect the County's financial position.</p>
-<a class="wc-policy-link" href="https://www.co.walton.fl.us/DocumentCenter/View/9811/Fund-Balance-Policy-Resolution?bidId=" target="_blank">View Policy</a>
-</div>
-</details>
-
-<details class="wc-policy-item" name="financial-policies">
-<summary>Budget Policy</summary>
-<div class="wc-policy-content">
-<p>Provides the framework for preparing, adopting, and administering a balanced budget in accordance with Florida law. The policy promotes long-term planning, fiscal accountability, and responsible allocation of County resources.</p>
-<a class="wc-policy-link" href="https://www.co.walton.fl.us/DocumentCenter/View/9817/Budget-Policy-Per-Florida-Statutes-Chapters-129-and-200?bidId=" target="_blank">View Policy</a>
-</div>
-</details>
-
-<details class="wc-policy-item" name="financial-policies">
-<summary>Cash Handling Policy</summary>
-<div class="wc-policy-content">
-<p>Establishes internal controls and accountability measures for the receipt, safeguarding, deposit, and management of County funds to protect public assets and reduce financial risk.</p>
-<a class="wc-policy-link" href="https://www.co.walton.fl.us/DocumentCenter/View/9813/Cash-Handling-Policy?bidId=" target="_blank">View Policy</a>
-</div>
-</details>
-
-<details class="wc-policy-item" name="financial-policies">
-<summary>Grants Administration</summary>
-<div class="wc-policy-content">
-<p>Provides guidance for the administration, monitoring, and reporting of grant-funded activities to ensure compliance with applicable grant requirements and maximize the effective use of external funding sources.</p>
-<a class="wc-policy-link" href="https://www.co.walton.fl.us/DocumentCenter/View/40346/Grants-Administration-Handbook" target="_blank">View Policy</a>
-</div>
-</details>
-
-<details class="wc-policy-item" name="financial-policies">
-<summary>Budget Transfers and Amendments</summary>
-<div class="wc-policy-content">
-<p>Establishes procedures for budget transfers and amendments in accordance with Florida Statutes, ensuring transparency, fiscal control, and appropriate authorization of budget changes.</p>
-<a class="wc-policy-link" href="https://www.co.walton.fl.us/DocumentCenter/View/9812" target="_blank">View Policy</a>
-</div>
-</details>
-
-<details class="wc-policy-item" name="financial-policies">
-<summary>Capital Asset Policy</summary>
-<div class="wc-policy-content">
-<p>Provides standards for the acquisition, capitalization, inventory, maintenance, and disposal of County assets to ensure accountability and effective management of public resources.</p>
-<a class="wc-policy-link" href="https://www.co.walton.fl.us/DocumentCenter/View/40294/Capital-Asset-Policy" target="_blank">View Policy</a>
-</div>
-</details>
-
-<details class="wc-policy-item" name="financial-policies">
-<summary>Anti-Fraud and Whistleblower Policies</summary>
-<div class="wc-policy-content">
-<p>Promote ethical conduct, transparency, and accountability by establishing procedures for reporting suspected fraud, waste, abuse, or misconduct and protecting individuals who report concerns in good faith.</p>
-<p><a class="wc-policy-link" href="https://www.co.walton.fl.us/DocumentCenter/View/11655" target="_blank">Anti-Fraud Policy</a> <a class="wc-policy-link" href="https://www.co.walton.fl.us/DocumentCenter/View/9815" target="_blank">Whistleblower Policy</a></p>
-</div>
-</details>
-
-<details class="wc-policy-item" name="financial-policies">
-<summary>Investment Policy</summary>
-<div class="wc-policy-content">
-<p>Establishes guidelines for investing County funds with emphasis on safety, liquidity, diversification, and yield while preserving principal and complying with Florida law.</p>
-<a class="wc-policy-link" href="https://www.co.walton.fl.us/DocumentCenter/View/9816" target="_blank">View Policy</a>
-</div>
-</details>
-
-<details class="wc-policy-item" name="financial-policies">
-<summary>Indirect Administrative Cost Allocation Policy</summary>
-<div class="wc-policy-content">
-<p>Provides a methodology for allocating indirect administrative costs among County programs and funding sources, ensuring equitable cost recovery and compliance with applicable federal and state requirements.</p>
-<a class="wc-policy-link" href="https://www.co.walton.fl.us/DocumentCenter/View/40347/Indirect-Administrative-Cost-Allocation-Policy" target="_blank">View Policy</a>
-</div>
-</details>
-<details class="wc-policy-item" name="financial-policies">
-<summary>Purchasing Policies and Procedures</summary>
-<div class="wc-policy-content">
-<p>Sets purchasing and competitive bidding rules and establishes the spending authority of County officials, from supervisors to the County Administrator and Chief Financial Officer.</p>
-<a class="wc-policy-link" href="https://www.mywaltonfl.gov/DocumentCenter/View/45011/Purchasing_Policies-and-Procedures-Manual-" target="_blank">View Policy</a>
-</div>
-</details>
-</div>
+<!-- POLICY-BOOK:START (generated by scripts/policy-book/build_policy_book.py; edit the .md sources, not this block) -->
+<section class="pb-book" id="policy-book" aria-labelledby="pb-title">
+  <div class="pb-contents" id="pb-contents">
+    <div class="pb-contents-head">
+      <div>
+        <h2 id="pb-title">Financial Policy Book</h2>
+        <p>The full text of the Board of County Commissioners' 12 financial policies, in one place and one format. Select a policy to open it, or search the text of every policy at once.</p>
+      </div>
+    </div>
+    <div class="pb-search" role="search">
+      <label for="pb-search-input">Search all policies</label>
+      <input id="pb-search-input" type="search" placeholder="Try &ldquo;mileage,&rdquo; &ldquo;deposit,&rdquo; or &ldquo;budget amendment&rdquo;" autocomplete="off">
+      <p class="pb-search-status" id="pb-search-status" aria-live="polite"></p>
+    </div>
+    <section class="pb-group" aria-labelledby="pb-cat-budget-and-fund-balance"><h3 id="pb-cat-budget-and-fund-balance">Budget and Fund Balance</h3><ul class="pb-cards"><li class="pb-card" data-policy="budget"><a href="policy-budget.html" data-pb-title="Budget Policy"><span class="pb-card-title">Budget Policy</span><span class="pb-card-summary">Sets the framework for preparing, adopting, and administering a balanced annual budget under Chapters 129 and 200, Florida Statutes.</span><span class="pb-card-meta">Approved December 9, 2014</span><span class="pb-card-hits" hidden></span></a></li><li class="pb-card" data-policy="budget-transfers"><a href="policy-budget-transfers.html" data-pb-title="Budget Transfers and Amendments"><span class="pb-card-title">Budget Transfers and Amendments</span><span class="pb-card-summary">Sets who may approve budget transfers and amendments, the level of budgetary control, and the steps for preparing, reviewing, and processing requests.</span><span class="pb-card-meta">Approved November 7, 2013</span><span class="pb-card-hits" hidden></span></a></li></ul></section><section class="pb-group" aria-labelledby="pb-cat-treasury-and-financial-controls"><h3 id="pb-cat-treasury-and-financial-controls">Treasury and Financial Controls</h3><ul class="pb-cards"><li class="pb-card" data-policy="investment"><a href="policy-investment.html" data-pb-title="Investment Policy"><span class="pb-card-title">Investment Policy</span><span class="pb-card-summary">Sets the objectives, authorized investments, portfolio limits, and internal controls for investing funds held by or for the Board of County Commissioners.</span><span class="pb-card-meta">Approved December 9, 2014</span><span class="pb-card-hits" hidden></span></a></li><li class="pb-card" data-policy="cash-handling"><a href="policy-cash-handling.html" data-pb-title="Cash Handling Policy"><span class="pb-card-title">Cash Handling Policy</span><span class="pb-card-summary">Sets internal controls for collecting, safeguarding, depositing, reconciling, and refunding cash received by County employees and agents.</span><span class="pb-card-meta">BCC approved March 10, 2026</span><span class="pb-card-hits" hidden></span></a></li><li class="pb-card" data-policy="capital-asset"><a href="policy-capital-asset.html" data-pb-title="Capital Asset Policy"><span class="pb-card-title">Capital Asset Policy</span><span class="pb-card-summary">Defines capital asset classes, capitalization thresholds, valuation, and depreciation methods for County assets.</span><span class="pb-card-meta">BCC approved August 11, 2021</span><span class="pb-card-hits" hidden></span></a></li></ul></section><section class="pb-group" aria-labelledby="pb-cat-grants-and-cost-recovery"><h3 id="pb-cat-grants-and-cost-recovery">Grants and Cost Recovery</h3><ul class="pb-cards"><li class="pb-card" data-policy="grants"><a href="policy-grants.html" data-pb-title="Grants Administration Handbook"><span class="pb-card-title">Grants Administration Handbook</span><span class="pb-card-summary">Sets the County&#x27;s grants administration policy and the procedures for finding, applying for, accepting, managing, reporting on, and closing out grants.</span><span class="pb-card-meta">BCC approved March 8, 2022</span><span class="pb-card-hits" hidden></span></a></li><li class="pb-card" data-policy="indirect-cost-allocation"><a href="policy-indirect-cost-allocation.html" data-pb-title="Indirect Administrative Cost Allocation Policy"><span class="pb-card-title">Indirect Administrative Cost Allocation Policy</span><span class="pb-card-summary">Sets how the County allocates indirect administrative costs to programs and funds through an annual cost allocation plan.</span><span class="pb-card-meta">BCC approved March 8, 2022</span><span class="pb-card-hits" hidden></span></a></li><li class="pb-card" data-policy="library-donation"><a href="policy-library-donation.html" data-pb-title="Library Donation Policy"><span class="pb-card-title">Library Donation Policy</span><span class="pb-card-summary">Sets how financial donations to the Walton County Library system are accepted, tracked, and acknowledged.</span><span class="pb-card-meta">Approved July 28, 2015</span><span class="pb-card-hits" hidden></span></a></li></ul></section><section class="pb-group" aria-labelledby="pb-cat-integrity-and-compliance"><h3 id="pb-cat-integrity-and-compliance">Integrity and Compliance</h3><ul class="pb-cards"><li class="pb-card" data-policy="anti-fraud"><a href="policy-anti-fraud.html" data-pb-title="Anti-Fraud Policy"><span class="pb-card-title">Anti-Fraud Policy</span><span class="pb-card-summary">Prohibits fraud, sets reporting responsibilities, and describes how suspected fraud is investigated and sanctioned.</span><span class="pb-card-meta">BCC approved August 25, 2015</span><span class="pb-card-hits" hidden></span></a></li><li class="pb-card" data-policy="whistleblower"><a href="policy-whistleblower.html" data-pb-title="Whistleblower Protection Policy"><span class="pb-card-title">Whistleblower Protection Policy</span><span class="pb-card-summary">Protects anyone who reports suspected law violations, fraud, or abuse from retaliation, and explains how to make a report.</span><span class="pb-card-meta">Approved December 9, 2014</span><span class="pb-card-hits" hidden></span></a></li><li class="pb-card" data-policy="pii"><a href="policy-pii.html" data-pb-title="Personally Identifiable Information Policy"><span class="pb-card-title">Personally Identifiable Information Policy</span><span class="pb-card-summary">Sets how the County identifies, classifies, safeguards, and reports breaches of personally identifiable information in electronic and paper form.</span><span class="pb-card-meta">BCC approved March 26, 2019</span><span class="pb-card-hits" hidden></span></a></li></ul></section><section class="pb-group" aria-labelledby="pb-cat-travel-and-purchasing"><h3 id="pb-cat-travel-and-purchasing">Travel and Purchasing</h3><ul class="pb-cards"><li class="pb-card" data-policy="travel"><a href="policy-travel.html" data-pb-title="Travel Policy"><span class="pb-card-title">Travel Policy</span><span class="pb-card-summary">Sets travel classes, who approves travel, and what the County reimburses for transportation, mileage, lodging, meals, and advances.</span><span class="pb-card-meta">Revised and approved by the BCC on May 13, 2025</span><span class="pb-card-hits" hidden></span></a></li><li class="pb-card" data-policy="purchasing"><a href="https://www.mywaltonfl.gov/DocumentCenter/View/45011/Purchasing_Policies-and-Procedures-Manual-" target="_blank" rel="noopener" data-pb-title="Purchasing Policies and Procedures Manual"><span class="pb-card-title">Purchasing Policies and Procedures Manual</span><span class="pb-card-summary">Sets purchasing and competitive bidding rules and the spending authority of County officials. Published separately by the Purchasing Department.</span><span class="pb-card-meta">Published separately as a manual</span><span class="pb-card-hits" hidden></span></a></li></ul></section>
+  </div>
+</section>
+<script src="../assets/policy-book-data.js"></script>
+<!-- POLICY-BOOK:END -->
 </main>
 </div>
 
@@ -395,5 +151,6 @@ h2.align-center::after{
 
 <script src="../assets/budget-pages.min.js?v=208d98f98f"></script>
 <script src="../assets/nav.min.js?v=e22003198e"></script>
+<script src="../assets/policy-book.js"></script>
 </body>
 </html>
