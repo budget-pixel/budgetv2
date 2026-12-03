@@ -106,10 +106,10 @@ ${(() => {
   const slices = [
     ["Public safety", 71, "#003f28", 107216260, "Sheriff, fire stations, South Walton Fire, volunteer fire departments, Medical Examiner"],
     ["Property tax collection and elections", 7, "#0b7741", 11067603, "Property Appraiser, Tax Collector, Supervisor of Elections"],
-    ["Board departments and Board office", 7, "#2f8f5c", 10838276, "County services such as parks, planning, emergency management, and facilities"],
+    ["Board departments and Board office", 7, "#2f8f5c", 10879317, "County services such as parks, planning, emergency management, and facilities"],
     ["Roads and infrastructure", 7, "#55a374", 9988464, "Transportation and infrastructure capital"],
     ["Courts and records", 5, "#a88418", 7640668, "Clerk of Court, State Attorney, Public Defender, courts"],
-    ["Health and human services", 2, "#c9a227", 3692513, "Health Department, Medicaid, Health Care Response, Lakeview Center, non-profits"],
+    ["Health and human services", 2, "#c9a227", 3651472, "Health Department, Medicaid, Health Care Response, Lakeview Center, non-profits"],
     ["Economic and community development", 1, "#9caea4", 1148341, "DeFuniak Springs CRA, Economic Development Alliance"]
   ];
   let acc = 0;

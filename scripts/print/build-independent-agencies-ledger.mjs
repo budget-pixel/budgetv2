@@ -21,14 +21,14 @@ import { chromium } from "playwright";
 // funding anywhere in this section.
 
 const STATS = [
-  ["$9.00M", "Total FY 2027 Budget"],
-  ["-$291K", "Net Change from FY 2026"],
-  ["-3.1%", "Net Percent Change"]
+  ["$8.96M", "Total FY 2027 Budget"],
+  ["-$332K", "Net Change from FY 2026"],
+  ["-3.6%", "Net Percent Change"]
 ];
 
 // [entity, fy26, fy27, fund]
 const SUMMARY_ROWS = [
-  ["Statutory & Other Agency Funding", 3109643, 3452844, "General Fund"],
+  ["Statutory & Other Agency Funding", 3109643, 3411803, "General Fund"],
   ["Walton County Health Department", 1724397, 1724397, "General Fund"],
   ["South Walton Fire & State Control", 952483, 980074, "General Fund"],
   ["Medical Examiner", 1351698, 881930, "General Fund"],
@@ -42,11 +42,11 @@ const SUMMARY_ROWS = [
   ["Daughette MSBU Fund", 43225, 43225, "Daughette MSBU Fund"],
   ["Guardian Ad Litem", 9000, 9000, "General Fund"]
 ];
-const SUMMARY_TOTAL = ["Total Independent Agencies", 9295563, 9004899];
+const SUMMARY_TOTAL = ["Total Independent Agencies", 9295563, 8963858];
 
 const AGENCIES = [
   {
-    name: "Statutory & Other Agency Funding", fy26: 3109643, fy27: 3452844, fund: "General Fund", personnel: 0, operating: 3452844,
+    name: "Statutory & Other Agency Funding", fy26: 3109643, fy27: 3411803, fund: "General Fund", personnel: 0, operating: 3411803,
     narrative: "The Board of County Commissioners has allocated funding to support a range of statutory and agency services that contribute to the community's well-being, including mental health services, volunteer fire departments, healthcare response initiatives, redevelopment efforts, and other related services.",
     breakdown: [
       ["Medicaid Services", 1243475],

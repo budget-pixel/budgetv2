@@ -4,7 +4,7 @@ import { individualFunds, values } from "../print/fund-schedule-data.mjs";
 
 assert.equal(EXAMPLE_COUNTY_TAX.toFixed(2), "645.41");
 assert.ok(homeownerValueExample(98004256).includes("$417.26"));
-assert.ok(homeownerValueExample(4672553).includes("$19.89"));
+assert.ok(homeownerValueExample(4713594).includes("$20.07"));
 assert.equal(homeownerValueExample(0), "");
 const sheriff = individualFunds.find(schedule => /Sheriff/.test(schedule.name));
 assert.equal(values(sheriff, "Total Revenues")[7], 11521972);

@@ -34,13 +34,13 @@ const PERSONNEL_LEDGER_QR = await QRCode.toDataURL(PERSONNEL_LEDGER_URL, {
 const STATS = [
   ["1,513", "Total FY 2027 Positions"],
   ["+15", "Net Change in Position Equivalents"],
-  ["$164.2M", "Total FY 2027 Personnel Cost"],
-  ["+5.4%", "Net Percent Change"]
+  ["$164.4M", "Total FY 2027 Personnel Cost"],
+  ["+5.6%", "Net Percent Change"]
 ];
 
 // [department, fund|null, FY26 FTE, FY27 FTE, FTE change, FY26 cost, FY27 cost, cost change]
 const CONSTITUTIONAL = [
-  ["Board of County Commissioners", "General Fund", "11", "11", "0", "$2,552,616", "$2,754,289", "+$201,673"],
+  ["Board of County Commissioners", "General Fund", "11", "11", "0", "$2,552,616", "$2,951,830", "+$399,214"],
   ["Circuit Court & Court Innovations", "General Fund", "1", "1", "0", "$36,114", "$73,887", "+$37,773"],
   ["Circuit Court – Bailiff Services", "General Fund", "0", "0", "0", "$187,097", "$187,097", "$0"],
   ["Clerk of Courts & County Comptroller", "General Fund", "77", "80", "+3", "$4,198,783", "$4,905,230", "+$706,447"],
@@ -50,7 +50,7 @@ const CONSTITUTIONAL = [
   ["Tax Collector", "General Fund", "40", "40", "0", "$7,725,000", "$7,512,920", "−$212,080"],
   ["Walton County Sheriff's Office", "Sheriff Fund", "668", "669", "+1", "$78,826,289", "$83,607,042", "+$4,780,753"]
 ];
-const CONSTITUTIONAL_TOTAL = ["Total", "", "845", "848", "+3", "$98,788,928", "$104,428,668", "+$5,639,740"];
+const CONSTITUTIONAL_TOTAL = ["Total", "", "845", "848", "+3", "$98,788,928", "$104,626,209", "+$5,837,281"];
 
 const BOARD = [
   ["Beach Operations", "Tourism Fund", "114", "127", "+13", "$7,256,216", "$8,805,004", "+$1,548,788"],
