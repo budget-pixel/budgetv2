@@ -258,6 +258,9 @@ def meta_list(p):
 
 
 def inside_nav(p, toc):
+    # A list of one or two sections adds nothing: the reader can already see them.
+    if len(toc) < 3:
+        return ""
     items = "".join(f'<li><a href="#{hid}">{inline(t)}</a></li>' for hid, t in toc)
     return (f'<nav class="pb-inside" aria-label="Sections of the {esc(p["title"])}">'
             f'<p class="pb-inside-label">In this policy</p><ul>{items}</ul></nav>')

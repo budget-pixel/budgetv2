@@ -156,11 +156,11 @@ html.pb-embed #content .pb-policy-body a,html.pb-embed #content .pb-meta a{color
 
 /* Embed: the back link sits at the right, level with the policy title. */
 html.pb-embed body:has(.pb-page) #content{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:end}
-html.pb-embed body:has(.pb-page) #content>.page-eyebrow{grid-column:1;grid-row:1}
-html.pb-embed body:has(.pb-page) #content>.page-title{grid-column:1;grid-row:2;margin-bottom:0}
-html.pb-embed body:has(.pb-page) #content>.pb-page-back{grid-column:2;grid-row:2;align-self:center;margin:0;white-space:nowrap}
+html.pb-embed body:has(.pb-page) #content>.page-eyebrow{display:none!important}
+html.pb-embed body:has(.pb-page) #content>.page-title{grid-column:1;grid-row:1;margin:0}
+html.pb-embed body:has(.pb-page) #content>.pb-page-back{grid-column:2;grid-row:1;align-self:center;margin:0;white-space:nowrap}
 html.pb-embed body:has(.pb-page) #content>.pb-page{grid-column:1 / -1;margin-top:16px}
 @media (max-width:640px){
   html.pb-embed body:has(.pb-page) #content{grid-template-columns:minmax(0,1fr)}
-  html.pb-embed body:has(.pb-page) #content>.pb-page-back{grid-column:1;grid-row:3;justify-self:start;margin-top:12px}
+  html.pb-embed body:has(.pb-page) #content>.pb-page-back{grid-column:1;grid-row:2;justify-self:start;margin-top:12px}
 }

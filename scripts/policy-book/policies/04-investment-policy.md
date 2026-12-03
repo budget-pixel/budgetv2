@@ -8,13 +8,13 @@ responsible: Clerk of the Circuit Court, advised by the Investment Committee
 source: ../assets/documents/policies/investment-policy.pdf
 summary: Sets the objectives, authorized investments, portfolio limits, and internal controls for investing funds held by or for the Board of County Commissioners.
 ---
-## I. Scope
+## Part I: Scope
 
 The following investment Policy is intended to set forth the framework within which Walton County, Florida's investment activities will be conducted.
 
 This investment policy applies to all funds held by or for the benefit of the Walton County Board of County Commissioners, hereinafter referred to as the County.
 
-## II. Investment Objectives
+## Part II: Investment Objectives
 
 The County shall strive to achieve with each investment opportunity, the following objectives, in order of priority:
 
@@ -24,13 +24,13 @@ The County shall strive to achieve with each investment opportunity, the followi
 
 **INVESTMENT INCOME**: In investing public funds, the County will strive to maximize the return on the portfolio but will minimize investment risk. Additionally, the investment portfolio will be designed with the annual objective of exceeding the average return on the Local Government Investment Pool.
 
-## III. Investment Performance and Reporting
+## Part III: Investment Performance and Reporting
 
 A portfolio report shall be provided quarterly (or more often if requested by the Board of County Commissioners) to the Board of County Commissioners by the Clerk of the Circuit Court. The report shall include a breakdown of the portfolio and the current market pricing, and "investment committee" recommendations. The Clerk of the Circuit Court will also promptly report to the Board of County Commissioners any investment action taken, and the reasons therefore, which is not in accordance with the recommendations of the "investment committee."
 
 Investment performance shall be measured by meeting or exceeding rate of return objectives and maintaining adequate liquidity for current cash flow needs. The County's primary rate of return objective in any given year is to achieve an annual rate of return greater than the average return on the Local Government Investment Pool on September 30th.
 
-## IV. Prudence and Ethical Standards
+## Part IV: Prudence and Ethical Standards
 
 The following "prudent person" standard shall be used in the management of the overall investment portfolio: Investments shall be made with judgment and care, under circumstances then prevailing, which persons of prudence, discretion, and intelligence exercise in the management of their own affairs, not for speculation, but for investment, considering the probable safety of their capital as well as the probable income to be derived from the investment.
 
@@ -48,7 +48,7 @@ The "investment committee" will:
 
 The Clerk of the Circuit Court, in his/her performance of the investment function, will act as a "prudent person" in accordance with this written policy and exercise due diligence and invest in securities authorized by this policy, shall be relieved of personal responsibility for an individual security's credit risk or market price changes provided deviation from expectations are reported in a timely fashion and appropriate action is taken to control adverse developments.
 
-## V. Authorized Investments
+## Part V: Authorized Investments
 
 The Clerk of the Circuit Court may purchase investment securities, at prevailing market rates, at the appropriate amount thereof in:
 
@@ -67,7 +67,7 @@ The Clerk of the Circuit Court may purchase investment securities, at prevailing
 13. Income Trusts
 14. Mutual Funds
 
-## VI. Maturity and Liquidity Requirements
+## Part VI: Maturity and Liquidity Requirements
 
 A Liquid Portfolio and an Active Portfolio will be established.
 
@@ -97,23 +97,23 @@ Prudent investing necessitates that the portfolio be diversified as to instrumen
 | Income Trusts | 20% |
 | Mutual Funds | 20% |
 
-## VII. Diversification and Risk
+## Part VII: Diversification and Risk
 
 Assets held shall be diversified to control the risk of loss resulting from the over concentration of assets in a specific maturity, issuer, instrument, dealer, or bank through which these instruments are bought and sold. Diversification strategies within the established guidelines shall be reviewed and revised periodically as necessary by the "investment committee."
 
 The longer the maturity of a particular investment, the greater its price volatility becomes. Therefore, the County seeks to reduce interest rate risk by maintaining the maturities of the majority of its investment portfolio in short-term investments. Accordingly, whenever interest rates are expected to rise in the near future, actions will be taken to shorten the maturities of the investment portfolio. Conversely, when interest rates are expected to decrease, actions will be taken to lengthen the maturities of the investment portfolio as necessary to reduce interest rate risk.
 
-## VIII. Authorized Investment Institutions and Dealers
+## Part VIII: Authorized Investment Institutions and Dealers
 
 The County shall only purchase securities from financial institutions, which are located within the State of Florida and are qualified as public depositories by the treasurer of the State of Florida or from primary securities brokers/dealers designated by the Federal Reserve Bank of New York. Documented lists of the authorized financial institutions and dealers/brokers will be developed and maintained by the Clerk of the Circuit Court.
 
 If at any time the Clerk of the Circuit Court is appropriately notified of any threat to the integrity of the investment portfolio, proper security measures may be suggested and implemented, and the Clerk of the Circuit Court shall have the option to further restrict investment in selected instruments to conform to the then-present market conditions.
 
-## IX. Third Party Custodial Agreements
+## Part IX: Third Party Custodial Agreements
 
 The Clerk of the Circuit Court will execute a Third-Party Custodial Safekeeping Agreement with a commercial bank's trust department, which is separately chartered by the United States Government or the State of Florida. All securities purchased and/or collateral obtained by the Clerk of the Circuit Court shall be properly designated as an asset of the County and held in safekeeping by the trust department and no withdrawal of such securities, in whole or in part, shall be made from safekeeping except by an authorized Clerk staff member. The Third-Party Custodial Safekeeping Agreement shall include letters of authority from the Clerk of the Circuit Court, details as to responsibilities of each party, notification of security purchases, sales, delivery, repurchase agreements, wire transfers, safekeeping and transactions costs, procedures in case of wire failure or other unforeseen mishaps including liability of, each party.
 
-## X. Bid Requirement
+## Part X: Bid Requirement
 
 Although in most situations the competitive bid process shall be utilized, there is no obligation to secure competitive bids from all financial institutions and dealer/brokers on the approved list. Rather, recommendations will be made by the "investment committee" to the Clerk of the Circuit Court as to the institutions that have been the most competitive over the preceding weeks and these will be contacted for a quote.
 
@@ -126,7 +126,7 @@ After the "investment committee" has recommended to the Clerk of the Circuit Cou
 5. In certain circumstances where a dealer or bank informs the County of a potential purchase or sale that must be completed within minutes of notification, the competitive bidding policy will be waived. The Clerk of the Circuit Court will have final approval on these particular transactions before they have been completed.
 6. Competitive bids are not needed for the placement of funds with SBA or with FLGIT
 
-## XI. Internal Controls
+## Part XI: Internal Controls
 
 The Clerk of the Circuit Court shall exercise and monitor a set of internal controls, which said controls are designed to protect the County's funds and ensure proper accounting and reporting of the securities transactions. Such internal controls shall consist of the following:
 

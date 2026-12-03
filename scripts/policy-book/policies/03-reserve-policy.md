@@ -9,17 +9,17 @@ authority: Chapter 129, Florida Statutes; GASB Statement No. 54
 responsible: Office of Management and Budget
 summary: Establishes the reserves held as fund balance in the General, Tourist Development, Transportation, and Solid Waste Funds, and how targets are set, used, approved, replenished, and reported.
 ---
-## 1. Purpose
+## Part I: Purpose
 
 This policy establishes the reserves, held as fund balance, that Walton County maintains for operating stability, debt service, and disaster recovery. It sets how reserve targets are calculated, when reserves may be used, how draws are approved, how reserves are replenished, and how reserve balances are reported to the Board of County Commissioners ("Board").
 
 Reserves support continuity of County services during unexpected revenue shortfalls and provide cash to respond to and recover from disasters while the County awaits reimbursement. Walton County's coastal location exposes County facilities, infrastructure, and services to hurricanes, storm surge, flooding, and other severe weather, which can result in substantial response and recovery costs and interruptions to County operations.
 
-## 2. Scope
+## Part II: Scope
 
 This policy applies to the General Reserve, Tourist Development Reserve, Transportation Reserve, and Solid Waste Reserve, each held as fund balance within its respective fund. It applies together with Chapter 129, Florida Statutes, the annual budget adopted by the Board, and Governmental Accounting Standards Board (GASB) Statement No. 54. Where this policy conflicts with law or with a restriction on a fund's revenues, the law or restriction governs.
 
-## 3. Definitions
+## Part III: Definitions
 
 **Reserve.** A portion of a fund's fund balance designated under this policy for the uses described in Section 4.3. Reserves are not budgeted; they remain in fund balance until the Board appropriates them by budget amendment.
 
@@ -35,7 +35,7 @@ This policy applies to the General Reserve, Tourist Development Reserve, Transpo
 
 **OMB.** The Walton County Office of Management and Budget.
 
-## 4. Policy
+## Part IV: Policy
 
 ### 4.1 Reserves established
 
@@ -86,7 +86,7 @@ Within each affected fund, the disaster relief and recovery component and the ne
 
 In the final budget publication, OMB reports to the Board each reserve's target, estimated funded balance, and any shortfall and scheduled replenishment.
 
-## 5. Roles and responsibilities
+## Part V: Roles and responsibilities
 
 **Board of County Commissioners.** Adopts and amends this policy; reviews reserve targets and balances with the annual budget; appropriates reserves by budget amendment before they are used; sets the beach renourishment amount under the Tourist Development Plan; and approves any replenishment period longer than three fiscal years.
 
@@ -98,11 +98,11 @@ In the final budget publication, OMB reports to the Board each reserve's target,
 
 **Departments supported by each fund.** Provide the information OMB needs to calculate the operating component and to estimate disaster response and recovery costs.
 
-## 6. Policy review
+## Part VI: Policy review
 
 OMB reviews this policy at least every three years, and after any major disaster that requires a significant draw, and recommends any amendments to the Board.
 
-## 7. Authority and references
+## Part VII: Authority and references
 
 - Chapter 129, Florida Statutes (County Annual Budget), including Sections 129.01 and 129.06
 - Applicable Tourist Development Plan

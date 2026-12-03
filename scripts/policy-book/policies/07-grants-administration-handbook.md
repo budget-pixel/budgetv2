@@ -5,7 +5,7 @@ category: Grants and Cost Recovery
 status: Adopted
 adopted: BCC approved March 8, 2022
 authority: 2 CFR Part 200; Single Audit Act; Florida Single Audit Act (s. 215.97, F.S.)
-responsible: Office of Management and Budget, under the direction of the County Administrator
+responsible: Office of Management and Budget
 source: ../assets/documents/policies/grants-administration-handbook.pdf
 summary: Sets the County's grants administration policy and the procedures for finding, applying for, accepting, managing, reporting on, and closing out grants.
 ---
@@ -73,7 +73,7 @@ It is the policy of the BCC that the County will seek grant funding for activiti
 
 ### Responsibility
 
-It is the responsibility of the Office of Management and Budget under the direction of the County Administrator to implement this policy and to provide procedures that detail the grant proposal seeking process and the proper execution, management, and close-out of the County's grant awards; and report on the submission and status of grants in a manner that assures transparency and accountability to the Board, grantors, and the public.
+It is the responsibility of the Office of Management and Budget to implement this policy and to provide procedures that detail the grant proposal seeking process and the proper execution, management, and close-out of the County's grant awards; and report on the submission and status of grants in a manner that assures transparency and accountability to the Board, grantors, and the public.
 
 ## Chapter 3: Roles and Responsibilities
 

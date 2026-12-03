@@ -76,6 +76,17 @@
     window.addEventListener('load', sendHeight);
     sendHeight();
     post({ loaded: true, title: document.title, page: location.pathname.split('/').pop() });
+
+    // A page opened from inside the embed starts at its top, even when the
+    // County page was scrolled far down. scrollIntoView scrolls the County
+    // page too, so this also works with the plain iframe code. The first
+    // page shown (referrer is the County page) leaves the County page alone.
+    var fromBook = false;
+    try { fromBook = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+    if (framed && fromBook && !location.hash && !params.get('q')) {
+      var showTop = function(){ (document.getElementById('content') || document.body).scrollIntoView({ block: 'start' }); };
+      if (document.readyState === 'complete') showTop(); else window.addEventListener('load', showTop);
+    }
   }
 
   // Inside the budget site's popups, a policy opens in its own info popup
