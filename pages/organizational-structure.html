@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Organizational Structure — Walton County FY 2027 Budget</title>
-<link rel="stylesheet" href="../assets/style.min.css?v=1d73a0a618">
+<link rel="stylesheet" href="../assets/style.min.css?v=1f3a308301">
 </head>
 <body>
 
@@ -33,10 +33,9 @@
 
   <div class="wc-chart-container">
 
-    <img id="wcImage" alt="Walton County Organizational Chart" src="../assets/images/page-images/walton-county-org-chart.webp" class="wc-image">
+    <img id="wcImage" alt="Walton County Organizational Chart" src="../assets/images/page-images/walton-county-org-chart.webp?v=2f39675885" class="wc-image">
 
   </div>
-  <button type="button" class="wc-fullscreen-close" id="wcFullscreenCloseBtn" aria-label="Close full-size chart">&times;</button>
 
 </div><style>
 
@@ -153,64 +152,11 @@
     cursor:default;
   }
 
-  .wc-chart-container:fullscreen,
-  .wc-chart-container.wc-is-fullscreen{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    width:100%;
-    height:100%;
-    padding:28px;
-    background:#0b1a14;
-    box-sizing:border-box;
-    border-radius:0;
-  }
 
-  .wc-chart-container.wc-is-fullscreen{
-    position:fixed;
-    inset:0;
-    width:100vw;
-    height:100vh;
-    z-index:9999;
-  }
 
-  .wc-chart-container:fullscreen .wc-image,
-  .wc-chart-container.wc-is-fullscreen .wc-image{
-    width:100%;
-    height:100%;
-    max-width:100%;
-    max-height:100%;
-    object-fit:contain;
-    border-radius:8px;
-  }
 
-  .wc-fullscreen-close{
-    display:none;
-    position:fixed;
-    top:20px;
-    right:24px;
-    z-index:10000;
-    align-items:center;
-    justify-content:center;
-    width:44px;
-    height:44px;
-    border:0;
-    border-radius:50%;
-    background:rgba(255,255,255,.14);
-    color:#fff;
-    font-size:22px;
-    line-height:1;
-    cursor:pointer;
-  }
 
-  .wc-fullscreen-close:hover,
-  .wc-fullscreen-close:focus{
-    background:rgba(255,255,255,.26);
-  }
 
-  .wc-chart-container.wc-is-fullscreen ~ .wc-fullscreen-close{
-    display:flex;
-  }
 
   @media (max-width:768px){
 
@@ -246,95 +192,154 @@
 <script>
 (function(){
   var btn = document.getElementById("wcFullSizeChartBtn");
-  var closeBtn = document.getElementById("wcFullscreenCloseBtn");
-  var container = document.querySelector(".wc-chart-container");
-  if(!btn || !container) return;
+  var img = document.getElementById("wcImage");
+  if(!btn || !img) return;
 
-  function requestFs(el){
-    var request = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-    try { return request ? request.call(el) : null; } catch(e){ return null; }
-  }
+  /* Full-size chart viewer. It opens on the top-level page (inside the home
+     explorer's popup frame an overlay would be confined to that frame) and
+     zooms the chart itself: Cmd/Ctrl +/-/0 (or plain +/-/0), pinch or
+     Ctrl+scroll, and the on-screen buttons. Those keys would otherwise zoom
+     the whole page behind the chart. Drag to pan when zoomed in. */
+  var MIN = 1, MAX = 6, STEP = 1.25;
 
-  function exitFs(){
-    var exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
-    try { return exit ? exit.call(document) : null; } catch(e){ return null; }
-  }
+  function openViewer(){
+    var doc;
+    try { doc = window.top.document; } catch(e){ doc = document; }
+    var win = doc.defaultView;
+    var scale = 1;
 
-  function fullscreenElement(){
-    return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
-  }
-
-  function open(){
-    /* The native Fullscreen API can be blocked or scoped oddly when this
-       page runs inside the home explorer's iframe popup, so a self-built
-       fixed, full-viewport overlay is the reliable path -- request native
-       fullscreen too when it's available, as a bonus, but don't depend on
-       it for the chart to actually fill the screen. */
-    container.classList.add("wc-is-fullscreen");
-    document.body.style.overflow = "hidden";
-    requestFs(container);
-  }
-
-  function close(){
-    container.classList.remove("wc-is-fullscreen");
-    document.body.style.overflow = "";
-    if(fullscreenElement() === container) exitFs();
-  }
-
-  /* Inside a popup frame the overlay would be confined to that frame, so
-     show the chart on the top-level page instead. */
-  function openInTopWindow(){
-    var topDoc;
-    try { topDoc = window.top !== window ? window.top.document : null; } catch(e){ topDoc = null; }
-    if(!topDoc) return false;
-    var img = document.getElementById("wcImage");
-    var overlay = topDoc.createElement("div");
+    var overlay = doc.createElement("div");
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
     overlay.setAttribute("aria-label", "Walton County Organizational Chart");
-    overlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(6,24,18,.94);box-sizing:border-box";
-    var big = topDoc.createElement("img");
+    overlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:flex;overflow:auto;padding:24px;background:rgba(6,24,18,.94);box-sizing:border-box;overscroll-behavior:contain";
+    var big = doc.createElement("img");
     big.src = img.currentSrc || img.src;
     big.alt = img.alt;
-    big.style.cssText = "max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.4)";
-    var x = topDoc.createElement("button");
-    x.type = "button";
-    x.setAttribute("aria-label", "Close full-size chart");
-    x.innerHTML = "&times;";
-    x.style.cssText = "position:absolute;top:18px;right:18px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#003f28;font:700 26px/1 Arial,sans-serif;cursor:pointer";
-    function dismiss(){ overlay.remove(); topDoc.removeEventListener("keydown", onKey, true); btn.focus(); }
-    function onKey(event){ if(event.key === "Escape"){ event.stopPropagation(); dismiss(); } }
-    x.addEventListener("click", dismiss);
+    big.draggable = false;
+    /* margin:auto centers the chart and, unlike flex centering, keeps every
+       edge reachable by scrolling once it is larger than the screen. */
+    big.style.cssText = "display:block;margin:auto;max-width:none;height:auto;border-radius:8px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.4);user-select:none;-webkit-user-select:none";
+
+    var bar = doc.createElement("div");
+    bar.style.cssText = "position:fixed;top:18px;right:18px;z-index:1;display:flex;align-items:center;gap:6px;padding:5px;border-radius:999px;background:rgba(255,255,255,.96);box-shadow:0 6px 20px rgba(0,0,0,.3);font:700 14px/1 Arial,sans-serif;color:#003f28";
+    function tool(label, text, onClick){
+      var b = doc.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", label);
+      b.title = label;
+      b.innerHTML = text;
+      b.style.cssText = "min-width:36px;height:36px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:20px;cursor:pointer";
+      b.addEventListener("click", function(event){ event.stopPropagation(); onClick(); });
+      bar.appendChild(b);
+      return b;
+    }
+    tool("Zoom out", "&minus;", function(){ zoomTo(scale / STEP); });
+    var level = tool("Fit to screen", "100%", function(){ zoomTo(1); });
+    level.style.fontSize = "13px";
+    level.style.minWidth = "58px";
+    tool("Zoom in", "+", function(){ zoomTo(scale * STEP); });
+    var closeBtn = tool("Close full-size chart", "&times;", dismiss);
+    closeBtn.style.fontSize = "26px";
+
+    function fitWidth(){
+      var natW = big.naturalWidth || img.naturalWidth || 1100;
+      var natH = big.naturalHeight || img.naturalHeight || 1000;
+      var availW = overlay.clientWidth - 48, availH = overlay.clientHeight - 48;
+      return Math.max(100, Math.min(availW, availH * natW / natH));
+    }
+    /* Zoom around a point on screen (the pointer, or the screen center). */
+    function zoomTo(next, clientX, clientY){
+      next = Math.min(MAX, Math.max(MIN, next));
+      var rect = big.getBoundingClientRect();
+      var px = clientX == null ? overlay.clientWidth / 2 : clientX;
+      var py = clientY == null ? overlay.clientHeight / 2 : clientY;
+      var rx = rect.width ? (px - rect.left) / rect.width : .5;
+      var ry = rect.height ? (py - rect.top) / rect.height : .5;
+      scale = next;
+      big.style.width = Math.round(fitWidth() * scale) + "px";
+      var after = big.getBoundingClientRect();
+      overlay.scrollLeft += after.left + rx * after.width - px;
+      overlay.scrollTop += after.top + ry * after.height - py;
+      level.textContent = Math.round(scale * 100) + "%";
+      big.style.cursor = scale > 1 ? "grab" : "zoom-in";
+    }
+
+    function onKey(event){
+      var key = event.key;
+      if(key === "Escape"){ event.preventDefault(); event.stopPropagation(); dismiss(); return; }
+      if(event.altKey) return;
+      if(key === "+" || key === "="){ event.preventDefault(); zoomTo(scale * STEP); }
+      else if(key === "-" || key === "_"){ event.preventDefault(); zoomTo(scale / STEP); }
+      else if(key === "0"){ event.preventDefault(); zoomTo(1); }
+    }
+    /* Pinch on a trackpad arrives as Ctrl+wheel. */
+    function onWheel(event){
+      if(!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      zoomTo(scale * Math.exp(-event.deltaY * 0.01), event.clientX, event.clientY);
+    }
+    function onResize(){ zoomTo(scale); }
+
+    var drag = null, moved = false;
+    big.addEventListener("pointerdown", function(event){
+      if(scale <= 1 || event.button !== 0) return;
+      drag = { x: event.clientX, y: event.clientY, left: overlay.scrollLeft, top: overlay.scrollTop };
+      moved = false;
+      big.setPointerCapture(event.pointerId);
+      big.style.cursor = "grabbing";
+    });
+    big.addEventListener("pointermove", function(event){
+      if(!drag) return;
+      var dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+      if(Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+      overlay.scrollLeft = drag.left - dx;
+      overlay.scrollTop = drag.top - dy;
+    });
+    function endDrag(){ if(drag){ drag = null; big.style.cursor = scale > 1 ? "grab" : "zoom-in"; } }
+    big.addEventListener("pointerup", endDrag);
+    big.addEventListener("pointercancel", endDrag);
+    /* Click the chart to zoom in at that spot; click the backdrop to close. */
+    big.addEventListener("click", function(event){
+      event.stopPropagation();
+      if(!moved && scale < MAX) zoomTo(scale * 2, event.clientX, event.clientY);
+      moved = false;
+    });
     overlay.addEventListener("click", function(event){ if(event.target === overlay) dismiss(); });
-    topDoc.addEventListener("keydown", onKey, true);
+
+    var lastFocus = doc.activeElement;
+    var bodyOverflow = doc.body.style.overflow;
+    function dismiss(){
+      doc.removeEventListener("keydown", onKey, true);
+      doc.removeEventListener("wheel", onWheel, { capture: true, passive: false });
+      win.removeEventListener("resize", onResize);
+      if(doc !== document){
+        document.removeEventListener("keydown", onKey, true);
+        document.removeEventListener("wheel", onWheel, { capture: true, passive: false });
+      }
+      overlay.remove();
+      doc.body.style.overflow = bodyOverflow;
+      try { btn.focus(); } catch(e){ if(lastFocus && lastFocus.focus) lastFocus.focus(); }
+    }
+
+    doc.addEventListener("keydown", onKey, true);
+    doc.addEventListener("wheel", onWheel, { capture: true, passive: false });
+    win.addEventListener("resize", onResize);
+    /* Inside the popup frame, keys may still reach this page's document. */
+    if(doc !== document){
+      document.addEventListener("keydown", onKey, true);
+      document.addEventListener("wheel", onWheel, { capture: true, passive: false });
+    }
     overlay.appendChild(big);
-    overlay.appendChild(x);
-    topDoc.body.appendChild(overlay);
-    x.focus();
-    return true;
+    overlay.appendChild(bar);
+    doc.body.appendChild(overlay);
+    doc.body.style.overflow = "hidden";
+    if(big.complete) zoomTo(1); else big.addEventListener("load", function(){ zoomTo(1); }, { once: true });
+    zoomTo(1);
+    closeBtn.focus();
   }
 
-  btn.addEventListener("click", function(){
-    if(openInTopWindow()) return;
-    if(container.classList.contains("wc-is-fullscreen")) close();
-    else open();
-  });
-
-  if(closeBtn) closeBtn.addEventListener("click", close);
-
-  document.addEventListener("keydown", function(event){
-    if(event.key === "Escape" && container.classList.contains("wc-is-fullscreen")) close();
-  });
-
-  ["fullscreenchange", "webkitfullscreenchange", "msfullscreenchange"].forEach(function(evt){
-    document.addEventListener(evt, function(){
-      if(!fullscreenElement() && container.classList.contains("wc-is-fullscreen")) close();
-    });
-  });
-
-  container.addEventListener("click", function(event){
-    if(container.classList.contains("wc-is-fullscreen") && event.target === container) close();
-  });
+  btn.addEventListener("click", openViewer);
 })();
 </script>
 <script src="../assets/nav.min.js?v=e22003198e"></script>

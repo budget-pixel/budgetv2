@@ -6427,6 +6427,8 @@ a.wc-ledger-card-button.wc-ledger-pill:hover,a.wc-ledger-card-button.wc-ledger-p
 .wc-supporting-document-notice{padding:20px;border:1px solid var(--border);border-radius:var(--radius-card);background:var(--light);color:var(--text)}
 html.wc-embedded-department #content{transition:none}
 .wc-request-workspace{display:grid;gap:12px}
+.wc-request-access-instructions{margin-bottom:var(--space-3)}
+.wc-request-access .wc-request-actions{margin-top:var(--space-3)}
 .wc-request-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:24px 28px;border:1px solid var(--border);border-radius:var(--radius-card);background:#fff;box-shadow:var(--shadow-card)}
 .wc-request-eyebrow{color:var(--green);font-size:var(--fs-eyebrow);font-weight:900;letter-spacing:.12em;text-transform:uppercase}
 .wc-request-hero h2{margin:5px 0 6px;color:var(--navy);font-family:var(--font-editorial);font-size:clamp(28px,3vw,38px);font-weight:500;line-height:1.12}
@@ -6584,6 +6586,7 @@ html.wc-embedded-department #content{transition:none}
 .wc-request-dialog-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:16px;border-top:1px solid var(--border)}
 .wc-request-archive[hidden]{display:none}
 .wc-request-archive{display:grid;gap:10px;margin:26px 0 0;padding:20px;border:1px solid var(--border);border-radius:var(--radius-card);background:#f4f7f5}
+.wc-request-archive.wc-request-archive--confirmation{margin:0 0 12px}
 .wc-request-archive h3{margin:0;color:var(--navy);font-size:var(--fs-body);font-weight:800}
 .wc-request-archive>p{margin:0;color:var(--muted);font-size:var(--fs-small)}
 .wc-request-archive-link{margin-left:6px;color:var(--green);font-weight:800;text-underline-offset:3px}
@@ -6613,6 +6616,7 @@ html.wc-embedded-department #content{transition:none}
 .wc-request-actions--bar{padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-card);background:#fff;box-shadow:var(--shadow-card)}
 .wc-request-total .wc-request-total-actions{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:10px;margin-left:auto;margin-right:20px}
 .wc-request-total-actions .wc-request-primary,.wc-request-total-actions .wc-request-secondary{white-space:nowrap}
+.wc-request-total-actions .wc-request-version{color:var(--muted);font-size:var(--fs-small);font-weight:700;white-space:nowrap}
 .wc-request-download-summary{justify-self:start}
 .wc-request-actions-spacer{flex:1 1 auto}
 .wc-request-tertiary{min-height:40px;padding:9px 12px;border:0;border-radius:var(--radius-pill);background:transparent;color:var(--green);font:700 var(--fs-small)/1.2 Arial,Helvetica,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -6635,6 +6639,18 @@ html.wc-embedded-department #content{transition:none}
 .wc-request-submitted-receipt{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 20px;border:1px solid rgba(0,63,40,.16);border-radius:var(--radius-card);background:#f4f7f5}
 .wc-request-submitted-receipt span{color:var(--muted);font-size:var(--fs-small)}
 .wc-request-submitted-receipt strong{color:var(--green);font-size:1.1rem}
+/* Request popup reading scale; see STYLE_GUIDE.md. Relative sizes respect
+   browser text preferences: 16px body/inputs and 14px supporting labels
+   at the default root size. */
+.wc-request-dialog,.wc-request-review{--fs-small:1rem;--fs-body:1rem;--fs-eyebrow:.875rem;font-size:1rem;line-height:1.5}
+.wc-request-dialog .wc-request-field em{font-size:.875rem}
+.wc-request-dialog .wc-request-narrative textarea{font-size:1rem;line-height:1.6}
+.wc-request-dialog .wc-request-sheet thead th{font-size:.875rem;white-space:normal}
+.wc-request-dialog .wc-request-sheet input,.wc-request-dialog .wc-request-sheet select{height:auto;min-height:44px}
+.wc-request-dialog .wc-request-sheet select{padding-top:6px;padding-bottom:6px;line-height:1.5}
+.wc-request-dialog .wc-request-sheet-child{height:auto;min-height:32px;font-size:.875rem}
+.wc-request-dialog .wc-request-sheet-status,.wc-request-dialog .wc-request-attachments small,.wc-request-dialog .wc-request-target small{font-size:.875rem}
+@media(max-width:700px){.wc-request-dialog-foot{flex-wrap:wrap}.wc-request-checklist-items li{align-items:flex-start;flex-wrap:wrap}.wc-request-review dl>div{flex-wrap:wrap}.wc-request-review dd{overflow-wrap:anywhere}}
 @media(max-width:700px){.wc-request-hero{align-items:flex-start;flex-direction:column;padding:20px}.wc-request-department{min-width:0}.wc-request-fields{grid-template-columns:1fr}.wc-request-field:has(textarea){grid-column:auto}.wc-request-section{padding:16px}.wc-request-categories{grid-template-columns:1fr}.wc-request-category{padding:15px}.wc-request-dialog{padding:19px}.wc-request-dialog-head{gap:10px}.wc-request-group{padding:0}.wc-request-section-head{gap:10px;padding:13px}.wc-request-group-body{padding:0 13px 14px}.wc-request-line{padding:13px}.wc-request-total{padding:14px 16px}}
 /* Ledger contract lines: provider and document on their own second line. */
 .wc-beta-contract-detail{display:block;margin-top:3px;color:var(--muted);font-size:var(--fs-small);line-height:1.5}
