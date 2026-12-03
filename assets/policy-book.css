@@ -94,11 +94,6 @@ html.pb-embed #content .pb-page-back{display:inline-flex;margin-bottom:16px}
 #content .pb-search-banner a{color:var(--green)}
 #content .pb-next-hit{min-height:32px;padding:0 14px;border:1px solid var(--green);border-radius:var(--radius-pill);background:#fff;color:var(--green);font:800 var(--fs-small)/1 Arial,Helvetica,sans-serif;cursor:pointer}
 #content .pb-policy-body mark.is-current{background:#f2c94c;box-shadow:0 0 0 2px #f2c94c}
-#content .pb-pager{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:36px 0 0;padding-top:20px;border-top:1px solid var(--border)}
-#content .pb-pager a{display:flex;flex-direction:column;gap:4px;padding:16px 20px;border:1px solid var(--border);border-radius:var(--radius-card);background:#fff;color:var(--green);font:800 var(--fs-body)/1.4 Arial,Helvetica,sans-serif;text-decoration:none}
-#content .pb-pager a:hover{border-color:#b9cdc2;box-shadow:var(--shadow-card)}
-#content .pb-pager span{color:var(--muted);font:800 var(--fs-eyebrow)/1.4 Arial,Helvetica,sans-serif;letter-spacing:.06em;text-transform:uppercase}
-#content .pb-pager-next{grid-column:2;text-align:right}
 
 /* In the budget site's info popup, the popup's own header names the policy. */
 html.wc-embedded-info body:has(.pb-page) #content>:is(.page-eyebrow,.page-title){display:none!important}
@@ -125,12 +120,10 @@ html.pb-embed #content :is(.pb-contents-head,.pb-search){display:none}
 }
 
 @media (max-width:640px){
-  #content .pb-pager{grid-template-columns:1fr}
-  #content .pb-pager-next{grid-column:1}
 }
 
 @media print{
-  nav#nav-menu,footer[role="contentinfo"],.wc-asset-back,.pb-search,.pb-policy-actions,.pb-pager,.pb-search-banner{display:none!important}
+  nav#nav-menu,footer[role="contentinfo"],.wc-asset-back,.pb-search,.pb-policy-actions,.pb-search-banner{display:none!important}
   #content .pb-meta,#content .pb-inside{break-inside:avoid}
   #content .pb-policy-body h3{break-after:avoid}
   #content .pb-policy-body mark{background:none;box-shadow:none}
@@ -147,11 +140,11 @@ html.pb-embed{
 }
 html.pb-embed,html.pb-embed body,html.pb-embed #layout,html.pb-embed #content{background:#f5faff!important}
 html.pb-embed #content,html.pb-embed #content *:not(svg):not(svg *){font-family:'Poppins',Arial,Helvetica,sans-serif!important}
-html.pb-embed #content :is(.page-title,.pb-card-title,.pb-policy-body h3,.pb-policy-body h4,.pb-pager a){font-weight:600!important}
+html.pb-embed #content :is(.page-title,.pb-card-title,.pb-policy-body h3,.pb-policy-body h4){font-weight:600!important}
 html.pb-embed #content .page-title,html.pb-embed #content .pb-policy-body h3{color:#387785}
 html.pb-embed #content .pb-group h3{color:#053650;font-weight:600}
 html.pb-embed #content .pb-card a{border-color:#d5e3ec;border-top-color:#387785}
-html.pb-embed #content .pb-card a:hover,html.pb-embed #content .pb-pager a:hover{border-color:#9fc1cc;border-top-color:#387785}
+html.pb-embed #content .pb-card a:hover{border-color:#9fc1cc;border-top-color:#387785}
 html.pb-embed #content a:focus-visible{outline:3px solid #0098f7!important}
 html.pb-embed #content .pb-badge{background:#e3eff3;color:#2b5f6b}
 html.pb-embed #content .pb-badge-draft{background:#fdeedf;color:#7a4510}
@@ -160,3 +153,14 @@ html.pb-embed #content .pb-meta>div{background:#fff}
 html.pb-embed #content .pb-table th{background:#387785;color:#f5faff}
 html.pb-embed #content .pb-page-back{border-color:#d5e3ec;background:#fff;color:#387785}
 html.pb-embed #content .pb-policy-body a,html.pb-embed #content .pb-meta a{color:#387785}
+
+/* Embed: the back link sits at the right, level with the policy title. */
+html.pb-embed body:has(.pb-page) #content{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:end}
+html.pb-embed body:has(.pb-page) #content>.page-eyebrow{grid-column:1;grid-row:1}
+html.pb-embed body:has(.pb-page) #content>.page-title{grid-column:1;grid-row:2;margin-bottom:0}
+html.pb-embed body:has(.pb-page) #content>.pb-page-back{grid-column:2;grid-row:2;align-self:center;margin:0;white-space:nowrap}
+html.pb-embed body:has(.pb-page) #content>.pb-page{grid-column:1 / -1;margin-top:16px}
+@media (max-width:640px){
+  html.pb-embed body:has(.pb-page) #content{grid-template-columns:minmax(0,1fr)}
+  html.pb-embed body:has(.pb-page) #content>.pb-page-back{grid-column:1;grid-row:3;justify-self:start;margin-top:12px}
+}

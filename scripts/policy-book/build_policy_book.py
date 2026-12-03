@@ -276,15 +276,8 @@ def shell(template, title, main, description):
     return f'{head}<main id="content">\n{main}\n</main>{tail}'
 
 
-def render_policy_page(p, number, prev_p, next_p):
+def render_policy_page(p, number):
     body, toc = render_body(p["body"])
-    pager = []
-    if prev_p:
-        pager.append(f'<a class="pb-pager-prev" href="{page_name(prev_p)}" data-pb-title="{esc(prev_p["title"])}"><span>Previous policy</span>&larr; {esc(prev_p["title"])}</a>')
-    else:
-        pager.append('<span></span>')
-    if next_p:
-        pager.append(f'<a class="pb-pager-next" href="{page_name(next_p)}" data-pb-title="{esc(next_p["title"])}"><span>Next policy</span>{esc(next_p["title"])} &rarr;</a>')
     return f"""<a class="wc-asset-back wc-budget-process-back pb-page-back" href="financial-policies.html">&larr; Back to Financial Policies</a>
 <div class="page-eyebrow">Financial Policy Book</div>
 <h1 class="page-title">{esc(p['title'])}</h1>
@@ -300,7 +293,6 @@ def render_policy_page(p, number, prev_p, next_p):
   <div class="pb-policy-body">
 {body}
   </div>
-  <nav class="pb-pager" aria-label="More policies">{''.join(pager)}</nav>
 </article>"""
 
 
@@ -389,9 +381,7 @@ def main():
             old.unlink()
     texts = {}
     for i, (k, p) in enumerate(internal):
-        prev_p = internal[i - 1][1] if i else None
-        next_p = internal[i + 1][1] if i + 1 < len(internal) else None
-        main_html = render_policy_page(p, k, prev_p, next_p).replace("{TOTAL}", str(len(internal)))
+        main_html = render_policy_page(p, k).replace("{TOTAL}", str(len(internal)))
         (ROOT / "pages" / page_name(p)).write_text(shell(template, p["title"], main_html, p["summary"]), encoding="utf-8")
         texts[p["id"]] = plain_text(render_body(p["body"])[0])
 
