@@ -16,11 +16,17 @@
   "use strict";
 
   // FY 2028 department budget request form (the Submitted Budget tab on
-  // Board department pages). Hidden until it is ready for deployment; set to
-  // true to show it. Adding ?requestForm=1 to a page URL previews it while hidden.
+  // Board department pages). Set to false to hide it until it is ready for
+  // deployment. Adding ?requestForm=1 to a page URL previews it while hidden.
   // Constitutional officers' Supporting Document tab is not affected.
   var REQUEST_FORM_ENABLED = false;
+  // When false, the form opens without the department access code so it can
+  // be worked on. Drafts then save on this device only: loading from and
+  // saving or submitting to the budget sheet still needs the code, which the
+  // server checks. Set back to true before departments use the form.
+  var REQUEST_ACCESS_CODE_REQUIRED = false;
   var BUDGET_REQUEST_ENDPOINT = "https://script.google.com/macros/s/AKfycbz1TrwBLrLKp_MA99cdk8cstmMy8R3t4ACYJz1EJQL5Bpe1o04f8FRDdeePXgXAO-VxBg/exec";
+  var FLEET_UNITS_URL = "../assets/static-data/fleet-units.json?v=da1e471675";
   var requestFormOn = REQUEST_FORM_ENABLED || new URLSearchParams(location.search).get("requestForm") === "1";
 
   // Agreements with a current term or other current-status evidence. Keep
@@ -1551,7 +1557,7 @@
       { key: "services", title: "Services & Performance Measures", unit: "service", sheet: true, description: "Your services and measures as published for FY 2027. Update descriptions, report FY 2026 results, and set FY 2028 targets.", fields: [] },
       { key: "personnel", title: "Personnel & Positions", unit: "position", sheet: true, description: "Every budgeted position, starting from its FY 2027 salary and benefits. Update FY 2028 salaries, mark vacancies, and add new positions.", fields: [] },
       { key: "operations", title: "Operating & Contractual Services", unit: "account", sheet: true, description: "Each operating and contractual account in the FY 2027 budget, with FY 2025 actuals. Add items, with vendors for contracts, to build the FY 2028 request.", fields: [] },
-      { key: "capital", title: "Machinery and Equipment", unit: "item", sheet: true, description: "New and replacement vehicles and equipment, with quantity, unit cost, and Fleet Maintenance review. Capital projects go in the CIP updates.", fields: [["type", "Request type", "select", "", true, ["New Vehicle", "Replacement Vehicle", "Equipment", "Infrastructure"]], ["description", "Description", "text", "Describe the item", true], ["quantity", "Quantity", "number", "1", true], ["unitCost", "Estimated unit cost", "number", "0.00", true], ["justification", "Justification", "textarea", "Explain the need and condition of any replacement", true]] },
+      { key: "capital", title: "Machinery and Equipment", unit: "item", sheet: true, description: "Your vehicles and equipment from Fleet. Set each unit's replacement year and cost; units set to FY 2028 are the request. Add new vehicles or equipment as needed. Capital projects go in the CIP updates.", fields: [["type", "Request type", "select", "", true, ["New Vehicle", "Replacement Vehicle", "Equipment", "Infrastructure"]], ["description", "Description", "text", "Describe the item", true], ["quantity", "Quantity", "number", "1", true], ["unitCost", "Estimated unit cost", "number", "0.00", true], ["justification", "Justification", "textarea", "Explain the need and condition of any replacement", true]] },
       { key: "cip", title: "Capital Improvement Plan Updates", unit: "project", sheet: true, description: "Your projects in the five-year CIP. Update status and funding by year for FY 2028-2032, and add new projects.", fields: [] },
       { key: "revenue", title: "Revenue Estimates", unit: "source", sheet: true, description: "Estimate the revenue the department generates. Allocated revenue (such as sales tax or indirect fees) is set to fund only what the expense request needs.", fields: [] },
       { key: "reductions", title: "Budget Reductions (10%)", unit: "reduction", sheet: true, description: "Required state exercise (s. 129.03(3)(d), F.S.): identify reductions equal to at least 10% of the FY 2028 request total, with the service impact of each.", fields: [] }
@@ -2155,7 +2161,7 @@
         '<h3 class="wc-request-categories-title">Request Categories</h3>' +
         '<div class="wc-request-categories">' +
         requestGroups.map(function (group, groupIndex) {
-          return '<section class="wc-request-category" data-request-group="' + group.key + '"><div class="wc-request-category-main"><span class="wc-request-category-icon" aria-hidden="true">' + (groupIndex + 1) + '</span><div class="wc-request-category-copy"><h3>' + escapeHtml(group.title) + '</h3><p>' + escapeHtml(group.description) + '</p></div></div><div class="wc-request-category-meta"><span><span data-group-count>0 items</span> &middot; <strong data-group-total>$0</strong></span><button type="button" class="wc-request-open-info" data-open-request-group="' + group.key + '" aria-haspopup="dialog" aria-label="Add or edit ' + escapeHtml(group.title) + '">Add &amp; edit</button></div><dialog class="wc-request-dialog' + (group.sheet ? ' wc-request-dialog--sheet' : '') + (group.form ? ' wc-request-dialog--form' : '') + '" aria-labelledby="wc-request-dialog-title-' + group.key + '"><div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + ' · FY 2028 Request</span><h2 id="wc-request-dialog-title-' + group.key + '">' + escapeHtml(group.title) + '</h2></div><button type="button" class="wc-request-dialog-close" data-request-action="close-group" aria-label="Close">×</button></div>' + (group.form ? requestNarrativeHtml() : group.sheet ? requestSheetHtml(group.key) : '<div class="wc-request-lines" data-request-lines data-empty="No items yet. Use Add item to start this category."></div>') + '<div class="wc-request-dialog-foot">' + (group.form ? '<span></span>' : '<button type="button" class="wc-request-add" data-add-request-line="' + group.key + '">' + escapeHtml(group.sheet ? REQUEST_SHEETS[group.key].addLabel : "+ Add item") + '</button>') + '<button type="button" class="wc-request-primary" data-request-action="close-group">Done</button></div></dialog></section>';
+          return '<section class="wc-request-category" data-request-group="' + group.key + '"><div class="wc-request-category-main"><span class="wc-request-category-icon" aria-hidden="true">' + (groupIndex + 1) + '</span><div class="wc-request-category-copy"><h3>' + escapeHtml(group.title) + '</h3><p>' + escapeHtml(group.description) + '</p></div></div><div class="wc-request-category-meta"><span><span data-group-count>0 items</span> &middot; <strong data-group-total>$0</strong></span><button type="button" class="wc-request-open-info" data-open-request-group="' + group.key + '" aria-haspopup="dialog" aria-label="Add or edit ' + escapeHtml(group.title) + '">Add &amp; edit</button></div><dialog class="wc-request-dialog' + (group.sheet ? ' wc-request-dialog--sheet' : '') + (group.form ? ' wc-request-dialog--form' : '') + '" aria-labelledby="wc-request-dialog-title-' + group.key + '"><div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + ' · FY 2028 Request</span><h2 id="wc-request-dialog-title-' + group.key + '">' + escapeHtml(group.title) + '</h2></div><button type="button" class="wc-request-dialog-close" data-request-action="close-group" aria-label="Close">×</button></div>' + (group.form ? requestNarrativeHtml() : group.key === "capital" ? fleetReviewShellHtml() : group.sheet ? requestSheetHtml(group.key) : '<div class="wc-request-lines" data-request-lines data-empty="No items yet. Use Add item to start this category."></div>') + '<div class="wc-request-dialog-foot">' + (group.form || group.key === "capital" ? '<span></span>' : ('<button type="button" class="wc-request-add" data-add-request-line="' + group.key + '">') + escapeHtml(group.sheet ? REQUEST_SHEETS[group.key].addLabel : "+ Add item") + '</button>') + '<button type="button" class="wc-request-primary" data-request-action="close-group">Done</button></div></dialog></section>';
         }).join("") +
         '</div>' +
         '<p class="wc-request-save-status" role="status" aria-live="polite"></p>' +
@@ -2180,6 +2186,7 @@
       event.preventDefault();
       syncSharedRequest("unlock", requestAccess.querySelector("button"));
     });
+    if (!REQUEST_ACCESS_CODE_REQUIRED) { revealRequest(); showRequestVersion(); }
 
     // Both dialogs share review styling; select the confirmation by its
     // unique heading so a valid request cannot reopen the stale checklist.
@@ -2188,6 +2195,13 @@
     var requestLineCounter = 0;
     requestForm.addEventListener("submit", function (event) { event.preventDefault(); });
     function addRequestLine(groupKey, values, silent) {
+      if (groupKey === "capital") {
+        var line = values || {};
+        addFleetUnit({ description: line.description || "", notes: line.justification || "",
+          cost: String(((Number(line.quantity) || 1) * parseRequestMoney(line.unitCost)) || "") });
+        renderFleetReview();
+        return;
+      }
       if (REQUEST_SHEETS[groupKey]) return addRequestSheetRow(groupKey, values, silent);
       var group = requestGroups.find(function (item) { return item.key === groupKey; });
       var mount = requested.querySelector('[data-request-group="' + groupKey + '"] [data-request-lines]');
@@ -2226,6 +2240,7 @@
           if (Number.isFinite(amount)) total += amount;
         });
         var groupKey = group.dataset.requestGroup;
+        if (groupKey === "capital") total += fleetNextYearCost();
         if (groupKey === "cip") total = Array.from(group.querySelectorAll('.wc-request-parent [data-field="fy2028"]')).reduce(function (sum, input) { return sum + parseRequestMoney(input.value); }, 0);
         // Revenue, reductions, and CIP funding are reported, not added to
         // the department's expenditure request.
@@ -2236,6 +2251,11 @@
           var fte = Array.from(group.querySelectorAll('.wc-request-parent [data-field="fte"]')).reduce(function (sum, input) { return sum + (Number(input.value) || 0); }, 0);
           group.querySelector("[data-group-count]").textContent = fte.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " FTE";
         } else group.querySelector("[data-group-count]").textContent = count + " " + unit + (count === 1 ? "" : "s");
+        if (groupKey === "capital") {
+          var inRequest = fleetNextYearUnits().length;
+          var activeUnits = fleetActiveUnits();
+          group.querySelector("[data-group-count]").textContent = inRequest + " in FY 2028 · " + activeUnits.filter(fleetReviewed).length + " of " + activeUnits.length + " units reviewed";
+        }
         if (groupKey === "narrative") {
           var narrative = narrativeValues();
           var filled = NARRATIVE_FIELDS.filter(function (field) { return narrative[field[0]]; }).length;
@@ -2277,6 +2297,231 @@
       group.querySelector("[data-group-total]").textContent = requestMoney(total);
     }
     function requestMoney(value) { return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value || 0); }
+    // Fleet review (Machinery and Equipment). Each department reviews the
+    // vehicles and equipment Fleet lists for it and picks an anticipated
+    // replacement year, condition, and replacement cost, which build the
+    // multi-year vehicle capital plan. Units set to FY 2028 are the
+    // department's FY 2028 request. Departments can correct a unit, remove
+    // one that is no longer theirs, and add new vehicles or equipment.
+    // Units come from assets/static-data/fleet-units.json
+    // (scripts/budget-request/build-fleet-units.py); choices are saved with the
+    // draft as data.fleet, keyed by Fleet's review number ("new-..." for added units).
+    var FLEET_YEARS = [2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037];
+    var FLEET_YEAR_OTHER = [["later", "After FY 2037"], ["dispose", "Dispose, no replacement"]];
+    var FLEET_CONDITIONS = ["Excellent", "Good", "Fair", "Poor", "Out of service"];
+    var FLEET_NEW_LABEL = "New";
+    var fleetUnits = [];
+    var fleetChoices = {};
+    var fleetNewCounter = 0;
+    function fleetYearLabel(value) {
+      if (!value) return "";
+      var other = FLEET_YEAR_OTHER.find(function (option) { return option[0] === value; });
+      return other ? other[1] : "FY " + value;
+    }
+    function fleetMeterUnit(unit) {
+      return unit.meterUnit === "Hours" ? "hrs" : unit.meterUnit === "Miles" ? "mi" : (unit.meterUnit || "").toLowerCase();
+    }
+    // The department can correct Fleet's meter reading; an edit is kept as choice.meter.
+    function fleetMeterValue(unit) {
+      var edited = fleetChoices[unit.id] && fleetChoices[unit.id].meter;
+      if (edited != null && String(edited).trim() !== "") return Number(String(edited).replace(/[^0-9.]/g, "")) || 0;
+      return unit.meter == null ? null : Number(unit.meter);
+    }
+    function fleetMeter(unit) {
+      var value = fleetMeterValue(unit);
+      return value == null ? "" : value.toLocaleString("en-US") + (fleetMeterUnit(unit) ? " " + fleetMeterUnit(unit) : "");
+    }
+    function fleetChoice(id) { return fleetChoices[id] || (fleetChoices[id] = {}); }
+    function fleetRemoved(unit) { return !!(fleetChoices[unit.id] && fleetChoices[unit.id].removed); }
+    // Added units (newest first), then Fleet's units.
+    function fleetAllUnits() {
+      var added = Object.keys(fleetChoices).filter(function (id) { return fleetChoices[id].isNew; }).reverse().map(function (id) {
+        return { id: id, isNew: true, asset: FLEET_NEW_LABEL, class: "New request" };
+      });
+      return added.concat(fleetUnits);
+    }
+    function fleetActiveUnits() { return fleetAllUnits().filter(function (unit) { return !fleetRemoved(unit); }); }
+    function fleetReviewed(unit) { return !!fleetChoice(unit.id).year; }
+    function fleetCost(unit) {
+      var choice = fleetChoice(unit.id);
+      return choice.cost != null && String(choice.cost).trim() !== "" ? parseRequestMoney(choice.cost) : (unit.cost || 0);
+    }
+    function fleetReviewShellHtml() {
+      return '<section class="wc-fleet-review" data-fleet-review>' +
+        '<div class="wc-fleet-head"><div><h3>Vehicles and equipment</h3><p>Review each vehicle and piece of equipment Fleet lists for your department. Choose when you expect to replace it, its condition, and the estimated replacement cost.</p></div>' +
+        '<div class="wc-fleet-tools"><p class="wc-fleet-summary" data-fleet-summary role="status"></p>' +
+          '<div class="wc-fleet-checks"><label class="wc-fleet-check"><input type="checkbox" data-fleet-unreviewed> Only units not reviewed</label>' +
+          '<label class="wc-fleet-check" data-fleet-removed-toggle hidden><input type="checkbox" data-fleet-show-removed> <span data-fleet-removed-label>Show removed units</span></label></div>' +
+          '<button type="button" class="wc-request-add" data-fleet-new>+ Add item</button></div></div>' +
+        '<div class="wc-fleet-filters"><label><span class="wc-visually-hidden">Search fleet</span><input type="search" data-fleet-search placeholder="Search unit, asset number, or description"></label></div>' +
+        '<div class="wc-request-sheet-scroll wc-fleet-scroll" tabindex="0" role="region" aria-label="Vehicles and equipment"><table class="wc-request-sheet wc-fleet-sheet"><thead><tr>' +
+          '<th scope="col">Unit</th><th scope="col">Vehicle / equipment</th><th scope="col" class="wc-num">Meter</th><th scope="col" class="wc-num">Fleet plan</th>' +
+          '<th scope="col">Condition</th><th scope="col">Anticipated replacement</th><th scope="col" class="wc-num">Est. replacement cost</th><th scope="col">Notes</th><th scope="col"><span class="wc-visually-hidden">Remove</span></th>' +
+        '</tr></thead><tbody data-fleet-rows></tbody></table></div>' +
+      '</section>';
+    }
+    // Units set to FY 2028 are the department's FY 2028 request; their
+    // estimated cost is the Machinery and Equipment total.
+    function fleetNextYearUnits() { return fleetActiveUnits().filter(function (unit) { return fleetChoice(unit.id).year === "2028"; }); }
+    function fleetNextYearCost() { return fleetNextYearUnits().reduce(function (sum, unit) { return sum + fleetCost(unit); }, 0); }
+    // Asset number and description as the department corrected them, or Fleet's.
+    function fleetText(unit, key) {
+      var edited = fleetChoices[unit.id] && fleetChoices[unit.id][key];
+      return edited != null && String(edited).trim() !== "" ? String(edited) : (unit[key] == null ? "" : String(unit[key]));
+    }
+    function fleetRowHtml(unit, locked) {
+      var asset = fleetText(unit, "asset");
+      var name = fleetText(unit, "description");
+      var label = escapeHtml(name || asset || unit.id);
+      var ro = locked ? " readonly" : "";
+      var choice = fleetChoice(unit.id);
+      var removed = !!choice.removed;
+      var year = choice.year || "";
+      var dis = locked || removed ? " disabled" : "";
+      if (removed) ro = " readonly";
+      var meterValue = fleetMeterValue(unit);
+      var yearOptions = '<option value="">Select year</option>' + FLEET_YEARS.map(function (fy) {
+        return '<option value="' + fy + '"' + (String(fy) === year ? " selected" : "") + '>FY ' + fy + '</option>';
+      }).join("") + FLEET_YEAR_OTHER.map(function (option) {
+        return '<option value="' + option[0] + '"' + (option[0] === year ? " selected" : "") + '>' + option[1] + '</option>';
+      }).join("");
+      var conditionOptions = '<option value="">Select</option>' + FLEET_CONDITIONS.map(function (condition) {
+        return '<option' + (condition === choice.condition ? " selected" : "") + '>' + condition + '</option>';
+      }).join("");
+      var cost = choice.cost != null && String(choice.cost) !== "" ? choice.cost : (unit.cost != null ? String(Math.round(unit.cost)) : "");
+      var details = removed ? "Removed from list" : [unit.class, unit.acquired ? "acquired " + String(unit.acquired).slice(0, 4) : "", unit.status && unit.status !== "In service" ? unit.status : ""].filter(Boolean).join(" · ");
+      var action = locked ? "" : removed
+        ? '<button type="button" class="wc-fleet-restore" data-fleet-restore="' + escapeHtml(unit.id) + '">Restore</button>'
+        : '<button type="button" class="wc-request-sheet-remove" data-fleet-remove="' + escapeHtml(unit.id) + '" aria-label="Remove ' + label + '" title="Remove from list">×</button>';
+      return '<tr data-fleet-unit="' + escapeHtml(unit.id) + '" class="' + [year ? "is-reviewed" : "", unit.isNew ? "is-new" : "", removed ? "is-removed" : ""].filter(Boolean).join(" ") + '">' +
+        '<td class="wc-fleet-id"><input type="text" maxlength="30" data-fleet-field="asset" aria-label="Asset number for ' + label + '" value="' + escapeHtml(asset) + '" placeholder="Add"' + ro + '></td>' +
+        '<td class="wc-fleet-desc"><textarea maxlength="120" rows="' + (name.length > 28 ? 2 : 1) + '" data-fleet-field="description" aria-label="Description of unit ' + escapeHtml(asset || unit.id) + '" placeholder="Describe the vehicle or equipment"' + (unit.isNew ? " required" : "") + ro + '>' + escapeHtml(name) + '</textarea><span>' + escapeHtml(details) + '</span>' +
+          (unit.fleetNotes && !removed ? '<span class="wc-fleet-note">Fleet: ' + escapeHtml(unit.fleetNotes) + '</span>' : "") + '</td>' +
+        '<td class="wc-num wc-fleet-meter"><input type="text" inputmode="decimal" maxlength="12" data-fleet-field="meter" aria-label="Meter reading for ' + label + '" value="' + escapeHtml(meterValue == null ? "" : meterValue.toLocaleString("en-US")) + '" placeholder="' + (unit.isNew ? "—" : "Add") + '"' + ro + '>' +
+          (fleetMeterUnit(unit) ? '<span>' + escapeHtml(fleetMeterUnit(unit)) + '</span>' : "") + '</td>' +
+        '<td class="wc-num wc-fleet-static">' + escapeHtml(unit.planningYear ? String(unit.planningYear) : "—") + '</td>' +
+        '<td><select data-fleet-field="condition" aria-label="Condition of ' + label + '"' + dis + '>' + conditionOptions + '</select></td>' +
+        '<td><select data-fleet-field="year" aria-label="Anticipated replacement for ' + label + '"' + dis + '>' + yearOptions + '</select></td>' +
+        '<td class="wc-num"><input' + moneyInputAttrs() + ' data-whole data-fleet-field="cost" aria-label="Estimated replacement cost" value="' + escapeHtml(formatRequestMoney(cost, true)) + '" placeholder="Add cost"' + ro + '></td>' +
+        '<td><input type="text" maxlength="250" data-fleet-field="notes" aria-label="Notes" value="' + escapeHtml(choice.notes || "") + '" placeholder="Optional"' + ro + '></td>' +
+        '<td class="wc-fleet-action">' + action + '</td>' +
+        '</tr>';
+    }
+    function renderFleetReview() {
+      var shell = requested.querySelector("[data-fleet-review]");
+      if (!shell) return;
+      var query = (shell.querySelector("[data-fleet-search]").value || "").trim().toLowerCase();
+      var onlyOpen = shell.querySelector("[data-fleet-unreviewed]").checked;
+      var showRemoved = shell.querySelector("[data-fleet-show-removed]").checked;
+      var locked = !!priorReceipt;
+      var all = fleetAllUnits();
+      var shown = all.filter(function (unit) {
+        if (fleetRemoved(unit) && !showRemoved) return false;
+        if (onlyOpen && fleetReviewed(unit)) return false;
+        return !query || [unit.id, unit.asset, unit.description, fleetText(unit, "asset"), fleetText(unit, "description"), unit.class].join(" ").toLowerCase().indexOf(query) >= 0;
+      });
+      shell.querySelector("[data-fleet-rows]").innerHTML = shown.length
+        ? shown.map(function (unit) { return fleetRowHtml(unit, locked); }).join("")
+        : '<tr><td colspan="9" class="wc-fleet-empty">' + (all.length ? "No units match." : "Fleet lists no vehicles or equipment for this department. Use + Add item to request new vehicles or equipment.") + '</td></tr>';
+      updateFleetSummary();
+    }
+    function updateFleetSummary() {
+      var shell = requested.querySelector("[data-fleet-review]");
+      if (!shell) return;
+      var active = fleetActiveUnits();
+      var removedCount = fleetAllUnits().length - active.length;
+      var nextYear = fleetNextYearUnits();
+      shell.querySelector("[data-fleet-summary]").textContent = active.filter(fleetReviewed).length + " of " + active.length + " units reviewed" +
+        (nextYear.length ? " · " + nextYear.length + " in FY 2028 (" + requestMoney(fleetNextYearCost()) + ")" : "");
+      shell.querySelector("[data-fleet-removed-toggle]").hidden = !removedCount;
+      shell.querySelector("[data-fleet-removed-label]").textContent = "Show removed units (" + removedCount + ")";
+    }
+    function fleetDraftEntries() {
+      if (!fleetUnits.length && !Object.keys(fleetChoices).length) return [];
+      if (!fleetUnits.length) return Object.keys(fleetChoices).map(function (id) { return Object.assign({ id: id }, fleetChoices[id]); });
+      return fleetAllUnits().filter(function (unit) {
+        var choice = fleetChoices[unit.id];
+        return choice && (unit.isNew || choice.removed || choice.year || choice.condition || choice.notes || choice.meter || choice.asset || choice.description || (choice.cost != null && String(choice.cost) !== ""));
+      }).map(function (unit) {
+        var choice = fleetChoices[unit.id];
+        var entry = { id: unit.id, asset: fleetText(unit, "asset"), description: fleetText(unit, "description"), class: unit.class || "", meter: fleetMeter(unit),
+          assetEdit: choice.asset || "", descriptionEdit: choice.description || "",
+          meterReading: choice.meter || "", planningYear: unit.planningYear || "", year: choice.year || "", condition: choice.condition || "", cost: fleetCost(unit) ? String(fleetCost(unit)) : "", notes: choice.notes || "" };
+        if (unit.isNew) entry.isNew = true;
+        if (choice.removed) entry.removed = true;
+        return entry;
+      });
+    }
+    function setFleetChoices(entries) {
+      fleetChoices = {};
+      (Array.isArray(entries) ? entries : []).forEach(function (entry) {
+        if (!entry || !entry.id) return;
+        var choice = { year: entry.year || "", condition: entry.condition || "", cost: entry.cost == null ? "" : String(entry.cost), notes: entry.notes || "",
+          meter: entry.meterReading || entry.meter && entry.isNew && String(entry.meter) || "", asset: entry.assetEdit || "", description: entry.descriptionEdit || entry.isNew && entry.description || "" };
+        if (entry.isNew) choice.isNew = true;
+        if (entry.removed) choice.removed = true;
+        fleetChoices[entry.id] = choice;
+      });
+      renderFleetReview();
+    }
+    // A new vehicle or equipment request: a row with "New" as its unit.
+    function addFleetUnit(values) {
+      var id = "new-" + Date.now().toString(36) + "-" + (fleetNewCounter++);
+      fleetChoices[id] = Object.assign({ isNew: true, year: "2028", condition: "", cost: "", notes: "", meter: "", asset: "", description: "" }, values || {});
+      return id;
+    }
+    function loadFleetUnits() {
+      fetch(FLEET_UNITS_URL).then(function (response) { return response.ok ? response.json() : null; }).catch(function () { return null; }).then(function (data) {
+        fleetUnits = (data && data.departments && data.departments[departmentSlug]) || [];
+        renderFleetReview();
+        updateRequestTotal();
+      });
+    }
+    requested.addEventListener("change", function (event) {
+      var field = event.target.closest && event.target.closest("[data-fleet-field]");
+      if (field) {
+        var row = field.closest("[data-fleet-unit]");
+        var choice = fleetChoice(row.dataset.fleetUnit);
+        choice[field.dataset.fleetField] = field.value;
+        if (field.dataset.fleetField === "year") row.classList.toggle("is-reviewed", !!field.value);
+        updateFleetSummary();
+        updateRequestTotal();
+        return;
+      }
+      if (event.target.matches && event.target.matches("[data-fleet-unreviewed], [data-fleet-show-removed]")) renderFleetReview();
+    }, true);
+    requested.addEventListener("input", function (event) {
+      if (event.target.matches && event.target.matches("[data-fleet-search]")) { renderFleetReview(); return; }
+      var field = event.target.closest && event.target.closest('input[data-fleet-field], textarea[data-fleet-field]');
+      if (!field) return;
+      fleetChoice(field.closest("[data-fleet-unit]").dataset.fleetUnit)[field.dataset.fleetField] = field.value;
+      if (field.dataset.fleetField === "cost") { updateFleetSummary(); updateRequestTotal(); }
+    }, true);
+    requested.addEventListener("click", function (event) {
+      var target = event.target.closest && event.target.closest("[data-fleet-new], [data-fleet-remove], [data-fleet-restore]");
+      if (!target || priorReceipt) return;
+      if (target.hasAttribute("data-fleet-new")) {
+        var id = addFleetUnit();
+        var shell = requested.querySelector("[data-fleet-review]");
+        shell.querySelector("[data-fleet-search]").value = "";
+        shell.querySelector("[data-fleet-unreviewed]").checked = false;
+        renderFleetReview();
+        var description = shell.querySelector('[data-fleet-unit="' + id + '"] [data-fleet-field="description"]');
+        if (description) { description.scrollIntoView({ block: "center" }); description.focus(); }
+      } else if (target.hasAttribute("data-fleet-remove")) {
+        var removeId = target.dataset.fleetRemove;
+        // A unit the department added is deleted; one of Fleet's is kept as
+        // removed so Fleet sees it is no longer the department's.
+        if (fleetChoices[removeId] && fleetChoices[removeId].isNew) delete fleetChoices[removeId];
+        else fleetChoice(removeId).removed = true;
+        renderFleetReview();
+      } else {
+        delete fleetChoice(target.dataset.fleetRestore).removed;
+        renderFleetReview();
+      }
+      updateRequestTotal();
+      saveRequestDraft();
+    });
     function requestDraftData() {
       var data = { department: departmentName, departmentSlug: departmentSlug, fiscalYear: "2027-2028", request: {}, sections: {} };
     requestForm.querySelectorAll(".wc-request-section:not([data-request-group]) [data-field]").forEach(function (input) { data.request[input.dataset.field] = input.value; });
@@ -2289,6 +2534,7 @@
         });
       });
       data.narrative = narrativeValues();
+      data.fleet = fleetDraftEntries();
       data.attachments = requestAttachments.map(function (file) { return { name: file.name, type: file.type, size: file.size }; });
       data.totalRequested = requested.querySelector("[data-request-grand-total]").textContent;
       return data;
@@ -2422,14 +2668,58 @@
         if (key === "services") return plural(lines.length, "service");
         return "";
       }
+      // Fleet replacement plan: units the department reviewed, by the year it
+      // expects to replace them, with totals by year.
+      function fleetPlanSection() {
+        var entries = (submission.fleet || []).filter(function (entry) { return entry.year && !entry.removed; });
+        var removedUnits = (submission.fleet || []).filter(function (entry) { return entry.removed; });
+        var removedNote = removedUnits.length ? '<p class="section-summary">Removed from Fleet\'s list by the department: ' + escapeHtml(removedUnits.map(function (entry) { return (entry.asset || entry.id) + (entry.description ? " (" + entry.description + ")" : ""); }).join(", ")) + '</p>' : "";
+        if (!entries.length) return removedNote ? '<section class="report-section report-section--fleet"><h2>Fleet Replacement Plan</h2>' + removedNote + '</section>' : "";
+        var order = function (year) { return year === "later" ? 9998 : year === "dispose" ? 9999 : Number(year) || 9997; };
+        entries.sort(function (a, b) { return order(a.year) - order(b.year) || String(a.asset || a.id).localeCompare(String(b.asset || b.id)); });
+        var years = [];
+        var byYear = {};
+        entries.forEach(function (entry) {
+          if (!byYear[entry.year]) { byYear[entry.year] = { units: 0, cost: 0 }; years.push(entry.year); }
+          byYear[entry.year].units += 1;
+          if (entry.year !== "dispose") byYear[entry.year].cost += parseRequestMoney(entry.cost);
+        });
+        var plannedCost = years.reduce(function (sum, year) { return sum + byYear[year].cost; }, 0);
+        var summaryRows = years.map(function (year) {
+          return '<tr><th scope="row">' + escapeHtml(fleetYearLabel(year)) + '</th><td class="num">' + count(byYear[year].units) + '</td><td class="num">' + (year === "dispose" ? "—" : requestMoney(byYear[year].cost)) + '</td></tr>';
+        }).join("");
+        var detailRows = entries.map(function (entry) {
+          return '<tbody><tr><td class="nowrap">' + escapeHtml(fleetYearLabel(entry.year)) + '</td><th scope="row" class="nowrap">' + escapeHtml(entry.asset || entry.id) + '</th><td class="text">' + escapeHtml(entry.description || "—") + '</td>' +
+            '<td class="nowrap">' + escapeHtml(entry.condition || "—") + '</td><td class="num">' + escapeHtml(entry.meter || "—") + '</td><td class="num">' + escapeHtml(entry.planningYear ? String(entry.planningYear) : "—") + '</td>' +
+            '<td class="num">' + (entry.year === "dispose" ? "—" : money(entry.cost)) + '</td><td class="text">' + escapeHtml(entry.notes || "") + '</td></tr></tbody>';
+        }).join("");
+        var total = (submission.fleet || []).length;
+        return '<section class="report-section report-section--fleet"><h2>Fleet Replacement Plan</h2>' +
+          '<p class="section-summary">' + escapeHtml(plural(entries.length, "unit") + " with a planned replacement year · " + requestMoney(plannedCost) + " estimated") + '</p>' +
+          '<table class="ledger ledger--fleet-years"><thead><tr><th scope="col">Replacement year</th><th scope="col" class="num">Units</th><th scope="col" class="num">Est. cost</th></tr></thead><tbody>' + summaryRows + '</tbody>' +
+            '<tfoot><tr><th scope="row">Total</th><td class="num">' + count(entries.length) + '</td><td class="num">' + requestMoney(plannedCost) + '</td></tr></tfoot></table>' +
+          '<table class="ledger ledger--fleet"><thead><tr><th scope="col">Year</th><th scope="col">Unit</th><th scope="col">Vehicle / equipment</th><th scope="col">Condition</th><th scope="col" class="num">Meter</th><th scope="col" class="num">Fleet plan</th><th scope="col" class="num">Est. cost</th><th scope="col">Notes</th></tr></thead>' + detailRows + '</table>' + removedNote + '</section>';
+      }
+      var fleetPlanHtml = fleetPlanSection();
+      var fleetNextYear = (submission.fleet || []).filter(function (entry) { return entry.year === "2028" && !entry.removed; });
+      var fleetNextYearTotal = sumOf(fleetNextYear, function (entry) { return parseRequestMoney(entry.cost); });
+      function capitalSummary(lines) {
+        var parts = [];
+        if (fleetNextYear.length) parts.push(plural(fleetNextYear.length, "unit") + " to buy or replace in FY 2028 (" + requestMoney(fleetNextYearTotal) + ", listed in the Fleet Replacement Plan)");
+        if (lines.length) parts.push(plural(lines.length, "other item") + " (" + requestMoney(sumOf(lines, function (line) { return lineRequest("capital", line); })) + ")");
+        return parts.length ? parts.join(" · ") : "No new or replacement items requested for FY 2028.";
+      }
       var detailSections = requestGroups.filter(function (group) {
-        return REQUEST_SHEETS[group.key] && linesOf(group.key).length;
+        return REQUEST_SHEETS[group.key] && (linesOf(group.key).length || (group.key === "capital" && fleetPlanHtml));
       }).map(function (group) {
         var lines = linesOf(group.key);
         var summary = sectionSummary(group.key, lines);
+        var body = !lines.length ? ""
+
+          : group.key === "services" ? servicesTable(lines) : detailTable(group, lines);
         return '<section class="report-section report-section--' + group.key + '"><h2>' + escapeHtml(groupTitle(group.key)) + '</h2>' +
-          (summary ? '<p class="section-summary">' + escapeHtml(summary) + '</p>' : "") +
-          (group.key === "services" ? servicesTable(lines) : detailTable(group, lines)) + '</section>';
+          (group.key === "capital" ? '<p class="section-summary">' + escapeHtml(capitalSummary(lines)) + '</p>' : summary && lines.length ? '<p class="section-summary">' + escapeHtml(summary) + '</p>' : "") + body + '</section>' +
+          (group.key === "capital" ? fleetPlanHtml : "");
       }).join("");
 
       // FY 2027 budget by category, summed from the department's budget
@@ -2455,7 +2745,7 @@
       var baseline = 0;
       var expenditureRows = expenditureKeys.map(function (key) {
         var lines = linesOf(key);
-        var requested = sumOf(lines, function (line) { return lineRequest(key, line); });
+        var requested = sumOf(lines, function (line) { return lineRequest(key, line); }) + (key === "capital" ? fleetNextYearTotal : 0);
         var base = useAdopted ? adopted[key] : sumOf(lines, function (line) { return parseRequestMoney(line.currentBudget); });
         var comparable = useAdopted || lines.some(function (line) { return !blank(line.currentBudget); });
         total += requested;
@@ -2522,6 +2812,7 @@
         .ledger--personnel tbody th { font-weight: 400; color: #24344d; white-space: nowrap; }
         .ledger tbody th.text:first-child { min-width: 2.2in; }
         .ledger--cip tbody th.text:first-child { min-width: 2.2in; }
+        .ledger--fleet-years { width: auto; min-width: 4in; margin-bottom: 10px; }
         .note, .attachments { font-size: 8.5pt; color: #52677a; margin: 6px 0 0; }
         .narrative { margin: 8px 0 12px; }
         .narrative h3 { margin: 0 0 2px; color: #172033; font-size: 10pt; break-after: avoid; }
@@ -2702,9 +2993,11 @@
         requestGroups.forEach(function (group) {
           (savedRequest.sections?.[group.key] || []).forEach(function (line) { addRequestLine(group.key, line, true); });
         });
+        setFleetChoices(savedRequest.fleet);
       }
     } catch (error) {}
     if (!restoredDraft) { loadBaseRequestLines(); loadBaseCipLines(); }
+    loadFleetUnits();
     // Keep the page behind an open request popup from scrolling.
     new MutationObserver(function () {
       document.documentElement.classList.toggle("wc-modal-open", !!requested.querySelector("dialog[open]"));
@@ -2800,6 +3093,7 @@
         requested.querySelectorAll("[data-request-lines] .wc-request-line").forEach(function (line) { line.remove(); });
         requestAttachments = [];
         renderAttachmentList();
+        setFleetChoices([]);
         loadBaseRequestLines();
         loadBaseCipLines();
         requestForm.querySelector(".wc-request-save-status").textContent = "Draft cleared. Categories are reset to the FY 2027 budget.";
@@ -2847,16 +3141,23 @@
     // PDF summary. A department with no shared draft yet sees "Not saved yet".
     function showRequestVersion() {
       var label = requested.querySelector("[data-request-version]");
-      if (label) label.textContent = sharedRevision ? "Version " + sharedRevision : "Not saved yet";
+      if (label) label.textContent = sharedRevision ? "Version " + sharedRevision : REQUEST_ACCESS_CODE_REQUIRED ? "Not saved yet" : "Draft on this device";
     }
     var departmentAccessCode = "";
     async function syncSharedRequest(action, button) {
       var unlocking = action === "unlock";
       var saving = action === "save";
       var saved = false;
-      if (button.disabled || (!unlocking && !departmentAccessCode)) return;
+      if (button.disabled) return;
       var status = unlocking ? requestAccess.querySelector("[role=status]") :
         requestForm.querySelector(action === "submit" ? ".wc-request-review-status" : ".wc-request-save-status");
+      if (!unlocking && !departmentAccessCode) {
+        // Opened without the access code: the draft is kept on this device.
+        if (!REQUEST_ACCESS_CODE_REQUIRED) status.textContent = saving
+          ? "Saved on this device. Saving to the budget sheet needs the department access code, which is turned off for now."
+          : "Submitting needs the department access code, which is turned off for now. Your draft is saved on this device.";
+        return;
+      }
       var codeInput = requestAccess.querySelector("input");
       var accessCode = (unlocking ? codeInput.value : departmentAccessCode).trim();
       if (!accessCode) {
@@ -2910,6 +3211,7 @@
             (record.draft.sections[group.key] || []).forEach(function (line) { addRequestLine(group.key, line, true); });
           });
           requestAttachments = record.draft.attachments || [];
+          setFleetChoices(record.draft.fleet);
           renderAttachmentList();
           updateRequestTotal();
         }
