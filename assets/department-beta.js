@@ -19,7 +19,7 @@
   // Board department pages). Set to false to hide it until it is ready for
   // deployment. Adding ?requestForm=1 to a page URL previews it while hidden.
   // Constitutional officers' Supporting Document tab is not affected.
-  var REQUEST_FORM_ENABLED = true;
+  var REQUEST_FORM_ENABLED = false;
   // When false, the form opens without the department access code so it can
   // be worked on. Drafts then save on this device only: loading from and
   // saving or submitting to the budget sheet still needs the code, which the
