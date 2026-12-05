@@ -1,4 +1,5 @@
 // Set CODE_<department key> in Script Properties before issuing an access code.
+// Set OMB_STATUS_CODE (20+ characters) for OMB's request status page.
 const BUDGET_SHEET_ID = '10hlNHerhDutSavozvfIcWiDnxHpL23Ay51YjENYsBQ0';
 const BUDGET_HEADERS = ['Draft ID', 'Department', 'Department Code', 'Fiscal Year',
   'Status', 'Prepared By', 'Requestor Email', 'Created At', 'Updated At', 'Submitted At', 'Payload JSON'];
@@ -7,6 +8,7 @@ function doPost(event) {
   let lock;
   try {
     const input = JSON.parse(event.postData.contents);
+    if (input.action === 'status') return budgetReply(requestStatus(input));
     if (!/^[a-z0-9-]{1,120}$/.test(input.key) ||
         !['load', 'save', 'submit'].includes(input.action)) {
       throw new Error('Invalid budget request.');
@@ -70,4 +72,36 @@ function doPost(event) {
 function budgetReply(result) {
   return ContentService.createTextOutput(JSON.stringify(result))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+// OMB's request status page: one summary line per department (no request
+// details), only with the OMB status code.
+function requestStatus(input) {
+  const code = PropertiesService.getScriptProperties().getProperty('OMB_STATUS_CODE');
+  if (!code || code.length < 20 || code !== input.code) {
+    return { success: false, error: 'The OMB status code is not correct.' };
+  }
+  const sheet = SpreadsheetApp.openById(BUDGET_SHEET_ID).getSheetByName('Sheet1');
+  const last = sheet ? sheet.getLastRow() : 0;
+  if (last < 2) return { success: true, requests: [], checkedAt: new Date().toISOString() };
+  const rows = sheet.getRange(2, 1, last - 1, sheet.getLastColumn()).getValues();
+  const requests = rows.filter(row => row[0]).map(row => {
+    let record = null;
+    try { record = JSON.parse(row.slice(10).join('')); } catch (error) {}
+    const draft = record && record.draft || {};
+    return {
+      key: String(row[0]),
+      department: String(row[1] || draft.department || ''),
+      status: String(row[4] || 'Draft'),
+      createdAt: row[7] ? new Date(row[7]).toISOString() : '',
+      updatedAt: row[8] ? new Date(row[8]).toISOString() : '',
+      submittedAt: row[9] ? new Date(row[9]).toISOString() : '',
+      revision: record ? record.revision : 0,
+      requestId: record && record.receipt ? record.receipt.requestId : '',
+      totalRequested: draft.totalRequested || '',
+      progress: draft.progress || null,
+      reductions: draft.reductions || null
+    };
+  });
+  return { success: true, requests, checkedAt: new Date().toISOString() };
 }

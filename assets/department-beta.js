@@ -19,14 +19,17 @@
   // Board department pages). Set to false to hide it until it is ready for
   // deployment. Adding ?requestForm=1 to a page URL previews it while hidden.
   // Constitutional officers' Supporting Document tab is not affected.
-  var REQUEST_FORM_ENABLED = false;
+  var REQUEST_FORM_ENABLED = true;
   // When false, the form opens without the department access code so it can
   // be worked on. Drafts then save on this device only: loading from and
   // saving or submitting to the budget sheet still needs the code, which the
   // server checks. Set back to true before departments use the form.
   var REQUEST_ACCESS_CODE_REQUIRED = false;
   var BUDGET_REQUEST_ENDPOINT = "https://script.google.com/macros/s/AKfycbz1TrwBLrLKp_MA99cdk8cstmMy8R3t4ACYJz1EJQL5Bpe1o04f8FRDdeePXgXAO-VxBg/exec";
-  var FLEET_UNITS_URL = "../assets/static-data/fleet-units.json?v=da1e471675";
+  // Capital Improvement Plan workbook (same Apps Script the Operations portal
+  // used). Project edits in the request form are written here directly.
+  var CIP_API_URL = "https://script.google.com/macros/s/AKfycbyvOzSp25CNZlW1PUmVhvLkmOV8U1G4NtS15ThijH6b7zCnEr7Xyfx2DTktYDRdk4OP/exec";
+  var FLEET_UNITS_URL = "../assets/static-data/fleet-units.json?v=e541235046";
   var requestFormOn = REQUEST_FORM_ENABLED || new URLSearchParams(location.search).get("requestForm") === "1";
 
   // Agreements with a current term or other current-status evidence. Keep
@@ -1578,23 +1581,27 @@
       return parseRequestMoney(value).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
     }
     function moneyInputAttrs() { return ' type="text" inputmode="decimal" data-money pattern="' + MONEY_PATTERN + '" title="Dollar amount, e.g. 12,500"'; }
+    var POSITION_DETAIL_FIELDS = ["healthPlan", "coverage", "pensionPlan", "riskCode", "hourlyWage", "standardHours", "allocation", "fund", "positionNumber", "salaryHistory"];
     var POSITION_STATUSES = ["Filled", "Vacant - will fill", "Vacant - hold", "Vacant - eliminate", "New position", "Other pay"];
     var REQUEST_SHEETS = {
       personnel: {
         addLabel: "+ Add new position",
         addValues: { status: "New position", fte: "1" },
         // FY 2027 cost rides along hidden: it drives the change check only.
-        headers: ["Position", "Status", "FTE", "FY 2028 salary", "FY 2028 benefits", "FY 2028 request", "Justification"],
-        sums: { 2: "fte", 5: "amount" },
-        hidden: ["positionId", "salaryRate", "fixedBenefits", "currentBudget"],
+        headers: ["Position", "Incumbent", "Status", "FTE", "FY 2028 salary", "FY 2028 benefits", "FY 2028 request", "Justification"],
+        sums: { 3: "fte", 6: "amount" },
+        // Workforce cost elements ride along hidden; the position editor
+        // (click the title) shows and changes them.
+        hidden: ["base", "positionId", "salaryRate", "fixedBenefits", "currentBudget", "fteBefore"].concat(POSITION_DETAIL_FIELDS),
         cells: [
           { f: "positionTitle", req: true, ph: "Position title" },
-          { f: "status", type: "select", options: POSITION_STATUSES },
-          { f: "fte", type: "number", step: "0.01", min: "0", ph: "" },
+          { f: "incumbent", ro: true, ph: "Incumbent" },
+          { f: "status", type: "select", req: true, blankOption: "Select status", options: POSITION_STATUSES },
+          { f: "fte", type: "number", step: "0.01", min: "0", max: "1", ph: "" },
           { f: "salary", type: "number", money: true, whole: true, req: true, min: "0" },
           { f: "benefits", type: "number", money: true, whole: true, ro: true },
           { f: "amount", type: "number", money: true, whole: true, ro: true },
-          { f: "justification", ph: "Explain any change" }
+          { f: "justification", ph: "Explain any change", wrap: true }
         ]
       },
       // Every operating account is justified by its items: the FY 2028
@@ -1602,7 +1609,7 @@
       // cannot be removed or renamed.
       operations: {
         addLabel: "+ Add account",
-        hidden: ["base", "actualHref"],
+        hidden: ["base", "actualHref", "contractsSeeded"],
         locked: ["accountCode", "accountName", "projectCode"],
         headers: ["Account", "Account name", "Project / vendor", "FY 2025 actual", "FY 2027 budget", "FY 2028 request", "+/−", "Notes"],
         sums: { 3: "actual2025", 4: "currentBudget", 5: "amount", 6: "diff" },
@@ -1626,7 +1633,7 @@
             { blank: true },
             { f: "amount", type: "number", money: true, req: true, min: "0" },
             { blank: true },
-            { f: "notes", ph: "Notes (optional)" }
+            { f: "notes", ph: "Notes (optional)", wrap: true }
           ]
         }
       },
@@ -1643,53 +1650,56 @@
           { f: "amount", type: "number", money: true, ro: true },
           { f: "replacing", ph: "e.g. 4021, 148,000 mi" },
           { f: "fleetReview", type: "select", options: ["Not needed", "Reviewed", "Requested"] },
-          { f: "justification", req: true, ph: "Need and condition" }
+          { f: "justification", req: true, ph: "Need and condition", wrap: true }
         ]
       },
       revenue: {
         addLabel: "+ Add revenue source",
-        hidden: ["base", "allocated"],
+        hidden: ["base", "allocated", "actualHref"],
         locked: ["revenueCode", "revenueName"],
         headers: ["Account", "Revenue source", "FY 2025 actual", "FY 2027 budget", "FY 2028 estimate", "Explanation"],
         sums: { 2: "actual2025", 3: "currentBudget", 4: "amount" },
         cells: [
           { f: "revenueCode", req: true, ph: "Code" },
           { f: "revenueName", req: true, ph: "Revenue source" },
-          { f: "actual2025", type: "number", money: true, ro: true },
+          { f: "actual2025", link: "actualHref" },
           { f: "currentBudget", type: "number", money: true, ro: true },
           { f: "amount", type: "number", money: true, req: true, min: "0" },
-          { f: "justification", ph: "Explain any change" }
+          { f: "justification", ph: "Explain any change", wrap: true }
         ]
       },
       cip: {
         addLabel: "+ Add project",
-        addValues: { status: "New project" },
-        hidden: ["base"],
+        hidden: ["base", "details", "originalDetails"],
         locked: ["project", "projectCode"],
-        headers: ["Project", "Code", "Status", "FY 2027", "FY 2028", "FY 2029", "FY 2030", "FY 2031", "FY 2032", "Notes"],
-        sums: { 3: "fy2027", 4: "fy2028", 5: "fy2029", 6: "fy2030", 7: "fy2031", 8: "fy2032" },
+        headers: ["Project", "Code", "FY 2027", "FY 2028", "FY 2029", "FY 2030", "FY 2031", "FY 2032", "Notes"],
+        sums: { 2: "fy2027", 3: "fy2028", 4: "fy2029", 5: "fy2030", 6: "fy2031", 7: "fy2032" },
         cells: [
           { f: "project", req: true, ph: "Project name" },
           { f: "projectCode", ph: "Code" },
-          { f: "status", type: "select", options: ["No change", "Cost change", "Schedule change", "Completed", "Cancelled", "New project"] },
           { f: "fy2027", type: "number", money: true, ro: true },
           { f: "fy2028", type: "number", money: true, min: "0" },
           { f: "fy2029", type: "number", money: true, min: "0" },
           { f: "fy2030", type: "number", money: true, min: "0" },
           { f: "fy2031", type: "number", money: true, min: "0" },
           { f: "fy2032", type: "number", money: true, min: "0" },
-          { f: "notes", ph: "Explain changes" }
+          { f: "notes", ph: "Explain changes", wrap: true }
         ]
       },
+      // Rows marked "auto" come from cuts made elsewhere in the request
+      // (eliminated or reduced positions, operating accounts requested below
+      // their FY 2027 budget); only their service impact is typed here.
       reductions: {
         addLabel: "+ Add reduction",
+        hidden: ["base", "auto"],
+        locked: ["target", "description", "amount"],
         headers: ["Account or position", "What would be reduced", "Amount", "Service impact"],
         sums: { 2: "amount" },
         cells: [
           { f: "target", req: true, ph: "e.g. 546000 or Building Technician" },
           { f: "description", req: true, ph: "Describe the reduction" },
           { f: "amount", type: "number", money: true, req: true, min: "0" },
-          { f: "impact", req: true, ph: "Effect on services" }
+          { f: "impact", req: true, ph: "Effect on services", wrap: true }
         ]
       },
       services: {
@@ -1704,10 +1714,10 @@
           cells: [
             { f: "measure", req: true, ph: "Performance measure" },
             { f: "actual2025", ro: true },
-            { f: "actual2026", ph: "Result" },
+            { f: "actual2026", ph: "Result", req: true },
             { f: "target2027", ro: true },
-            { f: "target2028", ph: "Target" },
-            { f: "notes", ph: "Notes (optional)" }
+            { f: "target2028", ph: "Target", req: true },
+            { f: "notes", ph: "Notes (optional)", wrap: true }
           ]
         }
       }
@@ -1728,7 +1738,7 @@
       return intro + '<div class="wc-request-sheet-scroll" tabindex="0" role="region" aria-label="' + escapeHtml(key) + ' sheet">' +
         '<table class="wc-request-sheet wc-request-sheet--' + key + '" data-request-lines>' +
           '<thead><tr>' + sheet.headers.map(function (header, index) {
-            return '<th scope="col"' + (sheet.sums && sheet.sums[index] || /FY 20/.test(header) ? ' class="wc-num"' : "") + '>' + escapeHtml(header) + '</th>';
+            return '<th scope="col"' + (sheet.sums && sheet.sums[index] || /FY 20/.test(header) ? ' class="wc-num"' : "") + '>' + escapeHtml(header).replace(/^(FY \d{4}) /, "$1<br>") + '</th>';
           }).join("") + '<th scope="col"><span class="wc-visually-hidden">Actions</span></th></tr></thead>' +
           '<tbody class="wc-request-sheet-empty"><tr><td colspan="' + columns + '">No rows yet. Use the button below to add one.</td></tr></tbody>' +
           foot +
@@ -1757,7 +1767,10 @@
       } else if (cell.money) {
         control = '<input' + moneyInputAttrs() + (cell.whole ? " data-whole" : "") + ' ' + common + ' value="' + escapeHtml(formatRequestMoney(value, cell.whole)) + '"' + (cell.ro ? "" : ' placeholder="0"') + '>';
       } else if (cell.type === "number") {
-        control = '<input type="number" inputmode="decimal" step="' + (cell.step || "0.01") + '"' + (cell.min ? ' min="' + cell.min + '"' : "") + ' ' + common + ' value="' + escapeHtml(value == null ? "" : value) + '"' + (cell.ro || cell.ph === "" ? "" : ' placeholder="0"') + '>';
+        control = '<input type="number" inputmode="decimal" step="' + (cell.step || "0.01") + '"' + (cell.min ? ' min="' + cell.min + '"' : "") + (cell.max ? ' max="' + cell.max + '"' : "") + ' ' + common + ' value="' + escapeHtml(value == null ? "" : value) + '"' + (cell.ro || cell.ph === "" ? "" : ' placeholder="0"') + '>';
+      } else if (cell.wrap) {
+        // Long notes wrap and the box grows, so nothing needs sideways scrolling.
+        control = '<textarea rows="1" maxlength="250" data-autogrow ' + common + (cell.ph && !cell.ro ? ' placeholder="' + escapeHtml(cell.ph) + '"' : "") + '>' + escapeHtml(value == null ? "" : value) + '</textarea>';
       } else {
         control = '<input type="text" maxlength="250" ' + common + ' value="' + escapeHtml(value == null ? "" : value) + '"' + (cell.ph && !cell.ro ? ' placeholder="' + escapeHtml(cell.ph) + '"' : "") + '>';
       }
@@ -1794,6 +1807,25 @@
         link.title = "View FY 2025 transactions";
         span.replaceWith(link);
       });
+      if (key === "personnel") {
+        var titleInput = body.querySelector('.wc-request-parent [data-field="positionTitle"]');
+        titleInput.readOnly = true;
+        titleInput.title = "Open position details";
+        var incumbentInput = body.querySelector('.wc-request-parent [data-field="incumbent"]');
+        if (incumbentInput) { incumbentInput.removeAttribute("placeholder"); incumbentInput.title = "Open position details"; }
+      }
+      // Budgeted positions can't be removed (set a vacancy to "Vacant -
+      // eliminate" instead); only positions the department added can be.
+      // Drafts saved before the base flag are recognized by their position
+      // number or FY 2027 cost.
+      if (key === "personnel" && (values.base || values.positionId || values.status === "Other pay" || Number(values.currentBudget) > 0)) {
+        var positionRemove = body.querySelector("[data-remove-request-line]");
+        if (positionRemove) positionRemove.remove();
+        if (!values.base) {
+          var baseFlag = document.createElement("input"); baseFlag.type = "hidden"; baseFlag.dataset.field = "base"; baseFlag.value = "1";
+          body.querySelector(".wc-request-parent .wc-request-sheet-actions").appendChild(baseFlag);
+        }
+      }
       if (values.base && sheet.locked) {
         var lockedRemove = body.querySelector("[data-remove-request-line]");
         if (lockedRemove) lockedRemove.remove();
@@ -1812,13 +1844,22 @@
         allocatedAmount.tabIndex = -1;
         allocatedAmount.closest("td").classList.add("is-readonly");
         var allocatedActual = body.querySelector('.wc-request-parent [data-field="actual2025"]');
-        if (allocatedActual) { allocatedActual.placeholder = "Countywide"; allocatedActual.title = "Allocated revenue: actuals are countywide"; }
+        var allocatedActualText = body.querySelector("[data-sheet-link]");
+        if (allocatedActualText) { allocatedActualText.textContent = "Countywide"; allocatedActualText.title = "Allocated revenue: actuals are countywide"; }
         var allocatedNote = body.querySelector('.wc-request-parent [data-field="justification"]');
         allocatedNote.readOnly = true;
         allocatedNote.tabIndex = -1;
-        allocatedNote.value = "Allocated to fund the expense request";
+        allocatedNote.value = "Countywide revenue. OMB will assign your department's share.";
+        allocatedNote.title = "OMB assigns each department's share of countywide revenue to fund its expense request.";
         allocatedNote.closest("td").classList.add("is-readonly");
         body.classList.add("is-allocated");
+      }
+      if (key === "cip") {
+        var cipName = body.querySelector('.wc-request-parent [data-field="project"]');
+        cipName.readOnly = true;
+        cipName.removeAttribute("placeholder");
+        cipName.title = "Open project details";
+        markCipRowEdited(body);
       }
       if (values.fteNote) {
         var fteInput = body.querySelector('[data-field="fte"]');
@@ -1842,11 +1883,254 @@
       var average = function (name) { return rows.reduce(function (sum, row) { return sum + Number(row[name].value); }, 0) / rows.length; };
       return { salaryRate: average("rate").toFixed(6), fixedBenefits: average("fixed").toFixed(4) };
     }
+
+    // ---- Position editor: click a position title to open its details
+    // (incumbent, status, salary, workforce benefit codes, salary history).
+    var positionEditorRow = null;
+    function personnelFormula() {
+      return budgetApi && typeof budgetApi.getPersonnelCostFormula === "function" ? budgetApi.getPersonnelCostFormula() : null;
+    }
+    function positionPercent(rate) { return (Math.round(rate * 10000) / 100).toFixed(2).replace(/\.?0+$/, "") + "%"; }
+    function positionCodeOptions(kind) {
+      var f = personnelFormula() || {};
+      if (kind === "healthPlan") return Array.from(new Set(Object.keys(f.healthPlanAnnualCost || {}).map(function (key) { return key.split("|")[0]; }))).sort().map(function (code) { return [code, code]; });
+      if (kind === "coverage") return [["EE", "EE – Employee only"], ["FAM", "FAM – Family"]];
+      if (kind === "pensionPlan") return Object.keys(f.pensionPlanRate || {}).sort().map(function (code) { return [code, code + " – " + positionPercent(f.pensionPlanRate[code])]; });
+      if (kind === "riskCode") return Object.keys(f.riskCodeRate || {}).sort().map(function (code) { return [code, code + " – " + positionPercent(f.riskCodeRate[code])]; });
+      return [];
+    }
+    function positionSelect(name, options, blank) {
+      return '<select data-pos-field="' + name + '"><option value="">' + escapeHtml(blank || "— None —") + '</option>' + options.map(function (option) {
+        return '<option value="' + escapeHtml(option[0]) + '">' + escapeHtml(option[1]) + '</option>';
+      }).join("") + '</select>';
+    }
+    function positionLabeled(label, control) { return '<label class="wc-request-field"><span>' + escapeHtml(label) + '</span>' + control + '</label>'; }
+    function positionEditorHtml() {
+      return '<dialog class="wc-request-dialog wc-request-dialog--sheet wc-cip-editor wc-position-editor" aria-labelledby="wc-position-editor-title">' +
+        '<div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + ' · Position</span><h2 id="wc-position-editor-title" data-pos-title>Position</h2><p class="wc-position-sub" data-pos-sub></p></div>' +
+          '<div class="wc-cip-editor-actions"><button type="button" class="wc-request-primary" data-pos-save>Save position</button><button type="button" class="wc-request-dialog-close" data-pos-cancel aria-label="Close">×</button></div></div>' +
+        '<div class="wc-cip-editor-grid">' +
+          '<div class="wc-cip-editor-col">' +
+            '<section class="wc-cip-panel"><h3>Position</h3>' +
+              positionLabeled("Position title", '<input type="text" data-pos-field="positionTitle" maxlength="80">') +
+              positionLabeled("Incumbent", '<input type="text" data-pos-field="incumbent" maxlength="80" placeholder="Employee in this position">') +
+              '<div class="wc-cip-pair">' + positionLabeled("Status", '<select data-pos-field="status" required><option value="">Select status</option>' + POSITION_STATUSES.map(function (status) { return '<option>' + escapeHtml(status) + '</option>'; }).join("") + '</select>') +
+                positionLabeled("FTE", '<input type="number" data-pos-field="fte" step="0.01" min="0" max="1">') + '</div>' +
+              '<div class="wc-cip-pair">' + positionLabeled("FY 2028 salary", '<input type="text" inputmode="decimal" data-pos-field="salary" data-pos-money>') +
+                positionLabeled("Position number", '<input type="text" data-pos-field="positionNumber" maxlength="20">') + '</div>' +
+              positionLabeled("Justification", '<textarea data-pos-field="justification" rows="3" maxlength="250" placeholder="Explain any change"></textarea>') +
+            '</section>' +
+            '<section class="wc-cip-panel"><h3>Salary History</h3><div data-pos-history></div></section>' +
+          '</div>' +
+          '<div class="wc-cip-editor-col">' +
+            '<section class="wc-cip-panel"><h3>Benefit Codes</h3>' +
+              '<div class="wc-cip-pair">' + positionLabeled("Health plan", positionSelect("healthPlan", positionCodeOptions("healthPlan"), "— No plan —")) +
+                positionLabeled("Coverage", positionSelect("coverage", positionCodeOptions("coverage"), "— None —")) + '</div>' +
+              '<div class="wc-cip-pair">' + positionLabeled("Pension plan", positionSelect("pensionPlan", positionCodeOptions("pensionPlan"), "— None —")) +
+                positionLabeled("Workers\' comp code", positionSelect("riskCode", positionCodeOptions("riskCode"), "— None —")) + '</div>' +
+            '</section>' +
+            '<section class="wc-cip-panel"><h3>FY 2028 Cost</h3><dl class="wc-position-cost" data-pos-cost></dl></section>' +
+            '<p class="wc-cip-editor-status" data-pos-status role="status"></p>' +
+            '<button type="button" class="wc-request-secondary wc-position-remove" data-pos-remove hidden>Remove this position</button>' +
+          '</div>' +
+        '</div>' +
+      '</dialog>';
+    }
+    function positionRowField(row, name) { return row.querySelector('.wc-request-parent [data-field="' + name + '"]'); }
+    function positionRowValue(row, name) { var input = positionRowField(row, name); return input ? input.value : ""; }
+    function setPositionRowValue(row, name, value) {
+      var input = positionRowField(row, name);
+      if (!input) {
+        input = document.createElement("input"); input.type = "hidden"; input.dataset.field = name;
+        row.querySelector(".wc-request-parent .wc-request-sheet-actions").appendChild(input);
+      }
+      input.value = value == null ? "" : value;
+    }
+    function positionIsAdded(row) { return !positionRowValue(row, "base"); }
+    // Benefits split the same way the workforce cost formula builds them.
+    // Whatever the roster total carries beyond those pieces (overtime
+    // spread, reconciliation to the budget) shows as "Other".
+    function positionBenefitParts(codes, salary, allocation) {
+      var f = personnelFormula();
+      if (!f) return null;
+      var alloc = allocation === "" || allocation == null || isNaN(Number(allocation)) ? 1 : Number(allocation);
+      var health = codes.healthPlan ? (f.healthPlanAnnualCost || {})[codes.healthPlan + "|" + (codes.coverage || "EE")] || 0 : 0;
+      return {
+        rate: (f.ficaRate || 0) + (f.medicareRate || 0) + (f.defaultLtdRate || 0) + ((f.pensionPlanRate || {})[codes.pensionPlan] || 0) + ((f.riskCodeRate || {})[codes.riskCode] || 0),
+        fixed: (health + (codes.healthPlan ? (f.basicLifeAnnualCost || 0) + (f.healthiestYouAnnualCost || 0) : 0)) * alloc,
+        lines: [
+          ["FICA (" + positionPercent(f.ficaRate || 0) + ")", salary * (f.ficaRate || 0)],
+          ["Medicare (" + positionPercent(f.medicareRate || 0) + ")", salary * (f.medicareRate || 0)],
+          ["Long-term disability (" + positionPercent(f.defaultLtdRate || 0) + ")", salary * (f.defaultLtdRate || 0)],
+          ["Pension" + (codes.pensionPlan ? " " + codes.pensionPlan + " (" + positionPercent((f.pensionPlanRate || {})[codes.pensionPlan] || 0) + ")" : ""), salary * ((f.pensionPlanRate || {})[codes.pensionPlan] || 0)],
+          ["Workers\' comp" + (codes.riskCode ? " " + codes.riskCode + " (" + positionPercent((f.riskCodeRate || {})[codes.riskCode] || 0) + ")" : ""), salary * ((f.riskCodeRate || {})[codes.riskCode] || 0)],
+          ["Health insurance" + (codes.healthPlan ? " " + codes.healthPlan + " " + (codes.coverage || "EE") : ""), health * alloc],
+          ["Life & HealthiestYou", codes.healthPlan ? ((f.basicLifeAnnualCost || 0) + (f.healthiestYouAnnualCost || 0)) * alloc : 0]
+        ]
+      };
+    }
+    function positionEditorCodes(editor) {
+      var codes = {};
+      ["healthPlan", "coverage", "pensionPlan", "riskCode"].forEach(function (name) { codes[name] = editor.querySelector('[data-pos-field="' + name + '"]').value; });
+      return codes;
+    }
+    // New salaryRate / fixedBenefits for the row. Budgeted positions keep
+    // their reconciled amounts and move only by the change in codes; a
+    // position with no codes yet is priced from the codes outright.
+    function positionRates(row, codes, salary) {
+      var oldCodes = {};
+      ["healthPlan", "coverage", "pensionPlan", "riskCode"].forEach(function (name) { oldCodes[name] = positionRowValue(row, name); });
+      var allocation = positionRowValue(row, "allocation");
+      var next = positionBenefitParts(codes, salary, allocation);
+      if (!next) return { rate: Number(positionRowValue(row, "salaryRate")) || 0, fixed: Number(positionRowValue(row, "fixedBenefits")) || 0 };
+      var hadCodes = ["healthPlan", "pensionPlan", "riskCode"].some(function (name) { return oldCodes[name]; });
+      var hasCodes = ["healthPlan", "pensionPlan", "riskCode"].some(function (name) { return codes[name]; });
+      var rate = Number(positionRowValue(row, "salaryRate")) || 0, fixed = Number(positionRowValue(row, "fixedBenefits")) || 0;
+      if (!hadCodes && hasCodes) return { rate: next.rate, fixed: next.fixed };
+      var prev = positionBenefitParts(oldCodes, salary, allocation);
+      return { rate: rate + next.rate - prev.rate, fixed: fixed + next.fixed - prev.fixed };
+    }
+    // FY 2028: the salary entered is the base pay (the FY 2027 COLA is
+    // already in it). No FY 2028 COLA is applied yet, so it shows $0.
+    function positionColaLine(salary, row2) {
+      if (!salary) return "";
+      var cola = 0;
+      return row2("Base pay", Math.round(salary), "is-part") + row2("COLA", cola, "is-part");
+    }
+    function renderPositionEditor() {
+      var editor = requested.querySelector(".wc-position-editor");
+      var row = positionEditorRow;
+      if (!editor || !row) return;
+      var editorStatus = editor.querySelector('[data-pos-field="status"]').value;
+      var editorIncumbent = editor.querySelector('[data-pos-field="incumbent"]');
+      if (editorStatus && editorStatus !== "Filled") editorIncumbent.value = editorStatus;
+      else if (POSITION_STATUSES.indexOf(editorIncumbent.value) !== -1) editorIncumbent.value = "";
+      editorIncumbent.readOnly = !!editorStatus && editorStatus !== "Filled";
+      var editorFte = editor.querySelector('[data-pos-field="fte"]');
+      if (Number(editorFte.value) > 1) editorFte.value = "1";
+      if (Number(editorFte.value) < 0) editorFte.value = "0";
+      if (/eliminate/i.test(editorStatus)) {
+        if (Number(editorFte.value) !== 0) { editorFte.dataset.before = editorFte.value; editorFte.value = "0"; }
+        editorFte.readOnly = true;
+      } else {
+        if (Number(editorFte.value) === 0 && (editorFte.dataset.before || positionRowValue(row, "fteBefore"))) editorFte.value = editorFte.dataset.before || positionRowValue(row, "fteBefore");
+        editorFte.readOnly = false;
+      }
+      var salary = parseRequestMoney(editor.querySelector('[data-pos-field="salary"]').value);
+      var codes = positionEditorCodes(editor);
+      var rates = positionRates(row, codes, salary);
+      var benefits = Math.max(0, Math.round(rates.fixed + rates.rate * salary));
+      var eliminated = /eliminate/i.test(editor.querySelector('[data-pos-field="status"]').value);
+      var parts = positionBenefitParts(codes, salary, positionRowValue(row, "allocation"));
+      var listed = parts ? parts.lines.reduce(function (sum, line) { return sum + line[1]; }, 0) : 0;
+      var lines = (parts ? parts.lines.filter(function (line) { return Math.round(line[1]); }) : []).map(function (line) { return [line[0], Math.round(line[1])]; });
+      var row2 = function (label, value, cls) { return '<div' + (cls ? ' class="' + cls + '"' : "") + '><dt>' + escapeHtml(label) + '</dt><dd>' + requestMoney(value) + '</dd></div>'; };
+      editor.querySelector("[data-pos-cost]").innerHTML = positionColaLine(salary, row2) + row2("Salary", Math.round(salary), "is-sub") + lines.map(function (line) { return row2(line[0], line[1], "is-part"); }).join("") +
+        row2("Benefits", benefits, "is-sub") + row2(eliminated ? "FY 2028 request (eliminated)" : "FY 2028 request", eliminated ? 0 : Math.round(salary) + benefits, "is-total");
+      renderPositionHistory(editor, row, Math.round(salary));
+    }
+    function renderPositionHistory(editor, row, requestSalary) {
+      var history = {};
+      try { history = JSON.parse(positionRowValue(row, "salaryHistory") || "{}"); } catch (error) {}
+      // FY 2024 through the FY 2028 request (the salary entered above).
+      var years = [2024, 2025, 2026, 2027, 2028];
+      history = Object.assign({}, history);
+      if (requestSalary != null) history[2028] = requestSalary;
+      editor.querySelector("[data-pos-history]").innerHTML = '<table class="wc-position-history"><thead><tr><th>Fiscal year</th><th class="wc-num">Salary</th><th class="wc-num">Change</th></tr></thead><tbody>' +
+        years.map(function (year, index) {
+          var value = history[year];
+          var prior = index ? history[years[index - 1]] : null;
+          var change = value != null && prior != null && prior ? (value - prior) / prior : null;
+          return '<tr><th scope="row">FY ' + year + '</th><td class="wc-num">' + (value != null ? requestMoney(value) : "—") + '</td><td class="wc-num">' + (change != null ? (change >= 0 ? "+" : "") + (Math.round(change * 1000) / 10).toFixed(1) + "%" : "") + '</td></tr>';
+        }).join("") + '</tbody></table>';
+    }
+    function openPositionEditor(row) {
+      positionEditorRow = row;
+      var editor = requested.querySelector(".wc-position-editor");
+      var added = positionIsAdded(row);
+      var title = positionRowValue(row, "positionTitle");
+      editor.querySelector("[data-pos-title]").textContent = title || "New position";
+      editor.querySelector("[data-pos-sub]").textContent = [positionRowValue(row, "incumbent"), positionRowValue(row, "positionNumber") ? "Position " + positionRowValue(row, "positionNumber") : ""].filter(Boolean).join(" · ");
+      editor.querySelector("[data-pos-status]").textContent = "";
+      editor.querySelectorAll("[data-pos-field]").forEach(function (input) {
+        var value = positionRowValue(row, input.dataset.posField);
+        if (input.tagName === "SELECT" && value && !Array.from(input.options).some(function (option) { return option.value === value; })) {
+          input.insertAdjacentHTML("beforeend", '<option value="' + escapeHtml(value) + '">' + escapeHtml(value) + '</option>');
+        }
+        input.value = input.dataset.posMoney !== undefined ? formatRequestMoney(parseRequestMoney(value), true) : value;
+      });
+      // Budgeted positions keep their title and number; added ones are free text.
+      editor.querySelector('[data-pos-field="positionTitle"]').readOnly = !added;
+      editor.querySelector('[data-pos-field="positionNumber"]').readOnly = !added && !!positionRowValue(row, "positionNumber");
+      editor.querySelector("[data-pos-remove]").hidden = !added;
+      delete editor.querySelector('[data-pos-field="fte"]').dataset.before;
+      renderPositionEditor();
+      editor.showModal();
+      var first = editor.querySelector(added && !title ? '[data-pos-field="positionTitle"]' : '[data-pos-field="incumbent"]');
+      if (first) first.focus();
+    }
+    function savePositionEditor() {
+      var editor = requested.querySelector(".wc-position-editor");
+      var row = positionEditorRow;
+      if (!row) return editor.close();
+      var value = function (name) { return editor.querySelector('[data-pos-field="' + name + '"]').value.trim(); };
+      if (!value("positionTitle")) { editor.querySelector("[data-pos-status]").textContent = "Enter the position title."; editor.querySelector('[data-pos-field="positionTitle"]').focus(); return; }
+      var salary = parseRequestMoney(value("salary"));
+      var rates = positionRates(row, positionEditorCodes(editor), salary);
+      ["positionTitle", "incumbent", "status", "fte", "justification", "positionNumber", "healthPlan", "coverage", "pensionPlan", "riskCode"].forEach(function (name) { setPositionRowValue(row, name, value(name)); });
+      // Eliminated in the editor: hand the table the FTE it had so it can
+      // remember it before zeroing.
+      var editorFteBefore = editor.querySelector('[data-pos-field="fte"]').dataset.before;
+      if (/eliminate/i.test(value("status")) && editorFteBefore) setPositionRowValue(row, "fte", editorFteBefore);
+      positionRowField(row, "salary").value = formatRequestMoney(salary, true);
+      setPositionRowValue(row, "salaryRate", rates.rate.toFixed(6));
+      setPositionRowValue(row, "fixedBenefits", rates.fixed.toFixed(4));
+      syncRequestSheetRow(row);
+      updateRequestTotal();
+      saveRequestDraft(true);
+      editor.close();
+      positionEditorRow = null;
+    }
+    function closePositionEditor() {
+      var editor = requested.querySelector(".wc-position-editor");
+      editor.close();
+      // A new position closed before it got a title is dropped.
+      if (positionEditorRow && positionIsAdded(positionEditorRow) && !positionRowValue(positionEditorRow, "positionTitle").trim()) {
+        positionEditorRow.remove();
+        updateRequestTotal();
+        saveRequestDraft(true);
+      }
+      positionEditorRow = null;
+    }
     function syncRequestSheetRow(body) {
       var key = body.closest("[data-request-group]").dataset.requestGroup;
       var field = function (name) { return body.querySelector('.wc-request-parent [data-field="' + name + '"]'); };
       var amount = field("amount");
       if (key === "personnel") {
+        // Anything but Filled has no one in the seat: the incumbent column
+        // shows the status instead (cleared again when set back to Filled).
+        var incumbentField = field("incumbent"), statusField = field("status");
+        if (incumbentField && statusField) {
+          if (statusField.value && statusField.value !== "Filled") incumbentField.value = statusField.value;
+          else if (POSITION_STATUSES.indexOf(incumbentField.value) !== -1) incumbentField.value = "";
+        }
+        // An eliminated position carries no FTE; its FTE comes back if the
+        // status is changed again.
+        var fteField = field("fte");
+        // One position is at most 1 FTE.
+        if (fteField && Number(fteField.value) > 1) fteField.value = "1";
+        if (fteField && Number(fteField.value) < 0) fteField.value = "0";
+        if (fteField && statusField) {
+          var eliminatedNow = /eliminate/i.test(statusField.value);
+          if (eliminatedNow && Number(fteField.value) !== 0) {
+            setPositionRowValue(body, "fteBefore", fteField.value);
+            fteField.value = "0";
+          } else if (!eliminatedNow && Number(fteField.value) === 0 && positionRowValue(body, "fteBefore")) {
+            fteField.value = positionRowValue(body, "fteBefore");
+            setPositionRowValue(body, "fteBefore", "");
+          }
+          fteField.readOnly = eliminatedNow;
+        }
         // Pay-based benefits follow the salary; health and life stay flat.
         // New positions use the department's average rate (set when added).
         var rate = field("salaryRate"), fixed = field("fixedBenefits");
@@ -1873,7 +2157,7 @@
         if (diffCell) setRequestDiff(diffCell, itemTotal - parseRequestMoney(opsBase ? opsBase.value : 0));
         var statusCell = body.querySelector("[data-sheet-status]");
         if (statusCell) {
-          statusCell.textContent = items.length ? items.length + (items.length === 1 ? " item" : " items") : "Add items to request funding";
+          statusCell.textContent = items.length ? items.length + (items.length === 1 ? " item" : " items") : "Required: add an item (0 if none)";
           statusCell.classList.toggle("is-empty", !items.length);
         }
       }
@@ -1930,8 +2214,11 @@
     var ATTACHMENT_LIMIT = 10 * 1024 * 1024;
     function requestNarrativeHtml() {
       return '<div class="wc-request-narrative">' + NARRATIVE_FIELDS.map(function (field) {
-        return '<label class="wc-request-field"><span>' + escapeHtml(field[1]) + (field[2] ? ' <em>Required</em>' : "") + '</span>' +
-          '<textarea data-narrative="' + field[0] + '" rows="' + (field[0] === "changeSummary" ? 4 : 3) + '" maxlength="2000" placeholder="' + escapeHtml(field[3]) + '"' + (field[2] ? " required" : "") + '></textarea></label>';
+        var id = "wc-narrative-" + field[0];
+        var listable = ["goals", "challenges", "accomplishments"].indexOf(field[0]) !== -1;
+        return '<div class="wc-request-field wc-narrative-field"><div class="wc-narrative-head"><label for="' + id + '">' + escapeHtml(field[1]) + (field[2] ? ' <em>Required</em>' : "") + '</label>' +
+          (listable ? '<button type="button" class="wc-bullet-toggle" data-bullet-toggle aria-label="Bulleted list for ' + escapeHtml(field[1]) + '" title="Bulleted list">• List</button>' : "") + '</div>' +
+          '<textarea id="' + id + '" data-narrative="' + field[0] + '"' + (listable ? " data-bullets" : "") + ' rows="' + (field[0] === "changeSummary" ? 4 : 3) + '" maxlength="2000" placeholder="' + escapeHtml(field[3]) + '"' + (field[2] ? " required" : "") + '></textarea></div>';
       }).join("") +
       '</div>';
     }
@@ -1997,21 +2284,58 @@
         return record;
       });
     }
-    function loadBaseCipLines() {
+    // Projects come from the live Capital Improvement Plan sheet (so edits
+    // already saved there show up); the site's static copy is the fallback.
+    function loadCipRecords() {
+      var live = fetch(CIP_API_URL, { cache: "no-cache" }).then(function (response) {
+        if (!response.ok) throw new Error("CIP sheet unavailable");
+        return response.json();
+      }).then(function (data) {
+        if (!data || !Array.isArray(data.capitalProjects)) throw new Error("CIP sheet unavailable");
+        return data.capitalProjects.filter(function (project) { return !project.isHistorical; }).map(function (project) {
+          return Object.assign({}, project, {
+            "Dept": project.dept, "Budget Project Name(s)": project.projectName, "Budget Project Code(s)": project.projectCode,
+            "FY2027 Proposed": project.fy2027, "FY2028 Proposed": project.fy2028, "FY2029 Proposed": project.fy2029,
+            "FY2030 Proposed": project.fy2030, "FY2031 Proposed": project.fy2031,
+            "Total FY2027-FY2031": project.totalFy2027to2031 || [project.fy2027, project.fy2028, project.fy2029, project.fy2030, project.fy2031].reduce(function (sum, value) { return sum + (Number(value) || 0); }, 0)
+          });
+        });
+      });
+      return live.catch(function () {
+        return fetch("../assets/static-data/cip-projects.csv", { cache: "no-cache" }).then(function (response) {
+          return response.ok ? response.text() : "";
+        }).then(function (text) { return text ? parseCsv(text) : []; });
+      });
+    }
+    // pastOnly: a restored draft already holds the funded projects, so only
+    // the Past projects list is loaded.
+    function loadBaseCipLines(pastOnly) {
       var own = requestNormalizeName(requestOffice || departmentName);
-      return fetch("../assets/static-data/cip-projects.csv", { cache: "no-cache" }).then(function (response) {
-        return response.ok ? response.text() : "";
-      }).then(function (text) {
-        if (!text || sharedRevision) return;
+      return loadCipRecords().then(function (records) {
+        if (!records.length) return;
         var money = function (value) { var number = parseRequestMoney(value); return number ? number.toFixed(2) : ""; };
-        parseCsv(text).filter(function (record) {
+        var ownRecords = records.filter(function (record) {
           var dept = requestNormalizeName(record.Dept);
-          return dept && ((CIP_DEPARTMENT_NAMES[dept] || dept) === own || dept === own) && parseRequestMoney(record["Total FY2027-FY2031"]) > 0;
+          var mapped = CIP_DEPARTMENT_NAMES[dept] || dept;
+          // Engineering manages the Public Works capital program, so both
+          // departments see the same projects.
+          var shared = ["public works", "engineering department"];
+          return dept && (mapped === own || dept === own || (shared.indexOf(own) !== -1 && shared.indexOf(mapped) !== -1));
+        });
+        // Projects with no FY 2027-2031 funding (completed or earlier CIPs)
+        // are edited from the Past projects list instead of the table.
+        cipPastRecords = ownRecords.filter(function (record) { return !(parseRequestMoney(record["Total FY2027-FY2031"]) > 0) && record["Budget Project Name(s)"]; })
+          .sort(function (a, b) { return String(a["Budget Project Name(s)"]).localeCompare(String(b["Budget Project Name(s)"])); });
+        renderCipPast();
+        if (pastOnly || sharedRevision) return;
+        ownRecords.filter(function (record) {
+          return parseRequestMoney(record["Total FY2027-FY2031"]) > 0;
         }).forEach(function (record) {
           addRequestLine("cip", {
-            base: "1", project: record["Budget Project Name(s)"], projectCode: record["Budget Project Code(s)"], status: "No change",
+            base: "1", project: record["Budget Project Name(s)"], projectCode: record["Budget Project Code(s)"],
             fy2027: money(record["FY2027 Proposed"]), fy2028: money(record["FY2028 Proposed"]), fy2029: money(record["FY2029 Proposed"]),
-            fy2030: money(record["FY2030 Proposed"]), fy2031: money(record["FY2031 Proposed"]), fy2032: "", notes: ""
+            fy2030: money(record["FY2030 Proposed"]), fy2031: money(record["FY2031 Proposed"]), fy2032: "", notes: "",
+            details: JSON.stringify(cipDetailsFromRecord(record)), originalDetails: JSON.stringify(cipDetailsFromRecord(record))
           }, true);
         });
         updateRequestTotal();
@@ -2025,17 +2349,91 @@
       var total = requested.querySelector("[data-request-grand-total]");
       return Math.round(parseRequestMoney(total ? total.textContent : 0) * 0.1 * 100) / 100;
     }
+    // Cuts made elsewhere in the request load into the reductions table on
+    // their own: positions requested below their FY 2027 cost (eliminated or
+    // reduced FTE) and itemized operating accounts requested below budget.
+    // Only a real net decrease counts: personnel and operating are each
+    // compared with FY 2027 as a whole, so cutting one account to fund
+    // another (or giving raises while eliminating a position) is not a
+    // reduction. An increase in one category offsets a decrease in the other.
+    function requestCategoryNet() {
+      var value = function (row, name) { var input = row.querySelector('.wc-request-parent [data-field="' + name + '"]'); return input ? input.value : ""; };
+      var personnel = { change: 0, eliminated: [], reduced: 0 };
+      requested.querySelectorAll('[data-request-group="personnel"] .wc-request-line').forEach(function (row) {
+        var base = parseRequestMoney(value(row, "currentBudget"));
+        var request = parseRequestMoney(value(row, "amount"));
+        personnel.change += request - base;
+        if (base && /eliminate/i.test(value(row, "status"))) personnel.eliminated.push(value(row, "positionTitle") || "Position");
+        else if (base && request < base - 0.5) personnel.reduced++;
+      });
+      // Accounts without items are still incomplete, so they aren't counted.
+      var operations = { change: 0, down: 0, up: 0 };
+      requested.querySelectorAll('[data-request-group="operations"] .wc-request-line').forEach(function (row) {
+        if (!row.querySelector(".wc-request-subline")) return;
+        var diff = parseRequestMoney(value(row, "amount")) - parseRequestMoney(value(row, "currentBudget"));
+        operations.change += diff;
+        if (diff < -0.005) operations.down++;
+        if (diff > 0.005) operations.up++;
+      });
+      return { personnel: personnel, operations: operations, total: personnel.change + operations.change };
+    }
+    function autoReductions() {
+      var net = requestCategoryNet();
+      var list = [];
+      if (net.total >= -0.005) return list;
+      var p = net.personnel, o = net.operations;
+      var pCut = Math.max(0, -p.change), oCut = Math.max(0, -o.change);
+      // A category that went up reduces the credit of the one that went down.
+      if (p.change > 0) oCut = -net.total;
+      if (o.change > 0) pCut = -net.total;
+      var plural2 = function (n, word) { return n + " " + word + (n === 1 ? "" : "s"); };
+      if (pCut > 0.005) list.push({ auto: "net:personnel", target: "Personnel & Positions",
+        description: (p.eliminated.length ? "Eliminated: " + p.eliminated.join(", ") + ". " : "") + (p.reduced ? plural2(p.reduced, "position") + " reduced. " : "") + "Net decrease from FY 2027" + (o.change > 0 ? ", less the operating increase" : "") + ".",
+        amount: pCut });
+      if (oCut > 0.005) list.push({ auto: "net:operations", target: "Operating & Contractual",
+        description: plural2(o.down, "account") + " reduced" + (o.up ? ", " + plural2(o.up, "account") + " increased" : "") + ". Net decrease from FY 2027" + (p.change > 0 ? ", less the personnel increase" : "") + ".",
+        amount: oCut });
+      return list;
+    }
+    function syncAutoReductions() {
+      var table = requested.querySelector('[data-request-group="reductions"] [data-request-lines]');
+      if (!table) return;
+      var wanted = autoReductions();
+      var byKey = {};
+      wanted.forEach(function (item) { byKey[item.auto] = item; });
+      var seen = {};
+      table.querySelectorAll(".wc-request-line").forEach(function (row) {
+        var auto = row.querySelector('[data-field="auto"]');
+        if (!auto) return;
+        var item = byKey[auto.value];
+        if (!item || seen[auto.value]) { row.remove(); return; }
+        seen[auto.value] = true;
+        row.querySelector('[data-field="target"]').value = item.target;
+        row.querySelector('[data-field="description"]').value = item.description;
+        row.querySelector('[data-field="amount"]').value = formatRequestMoney(item.amount);
+      });
+      wanted.forEach(function (item) {
+        if (seen[item.auto]) return;
+        addRequestSheetRow("reductions", { base: "1", auto: item.auto, target: item.target, description: item.description, amount: Math.round(item.amount * 100) / 100, impact: "" }, true);
+      });
+    }
     function reductionIdentified() {
       return Array.from(requested.querySelectorAll('[data-request-group="reductions"] .wc-request-parent [data-field="amount"]')).reduce(function (sum, input) { return sum + parseRequestMoney(input.value); }, 0);
     }
     function updateReductionTarget() {
+      syncAutoReductions();
       var target = reductionTarget();
       var identified = reductionIdentified();
       var met = identified >= target;
       var banner = requested.querySelector("[data-reduction-target]");
       if (banner) {
         banner.classList.toggle("is-met", met);
-        banner.innerHTML = '<strong>' + (met ? "10% target met" : "10% target not met") + '</strong><span>Identified ' + requestMoney(identified) + ' of the required ' + requestMoney(target) + ' (10% of the FY 2028 request total).</span>' +
+        banner.innerHTML = '<strong>' + (met ? "10% target met" : "10% target not met") + '</strong><span>Identified ' + requestMoney(identified) + ' of the required ' + requestMoney(target) + ' (10% of the FY 2028 request total).' +
+          (function (net) {
+            if (requested.querySelector('[data-request-group="reductions"] [data-field="auto"]')) return ' Net decreases in Personnel and Operating load here automatically; add the service impact of each.';
+            if (net.total > 0.5) return ' Personnel and operating are up ' + requestMoney(net.total) + ' from FY 2027 overall, so cuts to individual accounts or positions don\'t count toward the 10% yet.';
+            return '';
+          })(requestCategoryNet()) + '</span>' +
           '<small>Required state budget reduction exercise under section 129.03(3)(d), Florida Statutes.</small>';
       }
       var group = requested.querySelector('[data-request-group="reductions"]');
@@ -2046,7 +2444,8 @@
     }
     // Everything still blocking submission, grouped by request category.
     function requestFieldLabel(input) {
-      if (input.dataset.subField) return { description: "Item description", amount: "Item amount", vendorName: "Vendor", notes: "Item notes", measure: "Measure name" }[input.dataset.subField] || input.getAttribute("aria-label") || "Item";
+      if (input.dataset.subField) return { description: "Item description", amount: "Item amount", vendorName: "Vendor", notes: "Item notes", measure: "Measure name", actual2026: "FY 2026 actual", target2028: "FY 2028 target" }[input.dataset.subField] || input.getAttribute("aria-label") || "Item";
+      if (input.labels && input.labels[0] && input.labels[0].htmlFor) return input.labels[0].firstChild.textContent.trim();
       var label = input.closest("label");
       if (label && label.querySelector("span")) return label.querySelector("span").firstChild.textContent.trim();
       var cell = input.closest("td");
@@ -2059,6 +2458,9 @@
       }
       return input.getAttribute("aria-label") || "Field";
     }
+    // Sections with nothing required (revenue, CIP, a department with no
+    // fleet units) count as ready once the department clicks Done in them.
+    var reviewedGroups = {};
     function requestChecklist() {
       var items = [];
       if (!requestDepartmentCode) items.push({ text: "This department is missing a budget account mapping. Contact the Office of Management and Budget." });
@@ -2075,6 +2477,23 @@
             : invalid.length + (invalid.length === 1 ? " field" : " fields") + (rows > 1 ? " in " + rows + " rows" : "") + " need" + (invalid.length === 1 ? "s" : "") + " attention: " + labels.slice(0, 4).join(", ") + (labels.length > 4 ? ", and more" : "") + ".";
           items.push({ group: group.key, title: group.title, text: detail });
         }
+        // Every operating account needs at least one item, even if the
+        // request is $0 (add an item of 0 to request nothing).
+        if (group.key === "operations") {
+          var emptyAccounts = Array.from(section.querySelectorAll(".wc-request-line")).filter(function (line) { return !line.querySelector(".wc-request-subline"); });
+          if (emptyAccounts.length) items.push({ group: group.key, title: group.title, text: emptyAccounts.length + (emptyAccounts.length === 1 ? " account has" : " accounts have") + " no items yet. Add at least one item to each account (enter 0 to request nothing)." });
+        }
+        // Fleet units each need a replacement year; with no units the
+        // department still opens the section and confirms with Done.
+        if (group.key === "capital") {
+          var units = fleetActiveUnits();
+          var unreviewed = units.filter(function (unit) { return !fleetReviewed(unit); }).length;
+          if (unreviewed) items.push({ group: group.key, title: group.title, text: "Review " + unreviewed + " of " + units.length + (units.length === 1 ? " unit" : " units") + ": set a replacement year for each." });
+          else if (!units.length && !reviewedGroups.capital) items.push({ group: group.key, title: group.title, text: "Open this section, review it, and click Done." });
+        }
+        if ((group.key === "cip" || group.key === "revenue") && !reviewedGroups[group.key]) {
+          items.push({ group: group.key, title: group.title, text: "Open this section, review " + (group.key === "cip" ? "your capital projects" : "each revenue estimate") + ", and click Done." });
+        }
         if (group.key === "reductions" && reductionIdentified() < reductionTarget()) {
           items.push({ group: group.key, title: group.title, text: reductionIdentified() > 0
             ? "Identify " + requestMoney(reductionTarget() - reductionIdentified()) + " more in reductions to reach " + requestMoney(reductionTarget()) + " (10% of the FY 2028 request total, s. 129.03(3)(d), F.S.)."
@@ -2082,6 +2501,37 @@
         }
       });
       return items;
+    }
+    // Progress toward submission: a category is ready once nothing in it
+    // is blocking (the same checks Review & Submit runs).
+    function updateRequestProgress() {
+      var bar = requested.querySelector("[data-request-progress]");
+      if (!bar) return;
+      var items = requestChecklist();
+      var blocked = {};
+      items.forEach(function (item) { blocked[item.group || "_"] = true; });
+      var keys = requestGroups.map(function (group) { return group.key; }).filter(function (key) { return requested.querySelector('[data-request-group="' + key + '"]'); });
+      var ready = keys.filter(function (key) { return !blocked[key]; }).length;
+      // Each category card shows whether it is ready to submit.
+      var counts = {};
+      items.forEach(function (item) { if (item.group) counts[item.group] = (counts[item.group] || 0) + 1; });
+      keys.forEach(function (key) {
+        var chip = requested.querySelector('[data-request-group="' + key + '"] [data-group-status]');
+        if (!chip) return;
+        var open = items.filter(function (item) { return item.group === key; });
+        chip.classList.toggle("is-ready", !open.length);
+        chip.textContent = open.length ? "Needs attention" : "Ready";
+        chip.title = open.length ? open.map(function (item) { return item.text; }).join("\n") : "Nothing left to finish in this section.";
+      });
+      var percent = keys.length ? Math.round(ready / keys.length * 100) : 0;
+      if (blocked._ && percent === 100) percent = 99;
+      var done = !items.length;
+      bar.querySelector("[data-progress-text]").textContent = done ? "Ready to submit" : ready + " of " + keys.length + " sections ready";
+      bar.querySelector("[data-progress-percent]").textContent = percent + "%";
+      bar.querySelector("[data-progress-fill]").style.width = percent + "%";
+      bar.classList.toggle("is-done", done);
+      bar.title = done ? "Everything required is complete." : "See what's left before you can submit";
+      bar.setAttribute("aria-label", "Submission progress: " + (done ? "ready to submit" : ready + " of " + keys.length + " sections ready, " + percent + " percent"));
     }
     function showRequestChecklist(items) {
       var dialog = requested.querySelector(".wc-request-checklist");
@@ -2091,6 +2541,296 @@
           (item.group ? '<button type="button" class="wc-request-secondary" data-checklist-go="' + escapeHtml(item.group) + '">Go to section</button>' : "") + '</li>';
       }).join("");
       if (!dialog.open) dialog.showModal();
+    }
+    // Capital project editor: the same fields staff edit in the Operations
+    // portal's project page. Edits stay with the department's request (the
+    // row's hidden "details" field) and are sent with it; the published
+    // values ride along as "originalDetails" so reviewers see what changed.
+    var CIP_PHASES = ["Identification", "Design", "Bidding", "Construction", "On Hold", "Complete", "Cancelled", "None"];
+    var CIP_STATUSES = ["Programmed", "In Progress", "On Hold", "Complete", "Cancelled", "None"];
+    var CIP_PRIORITIES = ["Critical – Safety & Compliance", "High – Strategic Growth", "Medium", "Low", "None"];
+    var CIP_DISTRICTS = ["District 1", "District 2", "District 3", "District 4", "District 5", "Countywide", "Not specified"];
+    var CIP_FUNDS = ["Capital Projects Fund", "Transportation Fund", "Tourist Development Fund", "Grant Funded", "Sheriff Fund"];
+    var CIP_PHASE_STEP_STATUSES = ["Not started", "In progress", "Complete"];
+    // [key, label, type, options, CIP sheet column]
+    var CIP_DETAIL_FIELDS = [
+      ["projectNarrative", "Project Narrative", "textarea", null, "Project Narrative"],
+      ["operationalImpact", "Operational Impact", "textarea", null, "Operational Impact"],
+      ["pertinentInformation", "Pertinent Information", "textarea", null, "Pertinent Information"],
+      ["strategicGoals", "Strategic Goals", "textarea", null, "Strategic Goals"],
+      ["projectManager", "Project Manager", "text", null, "Project Manager"],
+      ["commissionerDistrict", "Commissioner District", "select", CIP_DISTRICTS, "Commissioner District"],
+      ["locationName", "Location", "text", null, "Location Name"],
+      ["startDate", "Start Date", "text", null, "Start Date"],
+      ["estCompletionDate", "Estimated / Actual Completion Date", "text", null, "Estimated Completion Date"],
+      ["inHouseEngineering", "In-House Engineering", "text", null, "In-House Engineering"],
+      ["youtubeUrl", "YouTube Video URL", "text", null, "YouTube Video URL"],
+      ["phase", "Current Project Phase", "select", CIP_PHASES, "Project Phase"],
+      ["status", "Current Status", "select", CIP_STATUSES, "Status"],
+      ["fund", "Fund", "select", CIP_FUNDS, "Budget Fund(s)"],
+      ["priority", "Priority", "select", CIP_PRIORITIES, "Project Priority"],
+      ["statusNotes", "Status Notes", "textarea", null, "Status Notes"]
+    ];
+    [1, 2, 3].forEach(function (n) {
+      CIP_DETAIL_FIELDS.push(["phase" + n + "Name", "Phase " + n, "select", CIP_PHASES, "Phase " + n + " Name"]);
+      CIP_DETAIL_FIELDS.push(["phase" + n + "Status", "Phase " + n + " status", "select", CIP_PHASE_STEP_STATUSES, "Phase " + n + " Status"]);
+      CIP_DETAIL_FIELDS.push(["phase" + n + "StartDate", "Phase " + n + " start", "text", null, "Phase " + n + " Start Date"]);
+      CIP_DETAIL_FIELDS.push(["phase" + n + "CompleteDate", "Phase " + n + " completed", "text", null, "Phase " + n + " Complete Date"]);
+    });
+    function cipDetailsFromRecord(record) {
+      var details = {};
+      // Live records use the field keys; the static CSV uses sheet columns.
+      CIP_DETAIL_FIELDS.forEach(function (field) {
+        var value = String((field[0] in record ? record[field[0]] : record[field[4]]) || "").trim();
+        details[field[0]] = /Date$/.test(field[0]) ? cipMonthYear(value) : value;
+      });
+      return details;
+    }
+    // The live sheet returns dates as full date strings ("Sun Feb 01 2026
+    // 00:00:00 GMT-0600" or ISO); the editor shows them as MM/YYYY.
+    function cipMonthYear(value) {
+      var months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+      var long = value.match(/^[A-Za-z]{3} ([A-Za-z]{3}) \d{1,2} (\d{4})/);
+      if (long && months.indexOf(long[1].toLowerCase()) !== -1) return String(months.indexOf(long[1].toLowerCase()) + 1).padStart(2, "0") + "/" + long[2];
+      var iso = value.match(/^(\d{4})-(\d{2})-\d{2}/);
+      if (iso) return iso[2] + "/" + iso[1];
+      return value;
+    }
+    function cipField(key) { return CIP_DETAIL_FIELDS.find(function (field) { return field[0] === key; }); }
+    function cipControl(key, placeholder) {
+      var field = cipField(key);
+      var attrs = ' data-cip-field="' + key + '" aria-label="' + escapeHtml(field[1]) + '"';
+      if (field[2] === "textarea") return '<textarea' + attrs + ' rows="' + (key === "projectNarrative" ? 6 : 3) + '" maxlength="4000"></textarea>';
+      if (field[2] === "select") return '<select' + attrs + '><option value="">— None —</option>' + field[3].map(function (option) { return '<option>' + escapeHtml(option) + '</option>'; }).join("") + '</select>';
+      return '<input type="text"' + attrs + ' maxlength="250"' + (placeholder ? ' placeholder="' + escapeHtml(placeholder) + '"' : "") + '>';
+    }
+    function cipLabeled(key, placeholder) {
+      return '<label class="wc-request-field"><span>' + escapeHtml(cipField(key)[1]) + '</span>' + cipControl(key, placeholder) + '</label>';
+    }
+    var cipPastRecords = [];
+    function cipPastHtml() {
+      return '<dialog class="wc-request-dialog wc-request-dialog--sheet wc-cip-past" aria-labelledby="wc-cip-past-title">' +
+        '<div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + ' · Capital Improvement Plan</span><h2 id="wc-cip-past-title">Past Capital Projects</h2>' +
+          '<p class="wc-cip-past-intro">Projects from earlier Capital Improvement Plans with no FY 2027–2031 funding. Click a project to update its status, phases and details.</p>' +
+          '<div class="wc-cip-past-filters"><input type="search" class="wc-cip-past-search" data-cip-past-search placeholder="Search projects" aria-label="Search past projects">' +
+          '<select data-cip-past-filter="status" aria-label="Filter by status"><option value="">All statuses</option></select>' +
+          '<select data-cip-past-filter="phase" aria-label="Filter by phase"><option value="">All phases</option></select>' +
+          '<label class="wc-cip-past-hide"><input type="checkbox" data-cip-past-filter="hideComplete"> Hide complete</label>' +
+          '<span class="wc-cip-past-done"><span data-cip-past-count></span><button type="button" class="wc-request-primary" data-cip-past-close>Done</button></span></div></div>' +
+          '<button type="button" class="wc-request-dialog-close" data-cip-past-close aria-label="Close">×</button></div>' +
+        '<div class="wc-request-sheet-scroll"><table class="wc-request-sheet wc-cip-past-table"><thead><tr>' + [["project", "Project"], ["code", "Code"], ["status", "Status"], ["phase", "Phase"], ["cost", "Total cost"]].map(function (column) {
+          return '<th' + (column[0] === "cost" ? ' class="is-num"' : '') + '><button type="button" class="wc-cip-past-sort" data-cip-past-sort="' + column[0] + '">' + column[1] + '</button></th>';
+        }).join("") + '</tr></thead><tbody data-cip-past-list></tbody></table></div>' +
+      '</dialog>';
+    }
+    var cipPastSort = { key: "project", dir: 1 };
+    function cipPastValues(record) {
+      var details = record.cipRow ? cipRowDetails(record.cipRow, "details") : cipDetailsFromRecord(record);
+      // Older projects carry their funding in the FY 2022-2031 columns
+      // rather than a total project cost.
+      var cost = parseRequestMoney(record.totalProjectCost) || ["fy2022", "fy2023", "fy2024", "fy2025", "fy2026", "fy2027", "fy2028", "fy2029", "fy2030", "fy2031"].reduce(function (sum, key) {
+        return sum + (parseRequestMoney(record[key]) || 0);
+      }, 0);
+      return { project: String(record["Budget Project Name(s)"] || ""), code: String(record["Budget Project Code(s)"] || ""), status: details.status || "", phase: details.phase || "", cost: cost };
+    }
+    function renderCipPast() {
+      var list = requested.querySelector("[data-cip-past-list]");
+      if (!list) return;
+      var dialog = list.closest(".wc-cip-past");
+      var search = dialog.querySelector("[data-cip-past-search]");
+      var query = search.value.trim().toLowerCase();
+      var statusFilter = dialog.querySelector('[data-cip-past-filter="status"]');
+      var phaseFilter = dialog.querySelector('[data-cip-past-filter="phase"]');
+      var hideComplete = dialog.querySelector('[data-cip-past-filter="hideComplete"]').checked;
+      var rows = cipPastRecords.map(function (record, index) { return { index: index, record: record, values: cipPastValues(record) }; });
+      // Filter choices come from the statuses and phases actually in use.
+      [[statusFilter, "status", "All statuses"], [phaseFilter, "phase", "All phases"]].forEach(function (filter) {
+        var current = filter[0].value;
+        var options = Array.from(new Set(rows.map(function (row) { return row.values[filter[1]]; }).filter(Boolean))).sort();
+        filter[0].innerHTML = '<option value="">' + filter[2] + '</option>' + options.map(function (option) { return '<option>' + escapeHtml(option) + '</option>'; }).join("");
+        filter[0].value = options.indexOf(current) !== -1 ? current : "";
+      });
+      var shown = rows.filter(function (row) {
+        var v = row.values;
+        if (query && (v.project + " " + v.code).toLowerCase().indexOf(query) === -1) return false;
+        if (statusFilter.value && v.status !== statusFilter.value) return false;
+        if (phaseFilter.value && v.phase !== phaseFilter.value) return false;
+        if (hideComplete && /^complete/i.test(v.status)) return false;
+        return true;
+      }).sort(function (a, b) {
+        var x = a.values[cipPastSort.key], y = b.values[cipPastSort.key];
+        var result = cipPastSort.key === "cost" ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true });
+        if (!result && cipPastSort.key !== "project") result = a.values.project.localeCompare(b.values.project);
+        return result * cipPastSort.dir;
+      });
+      dialog.querySelectorAll("[data-cip-past-sort]").forEach(function (button) {
+        var active = button.dataset.cipPastSort === cipPastSort.key;
+        button.classList.toggle("is-sorted", active);
+        button.dataset.dir = active ? (cipPastSort.dir > 0 ? "asc" : "desc") : "";
+        button.closest("th").setAttribute("aria-sort", active ? (cipPastSort.dir > 0 ? "ascending" : "descending") : "none");
+      });
+      list.innerHTML = shown.map(function (row) {
+        var record = row.record, index = row.index, details = row.values, cost = row.values.cost;
+        return '<tr><td class="' + (record.cipRow && record.cipRow.dataset.cipSaved === "1" ? 'is-cip-saved" title="Saved to the Capital Improvement Plan sheet' : "") + '"><button type="button" class="wc-cip-past-name" data-cip-past-open="' + index + '">' + escapeHtml(record["Budget Project Name(s)"]) + '</button></td>' +
+          '<td>' + escapeHtml(record["Budget Project Code(s)"] || "") + '</td><td>' + escapeHtml(details.status || "") + '</td><td>' + escapeHtml(details.phase || "") + '</td>' +
+          '<td class="is-num">' + (cost ? requestMoney(cost) : "") + '</td></tr>';
+      }).join("") || '<tr><td colspan="5" class="wc-cip-past-empty">' + (cipPastRecords.length ? "No past projects match these filters." : "No past projects on the Capital Improvement Plan for this department.") + '</td></tr>';
+      var count = requested.querySelector("[data-cip-past-count]");
+      if (count) count.textContent = shown.length + " of " + cipPastRecords.length + " past projects";
+      var button = requested.querySelector("[data-open-cip-past]");
+      if (button) button.hidden = !cipPastRecords.length;
+    }
+    // Past projects are not part of the funding table, so the editor works on
+    // a detached row that holds the same project/base/details fields.
+    function cipPastRow(record) {
+      if (record.cipRow) return record.cipRow;
+      var row = document.createElement("tbody");
+      row.className = "wc-request-line";
+      row.innerHTML = '<tr class="wc-request-parent"><td><input type="text" data-field="project" readonly></td><td class="wc-request-sheet-actions">' +
+        '<input type="hidden" data-field="base" value="1"><input type="hidden" data-field="details"><input type="hidden" data-field="originalDetails"></td></tr>';
+      var details = JSON.stringify(cipDetailsFromRecord(record));
+      row.querySelector('[data-field="project"]').value = record["Budget Project Name(s)"];
+      row.querySelector('[data-field="details"]').value = details;
+      row.querySelector('[data-field="originalDetails"]').value = details;
+      record.cipRow = row;
+      return row;
+    }
+    function cipEditorHtml() {
+      var phaseRows = [1, 2, 3].map(function (n) {
+        return '<div class="wc-cip-phase-row">' + cipControl("phase" + n + "Name") + cipControl("phase" + n + "Status") +
+          cipControl("phase" + n + "StartDate", "MM/YYYY") + cipControl("phase" + n + "CompleteDate", "MM/YYYY") + '</div>';
+      }).join("");
+      return '<dialog class="wc-request-dialog wc-request-dialog--sheet wc-cip-editor" aria-labelledby="wc-cip-editor-title">' +
+        '<div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + ' · Capital Project</span><h2 id="wc-cip-editor-title" data-cip-title>Project</h2>' +
+          '<label class="wc-request-field wc-cip-name" data-cip-name-wrap hidden><span>Project name <em>Required</em></span><input type="text" data-cip-name maxlength="200" placeholder="Name of the new project"></label></div>' +
+          '<div class="wc-cip-editor-actions"><button type="button" class="wc-request-primary" data-cip-save>Save project</button><button type="button" class="wc-request-dialog-close" data-cip-cancel aria-label="Close">×</button></div></div>' +
+        '<div class="wc-cip-editor-grid">' +
+          '<div class="wc-cip-editor-col">' +
+            '<section class="wc-cip-panel"><h3>Project Overview</h3>' + cipLabeled("projectNarrative") + '</section>' +
+            '<section class="wc-cip-panel"><h3>Additional Information</h3>' + cipLabeled("operationalImpact") + cipLabeled("pertinentInformation") + cipLabeled("strategicGoals") + '</section>' +
+            '<section class="wc-cip-panel"><h3>Project Details</h3><div class="wc-cip-pair">' + cipLabeled("projectManager") + cipLabeled("commissionerDistrict") + '</div>' +
+              cipLabeled("locationName") + '<div class="wc-cip-pair">' + cipLabeled("startDate", "MM/YYYY") + cipLabeled("estCompletionDate", "MM/YYYY") + '</div>' +
+              '<div class="wc-cip-pair">' + cipLabeled("inHouseEngineering") + cipLabeled("youtubeUrl", "https://") + '</div></section>' +
+          '</div>' +
+          '<div class="wc-cip-editor-col">' +
+            '<section class="wc-cip-panel"><h3>Status</h3><div class="wc-cip-pair">' + cipLabeled("phase") + cipLabeled("status") + '</div>' +
+              '<div class="wc-cip-phase-label">Phase / Status / Start Date / Date Completed</div>' + phaseRows +
+              '<div class="wc-cip-pair">' + cipLabeled("fund") + cipLabeled("priority") + '</div>' + cipLabeled("statusNotes") + '</section>' +
+            '<p class="wc-cip-editor-status" data-cip-status role="status"></p>' +
+          '</div>' +
+        '</div>' +
+      '</dialog>';
+    }
+    var cipEditorRow = null;
+    function cipRowDetails(row, name) {
+      var input = row.querySelector('.wc-request-parent [data-field="' + name + '"]');
+      try { return input && input.value ? JSON.parse(input.value) : {}; } catch (error) { return {}; }
+    }
+    function setCipRowDetails(row, details) {
+      var cell = row.querySelector(".wc-request-parent .wc-request-sheet-actions");
+      var input = cell.querySelector('[data-field="details"]');
+      if (!input) { input = document.createElement("input"); input.type = "hidden"; input.dataset.field = "details"; cell.appendChild(input); }
+      input.value = JSON.stringify(details);
+      markCipRowEdited(row);
+    }
+    function markCipRowEdited(row, saved) {
+      if (saved) row.dataset.cipSaved = "1";
+      var cell = row.querySelector('.wc-request-parent [data-field="project"]');
+      if (!cell) return;
+      cell.closest("td").classList.toggle("is-cip-saved", row.dataset.cipSaved === "1");
+      if (row.dataset.cipSaved === "1") cell.title = "Saved to the Capital Improvement Plan sheet. Click to edit again.";
+    }
+    function openCipEditor(row) {
+      cipEditorRow = row;
+      var editor = requested.querySelector(".wc-cip-editor");
+      var details = cipRowDetails(row, "details");
+      var isNewProject = !row.querySelector('.wc-request-parent [data-field="base"]');
+      var name = row.querySelector('.wc-request-parent [data-field="project"]').value;
+      editor.querySelector("[data-cip-title]").textContent = isNewProject ? "New capital project" : name;
+      editor.querySelector("[data-cip-name-wrap]").hidden = !isNewProject;
+      editor.querySelector("[data-cip-name]").value = name;
+      editor.querySelector("[data-cip-status]").textContent = "";
+      editor.querySelectorAll("[data-cip-field]").forEach(function (input) {
+        var value = details[input.dataset.cipField] || "";
+        if (input.tagName === "SELECT" && value && !Array.from(input.options).some(function (option) { return option.value === value; })) {
+          input.insertAdjacentHTML("beforeend", '<option>' + escapeHtml(value) + '</option>');
+        }
+        input.value = value;
+      });
+      editor.showModal();
+      var first = isNewProject ? editor.querySelector("[data-cip-name]") : editor.querySelector("[data-cip-field]");
+      if (first) first.focus();
+    }
+    function postCip(payload) {
+      // text/plain body: Apps Script web apps accept it without a CORS preflight.
+      return fetch(CIP_API_URL, { method: "POST", body: JSON.stringify(payload) }).then(function (response) {
+        if (!response.ok) throw new Error("The Capital Improvement Plan sheet did not respond (HTTP " + response.status + ").");
+        return response.json();
+      }).then(function (result) {
+        if (!result || !result.success) throw new Error((result && result.error) || "The Capital Improvement Plan sheet did not save the change.");
+        return result;
+      });
+    }
+    function cipSheetDepartment() {
+      var own = requestNormalizeName(requestOffice || departmentName);
+      var match = Object.keys(CIP_DEPARTMENT_NAMES).find(function (key) { return CIP_DEPARTMENT_NAMES[key] === own; });
+      return match ? match.replace(/\b([a-z])/g, function (letter) { return letter.toUpperCase(); }).replace(/ And /g, " & ") : (requestOffice || departmentName);
+    }
+    function saveCipEditor() {
+      var editor = requested.querySelector(".wc-cip-editor");
+      var status = editor.querySelector("[data-cip-status]");
+      var row = cipEditorRow;
+      if (!row) return editor.close();
+      var before = cipRowDetails(row, "details");
+      var after = Object.assign({}, before);
+      editor.querySelectorAll("[data-cip-field]").forEach(function (input) { after[input.dataset.cipField] = input.value.trim(); });
+      var changes = {};
+      Object.keys(after).forEach(function (key) { if (String(after[key] || "") !== String(before[key] || "")) changes[key] = after[key]; });
+      var nameInput = row.querySelector('.wc-request-parent [data-field="project"]');
+      var isNew = !row.querySelector('.wc-request-parent [data-field="base"]');
+      if (isNew) nameInput.value = editor.querySelector("[data-cip-name]").value.trim();
+      var projectName = nameInput.value.trim();
+      if (!projectName) { status.textContent = "Enter the project name before saving."; editor.querySelector("[data-cip-name]").focus(); return; }
+      if (!isNew && !Object.keys(changes).length) { editor.close(); cipEditorRow = null; return; }
+      var updatedBy = (requestOffice || departmentName) + " (FY 2028 budget request)";
+      var buttons = editor.querySelectorAll("[data-cip-save], [data-cip-cancel]");
+      buttons.forEach(function (button) { button.disabled = true; });
+      status.textContent = "Saving to the Capital Improvement Plan sheet…";
+      var create = isNew
+        ? postCip({ requestType: "capitalProjectCreate", projectName: projectName, dept: cipSheetDepartment(), fund: after.fund || "", phase: after.phase || "Identification", updatedBy: updatedBy })
+        : Promise.resolve();
+      create.then(function () {
+        var update = Object.assign({}, isNew ? after : changes);
+        delete update.phase; // set at create, or below when changed
+        if (!isNew && changes.phase !== undefined) update.phase = changes.phase;
+        Object.keys(update).forEach(function (key) { if (isNew && !update[key]) delete update[key]; });
+        if (!Object.keys(update).length) return null;
+        return postCip(Object.assign({ requestType: "capitalProjectUpdate", projectName: projectName, updatedBy: updatedBy }, update));
+      }).then(function () {
+        setCipRowDetails(row, after);
+        // The sheet now holds these values, so they are the new baseline.
+        var originalInput = row.querySelector('.wc-request-parent [data-field="originalDetails"]');
+        if (!originalInput) {
+          originalInput = document.createElement("input"); originalInput.type = "hidden"; originalInput.dataset.field = "originalDetails";
+          row.querySelector(".wc-request-parent .wc-request-sheet-actions").appendChild(originalInput);
+        }
+        originalInput.value = JSON.stringify(after);
+        if (isNew) {
+          var baseInput = document.createElement("input"); baseInput.type = "hidden"; baseInput.dataset.field = "base"; baseInput.value = "1";
+          row.querySelector(".wc-request-parent .wc-request-sheet-actions").appendChild(baseInput);
+          nameInput.readOnly = true;
+        }
+        markCipRowEdited(row, true);
+        if (!row.isConnected) renderCipPast();
+        status.textContent = "";
+        editor.close();
+        cipEditorRow = null;
+        saveRequestDraft(true);
+      }).catch(function (error) {
+        status.textContent = error.message + " Your changes are still here; try Save project again.";
+      }).then(function () {
+        buttons.forEach(function (button) { button.disabled = false; });
+      });
     }
     function requestField(field, groupKey) {
       var id = "request-" + groupKey + "-" + field[0];
@@ -2157,14 +2897,15 @@
     }
     requested.innerHTML =
       '<form class="wc-request-workspace" novalidate>' +
-        '<section class="wc-request-total"><div><span>FY 2028 Request Total</span></div><div class="wc-request-total-actions"><span class="wc-request-version" data-request-version>Not saved yet</span><button type="button" class="wc-request-primary" data-request-action="review">Review &amp; Submit</button><button type="button" class="wc-request-secondary" data-request-action="save">Save draft</button></div><strong data-request-grand-total>$0</strong></section>' +
+        '<section class="wc-request-total"><div><span>FY 2028 Request Total</span></div><button type="button" class="wc-request-progress" data-request-progress aria-label="Submission progress"><span class="wc-request-progress-label"><strong data-progress-text>0 of 0 sections ready</strong><span data-progress-percent>0%</span></span><span class="wc-request-progress-track" aria-hidden="true"><span class="wc-request-progress-fill" data-progress-fill></span></span></button><div class="wc-request-total-actions"><span class="wc-request-version" data-request-version>Not saved yet</span><button type="button" class="wc-request-primary" data-request-action="review">Review &amp; Submit</button><button type="button" class="wc-request-secondary" data-request-action="save">Save draft</button></div><strong data-request-grand-total>$0</strong></section>' +
         '<h3 class="wc-request-categories-title">Request Categories</h3>' +
         '<div class="wc-request-categories">' +
         requestGroups.map(function (group, groupIndex) {
-          return '<section class="wc-request-category" data-request-group="' + group.key + '"><div class="wc-request-category-main"><span class="wc-request-category-icon" aria-hidden="true">' + (groupIndex + 1) + '</span><div class="wc-request-category-copy"><h3>' + escapeHtml(group.title) + '</h3><p>' + escapeHtml(group.description) + '</p></div></div><div class="wc-request-category-meta"><span><span data-group-count>0 items</span> &middot; <strong data-group-total>$0</strong></span><button type="button" class="wc-request-open-info" data-open-request-group="' + group.key + '" aria-haspopup="dialog" aria-label="Add or edit ' + escapeHtml(group.title) + '">Add &amp; edit</button></div><dialog class="wc-request-dialog' + (group.sheet ? ' wc-request-dialog--sheet' : '') + (group.form ? ' wc-request-dialog--form' : '') + '" aria-labelledby="wc-request-dialog-title-' + group.key + '"><div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + ' · FY 2028 Request</span><h2 id="wc-request-dialog-title-' + group.key + '">' + escapeHtml(group.title) + '</h2></div><button type="button" class="wc-request-dialog-close" data-request-action="close-group" aria-label="Close">×</button></div>' + (group.form ? requestNarrativeHtml() : group.key === "capital" ? fleetReviewShellHtml() : group.sheet ? requestSheetHtml(group.key) : '<div class="wc-request-lines" data-request-lines data-empty="No items yet. Use Add item to start this category."></div>') + '<div class="wc-request-dialog-foot">' + (group.form || group.key === "capital" ? '<span></span>' : ('<button type="button" class="wc-request-add" data-add-request-line="' + group.key + '">') + escapeHtml(group.sheet ? REQUEST_SHEETS[group.key].addLabel : "+ Add item") + '</button>') + '<button type="button" class="wc-request-primary" data-request-action="close-group">Done</button></div></dialog></section>';
+          return '<section class="wc-request-category" data-request-group="' + group.key + '"><div class="wc-request-category-main"><span class="wc-request-category-icon" aria-hidden="true">' + (groupIndex + 1) + '</span><div class="wc-request-category-copy"><h3>' + escapeHtml(group.title) + '</h3><p>' + escapeHtml(group.description) + '</p></div><span class="wc-request-category-status" data-group-status></span></div><div class="wc-request-category-meta"><span><span data-group-count>0 items</span> &middot; <strong data-group-total>$0</strong></span><button type="button" class="wc-request-open-info" data-open-request-group="' + group.key + '" aria-haspopup="dialog" aria-label="Add or edit ' + escapeHtml(group.title) + '">Add &amp; edit</button></div><dialog class="wc-request-dialog' + (group.sheet ? ' wc-request-dialog--sheet' : '') + (group.form ? ' wc-request-dialog--form' : '') + '" aria-labelledby="wc-request-dialog-title-' + group.key + '"><div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + ' · FY 2028 Request</span><h2 id="wc-request-dialog-title-' + group.key + '">' + escapeHtml(group.title) + '</h2></div>' + (group.key === "operations" ? '<div class="wc-request-dialog-tools"><button type="button" class="wc-history-toggle" data-history-toggle aria-pressed="false">Show FY 2020–2024 actuals</button>' : '') + '<button type="button" class="wc-request-dialog-close" data-request-action="close-group" aria-label="Close">×</button>' + (group.key === "operations" ? '</div>' : '') + '</div>' + (group.form ? requestNarrativeHtml() : group.key === "capital" ? fleetReviewShellHtml() : group.sheet ? requestSheetHtml(group.key) : '<div class="wc-request-lines" data-request-lines data-empty="No items yet. Use Add item to start this category."></div>') + '<div class="wc-request-dialog-foot">' + (group.form || group.key === "capital" ? '<span></span>' : ('<button type="button" class="wc-request-add" data-add-request-line="' + group.key + '">') + escapeHtml(group.sheet ? REQUEST_SHEETS[group.key].addLabel : "+ Add item") + '</button>' + (group.key === "cip" ? '<button type="button" class="wc-request-add wc-cip-past-open" data-open-cip-past hidden>Past projects</button>' : '')) + '<button type="button" class="wc-request-primary" data-request-action="close-group">Done</button></div></dialog></section>';
         }).join("") +
         '</div>' +
         '<p class="wc-request-save-status" role="status" aria-live="polite"></p>' +
+        cipPastHtml() + cipEditorHtml() + positionEditorHtml() + assetEditorHtml() +
         '<dialog class="wc-request-review wc-request-checklist" aria-labelledby="wc-request-checklist-title"><div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + ' · Review &amp; Submit</span><h2 id="wc-request-checklist-title">Finish these items first</h2><p data-checklist-count></p></div><button type="button" class="wc-request-dialog-close" data-request-action="close-checklist" aria-label="Close">×</button></div><ol class="wc-request-checklist-items" data-checklist-items></ol><div class="wc-request-actions"><button type="button" class="wc-request-primary" data-request-action="close-checklist">Keep editing</button></div></dialog>' +
         '<dialog class="wc-request-review" aria-labelledby="wc-request-review-title"><h2 id="wc-request-review-title">Review budget request</h2><p>Review your totals before sending your request to the Office of Management and Budget.</p><div data-request-review-summary></div><p class="wc-request-review-status" role="status"></p><div class="wc-request-actions"><button type="button" class="wc-request-secondary" data-request-action="back">Back to editing</button><button type="button" class="wc-request-primary" data-request-action="submit">Send Budget Request</button></div></dialog>' +
       '</form>';
@@ -2228,9 +2969,68 @@
       var lineDialog = mount.closest("dialog");
       if (!silent && !lineDialog.open) lineDialog.showModal();
     }
+    // Operating & Contractual: optional FY 2020–2024 actual columns, shown
+    // beside FY 2025 by the header toggle. Display only (not saved or
+    // submitted); each account's history comes from the budget data.
+    var HISTORY_YEARS = [2020, 2021, 2022, 2023, 2024];
+    var actualHistoryCache = null;
+    function actualHistory() {
+      if (actualHistoryCache) return actualHistoryCache;
+      var map = {};
+      (requestDepartmentRows || []).forEach(function (row) {
+        if (!/^operating/i.test(String(row.Object_Type || ""))) return;
+        var id = String(row.Object_Code || "").trim() + "|" + String(row.Project_Code || "").trim();
+        var entry = map[id] || (map[id] = { rows: [] });
+        entry.rows.push(row);
+        HISTORY_YEARS.forEach(function (year) { entry[year] = (entry[year] || 0) + (Number(row["FY" + year + "_Actual"]) || 0); });
+      });
+      actualHistoryCache = map;
+      return map;
+    }
+    function applyActualHistory() {
+      var table = requested.querySelector(".wc-request-sheet--operations");
+      if (!table) return;
+      var on = table.classList.contains("is-history");
+      if (!on) { table.querySelectorAll(".wc-history").forEach(function (cell) { cell.remove(); }); return; }
+      var history = actualHistory();
+      var cellsBefore = function (row, tag, build) {
+        if (!row || row.querySelector(".wc-history")) return;
+        var anchor = row.cells[3];
+        HISTORY_YEARS.forEach(function (year) {
+          var cell = document.createElement(tag);
+          cell.className = "wc-num wc-history";
+          build(cell, year);
+          row.insertBefore(cell, anchor);
+        });
+      };
+      cellsBefore(table.tHead.rows[0], "th", function (cell, year) { cell.scope = "col"; cell.textContent = "FY " + year + " actual"; });
+      var totals = {};
+      table.querySelectorAll(".wc-request-line").forEach(function (body) {
+        var parent = body.querySelector(".wc-request-parent");
+        var value = function (name) { var input = parent.querySelector('[data-field="' + name + '"]'); return input ? input.value.trim() : ""; };
+        var entry = history[value("accountCode") + "|" + value("projectCode")];
+        HISTORY_YEARS.forEach(function (year) { totals[year] = (totals[year] || 0) + (entry ? entry[year] : 0); });
+        cellsBefore(parent, "td", function (cell, year) {
+          cell.classList.add("is-readonly");
+          var amount = entry ? Math.round(entry[year] * 100) / 100 : 0;
+          var href = entry && amount && entry.rows.filter(function (row) { return Number(row["FY" + year + "_Actual"]); }).length === 1 && budgetApi && typeof budgetApi.getExpenseTransactionHref === "function"
+            ? budgetApi.getExpenseTransactionHref(entry.rows.filter(function (row) { return Number(row["FY" + year + "_Actual"]); })[0], year) || "" : "";
+          var text = entry ? formatRequestMoney(amount) : "—";
+          if (href) { var link = document.createElement("a"); link.href = href; link.textContent = text; link.title = "View FY " + year + " transactions"; cell.appendChild(link); }
+          else cell.textContent = text;
+        });
+        body.querySelectorAll(".wc-request-subline").forEach(function (sub) { cellsBefore(sub, "td", function () {}); });
+      });
+      var foot = table.tFoot && table.tFoot.rows[0];
+      if (foot) {
+        foot.querySelectorAll(".wc-history").forEach(function (cell) { cell.remove(); });
+        cellsBefore(foot, "td", function (cell, year) { cell.textContent = requestMoney(totals[year] || 0); });
+      }
+    }
     function updateRequestTotal() {
       // Officer pages replace the form with their published submission.
       if (!requestForm.isConnected) return;
+      syncAutoReductions();
       var grand = 0;
       requested.querySelectorAll("[data-request-group]").forEach(function (group) {
         var total = 0;
@@ -2274,6 +3074,8 @@
       allocateRequestRevenue(grand);
       updateReductionTarget();
       updateRequestSheetSums();
+      applyActualHistory();
+      updateRequestProgress();
     }
     // Allocated revenue funds only the part of the expense request the
     // department's own revenue does not cover, split by FY 2027 shares.
@@ -2318,8 +3120,14 @@
       var other = FLEET_YEAR_OTHER.find(function (option) { return option[0] === value; });
       return other ? other[1] : "FY " + value;
     }
+    // Miles or Hours: Fleet's unit unless the department changed it.
+    function fleetMeterKind(unit) {
+      var edited = fleetChoices[unit.id] && fleetChoices[unit.id].meterUnit;
+      return edited || unit.meterUnit || "";
+    }
     function fleetMeterUnit(unit) {
-      return unit.meterUnit === "Hours" ? "hrs" : unit.meterUnit === "Miles" ? "mi" : (unit.meterUnit || "").toLowerCase();
+      var kind = fleetMeterKind(unit);
+      return kind === "Hours" ? "hrs" : kind === "Miles" ? "mi" : kind.toLowerCase();
     }
     // The department can correct Fleet's meter reading; an edit is kept as choice.meter.
     function fleetMeterValue(unit) {
@@ -2394,11 +3202,13 @@
         ? '<button type="button" class="wc-fleet-restore" data-fleet-restore="' + escapeHtml(unit.id) + '">Restore</button>'
         : '<button type="button" class="wc-request-sheet-remove" data-fleet-remove="' + escapeHtml(unit.id) + '" aria-label="Remove ' + label + '" title="Remove from list">×</button>';
       return '<tr data-fleet-unit="' + escapeHtml(unit.id) + '" class="' + [year ? "is-reviewed" : "", unit.isNew ? "is-new" : "", removed ? "is-removed" : ""].filter(Boolean).join(" ") + '">' +
-        '<td class="wc-fleet-id"><input type="text" maxlength="30" data-fleet-field="asset" aria-label="Asset number for ' + label + '" value="' + escapeHtml(asset) + '" placeholder="Add"' + ro + '></td>' +
+        '<td class="wc-fleet-id"><button type="button" class="wc-fleet-open" data-fleet-open="' + escapeHtml(unit.id) + '" aria-label="Open asset record for ' + label + '" title="Open asset record">' + escapeHtml(asset || "Add") + '</button></td>' +
         '<td class="wc-fleet-desc"><textarea maxlength="120" rows="' + (name.length > 28 ? 2 : 1) + '" data-fleet-field="description" aria-label="Description of unit ' + escapeHtml(asset || unit.id) + '" placeholder="Describe the vehicle or equipment"' + (unit.isNew ? " required" : "") + ro + '>' + escapeHtml(name) + '</textarea><span>' + escapeHtml(details) + '</span>' +
           (unit.fleetNotes && !removed ? '<span class="wc-fleet-note">Fleet: ' + escapeHtml(unit.fleetNotes) + '</span>' : "") + '</td>' +
         '<td class="wc-num wc-fleet-meter"><input type="text" inputmode="decimal" maxlength="12" data-fleet-field="meter" aria-label="Meter reading for ' + label + '" value="' + escapeHtml(meterValue == null ? "" : meterValue.toLocaleString("en-US")) + '" placeholder="' + (unit.isNew ? "—" : "Add") + '"' + ro + '>' +
-          (fleetMeterUnit(unit) ? '<span>' + escapeHtml(fleetMeterUnit(unit)) + '</span>' : "") + '</td>' +
+          '<select class="wc-fleet-meter-unit" data-fleet-field="meterUnit" aria-label="Meter unit for ' + label + '"' + dis + '>' + [["", "—"], ["Miles", "mi"], ["Hours", "hrs"]].map(function (option) {
+            return '<option value="' + option[0] + '"' + (option[0] === fleetMeterKind(unit) ? " selected" : "") + '>' + option[1] + '</option>';
+          }).join("") + '</select></td>' +
         '<td class="wc-num wc-fleet-static">' + escapeHtml(unit.planningYear ? String(unit.planningYear) : "—") + '</td>' +
         '<td><select data-fleet-field="condition" aria-label="Condition of ' + label + '"' + dis + '>' + conditionOptions + '</select></td>' +
         '<td><select data-fleet-field="year" aria-label="Anticipated replacement for ' + label + '"' + dis + '>' + yearOptions + '</select></td>' +
@@ -2425,6 +3235,129 @@
         : '<tr><td colspan="9" class="wc-fleet-empty">' + (all.length ? "No units match." : "Fleet lists no vehicles or equipment for this department. Use + Add item to request new vehicles or equipment.") + '</td></tr>';
       updateFleetSummary();
     }
+
+    // ---- Asset editor: click a unit number to open the same record the
+    // Capital Explorer shows (asset ID, department, mileage, age, Fleet
+    // notes, cost indicators) with the department's edits.
+    var assetRecords = null, assetEditorUnit = null;
+    function loadAssetRecords() {
+      if (assetRecords) return Promise.resolve(assetRecords);
+      return fetch("../assets/static-data/asset-detail.csv", { cache: "no-cache" }).then(function (response) { return response.ok ? response.text() : ""; })
+        .then(function (text) { assetRecords = text ? parseCsv(text) : []; return assetRecords; })
+        .catch(function () { assetRecords = []; return assetRecords; });
+    }
+    function assetRecordFor(asset) {
+      var key = String(asset || "").trim();
+      return key && assetRecords ? assetRecords.find(function (record) { return String(record["Equip Code"] || "").trim() === key; }) : null;
+    }
+    function assetNumber(value) { return Number(String(value || "").replace(/[$,]/g, "")) || 0; }
+    function assetEditorHtml() {
+      var field = function (label, control) { return '<label class="wc-request-field"><span>' + escapeHtml(label) + '</span>' + control + '</label>'; };
+      return '<dialog class="wc-request-dialog wc-request-dialog--sheet wc-cip-editor wc-position-editor wc-asset-editor" aria-labelledby="wc-asset-editor-title">' +
+        '<div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + ' · Vehicle &amp; Equipment</span><h2 id="wc-asset-editor-title" data-asset-title>Asset</h2></div>' +
+          '<div class="wc-cip-editor-actions"><button type="button" class="wc-request-primary" data-asset-save>Save asset</button><button type="button" class="wc-request-dialog-close" data-asset-cancel aria-label="Close">×</button></div></div>' +
+        '<div class="wc-cip-editor-grid">' +
+          '<div class="wc-cip-editor-col">' +
+            '<section class="wc-cip-panel"><h3>Asset</h3>' +
+              '<div class="wc-cip-pair">' + field("Asset ID", '<input type="text" data-pos-field="asset" data-asset-field="asset" maxlength="30">') + field("Department", '<input type="text" data-pos-field="department" readonly tabindex="-1">') + '</div>' +
+              field("Vehicle / equipment", '<input type="text" data-pos-field="description" data-asset-field="description" maxlength="120">') +
+              '<div class="wc-cip-pair">' + field("Meter reading", '<span class="wc-asset-meter"><input type="text" inputmode="decimal" data-pos-field="meter" data-asset-field="meter" maxlength="12"><select data-pos-field="meterUnit" data-asset-field="meterUnit" aria-label="Meter unit"><option value="">—</option><option value="Miles">Miles</option><option value="Hours">Hours</option></select></span>') + field("Vehicle age", '<input type="text" data-pos-field="age" readonly tabindex="-1">') + '</div>' +
+            '</section>' +
+            '<section class="wc-cip-panel"><h3>Fleet Notes</h3>' + field("Condition notes", '<textarea data-pos-field="fleetNote" data-asset-field="fleetNote" rows="5" maxlength="1000" placeholder="No fleet condition note is available for this unit."></textarea>') + '</section>' +
+          '</div>' +
+          '<div class="wc-cip-editor-col">' +
+            '<section class="wc-cip-panel"><h3>Replacement</h3>' +
+              '<div class="wc-cip-pair">' + field("Condition", '<select data-pos-field="condition" data-asset-field="condition"><option value="">Select</option></select>') +
+                field("Anticipated replacement", '<select data-pos-field="year" data-asset-field="year"><option value="">Select year</option></select>') + '</div>' +
+              '<div class="wc-cip-pair">' + field("Est. replacement cost", '<input type="text" inputmode="decimal" data-pos-field="cost" data-asset-field="cost">') + field("Fleet plan", '<input type="text" data-pos-field="planningYear" readonly tabindex="-1">') + '</div>' +
+              field("Notes", '<textarea data-pos-field="notes" data-asset-field="notes" rows="2" maxlength="250" placeholder="Optional"></textarea>') +
+            '</section>' +
+            '<section class="wc-cip-panel"><h3>Cost Indicators</h3><dl class="wc-position-cost" data-asset-cost></dl></section>' +
+          '</div>' +
+        '</div>' +
+      '</dialog>';
+    }
+    function renderAssetCost() {
+      var editor = requested.querySelector(".wc-asset-editor");
+      var unit = assetEditorUnit;
+      if (!editor || !unit) return;
+      var record = assetRecordFor(editor.querySelector('[data-asset-field="asset"]').value);
+      var pm = ["PM Labor Cost", "PM Equipment Cost", "PM Inventory Cost", "PM Supplies Cost", "PM Outsourcing Cost", "PM Overhead Cost"];
+      var repairs = ["Non-PM Labor Cost", "Non-PM Equip Cost", "Non-PM Inv Cost", "Non-PM Supply Cost", "Non-PM Outsource Cost", "Non-PM Overhead Cost"];
+      var total = function (fields) { return record ? fields.reduce(function (sum, name) { return sum + assetNumber(record[name]); }, 0) : 0; };
+      var cost = parseRequestMoney(editor.querySelector('[data-asset-field="cost"]').value);
+      var maintenance = total(pm) + total(repairs);
+      var line = function (label, value, cls) { return '<div' + (cls ? ' class="' + cls + '"' : "") + '><dt>' + escapeHtml(label) + '</dt><dd>' + value + '</dd></div>'; };
+      editor.querySelector("[data-asset-cost]").innerHTML = line("Request cost", cost ? requestMoney(cost) : "Not listed", "is-sub") +
+        (record ? line("Preventive maintenance", requestMoney(Math.round(total(pm))), "is-part") + line("Repairs", requestMoney(Math.round(total(repairs))), "is-part") : "") +
+        line("Lifetime maintenance cost", record ? requestMoney(Math.round(maintenance)) : "No maintenance history on file", "is-sub") +
+        line("Maintenance as % of request cost", record && cost ? (maintenance / cost * 100).toFixed(1) + "%" : "Not available", "is-total" + (record && cost && maintenance / cost >= 0.5 ? " is-warning" : ""));
+    }
+    function openAssetEditor(id) {
+      var unit = fleetAllUnits().find(function (item) { return item.id === id; });
+      if (!unit) return;
+      assetEditorUnit = unit;
+      var editor = requested.querySelector(".wc-asset-editor");
+      var choice = fleetChoice(unit.id);
+      var conditionSelect = editor.querySelector('[data-asset-field="condition"]');
+      if (conditionSelect.options.length < 2) conditionSelect.insertAdjacentHTML("beforeend", FLEET_CONDITIONS.map(function (condition) { return '<option>' + condition + '</option>'; }).join(""));
+      var yearSelect = editor.querySelector('[data-asset-field="year"]');
+      if (yearSelect.options.length < 2) yearSelect.insertAdjacentHTML("beforeend", FLEET_YEARS.map(function (fy) { return '<option value="' + fy + '">FY ' + fy + '</option>'; }).join("") + FLEET_YEAR_OTHER.map(function (option) { return '<option value="' + option[0] + '">' + option[1] + '</option>'; }).join(""));
+      var set = function (name, value) { editor.querySelector('[data-pos-field="' + name + '"]').value = value == null ? "" : value; };
+      var fill = function () {
+        var record = assetRecordFor(fleetText(unit, "asset"));
+        var meter = fleetMeterValue(unit);
+        if (meter == null && record && record["LTD Miles"]) meter = Math.abs(assetNumber(record["LTD Miles"]));
+        var year = Number((String(fleetText(unit, "description")).match(/\b(19|20)\d{2}\b/) || [])[0]) || (unit.acquired ? Number(String(unit.acquired).slice(0, 4)) : 0);
+        var age = year ? Math.max(0, new Date().getFullYear() - year) : null;
+        editor.querySelector("[data-asset-title]").textContent = fleetText(unit, "description") || (unit.isNew ? "New vehicle or equipment" : "Asset " + fleetText(unit, "asset"));
+        set("asset", fleetText(unit, "asset") === FLEET_NEW_LABEL ? "" : fleetText(unit, "asset"));
+        set("department", unit.fleetDepartment || (record && record["Equip Group"]) || requestOffice || departmentName);
+        set("description", fleetText(unit, "description"));
+        set("meter", meter == null ? "" : meter.toLocaleString("en-US"));
+        set("meterUnit", fleetMeterKind(unit) || (record && record["LTD Miles"] ? "Miles" : ""));
+        set("age", age == null ? "Not available" : age + (age === 1 ? " year" : " years"));
+        set("fleetNote", choice.fleetNote || unit.fleetNotes || (record && record["Fleet-Note"]) || "");
+        set("condition", choice.condition || "");
+        set("year", choice.year || "");
+        set("cost", formatRequestMoney(fleetCost(unit) || "", true));
+        set("planningYear", unit.planningYear ? "FY " + unit.planningYear : "—");
+        set("notes", choice.notes || "");
+        var locked = !!priorReceipt || !!choice.removed;
+        editor.querySelectorAll("[data-asset-field]").forEach(function (input) { if (input.tagName === "SELECT") input.disabled = locked; else input.readOnly = locked; });
+        editor.querySelector("[data-asset-save]").hidden = locked;
+        renderAssetCost();
+      };
+      fill();
+      if (!editor.open) editor.showModal();
+      if (!assetRecords) loadAssetRecords().then(function () { if (assetEditorUnit === unit) fill(); });
+    }
+    function saveAssetEditor() {
+      var editor = requested.querySelector(".wc-asset-editor");
+      var unit = assetEditorUnit;
+      if (!unit) return editor.close();
+      var choice = fleetChoice(unit.id);
+      var value = function (name) { return editor.querySelector('[data-asset-field="' + name + '"]').value.trim(); };
+      if (value("asset") !== String(unit.asset || "")) choice.asset = value("asset");
+      if (value("description") !== String(unit.description || "")) choice.description = value("description");
+      var meter = value("meter").replace(/[^0-9.]/g, "");
+      if (meter !== String(unit.meter == null ? "" : unit.meter)) choice.meter = meter;
+      choice.meterUnit = value("meterUnit") !== (unit.meterUnit || "") ? value("meterUnit") : "";
+      var record = assetRecordFor(fleetText(unit, "asset"));
+      var originalNote = unit.fleetNotes || (record && record["Fleet-Note"]) || "";
+      choice.fleetNote = value("fleetNote") !== originalNote ? value("fleetNote") : "";
+      choice.condition = value("condition");
+      choice.year = value("year");
+      var cost = parseRequestMoney(value("cost"));
+      choice.cost = cost !== (unit.cost || 0) ? String(Math.round(cost)) : choice.cost;
+      choice.notes = value("notes");
+      editor.close();
+      assetEditorUnit = null;
+      renderFleetReview();
+      updateFleetSummary();
+      updateRequestTotal();
+      saveRequestDraft(true);
+    }
     function updateFleetSummary() {
       var shell = requested.querySelector("[data-fleet-review]");
       if (!shell) return;
@@ -2441,12 +3374,12 @@
       if (!fleetUnits.length) return Object.keys(fleetChoices).map(function (id) { return Object.assign({ id: id }, fleetChoices[id]); });
       return fleetAllUnits().filter(function (unit) {
         var choice = fleetChoices[unit.id];
-        return choice && (unit.isNew || choice.removed || choice.year || choice.condition || choice.notes || choice.meter || choice.asset || choice.description || (choice.cost != null && String(choice.cost) !== ""));
+        return choice && (unit.isNew || choice.removed || choice.year || choice.condition || choice.notes || choice.fleetNote || choice.meterUnit || choice.meter || choice.asset || choice.description || (choice.cost != null && String(choice.cost) !== ""));
       }).map(function (unit) {
         var choice = fleetChoices[unit.id];
         var entry = { id: unit.id, asset: fleetText(unit, "asset"), description: fleetText(unit, "description"), class: unit.class || "", meter: fleetMeter(unit),
           assetEdit: choice.asset || "", descriptionEdit: choice.description || "",
-          meterReading: choice.meter || "", planningYear: unit.planningYear || "", year: choice.year || "", condition: choice.condition || "", cost: fleetCost(unit) ? String(fleetCost(unit)) : "", notes: choice.notes || "" };
+          meterReading: choice.meter || "", planningYear: unit.planningYear || "", year: choice.year || "", condition: choice.condition || "", cost: fleetCost(unit) ? String(fleetCost(unit)) : "", notes: choice.notes || "", fleetNote: choice.fleetNote || "", meterUnit: choice.meterUnit || "" };
         if (unit.isNew) entry.isNew = true;
         if (choice.removed) entry.removed = true;
         return entry;
@@ -2456,7 +3389,7 @@
       fleetChoices = {};
       (Array.isArray(entries) ? entries : []).forEach(function (entry) {
         if (!entry || !entry.id) return;
-        var choice = { year: entry.year || "", condition: entry.condition || "", cost: entry.cost == null ? "" : String(entry.cost), notes: entry.notes || "",
+        var choice = { year: entry.year || "", condition: entry.condition || "", cost: entry.cost == null ? "" : String(entry.cost), notes: entry.notes || "", fleetNote: entry.fleetNote || "", meterUnit: entry.meterUnit || "",
           meter: entry.meterReading || entry.meter && entry.isNew && String(entry.meter) || "", asset: entry.assetEdit || "", description: entry.descriptionEdit || entry.isNew && entry.description || "" };
         if (entry.isNew) choice.isNew = true;
         if (entry.removed) choice.removed = true;
@@ -2490,8 +3423,66 @@
       }
       if (event.target.matches && event.target.matches("[data-fleet-unreviewed], [data-fleet-show-removed]")) renderFleetReview();
     }, true);
+
+    function autogrow(textarea) {
+      if (!textarea || !textarea.isConnected) return;
+      textarea.style.height = "auto";
+      textarea.style.height = textarea.scrollHeight + 2 + "px";
+    }
+    function autogrowAll(root) { (root || requested).querySelectorAll("textarea[data-autogrow]").forEach(autogrow); }
+    requested.addEventListener("input", function (event) { if (event.target.matches && event.target.matches("textarea[data-autogrow]")) autogrow(event.target); });
+    // Sizes are only measurable once a popup is showing.
+    requested.addEventListener("toggle", function (event) { if (event.target.open) autogrowAll(event.target); }, true);
+    // Bulleted lists in narrative fields: "• List" bullets the selected
+    // lines (or removes the bullets); Enter on a bulleted line starts the
+    // next bullet, and Enter on an empty bullet ends the list.
+    var BULLET = "• ";
+    function toggleBullets(textarea) {
+      var value = textarea.value, start = textarea.selectionStart, end = textarea.selectionEnd;
+      var lineStart = value.lastIndexOf("\n", start - 1) + 1;
+      var lineEnd = value.indexOf("\n", end); if (lineEnd === -1) lineEnd = value.length;
+      var lines = value.slice(lineStart, lineEnd).split("\n");
+      var allBulleted = lines.every(function (line) { return /^\s*[•\-*]\s/.test(line) || !line.trim(); }) && lines.some(function (line) { return line.trim(); });
+      var next = lines.map(function (line) {
+        if (allBulleted) return line.replace(/^\s*[•\-*]\s/, "");
+        return !line.trim() && lines.length > 1 ? line : BULLET + line.replace(/^\s*[•\-*]\s/, "");
+      }).join("\n");
+      textarea.value = value.slice(0, lineStart) + next + value.slice(lineEnd);
+      textarea.selectionStart = lineStart; textarea.selectionEnd = lineStart + next.length;
+      if (lines.length === 1 && !allBulleted) textarea.selectionStart = textarea.selectionEnd = lineStart + next.length;
+      textarea.focus();
+      textarea.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    requested.addEventListener("keydown", function (event) {
+      var textarea = event.target;
+      if (event.key !== "Enter" || event.shiftKey || !textarea.matches || !textarea.matches("textarea[data-bullets]")) return;
+      var value = textarea.value, start = textarea.selectionStart;
+      if (start !== textarea.selectionEnd) return;
+      var lineStart = value.lastIndexOf("\n", start - 1) + 1;
+      var line = value.slice(lineStart, start);
+      var match = line.match(/^(\s*)([•\-*])\s/);
+      if (!match) return;
+      event.preventDefault();
+      if (!line.slice(match[0].length).trim()) {
+        // Empty bullet: end the list.
+        textarea.value = value.slice(0, lineStart) + value.slice(start);
+        textarea.selectionStart = textarea.selectionEnd = lineStart;
+      } else {
+        var insert = "\n" + match[1] + match[2] + " ";
+        textarea.value = value.slice(0, start) + insert + value.slice(start);
+        textarea.selectionStart = textarea.selectionEnd = start + insert.length;
+      }
+      textarea.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    // Esc on the position editor works like its close button.
+    requested.addEventListener("cancel", function (event) {
+      if (event.target.classList && event.target.classList.contains("wc-position-editor")) { event.preventDefault(); closePositionEditor(); }
+    }, true);
     requested.addEventListener("input", function (event) {
       if (event.target.matches && event.target.matches("[data-fleet-search]")) { renderFleetReview(); return; }
+      if (event.target.matches && event.target.matches("[data-cip-past-search], [data-cip-past-filter]")) { renderCipPast(); return; }
+      if (event.target.closest && event.target.closest(".wc-asset-editor")) { renderAssetCost(); return; }
+      if (event.target.closest && event.target.closest(".wc-position-editor")) { renderPositionEditor(); return; }
       var field = event.target.closest && event.target.closest('input[data-fleet-field], textarea[data-fleet-field]');
       if (!field) return;
       fleetChoice(field.closest("[data-fleet-unit]").dataset.fleetUnit)[field.dataset.fleetField] = field.value;
@@ -2534,6 +3525,16 @@
         });
       });
       data.narrative = narrativeValues();
+      data.reviewed = Object.keys(reviewedGroups).filter(function (key) { return reviewedGroups[key]; });
+      // Readiness summary for OMB's request status page.
+      var open = requestChecklist();
+      var sectionKeys = requestGroups.map(function (group) { return group.key; }).filter(function (key) { return requested.querySelector('[data-request-group="' + key + '"]'); });
+      data.progress = {
+        ready: sectionKeys.filter(function (key) { return !open.some(function (item) { return item.group === key; }); }).length,
+        total: sectionKeys.length,
+        attention: requestGroups.filter(function (group) { return open.some(function (item) { return item.group === group.key; }); }).map(function (group) { return group.title; })
+      };
+      data.reductions = { identified: reductionIdentified(), target: reductionTarget() };
       data.fleet = fleetDraftEntries();
       data.attachments = requestAttachments.map(function (file) { return { name: file.name, type: file.type, size: file.size }; });
       data.totalRequested = requested.querySelector("[data-request-grand-total]").textContent;
@@ -2650,7 +3651,7 @@
       function sectionSummary(key, lines) {
         if (key === "personnel") {
           var statuses = {};
-          lines.forEach(function (line) { var status = line.status || "Filled"; statuses[status] = (statuses[status] || 0) + 1; });
+          lines.forEach(function (line) { var status = line.status || "No status"; statuses[status] = (statuses[status] || 0) + 1; });
           var fte = sumOf(lines, function (line) { return Number(line.fte) || 0; });
           return plural(lines.length, "line") + " · " + count(fte) + " FTE · " + Object.keys(statuses).map(function (status) { return statuses[status] + " " + status.toLowerCase(); }).join(", ");
         }
@@ -2659,8 +3660,8 @@
           return plural(lines.length, "account") + (zero ? " · " + plural(zero, "account") + " budgeted in FY 2027 with no FY 2028 request" : "");
         }
         if (key === "cip") {
-          var changed = lines.filter(function (line) { return line.status && line.status !== "No change"; }).length;
-          return plural(lines.length, "project") + " · " + (changed ? plural(changed, "project") + " with updates" : "no status changes");
+          var changed = lines.filter(function (line) { return line.notes || !line.base; }).length;
+          return plural(lines.length, "project") + " · " + (changed ? plural(changed, "project") + " with updates" : "no funding changes");
         }
         if (key === "revenue") return plural(lines.length, "revenue source");
         if (key === "capital") return plural(lines.length, "item");
@@ -2858,8 +3859,10 @@
         var project = String(row.Project_Code || "").trim();
         var vendor = "";
         var id = code + "|" + project + "|" + vendor;
-        var line = groups[key][id] || (groups[key][id] = { accountCode: code, accountName: String(row.Object_Name || "").trim(), projectCode: project, vendorName: vendor, currentBudget: 0, actual2025: 0, actualRows: [] });
+        var line = groups[key][id] || (groups[key][id] = { accountCode: code, accountName: String(row.Object_Name || "").trim(), projectCode: project, vendorName: vendor, currentBudget: 0, actual2025: 0, actualRows: [], contracts: [] });
         line.currentBudget += amount;
+        // Current contracts start as items at their FY 2027 amount.
+        if (String(row.Contract_Status || "").trim()) line.contracts.push(contractItem(row, amount));
         var actual = Number(row.FY2025_Actual) || 0;
         if (actual) { line.actual2025 += actual; line.actualRows.push(row); }
       });
@@ -2872,6 +3875,8 @@
           line.actualHref = line.actualRows.length === 1 && budgetApi && typeof budgetApi.getExpenseTransactionHref === "function"
             ? budgetApi.getExpenseTransactionHref(line.actualRows[0], 2025) || "" : "";
           delete line.actualRows;
+          if (key === "operations") { line.items = line.contracts; line.contractsSeeded = "1"; }
+          delete line.contracts;
           line.amount = line.currentBudget;
           // Budgeted accounts start with no items: the request is built
           // from what the department itemizes.
@@ -2909,15 +3914,27 @@
         });
       }
       var money = function (value) { return String(Math.round(Number(value) || 0)); };
-      var rows = costs.positions.map(function (position) {
+      var positionDetails = function (position) {
+        var history = Object.assign({}, position.salaryHistory || {});
+        if (history["2027"] == null) history["2027"] = Math.round(Number(position.salary) || 0);
+        return {
+          incumbent: position.incumbent || "", healthPlan: position.healthPlan || "", coverage: position.coverage || "",
+          pensionPlan: position.pensionPlan || "", riskCode: position.riskCode || "", hourlyWage: String(position.hourlyWage || ""),
+          standardHours: String(position.standardHours || ""), allocation: String(position.allocation == null ? "" : position.allocation),
+          fund: position.fund || "", positionNumber: position.positionNumber || "", salaryHistory: JSON.stringify(history)
+        };
+      };
+      var rows = costs.positions.map(function (position) { return Object.assign(positionLine(position), positionDetails(position)); })
+        .sort(function (a, b) { return a.positionTitle.localeCompare(b.positionTitle); });
+      function positionLine(position) {
         // FY 2027 cost is the rounded salary plus benefits, so an untouched row
         // never shows a one-cent "change".
         var fixedBenefits = Number(money(position.benefits)) - (position.salaryRate || 0) * Number(money(position.salary));
         // Benefits recompute to whole dollars; keep the flat part exact so an
         // untouched salary reproduces the FY 2027 benefits.
         if (position.notBudgeted) return { salaryRate: String(position.salaryRate || 0), fixedBenefits: fixedBenefits.toFixed(4), positionTitle: position.title, positionId: String(position.positionId), status: "Vacant - eliminate", fte: "0", fteNote: "Not in the FY 2027 budgeted positions", currentBudget: "0", salary: money(position.salary), benefits: money(position.benefits) };
-        return { salaryRate: String(position.salaryRate || 0), fixedBenefits: fixedBenefits.toFixed(4), positionTitle: position.title, positionId: String(position.positionId), status: position.notBudgeted ? "Vacant - eliminate" : "Filled", fte: String(position.fte), fteNote: position.fteCountedElsewhere ? "FTE counted in another department" : position.notBudgeted ? "Not in the FY 2027 budgeted positions" : position.costElsewhere ? "Cost budgeted in another department" : "", currentBudget: money(Number(money(position.salary)) + Number(money(position.benefits))), salary: money(position.salary), benefits: money(position.benefits) };
-      }).sort(function (a, b) { return a.positionTitle.localeCompare(b.positionTitle); });
+        return { salaryRate: String(position.salaryRate || 0), fixedBenefits: fixedBenefits.toFixed(4), positionTitle: position.title, positionId: String(position.positionId), status: position.notBudgeted ? "Vacant - eliminate" : "", fte: String(position.fte), fteNote: position.fteCountedElsewhere ? "FTE counted in another department" : position.notBudgeted ? "Not in the FY 2027 budgeted positions" : position.costElsewhere ? "Cost budgeted in another department" : "", currentBudget: money(Number(money(position.salary)) + Number(money(position.benefits))), salary: money(position.salary), benefits: money(position.benefits) };
+      }
       // Budgeted positions the cost roster doesn't list yet: priced like the
       // same title's other positions so the sheet's FTE matches the budget.
       (costs.uncosted || []).forEach(function (missing) {
@@ -2929,7 +3946,7 @@
           var fte = Math.min(1, Math.round((missing.fte - unit) * 100) / 100);
           var salary = Math.round(average("salary") * fte);
           var benefits = Math.round(average("benefits") * fte);
-          rows.push({ positionTitle: missing.title, status: "Vacant - will fill", fte: String(fte), fteNote: "Budgeted FY 2027 position not yet in the position cost roster; cost estimated from the same title", currentBudget: String(salary + benefits), salary: String(salary), benefits: String(benefits), salaryRate: String(rate), fixedBenefits: (benefits - rate * salary).toFixed(4) });
+          rows.push({ positionTitle: missing.title, status: "", fte: String(fte), fteNote: "Budgeted FY 2027 position not yet in the position cost roster; cost estimated from the same title", currentBudget: String(salary + benefits), salary: String(salary), benefits: String(benefits), salaryRate: String(rate), fixedBenefits: (benefits - rate * salary).toFixed(4) });
         }
       });
       rows.sort(function (a, b) { return a.positionTitle.localeCompare(b.positionTitle); });
@@ -2960,14 +3977,18 @@
         var budget = Math.abs(Number(row.FY2027_Proposed) || 0);
         if (!code || (!actual && !budget)) return;
         var allocated = typeof budgetApi.isAllocatedRevenueRow === "function" && budgetApi.isAllocatedRevenueRow(row);
-        var line = byCode[code] || (byCode[code] = { base: "1", allocated: allocated ? "1" : "", revenueCode: code, revenueName: String(row.Revenue_Name || "").trim(), actual2025: 0, currentBudget: 0 });
+        var line = byCode[code] || (byCode[code] = { base: "1", allocated: allocated ? "1" : "", revenueCode: code, revenueName: String(row.Revenue_Name || "").trim(), actual2025: 0, currentBudget: 0, actualRows: [] });
         // Allocated revenue's actuals are countywide, not this department's.
-        if (!allocated) line.actual2025 += actual;
+        if (!allocated) { line.actual2025 += actual; if (actual) line.actualRows.push(row); }
         line.currentBudget += budget;
       });
       return Object.keys(byCode).sort().map(function (code) {
         var line = byCode[code];
         line.actual2025 = line.allocated ? "" : line.actual2025.toFixed(2);
+        // Department-collected revenue: the FY 2025 actual opens its transactions.
+        line.actualHref = !line.allocated && line.actualRows.length === 1 && budgetApi && typeof budgetApi.getRevenueTransactionHref === "function"
+          ? budgetApi.getRevenueTransactionHref(line.actualRows[0], 2025) || "" : "";
+        delete line.actualRows;
         line.currentBudget = line.currentBudget.toFixed(2);
         line.amount = line.currentBudget;
         return line;
@@ -2977,11 +3998,81 @@
       loadNarrativeDefaults();
       var base = baseRequestLines();
       base.revenue = baseRevenueLines();
-      base.personnel = basePositionLines();
+      base.personnel = basePositionLines().map(function (line) { return Object.assign({ base: "1" }, line); });
       base.services = baseServiceLines();
       Object.keys(base).forEach(function (key) {
         base[key].forEach(function (line) { addRequestLine(key, line, true); });
       });
+    }
+    // Budgeted positions can't be deleted, but drafts saved before that rule
+    // may be missing some. Put any missing ones back in their usual order.
+    function contractItem(row, amount) {
+      var number = String(row.Contract_No || "").trim();
+      return {
+        description: String(row.Note || row.Project_Name || row.Object_Name || "Contracted service").trim(),
+        vendorName: String(row.Vendor || "").trim(),
+        amount: (Math.round(amount * 100) / 100).toFixed(2),
+        notes: "Current contract" + (number ? " " + number : "") + (String(row.Contract_Status || "").trim() ? " (" + String(row.Contract_Status).trim() + ")" : "")
+      };
+    }
+    // Drafts saved before contracts were preloaded get each account's
+    // current contracts once (accounts that already have items are left
+    // alone); the account is then marked so removed items stay removed.
+    function seedContractItems() {
+      var base = {};
+      (baseRequestLines().operations || []).forEach(function (line) { base[line.accountCode + "|" + line.projectCode] = line; });
+      var changed = false;
+      requested.querySelectorAll('[data-request-group="operations"] .wc-request-line').forEach(function (body) {
+        var parent = body.querySelector(".wc-request-parent");
+        var value = function (name) { var input = parent.querySelector('[data-field="' + name + '"]'); return input ? input.value.trim() : ""; };
+        if (value("contractsSeeded")) return;
+        var line = base[value("accountCode") + "|" + value("projectCode")];
+        if (!line) return;
+        if (!body.querySelector(".wc-request-subline") && line.items.length) {
+          body.insertAdjacentHTML("beforeend", line.items.map(function (item) { return requestSheetChildHtml("operations", item); }).join(""));
+        }
+        var flag = document.createElement("input");
+        flag.type = "hidden"; flag.dataset.field = "contractsSeeded"; flag.value = "1";
+        parent.querySelector(".wc-request-sheet-actions").appendChild(flag);
+        syncRequestSheetRow(body);
+        changed = true;
+      });
+      if (changed) { updateRequestTotal(); saveRequestDraft(true); }
+    }
+    function restoreMissingPositions() {
+      var keyOf = function (line) { return line.positionId ? "id:" + line.positionId : "title:" + line.positionTitle; };
+      var rowKey = function (row) {
+        var id = row.querySelector('.wc-request-parent [data-field="positionId"]');
+        var title = row.querySelector('.wc-request-parent [data-field="positionTitle"]');
+        return id && id.value ? "id:" + id.value : "title:" + (title ? title.value : "");
+      };
+      var container = function () { return requested.querySelectorAll('[data-request-group="personnel"] .wc-request-line'); };
+      var present = {};
+      container().forEach(function (row) { present[rowKey(row)] = row; });
+      var lines = basePositionLines();
+      var restored = 0;
+      lines.forEach(function (line, index) {
+        var existing = present[keyOf(line)];
+        if (existing) {
+          // Drafts saved before the position editor lack the workforce
+          // details; fill any that are blank.
+          ["incumbent"].concat(POSITION_DETAIL_FIELDS).forEach(function (name) {
+            if (line[name] && !positionRowValue(existing, name)) setPositionRowValue(existing, name, line[name]);
+          });
+          return;
+        }
+        addRequestLine("personnel", Object.assign({ base: "1" }, line), true);
+        var rows = container();
+        var added = rows[rows.length - 1];
+        // Place it before the next budgeted position that is still there.
+        for (var next = index + 1; next < lines.length; next++) {
+          var anchor = present[keyOf(lines[next])];
+          if (anchor) { anchor.parentNode.insertBefore(added, anchor); break; }
+        }
+        present[keyOf(line)] = added;
+        restored++;
+      });
+      if (restored) { updateRequestTotal(); saveRequestDraft(true); }
     }
     var restoredDraft = false;
     try {
@@ -2994,9 +4085,10 @@
           (savedRequest.sections?.[group.key] || []).forEach(function (line) { addRequestLine(group.key, line, true); });
         });
         setFleetChoices(savedRequest.fleet);
+        (savedRequest.reviewed || []).forEach(function (key) { reviewedGroups[key] = true; });
       }
     } catch (error) {}
-    if (!restoredDraft) { loadBaseRequestLines(); loadBaseCipLines(); }
+    if (!restoredDraft) { loadBaseRequestLines(); loadBaseCipLines(); } else { restoreMissingPositions(); seedContractItems(); loadBaseCipLines(true); }
     loadFleetUnits();
     // Keep the page behind an open request popup from scrolling.
     new MutationObserver(function () {
@@ -3028,6 +4120,60 @@
       if (openGroupButton) {
         var categoryDialog = requested.querySelector('[data-request-group="' + openGroupButton.dataset.openRequestGroup + '"] .wc-request-dialog');
         if (!categoryDialog.open) categoryDialog.showModal();
+        autogrowAll(categoryDialog);
+        return;
+      }
+      var cipDetailsButton = event.target.closest('.wc-request-sheet--cip .wc-request-parent [data-field="project"]');
+      if (cipDetailsButton) { openCipEditor(cipDetailsButton.closest(".wc-request-line")); return; }
+      if (event.target.closest("[data-cip-save]")) { saveCipEditor(); return; }
+      var positionCell = event.target.closest('.wc-request-sheet--personnel .wc-request-parent [data-field="positionTitle"], .wc-request-sheet--personnel .wc-request-parent [data-field="incumbent"]');
+      if (positionCell) { openPositionEditor(positionCell.closest(".wc-request-line")); return; }
+      if (event.target.closest("[data-pos-save]")) { savePositionEditor(); return; }
+      var bulletButton = event.target.closest("[data-bullet-toggle]");
+      if (bulletButton) { toggleBullets(bulletButton.closest(".wc-narrative-field").querySelector("textarea")); return; }
+      var fleetOpen = event.target.closest("[data-fleet-open]");
+      if (fleetOpen) { openAssetEditor(fleetOpen.dataset.fleetOpen); return; }
+      if (event.target.closest("[data-asset-save]")) { saveAssetEditor(); return; }
+      if (event.target.closest("[data-asset-cancel]")) { requested.querySelector(".wc-asset-editor").close(); assetEditorUnit = null; return; }
+      if (event.target.closest("[data-pos-cancel]")) { closePositionEditor(); return; }
+      if (event.target.closest("[data-pos-remove]")) {
+        var removedPosition = positionEditorRow;
+        requested.querySelector(".wc-position-editor").close();
+        positionEditorRow = null;
+        if (removedPosition && positionIsAdded(removedPosition)) { removedPosition.remove(); updateRequestTotal(); saveRequestDraft(true); }
+        return;
+      }
+      if (event.target.closest('[data-add-request-line="personnel"]')) {
+        addRequestLine("personnel", null, true);
+        var newPositions = requested.querySelectorAll('[data-request-group="personnel"] .wc-request-line');
+        openPositionEditor(newPositions[newPositions.length - 1]);
+        return;
+      }
+      if (event.target.closest("[data-open-cip-past]")) { renderCipPast(); requested.querySelector(".wc-cip-past").showModal(); return; }
+      var pastSort = event.target.closest("[data-cip-past-sort]");
+      if (pastSort) {
+        var sortKey = pastSort.dataset.cipPastSort;
+        cipPastSort = { key: sortKey, dir: cipPastSort.key === sortKey ? -cipPastSort.dir : (sortKey === "cost" ? -1 : 1) };
+        renderCipPast();
+        return;
+      }
+      if (event.target.closest("[data-cip-past-close]")) { requested.querySelector(".wc-cip-past").close(); return; }
+      var pastOpen = event.target.closest("[data-cip-past-open]");
+      if (pastOpen) { openCipEditor(cipPastRow(cipPastRecords[Number(pastOpen.dataset.cipPastOpen)])); return; }
+      if (event.target.closest("[data-cip-cancel]")) {
+        requested.querySelector(".wc-cip-editor").close();
+        if (cipEditorRow && !cipEditorRow.querySelector('.wc-request-parent [data-field="base"]') && !cipEditorRow.querySelector('.wc-request-parent [data-field="project"]').value.trim()) {
+          cipEditorRow.remove();
+          saveRequestDraft(true);
+        }
+        cipEditorRow = null;
+        return;
+      }
+      var addCipButton = event.target.closest('[data-add-request-line="cip"]');
+      if (addCipButton) {
+        addRequestLine("cip");
+        var newCipRows = requested.querySelectorAll('[data-request-group="cip"] .wc-request-line');
+        openCipEditor(newCipRows[newCipRows.length - 1]);
         return;
       }
       var checklistGo = event.target.closest("[data-checklist-go]");
@@ -3050,6 +4196,21 @@
       }
       var addSubButton = event.target.closest("[data-add-request-subline]");
       var removeSubButton = event.target.closest("[data-remove-request-subline]");
+      var historyToggle = event.target.closest("[data-history-toggle]");
+      if (event.target.closest("[data-request-progress]")) {
+        var progressItems = requestChecklist();
+        if (progressItems.length) showRequestChecklist(progressItems);
+        return;
+      }
+      if (historyToggle) {
+        var historyTable = historyToggle.closest("dialog").querySelector(".wc-request-sheet");
+        var showHistory = !historyTable.classList.contains("is-history");
+        historyTable.classList.toggle("is-history", showHistory);
+        historyToggle.setAttribute("aria-pressed", String(showHistory));
+        historyToggle.textContent = showHistory ? "Hide FY 2020–2024 actuals" : "Show FY 2020–2024 actuals";
+        applyActualHistory();
+        return;
+      }
       if (addSubButton) {
         var subBody = addSubButton.closest(".wc-request-line");
         subBody.insertAdjacentHTML("beforeend", requestSheetChildHtml(addSubButton.dataset.addRequestSubline, null));
@@ -3068,7 +4229,15 @@
       if (addButton) { addRequestLine(addButton.dataset.addRequestLine); saveRequestDraft(); }
       if (removeButton) { removeButton.closest(".wc-request-line").remove(); saveRequestDraft(); }
       if (!actionButton) return;
-      if (actionButton.dataset.requestAction === "close-group") actionButton.closest("dialog").close();
+      if (actionButton.dataset.requestAction === "close-group") {
+        var closingGroup = actionButton.closest("[data-request-group]");
+        if (closingGroup && actionButton.classList.contains("wc-request-primary") && !reviewedGroups[closingGroup.dataset.requestGroup]) {
+          reviewedGroups[closingGroup.dataset.requestGroup] = true;
+          updateRequestTotal();
+          saveRequestDraft();
+        }
+        actionButton.closest("dialog").close();
+      }
       if (actionButton.dataset.requestAction === "review") {
         var remaining = requestChecklist();
         if (remaining.length) {
@@ -3153,9 +4322,21 @@
         requestForm.querySelector(action === "submit" ? ".wc-request-review-status" : ".wc-request-save-status");
       if (!unlocking && !departmentAccessCode) {
         // Opened without the access code: the draft is kept on this device.
-        if (!REQUEST_ACCESS_CODE_REQUIRED) status.textContent = saving
-          ? "Saved on this device. Saving to the budget sheet needs the department access code, which is turned off for now."
-          : "Submitting needs the department access code, which is turned off for now. Your draft is saved on this device.";
+        if (!REQUEST_ACCESS_CODE_REQUIRED && !saving) status.textContent = "Submitting needs the department access code, which is turned off for now. Your draft is saved on this device.";
+        if (saving) {
+          // Show that it saved: the button confirms and the label beside it
+          // gives the time.
+          window.clearTimeout(saveLabelTimer);
+          button.disabled = true;
+          button.textContent = "Saving…";
+          window.setTimeout(function () {
+            button.textContent = "Saved ✓";
+            button.classList.add("is-saved");
+            var version = requested.querySelector("[data-request-version]");
+            if (version) version.textContent = "Saved on this device at " + new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+            saveLabelTimer = window.setTimeout(function () { button.textContent = "Save draft"; button.classList.remove("is-saved"); button.disabled = false; }, 2500);
+          }, 400);
+        }
         return;
       }
       var codeInput = requestAccess.querySelector("input");
@@ -3231,7 +4412,7 @@
           requestForm.querySelectorAll("select").forEach(function (input) { input.disabled = true; });
           requestForm.querySelectorAll(".wc-request-file, .wc-request-field em")
             .forEach(function (element) { element.remove(); });
-          requestForm.querySelectorAll('button:not([data-open-request-group]):not([data-request-action="close-group"])')
+          requestForm.querySelectorAll('button:not([data-open-request-group]):not([data-request-action="close-group"]):not([data-history-toggle])')
             .forEach(function (control) { control.remove(); });
           requestForm.querySelectorAll("[data-open-request-group]").forEach(function (control) {
             control.textContent = "View";

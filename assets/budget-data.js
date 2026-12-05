@@ -3380,6 +3380,13 @@
       { categoryField: "Object_Type", codeField: "Object_Code", nameField: "Object_Name", kind: "expense" });
   }
 
+  // Same for one revenue row (department-collected revenue only; allocated
+  // countywide revenue has no department-level transactions).
+  function getRevenueTransactionHref(row, year) {
+    return transactionHrefForBudgetLine(row, { actual: true, year: year, field: "FY" + year + "_Actual" },
+      { categoryField: "Revenue_Type", codeField: "Revenue_Code", nameField: "Revenue_Name", kind: "revenue" });
+  }
+
   function transactionHrefForBudgetLine(row, column, fields) {
     if (!column.actual || !transactionDrilldownEnabledForRow(row, fields)) return "";
     // Must match what the cell actually displays (budgetLineColumnAmount),
@@ -17521,7 +17528,25 @@
           salary: round(p.Cost.Salaries),
           benefits: round(p.Cost.Retirement + p.Cost.HealthInsurance + p.Cost.OtherBenefits),
           salaryRate: Math.round(salaryRate * 1e6) / 1e6,
-          total: round(p.Cost.Total)
+          total: round(p.Cost.Total),
+          // Workforce cost elements behind the figures above, for the
+          // budget request's position editor.
+          healthPlan: String(row.Health_Plan || ""),
+          coverage: String(row.Coverage || "").replace(/^\$0$/, ""),
+          pensionPlan: row.Pension_Plan == null || row.Pension_Plan === "0" ? "" : String(row.Pension_Plan),
+          riskCode: row.Risk_Code == null ? "" : String(row.Risk_Code),
+          hourlyWage: Number(row.Hourly_Base_Wage) || 0,
+          standardHours: Number(row.Standard_Hours) || 0,
+          allocation: row.Allocation_Pct == null ? 1 : Number(row.Allocation_Pct),
+          fund: String(row.Fund_Code || ""),
+          // Not in the workforce sheet yet; filled when those columns exist.
+          incumbent: String(row.Incumbent || row.Employee_Name || ""),
+          positionNumber: String(row.Position_Number || ""),
+          salaryHistory: Object.keys(row).reduce((history, key) => {
+            const match = key.match(/^FY ?(20\d\d)[ _]?Salary$/i);
+            if (match && row[key] !== "" && row[key] != null) history[match[1]] = Number(row[key]) || 0;
+            return history;
+          }, {})
         };
       }),
       // Budgeted (staffing sheet) FTE with no cost-roster position yet.
@@ -19965,7 +19990,9 @@
     openBudgetDetailPanel,
     getDepartmentPersonnelCostDetail,
     getDepartmentPositionCosts,
+    getPersonnelCostFormula: () => cache.personnelCostFormula || PERSONNEL_COST_FORMULA_DEFAULTS,
     getExpenseTransactionHref,
+    getRevenueTransactionHref,
     isAllocatedRevenueRow,
     getPersonnelCostChangeAnalysis,
     renderTable,

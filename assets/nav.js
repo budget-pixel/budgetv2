@@ -97,7 +97,37 @@
   (function loadDeferredFrames(){
     function load(frame){
       if(frame.getAttribute("src")) return;
+      // Previews only: inert keeps the outside app (the county GIS map
+      // focuses itself when it loads) from taking focus and scrolling the
+      // page down to the frame.
+      frame.setAttribute("inert", "");
+      guardScroll();
       frame.setAttribute("src", frame.getAttribute("data-deferred-src"));
+    }
+    // Some outside apps still pull focus (the browser ignores inert on
+    // cross-origin frames in places) and the page jumps down to them. For a
+    // while after a preview starts loading, any scroll that the visitor did
+    // not cause is put back.
+    var guardUntil = 0, lastInput = 0, saved = new Map(), guarding = false;
+    function scroller(target){ return target === document || target === document.documentElement ? document.scrollingElement || document.documentElement : target; }
+    function guardScroll(){
+      guardUntil = Date.now() + 45000;
+      saved.set(document.scrollingElement || document.documentElement, (document.scrollingElement || document.documentElement).scrollTop);
+      if(guarding) return;
+      guarding = true;
+      ["wheel", "touchstart", "touchmove", "keydown", "mousedown", "pointerdown"].forEach(function(type){
+        window.addEventListener(type, function(){ lastInput = Date.now(); }, { capture: true, passive: true });
+      });
+      document.addEventListener("scroll", function(event){
+        var el = scroller(event.target);
+        if(!el || el.nodeType !== 1) return;
+        var now = Date.now();
+        if(now < guardUntil && now - lastInput > 1500 && saved.has(el) && el.scrollTop !== saved.get(el)){
+          el.scrollTop = saved.get(el);
+          return;
+        }
+        saved.set(el, el.scrollTop);
+      }, true);
     }
     function start(){
       var observer = "IntersectionObserver" in window ? new IntersectionObserver(function(entries){
@@ -270,7 +300,7 @@
   function loadWaltonBudgetSearchModules(onReady){
     loadWcScriptOnce(
       "wc-budget-search-data-script",
-      wcBudgetAssetBaseUrl + "search-data.js?v=51912c5a8c",
+      wcBudgetAssetBaseUrl + "search-data.js?v=c9dd7a2e33",
       function(){
         loadWcScriptOnce(
           "wc-budget-search-script",
