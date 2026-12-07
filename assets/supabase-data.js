@@ -282,6 +282,13 @@
     const pageIndex = Number(page) || 0;
     const from = pageIndex * SEARCH_PAGE_SIZE;
 
+    // Departments that share an org code and account with another department
+    // are told apart by project code. The search function has no project
+    // filter, so those narrow searches read the public view directly.
+    if (Array.isArray(options.projectCodes) && options.projectCodes.length) {
+      return searchTransactionsByProject(client, options, from);
+    }
+
     // The read-only server function applies filters before date conversion and
     // sorting. It returns only the reviewed public projection, with stable row
     // ordering, and never copies or deduplicates the underlying transactions.
@@ -304,7 +311,92 @@
     return { rows: Array.isArray(data) ? data : [], count: null };
   }
 
+  function applyProjectFilter(query, codes) {
+    const named = codes.filter(Boolean);
+    const blank = codes.length !== named.length;
+    if (!blank) return query.in("program_code", named);
+    const parts = ["program_code.is.null", "program_code.eq."];
+    if (named.length) parts.push("program_code.in.(" + named.map(c => '"' + c.replace(/"/g, "") + '"').join(",") + ")");
+    return query.or(parts.join(","));
+  }
+
+  async function searchTransactionsByProject(client, options, from) {
+    let query = client.from("transaction_search_public").select(SEARCH_TRANSACTION_FIELDS).eq("is_public", true);
+    if (options.year) query = query.eq("fiscal_year", options.year);
+    if (options.type === "expense") query = query.in("category", ["expense", "expense_credit"]);
+    else if (options.type === "revenue") query = query.in("category", ["revenue", "revenue_refund"]);
+    else if (options.kind) query = query.eq("category", options.kind);
+    if (Array.isArray(options.departmentCodes) && options.departmentCodes.length) query = query.in("department_code", options.departmentCodes);
+    if (options.accountCode) query = query.in("object_code", String(options.accountCode).split(",").map(c => c.trim()).filter(Boolean));
+    if (options.vendor) query = query.eq("vendor_payee_public", options.vendor);
+    if (Array.isArray(options.projectCodes) && options.projectCodes.length) query = applyProjectFilter(query, options.projectCodes);
+    if (options.sort === "date_asc") query = query.order("transaction_date", { ascending: true, nullsFirst: false });
+    else if (options.sort === "vendor_asc") query = query.order("vendor_payee_public", { ascending: true }).order("transaction_date", { ascending: false });
+    else query = query.order("transaction_date", { ascending: false, nullsFirst: false });
+    query = query.order("amount").order("description_public");
+    const { data, error } = await query.range(from, from + SEARCH_PAGE_SIZE - 1);
+    if (error) {
+      console.error("WCSupabaseData: failed to search transactions", error);
+      return { rows: [], count: null, error: error };
+    }
+    return { rows: Array.isArray(data) ? data : [], count: null };
+  }
+
+  // Vendor totals (expenses net of credits). A blank keyword returns the top
+  // vendors; year is optional. Backed by supabase/scripts/add_vendor_search_and_export.sql.
+  async function searchVendors(keyword, year, limit) {
+    const client = getClient();
+    if (!client) return { rows: [], error: { message: "Transaction connection is unavailable." } };
+    const { data, error } = await client.rpc("search_public_vendors", {
+      _keyword: String(keyword || "").trim() || null,
+      _year: year ? Number(year) : null,
+      _limit: limit || 25
+    });
+    if (error) {
+      console.error("WCSupabaseData: failed to search vendors", error);
+      return { rows: [], error: error };
+    }
+    return { rows: Array.isArray(data) ? data : [] };
+  }
+
+  // Every row matching the filters, read in keyset pages so large years do
+  // not time out. onProgress(rowsSoFar) is called after each page.
+  // The API returns at most 1,000 rows per request, so pages match that cap.
+  const EXPORT_PAGE_SIZE = 1000;
+  async function exportTransactions(filters, onProgress, isCancelled) {
+    const client = getClient();
+    if (!client) throw new Error("Transaction connection is unavailable.");
+    const rows = [];
+    let after = "";
+    const family = filters && filters.type === "expense" ? ["expense", "expense_credit"]
+      : filters && filters.type === "revenue" ? ["revenue", "revenue_refund"] : null;
+    while (true) {
+      if (isCancelled && isCancelled()) return null;
+      // A long download makes hundreds of requests; retry brief timeouts or
+      // network blips a few times before giving up.
+      let data = null, error = null;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        try {
+          ({ data, error } = await client.rpc("export_public_transactions", { _filters: filters || {}, _after: after, _limit: EXPORT_PAGE_SIZE }));
+        } catch (networkError) {
+          error = networkError;
+        }
+        if (!error) break;
+        await new Promise(resolve => setTimeout(resolve, 800 * (attempt + 1)));
+      }
+      if (error) throw new Error(error.message || "Transactions could not be downloaded.");
+      const page = Array.isArray(data) ? data : [];
+      rows.push(...(family ? page.filter(row => family.includes(row.category)) : page));
+      if (onProgress) onProgress(rows.length);
+      if (page.length < EXPORT_PAGE_SIZE) break;
+      after = String(page[page.length - 1].id);
+    }
+    return rows;
+  }
+
   window.WCSupabaseData = {
+    searchVendors,
+    exportTransactions,
     loadExpenseActuals,
     loadRevenueActuals,
     loadOriginalBudget,

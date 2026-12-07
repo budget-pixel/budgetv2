@@ -1,6 +1,5 @@
 ---
 id: reserve
-hidden: yes
 title: Reserve Policy
 category: Budget and Fund Balance
 status: Draft, pending Board adoption
@@ -17,7 +16,7 @@ Reserves support continuity of County services during unexpected revenue shortfa
 
 ## Part II: Scope
 
-This policy applies to the General Reserve, Tourist Development Reserve, Transportation Reserve, and Solid Waste Reserve, each held as fund balance within its respective fund. It applies together with Chapter 129, Florida Statutes, the annual budget adopted by the Board, and Governmental Accounting Standards Board (GASB) Statement No. 54. Where this policy conflicts with law or with a restriction on a fund's revenues, the law or restriction governs.
+This policy applies to the General Reserve, Tourist Development Reserve, Transportation Reserve, and Solid Waste Reserve, each held as fund balance within its respective fund. It applies together with Chapter 129, Florida Statutes, the annual budget adopted by the Board, and Governmental Accounting Standards Board (GASB) Statement No. 54.
 
 ## Part III: Definitions
 
@@ -46,8 +45,8 @@ Reserves are held as fund balance and are not budgeted as a reserve for continge
 ### 4.2 Reserve target methodology
 
 (a) **Operating component.** For each reserve, the operating target is one-half of the annual personnel services and operating expenditures in the proposed budget for the departments supported by the respective fund. The calculation excludes capital outlay, transfers, grants and aid, reserves, and separately budgeted contingency and debt service amounts.
-(b) **General Reserve.** The target is the operating component for the General Fund, plus: scheduled debt payments for the next fiscal year on obligations supported by the General Fund; amounts for disaster relief and recovery; applicable named-storm deductibles based on the current Risk Management property schedule and policy terms; and the estimated reconstruction cost of uninsured General Fund assets, based on the current asset survey. OMB estimates debris removal and monitoring costs using current contract rates and experience from recent declared disasters.
-(c) **Tourist Development Reserve.** The target is the operating component for the Tourist Development Fund, plus: a beach renourishment amount established by the Board in accordance with the applicable Tourist Development Plan; an amount equal to one-half of Beach Operations' estimated cost to rebuild regional beach accesses, boardwalks, and related beach facilities after a Category 5 hurricane; and applicable named-storm property deductibles based on the current property schedule and policy terms.
+(b) **General Reserve.** The target is the operating component for the General Fund, scheduled debt payments, amounts for disaster relief and recovery, and applicable named-storm property deductibles.
+(c) **Tourist Development Reserve.** The target is the operating component for the Tourist Development Fund, amounts for disaster relief and recovery, and applicable named-storm property deductibles.
 (d) **Transportation Reserve.** The target is the operating component for Transportation Fund operations.
 (e) **Solid Waste Reserve.** The target is the operating component for Solid Waste Fund operations.
 
@@ -88,13 +87,11 @@ In the final budget publication, OMB reports to the Board each reserve's target,
 
 ## Part V: Roles and responsibilities
 
-**Board of County Commissioners.** Adopts and amends this policy; reviews reserve targets and balances with the annual budget; appropriates reserves by budget amendment before they are used; sets the beach renourishment amount under the Tourist Development Plan; and approves any replenishment period longer than three fiscal years.
+**Board of County Commissioners.** Adopts and amends this policy; reviews reserve targets and balances with the annual budget; appropriates reserves by budget amendment before they are used; and approves any replenishment period longer than three fiscal years.
 
 **Office of Management and Budget.** Calculates each reserve target with the proposed annual budget; identifies amounts available after existing appropriations and obligations; prepares draw requests and replenishment plans; and reports reserve status in the final budget publication.
 
 **Risk Management.** Provides the current property schedule, policy terms, and named-storm deductibles used in target calculations.
-
-**Beach Operations.** Provides the estimated cost to rebuild regional beach accesses, boardwalks, and related beach facilities after a Category 5 hurricane.
 
 **Departments supported by each fund.** Provide the information OMB needs to calculate the operating component and to estimate disaster response and recovery costs.
 

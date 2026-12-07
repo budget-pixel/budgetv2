@@ -34,6 +34,7 @@
   .wc-txn-table td.wc-txn-amount{color:var(--text);font-weight:800;text-align:right;white-space:nowrap}
   .wc-txn-table td.wc-txn-code{font-variant-numeric:tabular-nums;white-space:nowrap}
   .wc-txn-amount.is-revenue{color:var(--green)}
+  .wc-txn-table td.wc-txn-amount.is-credit{color:#9a3412}
   .wc-txn-pagination{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:20px}
   .wc-txn-page-btn{min-height:40px;padding:0 18px;border:1px solid var(--border);border-radius:999px;background:var(--surface,#fff);color:var(--text);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
   .wc-txn-page-btn:disabled{opacity:.4;cursor:not-allowed}
@@ -95,6 +96,38 @@
   .wc-txn-results-toolbar select{appearance:none;box-sizing:border-box;min-height:48px;padding:10px 38px 10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--text);font:400 16px/1.4 Arial,Helvetica,sans-serif;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23006231' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
   .wc-txn-results-toolbar button{min-height:48px;border-radius:12px;font-size:14px;padding:10px 16px}
   @media(max-width:700px){#txnFilters .wc-txn-actions{grid-template-columns:minmax(0,1fr)}.wc-txn-results-toolbar{align-items:stretch;flex-direction:column}.wc-txn-results-toolbar select{width:100%}}
+  .wc-txn-page h2{margin:0 0 14px;color:var(--navy);font-size:1.35rem}
+  .wc-txn-section-title{margin-top:36px!important}
+  .wc-txn-section-title--first{margin-top:0!important}
+  .wc-txn-vendors{margin:0 0 12px;padding:24px;border:1px solid var(--border);border-radius:14px;background:var(--surface,#fff)}
+  .wc-txn-vendor-form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:16px;align-items:end}
+  .wc-txn-vendor-form :is(input,select){box-sizing:border-box;width:100%;height:48px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--text);font:400 16px/1.4 Arial,Helvetica,sans-serif}
+  .wc-txn-vendor-form .wc-txn-search-btn{height:48px;border-radius:12px}
+  #vendorStatus{margin:16px 0 10px}
+  .wc-txn-vendor-table td:nth-child(2),.wc-txn-vendor-table td:nth-child(3),.wc-txn-vendor-table th:nth-child(2),.wc-txn-vendor-table th:nth-child(3){text-align:right;white-space:nowrap}
+  .wc-txn-vendor-table td:nth-child(3){color:var(--text);font-weight:800}
+  .wc-txn-link-btn{padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:#fff;color:var(--green);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .wc-txn-link-btn:hover{border-color:var(--green)}
+  .wc-txn-show-more{display:block;margin:14px auto 0;min-height:44px;padding:0 22px;border:1px solid var(--border);border-radius:999px;background:#fff;color:var(--green);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+  .wc-txn-show-more:hover{border-color:var(--green)}
+  .wc-txn-vendor-chip{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:12px 16px;border:1px solid var(--green);border-radius:12px;background:var(--light);color:var(--text);font-size:14px}
+  .wc-txn-vendor-chip[hidden]{display:none}
+  .wc-txn-vendor-chip button{width:32px;height:32px;border:0;border-radius:50%;background:#fff;color:var(--text);font-size:20px;line-height:1;cursor:pointer}
+  .wc-txn-download-group{display:flex;gap:10px;flex-wrap:wrap}
+  .wc-txn-tabs{margin:18px 0 24px}
+  [data-txn-panel][hidden]{display:none!important}
+  #txnFilters .wc-txn-field[hidden]{display:none}
+  .wc-txn-more{margin-top:0}
+  .wc-txn-bulk .wc-txn-download-btn{min-height:44px;padding:0 18px;font-size:13px}
+  #txnBulkStatus{margin-top:16px}
+  .wc-txn-more>p{max-width:900px;color:var(--muted);line-height:1.6}
+  .wc-txn-bulk{display:flex;flex-wrap:wrap;gap:10px}
+  .wc-txn-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:0;padding:0;list-style:none}
+  .wc-txn-links a{display:flex;flex-direction:column;gap:6px;height:100%;box-sizing:border-box;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface,#fff);color:var(--text);text-decoration:none}
+  .wc-txn-links a:hover{border-color:var(--green)}
+  .wc-txn-links strong{color:var(--green)}
+  .wc-txn-links span{color:var(--muted);font-size:14px;line-height:1.5}
+  @media(max-width:700px){.wc-txn-vendor-form{grid-template-columns:minmax(0,1fr)}.wc-txn-vendors{padding:18px}}
 </style>
 </head>
 <body>
@@ -109,7 +142,27 @@
 
 <div class="page-eyebrow">Financial Summaries</div>
 <h1 class="page-title">Transaction Search</h1>
-<p class="wc-txn-intro">Find public expenses, credits, and revenue receipts from FY 2020 through FY 2025. Choose a type, then a fiscal year, department, and account. Each choice narrows the next list. Select Search transactions to view results.</p>
+<p class="wc-txn-intro">Look up County spending and revenue from FY 2020 through FY <span data-txn-last-year>2025</span>. Search by vendor to see every payment to a business or payee, or search by budget line to see the transactions behind one account or a whole category such as personnel, operating, or capital.</p>
+
+<div class="wc-txn-tabs wc-click-through-tabs wc-dept-beta-tabs" role="tablist" aria-label="Transaction tools">
+  <button type="button" role="tab" id="txn-tab-search" data-txn-tab="search" aria-controls="txn-panel-search" aria-selected="true" tabindex="0">Search transactions</button>
+  <button type="button" role="tab" id="txn-tab-download" data-txn-tab="download" aria-controls="txn-panel-download" aria-selected="false" tabindex="-1">Download data</button>
+  <button type="button" role="tab" id="txn-tab-reports" data-txn-tab="reports" aria-controls="txn-panel-reports" aria-selected="false" tabindex="-1">Reports &amp; past budgets</button>
+</div>
+
+<div id="txn-panel-search" role="tabpanel" aria-labelledby="txn-tab-search" data-txn-panel="search">
+<h2 id="txnVendorTitle" class="wc-txn-section-title wc-txn-section-title--first">Search by vendor</h2>
+<section class="wc-txn-vendors" aria-labelledby="txnVendorTitle">
+<form class="wc-txn-vendor-form" id="vendorForm">
+<div class="wc-txn-field wc-txn-vendor-name"><label for="vendorKeyword">Vendor or payee name</label><input id="vendorKeyword" name="keyword" type="search" placeholder="e.g. Home Depot" autocomplete="off"></div>
+<div class="wc-txn-field"><label for="vendorYear">Fiscal year</label><select id="vendorYear" name="year"><option value="">All years</option></select></div>
+<button type="submit" class="wc-txn-search-btn">Find vendors</button>
+</form>
+<p class="wc-txn-status" id="vendorStatus" role="status" aria-live="polite"></p>
+<div id="vendorResults"></div>
+</section>
+
+<h2 class="wc-txn-section-title">Search by budget line</h2>
 
 <form class="wc-txn-filters" id="txnFilters">
 <div class="wc-txn-filter-row"><div class="wc-txn-field">
@@ -117,10 +170,7 @@
       <select id="txnType" name="kind" required>
         <option value="" disabled selected>Select type</option>
         <option value="expense">Expenses</option>
-        <option value="expense_credit">Expense credits</option>
-        <option value="revenue">Revenue receipts</option>
-        <option value="revenue_refund">Revenue refunds</option>
-        <option value="adjustment">Adjustments</option>
+        <option value="revenue">Revenue</option>
       </select>
     </div><div class="wc-txn-field">
       <label for="txnYear">Fiscal year</label>
@@ -128,15 +178,16 @@
         <option value="" disabled selected>Select fiscal year</option>
       </select>
     </div><div class="wc-txn-field">
-      <label for="txnDept">Department</label>
+      <label for="txnDept">Department or program</label>
       <select id="txnDept" name="departmentCodes" required disabled>
-        <option value="" disabled selected>Select department</option>
+        <option value="" disabled selected>Select department or program</option>
       </select>
     </div><div class="wc-txn-field"><label for="txnAccount">Account</label><select id="txnAccount" name="accountCode" required disabled><option value="" disabled selected>Select account</option></select></div></div>
 <div class="wc-txn-actions"><button type="submit" class="wc-txn-search-btn" id="txnSearch" disabled>Search transactions</button><button type="button" class="wc-txn-reset-btn" id="txnReset">Clear filters</button></div>
 </form>
 
-<p class="wc-txn-status" id="txnStatus" role="status" aria-live="polite">Select a type, fiscal year, department, and account to search.</p>
+<div class="wc-txn-vendor-chip" id="txnVendorChip" hidden><span>Payments to <strong id="txnVendorName"></strong><span id="txnVendorYear"></span></span><button type="button" id="txnVendorClear" aria-label="Clear vendor">&times;</button></div>
+<p class="wc-txn-status" id="txnStatus" role="status" aria-live="polite">Select a type, fiscal year, department or program, and account to search.</p>
 <div class="wc-txn-results-toolbar" id="txnResultsToolbar" hidden><div class="wc-txn-field">
       <label for="txnSort">Sort by</label>
       <select id="txnSort" name="sort" form="txnFilters">
@@ -144,7 +195,7 @@
         <option value="date_asc">Date, oldest first</option>
         <option value="vendor_asc">Vendor, A&ndash;Z</option>
       </select>
-    </div><button type="button" class="wc-txn-download-btn" id="txnDownload" disabled>Download this page (CSV)</button></div>
+    </div><div class="wc-txn-download-group"><button type="button" class="wc-txn-download-btn" id="txnDownloadAll" disabled>Download results (CSV)</button></div></div>
 <div id="txnResults"></div>
 <div class="wc-txn-pagination" id="txnPagination" hidden>
   <button type="button" class="wc-txn-page-btn" id="txnPrev">&larr; Previous</button>
@@ -152,13 +203,38 @@
   <button type="button" class="wc-txn-page-btn" id="txnNext">Next &rarr;</button>
 </div>
 
+</div>
+
+<div id="txn-panel-download" role="tabpanel" aria-labelledby="txn-tab-download" data-txn-panel="download" hidden>
+<section class="wc-txn-more" aria-labelledby="txnBulkTitle">
+<h2 id="txnBulkTitle">Download the full data</h2>
+<p>Every public transaction for a fiscal year in one CSV file: expenses, credits, revenue receipts, refunds, and adjustments. A full year is over 100,000 rows and takes about two minutes to prepare; keep this page open until the file saves.</p>
+<div class="wc-txn-bulk" id="txnBulk"></div>
+<p class="wc-txn-status" id="txnBulkStatus" role="status" aria-live="polite"></p>
+</section>
+
+</div>
+
+<div id="txn-panel-reports" role="tabpanel" aria-labelledby="txn-tab-reports" data-txn-panel="reports" hidden>
+<section class="wc-txn-more" aria-labelledby="txnReportsTitle">
+<h2 id="txnReportsTitle">Financial reports and past budgets</h2>
+<ul class="wc-txn-links">
+<li><a href="https://waltonclerkfl.gov/index.asp?SEC=C81B9645-61BE-4EF2-B735-372AC113EE9A&amp;DE=65970183-E2B2-4398-AB91-FC0FCAFE1201" target="_blank" rel="noopener"><strong>Annual Comprehensive Financial Reports (ACFR)</strong><span>Audited financial statements, FY 2003 to present. Clerk of Courts &amp; Comptroller.</span></a></li>
+<li><a href="https://waltonclerkfl.gov/annual" target="_blank" rel="noopener"><strong>Clerk annual reports</strong><span>Citizens Report and other annual reports from the Clerk of Courts &amp; Comptroller.</span></a></li>
+<li><a href="https://www.flauditor.gov/pages/county_efile%20pages/walton.htm" target="_blank" rel="noopener"><strong>Audit reports filed with the State</strong><span>Walton County annual financial audit reports on file with the Florida Auditor General.</span></a></li>
+<li><a href="https://waltonclerkfl.gov/finance" target="_blank" rel="noopener"><strong>Clerk finance</strong><span>Finance contacts, unclaimed funds, and registry reports.</span></a></li>
+<li><a href="https://www.mywaltonfl.gov/260/Budget-Publications" target="_blank" rel="noopener"><strong>Past county budgets</strong><span>Final budget publications for prior fiscal years on the County website.</span></a></li>
+</ul>
+</section>
+</div>
+
 </main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../assets/supabase-data.min.js?v=f6d5337b76"></script>
+<script src="../assets/supabase-data.min.js?v=60286bba1d"></script>
 <script src="../assets/performance-context.min.js?v=8abc16a486"></script><script src="../assets/budget-data.min.js?v=a9249c1efb"></script>
-<script src="../assets/transaction-search.min.js?v=90cc996f26"></script>
+<script src="../assets/transaction-search.min.js?v=47d272cadc"></script>
 <script src="../assets/search-data.min.js?v=88aa02f4c9"></script>
 <script src="../assets/nav.min.js?v=2411690f28"></script>
 </body>

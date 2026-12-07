@@ -94,7 +94,7 @@
 
   // Set to true to show the FY 2028 request status board on Budget Process.
   // While false the section stays hidden; ?requestForm=1 previews it.
-  var REQUEST_STATUS_ENABLED = true;
+  var REQUEST_STATUS_ENABLED = false;
   var root = document.querySelector("[data-request-status]");
   if (!root) return;
   if (!REQUEST_STATUS_ENABLED && new URLSearchParams(location.search).get("requestForm") !== "1") return;
