@@ -3,6 +3,7 @@ id: reserve
 title: Reserve Policy
 category: Budget and Fund Balance
 status: Draft, pending Board adoption
+hidden: yes
 adopted: To be adopted by Board resolution; replaces the 2012 Fund Balance Policy (Resolution No. 2012-59)
 authority: Chapter 129, Florida Statutes; GASB Statement No. 54
 responsible: Office of Management and Budget
