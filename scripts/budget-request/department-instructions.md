@@ -1,0 +1,123 @@
+# FY 2028 Budget Request: Instructions for Departments
+
+## Overview and key dates
+
+Each department submits its FY 2028 budget request online, on its own page of the Walton County budget site. The form opens with your FY 2027 budget, positions, contracts, fleet units and capital projects already filled in, so most of the work is reviewing and updating.
+
+| Date | What happens |
+| --- | --- |
+| Monday, April 6 | The Office of Management and Budget (OMB) opens the FY 2028 request form and sends access codes |
+| Monday, May 4 | Department requests are due |
+| June 10–11 | OMB holds staff budget workshops with Administration |
+| July | Public budget workshops with the Board of County Commissioners |
+
+Questions go to the Office of Management and Budget at <budget@mywaltonfl.gov>.
+
+## Before you start
+
+Have your access code and this information on hand; the form saves as you go, so it does not need to be finished in one sitting.
+
+- **Access code** — a long code from OMB, one per department (Tourism offices each get their own). Keep it within your team; anyone with it can open and change your request.
+- **Positions** — which positions are filled, vacant, to be held or eliminated, and any new positions you need, with a justification for each change.
+- **Operating costs** — what you expect to spend in each operating account in FY 2028, including contracts, vendors and quotes.
+- **Vehicles and equipment** — which fleet units need replacing and what new vehicles or equipment you need, with estimated costs.
+- **Capital projects** — current status and funding by year (FY 2028–2032) for your Capital Improvement Plan projects.
+- **Revenue** — your best estimate of fees, grants and other revenue your department collects.
+- **Performance measures** — FY 2026 results and FY 2028 targets for each service measure.
+
+Use a current version of Chrome, Edge or Safari on a computer. Work in one browser on one computer when you can, and click **Save draft** before you step away.
+
+## Opening your request
+
+Your request lives on the **Requested Budget** tab of your department's page.
+
+1. Open the Walton County budget site and choose **Explore Board Departments**, then your department.
+2. Click the **Requested Budget** tab.
+3. Enter your access code and click **Unlock**.
+4. The form opens with your FY 2027 budget loaded. If your team already saved a draft, the latest draft opens instead.
+
+Tourism offices (Tourism Administration, Marketing, Sales and Visitors Center, Communications, North Walton, Beach Operations, Beach Renourishment and Beach Tram) each have their own request. Use the link OMB sends for your office, so the right office's budget loads.
+
+The site does not remember your code. You will enter it again each time you open the page or refresh it.
+
+## How the form works
+
+The request has eight sections, each shown as a card. A section is finished when its card reads **Ready**.
+
+- **Add & edit** opens a section in a popup. Click **Done** when you finish a section; some sections only turn Ready after you review them and click Done.
+- **Needs attention** or **Ready** on each card shows whether anything in that section still blocks submission.
+- **The progress bar** at the top counts ready sections (for example, "6 of 8 sections ready"). Click it to see exactly what is left.
+- **Save draft** saves your work to the County's budget sheet so others on your team, and OMB, can see it. Your browser also keeps a copy on that computer, but only saved drafts are shared.
+- **The version label** next to Save draft reads "Draft saved" until you submit, then "Version 1", "Version 2" and so on for each submission.
+- **Required cells** are outlined until filled. Dollar amounts are whole dollars; type them with or without commas.
+
+If two people save the same request, the second save is stopped with a message to reload. Reload, unlock again, and your teammate's changes will be there.
+
+## Section by section
+
+### 1. Department Overview
+
+Update your statement of function, goals, challenges, accomplishments and a short summary of what changes in FY 2028 and why. Last year's published text is filled in to start from.
+
+### 2. Services & Performance Measures
+
+Your services and measures from FY 2027 are listed. For each measure, enter the **FY 2026 actual** and the **FY 2028 target**; both are required. Add services or measures as needed.
+
+### 3. Personnel & Positions
+
+Every budgeted position is listed with its FY 2027 salary and benefits.
+
+- Choose a **status** for every position: Filled, Vacant – will fill, Vacant – hold, Vacant – eliminate, New position or Other pay. Status starts blank and is required.
+- Budgeted positions can't be deleted. To give one up, set it to **Vacant – eliminate**.
+- Use **+ Add new position** for new positions, and explain any change in the Justification column.
+
+### 4. Operating & Contractual Services
+
+Each operating account in your FY 2027 budget is listed with its FY 2025 actual. Every account needs **at least one item**, even if it is $0.
+
+- Your current contracts are already added as items under their accounts. Check the amounts and vendors.
+- Add an item for each purchase or service, with the vendor for contracts.
+- **Show FY 2020–2024 actuals** adds earlier years for comparison. Click an FY 2025 actual to see its transactions.
+
+### 5. Machinery and Equipment
+
+Your vehicles and equipment from Fleet are listed. **Review every unit**: set its replacement year and cost. Units set to FY 2028 make up your request. Add new vehicles or equipment with **+ Add**; new items are requested for FY 2028. Capital projects belong in section 6, not here.
+
+### 6. Capital Improvement Plan Updates
+
+Your projects in the five-year plan are listed. Update each project's funding for FY 2028–2032 and open it to confirm the narrative, phase, status, fund, project manager and location, which are all required. Add new projects as needed, then click **Done**.
+
+### 7. Revenue Estimates
+
+Enter your best FY 2028 estimate for revenue your department collects, and explain any change from FY 2027. Countywide revenue such as property tax or sales tax is set automatically to fund your expense request. OMB will review each estimate with you. Click **Done** when finished.
+
+### 8. Budget Reductions (10%)
+
+State law (s. 129.03(3)(d), F.S.) requires each department to identify reductions equal to at least **10% of its FY 2028 request total**, with the service impact of each.
+
+- Real decreases you made elsewhere load here on their own: positions eliminated or reduced, and operating accounts requested below FY 2027. Only a net decrease counts, so raising one account to cut another doesn't add up to a reduction.
+- Use **+ Add reduction** for anything else the department could cut, with the amount and what it would mean for services.
+- The banner shows how much you have identified against the 10% target.
+
+## Review and submit
+
+Submit once all eight sections read Ready, by Monday, May 4.
+
+1. Click **Review & Submit**. If anything is unfinished, a list shows what is left in each section; fix those items and try again.
+2. Check the department, fiscal year and FY 2028 request total.
+3. Enter your name in **Prepared by** and your work **email**. Both are required and tell OMB who to contact.
+4. Click **Send Budget Request**.
+5. A **Submission received** message confirms it. Click **Download PDF Summary** to keep a copy for your records.
+
+A submitted request is locked. If you need to change it, email OMB at <budget@mywaltonfl.gov>; OMB can reopen it so you can edit and submit again, which becomes the next version.
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| "The access code does not match this department" | Check you are on your own department's page (or your office's link) and re-enter the code. Codes are long; copy and paste them. |
+| A section still says Needs attention | Click the progress bar to see what is missing. Common causes: a personnel status left blank, an operating account with no item, or a section not yet closed with Done. |
+| "Someone saved a newer draft" | A teammate saved after you opened the page. Reload, unlock again, then make your changes. |
+| The 10% target says not met | Add reductions with **+ Add reduction** until the identified total reaches the target. Cuts offset by increases elsewhere don't count. |
+| The page asks for the code again | Normal after a refresh or reopening the page; the code is never stored. |
+| A submitted request needs a change | Email <budget@mywaltonfl.gov> to have OMB reopen it. |

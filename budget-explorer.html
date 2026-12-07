@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+  // This document is the popup's internal content, not a standalone page.
+  // Preserve deep links while sending direct visits through the landing shell.
+  (function(){
+    if(window.top !== window.self) return;
+    // Phones use this page directly instead of the landing popup.
+    if((window.screen && window.screen.width <= 760) || window.matchMedia("(max-width: 760px)").matches){ document.documentElement.classList.add("wc-mobile-pages"); return; }
+    var params = new URLSearchParams(window.location.search);
+    if(params.has("embed")) return;
+    var landing = new URL("index.html", window.location.href);
+    ["explorer", "popup"].forEach(function(name){
+      if(params.has(name)) landing.searchParams.set(name, params.get(name));
+    });
+    window.location.replace(landing.href);
+  })();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore Walton County's FY 2027 final budget: public services, revenue, workforce, capital projects, and how to participate.">
+<link rel="icon" type="image/png" href="assets/images/page-images/walton-county-logo-no-background.webp">
+<title>Budget Explorer — Walton County FY 2027</title>
+<script>if(new URLSearchParams(window.location.search).get("embed")==="landing")document.documentElement.classList.add("wc-embedded-budget-landing");</script>
+<link rel="stylesheet" href="assets/style.min.css?v=b96dbac49d">
+<link rel="stylesheet" href="assets/home-landing.min.css?v=3db938894b">
+</head>
+<body class="wc-home-landing-page">
+<nav id="nav-menu" class="nav-menu"><div class="logo-container"></div></nav>
+<header class="wc-explorer-popup-header wc-popup-header" aria-label="Walton County Board of County Commissioners">
+  <div class="wc-explorer-popup-brand-mount"></div>
+  <div class="wc-home-search-input-wrap wc-explorer-header-search">
+    <form class="wc-nav-search-bar-form" role="search" aria-label="Search the Budget">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m0 0A7.5 7.5 0 1 0 6.15 6.15a7.5 7.5 0 0 0 10.5 10.5Z"></path></svg>
+      <label class="wc-sr-only" for="wcHomeBudgetSearch">Search the Walton County budget</label>
+      <input id="wcHomeBudgetSearch" name="q" type="search" placeholder="Search the budget site" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="wcHomeSearchDropdown" aria-autocomplete="list">
+      <button type="submit">Search</button>
+    </form>
+    <div id="wcHomeSearchDropdown" class="wc-home-search-dropdown" role="listbox" aria-label="Search suggestions" hidden></div>
+  </div>
+</header>
+
+<div id="layout">
+
+<main id="content" class="wc-explorer-home">
+  <section class="wc-explorer-intro wc-explorer-intro-categories-section" aria-labelledby="explore-categories-title">
+    <div>
+      <div class="wc-explorer-intro-copy-row">
+        <div class="wc-explorer-intro-copy">
+          <h2 id="explore-categories-title">How the budget is organized</h2>
+          <p class="wc-explorer-intro-lede">The County budget is organized into four main views. Each one opens a detailed explorer, with revenue and workforce views below.</p>
+        </div>
+        <a class="wc-explorer-print-button" href="pages/budget-book.html?v=3deb385dc2" data-explorer-popup-trigger="Full Budget Document">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.04A8.97 8.97 0 0 0 6 3.75c-1.05 0-2.06.18-3 .51v14.25A8.99 8.99 0 0 1 6 18c2.3 0 4.41.87 6 2.29m0-14.25a8.97 8.97 0 0 1 6-2.29c1.05 0 2.06.18 3 .51v14.25A8.99 8.99 0 0 0 18 18a8.97 8.97 0 0 0-6 2.29m0-14.25v14.25"></path></svg>
+          <span>Explore the Print Budget</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wc-explorer-card-grid wc-explorer-card-grid-categories" aria-label="Department, constitutional officer, capital, and other agency and court-related function explorers">
+
+    <a class="wc-explorer-card wc-card-departments" data-home-explorer="departments" href="?explorer=departments">
+      <div class="wc-explorer-card-heading">
+        <div><h3>Board Department Budgets</h3></div>
+        <p>Operating and personnel costs for Board departments.</p>
+      </div>
+      <div class="wc-explorer-card-body">
+        <div class="wc-explorer-card-primary"><strong data-card-department-total>—</strong><small data-card-department-share>Share of total expenditures</small></div>
+        <div class="wc-department-mark" role="img" aria-label="County departments"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <span class="wc-explorer-card-action">Explore Board Departments <b aria-hidden="true">→</b></span>
+    </a>
+
+    <a class="wc-explorer-card wc-card-constitutional" data-home-explorer="constitutional" href="?explorer=constitutional">
+      <div class="wc-explorer-card-heading">
+        <div><h3>Constitutional Officers Budget</h3></div>
+        <p>The five independently elected offices and the Board of County Commissioners.</p>
+      </div>
+      <div class="wc-explorer-card-body">
+        <div class="wc-explorer-card-primary"><strong data-card-constitutional-total>—</strong><small data-card-constitutional-share>Share of total expenditures</small></div>
+        <div class="wc-office-badges" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <span class="wc-explorer-card-action">Explore Constitutional Officers Budget <b aria-hidden="true">→</b></span>
+    </a>
+
+    <a class="wc-explorer-card wc-card-capital" data-home-explorer="capital" href="?explorer=capital">
+      <div class="wc-explorer-card-heading">
+        <div><h3>Capital Budget</h3></div>
+        <p>Transportation, infrastructure, parks, machinery, and equipment.</p>
+      </div>
+      <div class="wc-explorer-card-body">
+        <div class="wc-explorer-card-primary"><strong data-card-capital-total>—</strong><small data-card-capital-share>Share of total expenditures</small></div>
+        <div class="wc-road-mark" role="img" aria-label="Capital roads and infrastructure"><i class="wc-road-shape"></i><i class="wc-road-dash"></i><i class="wc-road-dash"></i><i class="wc-road-dash"></i></div>
+      </div>
+      <span class="wc-explorer-card-action">Explore Capital Budget <b aria-hidden="true">→</b></span>
+    </a>
+
+    <a class="wc-explorer-card wc-card-independent" data-home-explorer="independent" href="?explorer=independent">
+      <div class="wc-explorer-card-heading">
+        <div><h3>Other Agencies and Court-Related Functions Budget</h3></div>
+        <p>Entities the County is required to fund or elects to support.</p>
+      </div>
+      <div class="wc-explorer-card-body">
+        <div class="wc-explorer-card-primary"><strong data-card-independent-total>—</strong><small data-card-independent-share>Share of total expenditures</small></div>
+        <div class="wc-mini-donut is-independent" role="img" aria-label="Independent agencies budget"><span></span></div>
+      </div>
+      <span class="wc-explorer-card-action">Explore Other Agencies and Courts <b aria-hidden="true">→</b></span>
+    </a>
+
+  </section>
+
+  <div class="wc-explorer-intro-icons" aria-label="County overview and structure">
+    <a class="wc-explorer-intro-icon-link" href="pages/budget-overview.html" data-info-popup-page="Ledger Directory" data-info-popup-kicker="Budget Ledgers">
+      <span class="wc-explorer-intro-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg></span>
+      <span>Ledger Directory</span>
+    </a>
+    <a class="wc-explorer-intro-icon-link" href="pages/overview-of-walton-county.html" data-info-popup-page="Overview of Walton County" data-info-popup-kicker="Our County">
+      <span class="wc-explorer-intro-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg></span>
+      <span>Overview of Walton County</span>
+    </a>
+    <a class="wc-explorer-intro-icon-link" href="pages/organizational-structure.html" data-info-popup-page="Organizational Structure" data-info-popup-kicker="Introduction and Overview">
+      <span class="wc-explorer-intro-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v4M12 7H6a2 2 0 0 0-2 2v3M12 7h6a2 2 0 0 1 2 2v3M4 15h4v4H4zM10 15h4v4h-4zM16 15h4v4h-4z"></path></svg></span>
+      <span>Organizational Structure</span>
+    </a>
+    <a class="wc-explorer-intro-icon-link" href="pages/gfoa-distinguished-budget-presentation-award.html" data-info-popup-page="GFOA Distinguished Budget Presentation Award" data-info-popup-kicker="Introduction and Overview">
+      <span class="wc-explorer-intro-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="5"></circle><path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.5 7 21l5-2.5L17 21l-1.5-8.5"></path></svg></span>
+      <span>GFOA Award</span>
+    </a>
+    <a class="wc-explorer-intro-icon-link" href="pages/summary-of-budget-changes-and-adjustments.html" data-info-popup-page="Budget Adjustments" data-info-popup-kicker="Financial Overview">
+      <span class="wc-explorer-intro-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 15 9 9l4 4 7-8"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 5h5v5"></path></svg></span>
+      <span>Budget Adjustments</span>
+    </a>
+    <a class="wc-explorer-intro-icon-link" href="pages/budget-process.html" data-info-popup-page="Budget Process" data-info-popup-kicker="Financial Overview">
+      <span class="wc-explorer-intro-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"></circle><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2"></path></svg></span>
+      <span>Budget Process</span>
+    </a>
+  </div>
+
+  <section class="wc-explorer-card-grid wc-explorer-card-grid-secondary" aria-label="Revenue and personnel explorers">
+
+    <h2 class="wc-explorer-secondary-title">Additional budget views</h2>
+
+    <a class="wc-explorer-card wc-card-revenue" data-home-explorer="revenue" href="?explorer=revenue">
+      <div class="wc-explorer-card-heading">
+        <div><h3>Revenue Budget</h3></div>
+      </div>
+      <div class="wc-explorer-card-body">
+        <div class="wc-explorer-card-primary"><strong data-card-revenue-total>—</strong><small data-card-revenue-change>FY 2027 final</small></div>
+        <div class="wc-dollar-mark" role="img" aria-label="Revenue budget"><i></i><i></i><i></i></div>
+      </div>
+      <span class="wc-explorer-card-action">Explore Revenue Budget <b aria-hidden="true">→</b></span>
+    </a>
+
+    <a class="wc-explorer-card wc-card-personnel" data-home-explorer="personnel" href="?explorer=personnel">
+      <div class="wc-explorer-card-heading">
+        <div><h3>Workforce Budget</h3></div>
+      </div>
+      <div class="wc-explorer-card-body">
+        <div class="wc-explorer-card-primary"><strong data-card-personnel-total>—</strong><small data-card-personnel-share>Share of total expenditures</small></div>
+        <div class="wc-people-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+      <span class="wc-explorer-card-action">Explore Workforce Budget <b aria-hidden="true">→</b></span>
+    </a>
+
+  </section>
+
+</main>
+</div>
+
+<script src="assets/search-data.min.js?v=88aa02f4c9"></script>
+<script src="assets/cip-projects-data.min.js?v=e683ccaae6"></script>
+<script src="assets/performance-context.min.js?v=8abc16a486"></script><script src="assets/budget-data.min.js?v=a9249c1efb"></script>
+<script src="assets/independent-agencies-data.min.js?v=bb34781c35"></script>
+<script src="assets/nav.min.js?v=2411690f28"></script>
+<script>
+(function(){
+  "use strict";
+
+  function mountSharedBrand(attempt){
+    var mount = document.querySelector(".wc-explorer-popup-brand-mount");
+    if(!mount || mount.firstElementChild) return;
+    if(window.WaltonSplitLogo && typeof window.WaltonSplitLogo.getHtml === "function"){
+      mount.innerHTML = window.WaltonSplitLogo.getHtml("", "");
+      var publicationBrand = mount.querySelector(".wc-split-brand");
+      if(publicationBrand) publicationBrand.classList.add("wc-split-brand--publication");
+      window.WaltonSplitLogo.scheduleEqualize(mount);
+      return;
+    }
+    if((attempt || 0) < 40) window.setTimeout(function(){ mountSharedBrand((attempt || 0) + 1); }, 50);
+  }
+  mountSharedBrand(0);
+
+  var COLORS = ["#087443", "#4da985", "#78bed0", "#d1be78", "#6987ae", "#b9c8bd"];
+  var countywideExpenditureTotal = 0;
+  var independentAgencyItems = [];
+
+  function number(value){ return Number(value) || 0; }
+  function compact(value){
+    var amount = Math.abs(number(value));
+    var sign = number(value) < 0 ? "−" : "";
+    if(amount >= 1000000000) return sign + "$" + (amount / 1000000000).toFixed(1).replace(/\.0$/, "") + "B";
+    if(amount >= 1000000) return sign + "$" + (amount / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+    if(amount >= 1000) return sign + "$" + Math.round(amount / 1000).toLocaleString("en-US") + "K";
+    return sign + "$" + Math.round(amount).toLocaleString("en-US");
+  }
+  // Summary cards show whole millions and whole percents.
+  function roundedCompact(value){
+    var amount = Math.abs(number(value));
+    if(amount >= 1000000 && amount < 1000000000) return (number(value) < 0 ? "−" : "") + "$" + Math.round(amount / 1000000).toLocaleString("en-US") + "M";
+    return compact(value);
+  }
+  function shareOf(part, total){ return (total ? Math.round(part / total * 100) : 0) + "% of total expenditures"; }
+  function whole(value){ return Math.round(number(value)).toLocaleString("en-US"); }
+  function percent(value){ return (number(value) >= 0 ? "+" : "−") + Math.abs(number(value)).toFixed(1) + "%"; }
+  function setText(selector, value){ var element = document.querySelector(selector); if(element) element.textContent = value; }
+  function fundCode(row){ return String(row && row.Dept_Code || "").trim().slice(0, 3); }
+  function isIncluded(row){ return window.WCBudgetData && !window.WCBudgetData.isNonProgramExpenseRow(row); }
+  function sum(rows, field){ return (rows || []).reduce(function(total, row){ return total + number(row[field]); }, 0); }
+  function group(rows, labelFor, amountFor){
+    var totals = new Map();
+    (rows || []).forEach(function(row){
+      var label = labelFor(row) || "Other";
+      totals.set(label, (totals.get(label) || 0) + amountFor(row));
+    });
+    return Array.from(totals.entries()).map(function(entry){ return { label:entry[0], amount:entry[1] }; }).filter(function(entry){ return entry.amount > 0; }).sort(function(a,b){ return b.amount-a.amount; });
+  }
+  function donut(selector, entries, total){
+    var element = document.querySelector(selector);
+    if(!element || !total) return;
+    var cursor = 0;
+    var segments = entries.slice(0,4).map(function(entry, index){
+      var start = cursor;
+      cursor += entry.amount / total * 100;
+      return COLORS[index] + " " + start.toFixed(2) + "% " + Math.min(cursor,100).toFixed(2) + "%";
+    });
+    if(cursor < 100) segments.push(COLORS[5] + " " + cursor.toFixed(2) + "% 100%");
+    element.style.background = "conic-gradient(" + segments.join(",") + ")";
+  }
+  function escapeHtml(value){
+    return String(value == null ? "" : value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\"/g,"&quot;");
+  }
+  function signedChange(current, prior){
+    var change = current-prior;
+    var pct = prior ? change/Math.abs(prior)*100 : 0;
+    return (change >= 0 ? "+" : "−") + compact(Math.abs(change)) + (prior ? " (" + percent(pct) + ")" : "");
+  }
+
+  function render(data){
+    var expenditures = (data.expenditures || []).filter(isIncluded);
+    var totalBudget = window.WCBudgetData.totalCountywideExpenditureBudget(data);
+    countywideExpenditureTotal = totalBudget;
+
+    var revenueRows = (data.revenues || []).filter(function(row){ return String(row.Revenue_Code || "").trim() !== "381000" && fundCode(row) !== "503"; });
+    var revenueTotals = window.WCBudgetData.getConsolidatedRevenueTotals(data);
+    var totalRevenue = revenueTotals.proposed;
+    var priorRevenue = revenueTotals.prior;
+
+    var personnelRows = expenditures.filter(function(row){ return String(row.Object_Type || "").trim().toLowerCase() === "personnel services"; });
+    var totalPersonnel = sum(personnelRows, "FY2027_Proposed");
+    var staffing = data.staffing || [];
+    var totalFte = staffing.reduce(function(total,row){ return total + number(row[2027]); },0);
+
+    var capitalRows = expenditures.filter(function(row){ return String(row.Object_Type || "").trim().toLowerCase() === "capital outlay" && fundCode(row) !== "107" && !window.WCBudgetData.isLibraryMaterialsRow(row); });
+    var totalCapital = sum(capitalRows, "FY2027_Proposed");
+    var departmentTotal = window.WCBudgetData.getDepartmentBudgetTotal(data);
+    var constitutionalTotal = window.WCBudgetData.getConstitutionalOfficersBudgetTotal(data);
+
+    var fundNames = new Map((data.funds || []).map(function(fund){ return [String(fund.Fund_Code || "").trim(), String(fund.Fund_Name || "Fund " + fund.Fund_Code).trim()]; }));
+    var fundGroups = group(expenditures, function(row){ var code=fundCode(row); return fundNames.get(code) || (code ? "Fund " + code : "Other Funds"); }, function(row){ return number(row.FY2027_Proposed); });
+
+    setText("[data-home-fte]", whole(totalFte));
+    setText("[data-home-funds]", whole(fundGroups.length));
+
+    setText("[data-card-revenue-total]", compact(totalRevenue));
+    setText("[data-card-revenue-change]", signedChange(totalRevenue, priorRevenue));
+    setText("[data-card-personnel-total]", roundedCompact(totalPersonnel));
+    setText("[data-card-personnel-share]", shareOf(totalPersonnel, totalBudget));
+    setText("[data-card-department-total]", roundedCompact(departmentTotal));
+    setText("[data-card-department-share]", shareOf(departmentTotal, totalBudget));
+    setText("[data-card-capital-total]", roundedCompact(totalCapital));
+    setText("[data-card-capital-share]", shareOf(totalCapital, totalBudget));
+    setText("[data-card-constitutional-total]", roundedCompact(constitutionalTotal));
+    setText("[data-card-constitutional-share]", shareOf(constitutionalTotal, totalBudget));
+    if(independentAgencyItems.length) renderIndependentAgencies(independentAgencyItems);
+  }
+
+  function renderIndependentAgencies(items){
+    var agencies = Array.isArray(items) ? items : [];
+    independentAgencyItems = agencies;
+    var total = agencies.reduce(function(value,item){ return value + number(item.budget); },0);
+    setText("[data-card-independent-total]", roundedCompact(total));
+    setText("[data-card-independent-share]", shareOf(total, countywideExpenditureTotal));
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    var homeSearch = document.querySelector(".wc-explorer-popup-header form");
+    var homeSearchInput = homeSearch ? homeSearch.querySelector("input[type='search']") : null;
+    var homeSearchDropdown = document.getElementById("wcHomeSearchDropdown");
+    var homeSearchActiveIndex = -1;
+
+    function homeSearchResultHref(page){
+      var href = String((page && page.href) || "").trim();
+      if(!href || /^(https?:|mailto:|tel:|#|\/|\.\.?\/|pages\/)/.test(href)){
+        return href;
+      }
+      return "pages/" + href;
+    }
+
+    function homeSearchNormalize(value){
+      return String(value === undefined || value === null ? "" : value).toLowerCase().trim();
+    }
+
+    function homeSearchGetResultLinks(){
+      return homeSearchDropdown ? Array.prototype.slice.call(homeSearchDropdown.querySelectorAll(".wc-home-search-result")) : [];
+    }
+
+    function homeSearchSetActive(index){
+      var resultLinks = homeSearchGetResultLinks();
+      homeSearchActiveIndex = resultLinks.length ? (index + resultLinks.length) % resultLinks.length : -1;
+      resultLinks.forEach(function(link, i){
+        var active = i === homeSearchActiveIndex;
+        link.classList.toggle("is-active", active);
+        link.setAttribute("aria-selected", active ? "true" : "false");
+        if(active){ link.scrollIntoView({ block:"nearest" }); }
+      });
+    }
+
+    function homeSearchHideDropdown(){
+      if(!homeSearchDropdown) return;
+      homeSearchDropdown.hidden = true;
+      homeSearchDropdown.innerHTML = "";
+      homeSearchActiveIndex = -1;
+      if(homeSearchInput){ homeSearchInput.setAttribute("aria-expanded", "false"); }
+    }
+
+    function homeSearchRenderDropdown(query){
+      if(!homeSearchDropdown) return;
+      var pages = window.wcBudgetPages || [];
+      var normalizedQuery = homeSearchNormalize(query);
+      if(!normalizedQuery || !pages.length){
+        homeSearchHideDropdown();
+        return;
+      }
+
+      var matches = pages.map(function(page, index){
+        var title = homeSearchNormalize(page.title);
+        var haystack = [page.title, page.section, page.description, page.summary].filter(Boolean).join(" ");
+        haystack = homeSearchNormalize(haystack);
+        var keywordHit = Array.isArray(page.keywords) && page.keywords.some(function(term){
+          return homeSearchNormalize(term).indexOf(normalizedQuery) !== -1;
+        });
+        if(haystack.indexOf(normalizedQuery) === -1 && !keywordHit){
+          return null;
+        }
+        var rank;
+        if(title === normalizedQuery){ rank = 0; }
+        else if(title.indexOf(normalizedQuery) === 0){ rank = 1; }
+        else if(title.indexOf(normalizedQuery) !== -1){ rank = 2; }
+        else{ rank = 3; }
+        return { page:page, rank:rank, index:index };
+      }).filter(Boolean).sort(function(a, b){
+        return a.rank - b.rank || a.index - b.index;
+      }).slice(0, 8).map(function(entry){ return entry.page; });
+
+      // Capital projects (cip-projects-data.js) are searchable here too, so
+      // the one site search finds a project by name, department, or fund.
+      var seenProjects = {};
+      var projectMatches = (Array.isArray(window.wcCipProjects) ? window.wcCipProjects : []).map(function(project, index){
+        if(!project || !project.slug || !project.title || seenProjects[project.slug]) return null;
+        var title = homeSearchNormalize(project.title);
+        var haystack = homeSearchNormalize([project.title, project.department, project.dept, project.funding, project.category].filter(Boolean).join(" "));
+        if(haystack.indexOf(normalizedQuery) === -1) return null;
+        seenProjects[project.slug] = true;
+        var rank = title === normalizedQuery ? 0 : title.indexOf(normalizedQuery) === 0 ? 1 : title.indexOf(normalizedQuery) !== -1 ? 2 : 3;
+        return { project:project, rank:rank, index:index };
+      }).filter(Boolean).sort(function(a, b){
+        return a.rank - b.rank || a.index - b.index;
+      }).slice(0, Math.max(3, 10 - matches.length)).map(function(entry){ return entry.project; });
+
+      homeSearchActiveIndex = -1;
+      if(!matches.length && !projectMatches.length){
+        homeSearchDropdown.innerHTML = '<div class="wc-home-search-empty">No matching pages found.</div>';
+        homeSearchDropdown.hidden = false;
+        if(homeSearchInput){ homeSearchInput.setAttribute("aria-expanded", "true"); }
+        return;
+      }
+
+      homeSearchDropdown.innerHTML = matches.map(function(page){
+        var title = String(page.title || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        var section = String(page.section || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return '<a class="wc-home-search-result" role="option" aria-selected="false" href="' + homeSearchResultHref(page) + '">' +
+          "<strong>" + title + "</strong>" +
+          (section ? "<span>" + section + "</span>" : "") +
+          "</a>";
+      }).join("") + projectMatches.map(function(project, i){
+        var esc = function(value){ return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+        var detail = ["Capital Project", project.department || project.dept || project.funding].filter(Boolean).join(" \u00b7 ");
+        return '<a class="wc-home-search-result" role="option" aria-selected="false" href="pages/cip-project.html?project=' + encodeURIComponent(project.slug) + '" data-home-search-project="' + i + '">' +
+          "<strong>" + esc(project.title) + "</strong><span>" + esc(detail) + "</span></a>";
+      }).join("");
+      homeSearchDropdown.querySelectorAll("[data-home-search-project]").forEach(function(link){
+        link.addEventListener("click", function(event){
+          var host = window.WCHomeExplorer;
+          if(!host || typeof host.openDepartmentModal !== "function") return;
+          event.preventDefault();
+          event.stopPropagation();
+          var project = projectMatches[Number(link.getAttribute("data-home-search-project"))];
+          homeSearchHideDropdown();
+          host.openDepartmentModal(new URL(link.getAttribute("href"), window.location.href).href, project.title, link);
+        });
+      });
+      homeSearchDropdown.hidden = false;
+      if(homeSearchInput){ homeSearchInput.setAttribute("aria-expanded", "true"); }
+    }
+
+    if(homeSearch && homeSearchInput){
+      homeSearchInput.addEventListener("input", function(){
+        homeSearchRenderDropdown(homeSearchInput.value);
+      });
+      homeSearchInput.addEventListener("focus", function(){
+        homeSearchRenderDropdown(homeSearchInput.value);
+      });
+      homeSearchInput.addEventListener("keydown", function(event){
+        var resultLinks = homeSearchGetResultLinks();
+        if(event.key === "Escape"){
+          if(homeSearchDropdown && !homeSearchDropdown.hidden){
+            event.preventDefault();
+            event.stopPropagation();
+            homeSearchHideDropdown();
+          }
+          return;
+        }
+        if(event.key === "ArrowDown" && resultLinks.length){
+          event.preventDefault();
+          homeSearchSetActive(homeSearchActiveIndex + 1);
+          return;
+        }
+        if(event.key === "ArrowUp" && resultLinks.length){
+          event.preventDefault();
+          homeSearchSetActive(homeSearchActiveIndex - 1);
+          return;
+        }
+        if(event.key === "Enter" && homeSearchActiveIndex >= 0 && resultLinks[homeSearchActiveIndex]){
+          event.preventDefault();
+          resultLinks[homeSearchActiveIndex].click();
+        }
+      });
+      homeSearchDropdown.addEventListener("keydown", function(event){
+        if(event.key === "Escape" && !homeSearchDropdown.hidden){
+          event.preventDefault();
+          event.stopPropagation();
+          homeSearchInput.focus({preventScroll:true});
+          homeSearchHideDropdown();
+        }
+      });
+      document.addEventListener("click", function(event){
+        if(!homeSearch.contains(event.target) && (!homeSearchDropdown || !homeSearchDropdown.contains(event.target))){
+          homeSearchHideDropdown();
+        }
+      });
+      homeSearch.addEventListener("submit", function(event){
+        event.preventDefault();
+        var query = homeSearchInput.value.trim();
+        if(!query){
+          homeSearchInput.focus();
+          return;
+        }
+        var resultLinks = homeSearchGetResultLinks();
+        if(homeSearchActiveIndex >= 0 && resultLinks[homeSearchActiveIndex]){
+          resultLinks[homeSearchActiveIndex].click();
+          return;
+        }
+        if(resultLinks.length){
+          resultLinks[0].click();
+          return;
+        }
+        if(typeof window.openWaltonBudgetSearch === "function"){
+          window.openWaltonBudgetSearch(query);
+        }
+      });
+    }
+    if(window.WCBudgetData && window.WCBudgetData.loadBudgetData){
+      window.WCBudgetData.loadBudgetData().then(render).catch(function(){
+        document.querySelectorAll("[data-card-revenue-total],[data-card-personnel-total],[data-card-department-total],[data-card-capital-total],[data-card-constitutional-total]").forEach(function(element){ element.textContent="Data unavailable"; });
+      });
+    }
+    if(window.WCIndependentAgencies && window.WCIndependentAgencies.load){
+      window.WCIndependentAgencies.load().then(renderIndependentAgencies).catch(function(){setText('[data-card-independent-total]', 'Data unavailable');});
+    }
+  });
+})();
+</script>
+<script src="assets/home-explorer-modal.min.js?v=9199e0d66c"></script>
+</body>
+</html>

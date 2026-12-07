@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget Process — Walton County FY 2027 Budget</title>
+<link rel="stylesheet" href="../assets/style.min.css?v=b96dbac49d">
+<style>
+  .bp-section{margin:0 0 40px;scroll-margin-top:24px}
+  .bp-section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,1fr);gap:24px;align-items:start;margin-bottom:20px}
+  .bp-section h2{margin:0 0 16px;color:var(--navy);font:700 var(--fs-figure-md)/1.3 Arial,Helvetica,sans-serif;letter-spacing:normal}
+  .bp-section-head h2{margin:0}
+  .bp-section p{color:var(--muted);font-size:var(--fs-body);line-height:1.7;text-align:left}
+  .bp-section-head p{margin:0}
+  .bp-section a:focus-visible{outline:3px solid #79b99a;outline-offset:4px}
+  .bp-phases,.bp-after,.bp-request,.bp-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .bp-phases{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .bp-phase,.bp-after article,.bp-request article,.bp-link,.bp-role-main,.bp-public{min-width:0;padding:24px;border:1px solid var(--border);border-radius:var(--radius-card);background:#fff}
+  .bp-phase{display:flex;flex-direction:column;border-top:4px solid var(--green);background:var(--light)}
+  .bp-phase>span,.bp-after article>span,.bp-request article>span,.bp-link small{display:block;color:var(--green);font:700 var(--fs-small)/1.5 Arial,Helvetica,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+  .bp-section h3{margin:10px 0;color:var(--navy);font:700 var(--fs-card-title)/1.4 Arial,Helvetica,sans-serif}
+  .bp-phase p,.bp-after p,.bp-request p,.bp-role p{margin:0}
+  .bp-phase small{display:block;margin-top:auto;padding-top:20px;color:var(--green);font-size:var(--fs-row);font-weight:700}
+  .bp-role-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+  .bp-roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+  .bp-role h3{margin-top:0;font-size:var(--fs-lede)}
+  .bp-public{background:var(--light)}
+  .bp-public-icon{display:none}
+  .bp-public h3{margin-top:0;font-size:var(--fs-card-title)}
+  .bp-public ul{margin:20px 0 0;padding-left:20px;color:var(--text);font-size:var(--fs-body);line-height:1.7}
+  .bp-public li+li{margin-top:8px}
+  .bp-request-status{margin-top:36px}.bp-request-status .wc-rs{margin-top:0}
+  .bp-request .bp-request-note{background:var(--light);border-top:4px solid var(--gold)}
+  .bp-participation{padding:24px;border:1px solid var(--border);border-radius:var(--radius-card);background:var(--light)}
+  .bp-participation p:last-child{margin-bottom:0}
+  .bp-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bp-link{display:flex;flex-direction:column;color:inherit;text-decoration:none;transition:border-color .16s ease,box-shadow .16s ease}
+  .bp-link strong{margin:8px 0;color:var(--navy);font-size:var(--fs-card-title);line-height:1.4}
+  .bp-link span{color:var(--muted);font-size:var(--fs-body);line-height:1.6}
+  .bp-link b{align-self:flex-end;margin-top:auto;padding-top:12px;color:var(--green);font-size:var(--fs-figure-md)}
+  .bp-link:hover{border-color:var(--green);box-shadow:var(--shadow-card)}
+  @media(max-width:1050px){.bp-phases,.bp-request{grid-template-columns:repeat(2,minmax(0,1fr))}.bp-role-grid{grid-template-columns:1fr}}
+  @media(max-width:700px){
+    .bp-section{margin-bottom:32px}.bp-section-head{grid-template-columns:1fr;gap:12px}
+    .bp-section h2{font-size:var(--fs-card-title)}.bp-section p{font-size:var(--fs-lede)}
+    .bp-phases,.bp-after,.bp-request,.bp-links,.bp-roles{grid-template-columns:1fr}
+    .bp-phase,.bp-after article,.bp-request article,.bp-link,.bp-role-main,.bp-public,.bp-participation{padding:20px}
+
+    .bp-role+.bp-role{padding-top:20px;border-top:1px solid var(--border)}
+  }
+  @media(prefers-reduced-motion:reduce){.bp-link{transition:none}}
+  .bp-section[hidden],.bp-resource-panel[hidden],[role="tabpanel"][hidden]{display:none!important}
+  .bp-resource-panel>h2{margin:0 0 12px;padding-left:10px;border-left:4px solid var(--gold);color:var(--navy);font:800 .92rem/1.3 Arial,Helvetica,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+  .bp-resource-frame{display:block;width:100%;border:0;min-height:300px}
+  .bp-resource-frame[hidden]{display:none!important}
+  .bp-resource-status{color:var(--muted);font-size:var(--fs-body)}
+
+  .bp-flow{margin-top:32px;padding:24px;border:1px solid var(--border);border-radius:var(--radius-card);background:#fff}
+  .bp-section h3.bp-flow-title{margin:0 0 6px;font-size:var(--fs-lede)}
+  .bp-section p.bp-flow-intro{margin:0 0 20px}
+  .bp-flow-lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+  .bp-flow-lane{position:relative;min-width:0}
+  .bp-flow-lane+.bp-flow-lane::before{content:"";position:absolute;left:-22px;top:9px;border:8px solid transparent;border-left:10px solid var(--gold)}
+  .bp-flow-lane header{margin-bottom:12px;padding-bottom:8px;border-bottom:3px solid var(--green);color:var(--navy);font:700 var(--fs-card-title)/1.3 Arial,Helvetica,sans-serif}
+  .bp-flow-lane header span{display:block;color:var(--green);font-size:var(--fs-small);letter-spacing:.06em;text-transform:uppercase}
+  .bp-flow-lane ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:22px}
+  .bp-flow-node,.bp-flow-decision{position:relative;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--light)}
+  .bp-flow-lane li+li::before{content:"";position:absolute;left:50%;top:-19px;height:12px;border-left:2px solid var(--gold)}
+  .bp-flow-lane li+li::after{content:"";position:absolute;left:calc(50% - 5px);top:-9px;border:5px solid transparent;border-top:6px solid var(--gold)}
+  .bp-flow-node time{display:block;color:var(--green);font:700 var(--fs-small)/1.4 Arial,Helvetica,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+  .bp-flow-node h4{margin:4px 0;color:var(--navy);font:700 var(--fs-row)/1.35 Arial,Helvetica,sans-serif}
+  .bp-section .bp-flow-node p{margin:0;font-size:var(--fs-small);line-height:1.5}
+  .bp-flow-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+  .bp-flow-meta small{color:var(--muted);font-size:var(--fs-small);font-weight:700}
+  .bp-flow-public{padding:1px 8px;border-radius:999px;background:var(--gold);color:var(--navy);font:700 .7rem/1.6 Arial,Helvetica,sans-serif;font-style:normal}
+  .bp-flow-tag-trim{padding:1px 8px;border-radius:999px;background:var(--navy);color:#fff;font:700 .7rem/1.6 Arial,Helvetica,sans-serif;font-style:normal}
+  .bp-flow-tag-req{padding:1px 8px;border-radius:999px;background:var(--green);color:#fff;font:700 .7rem/1.6 Arial,Helvetica,sans-serif;font-style:normal}
+  .bp-flow-decision{border:2px dashed var(--gold);background:#fffaf0}
+  .bp-flow-decision strong{display:block;margin-bottom:6px;color:var(--navy);font-size:var(--fs-row)}
+  .bp-flow-decision span{display:block;color:var(--text);font-size:var(--fs-small);line-height:1.5}
+  .bp-flow-decision span+span{margin-top:4px}
+  .bp-flow-cycle{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:12px;align-items:center;margin-top:24px;padding:14px 16px;border-radius:10px;background:var(--navy);color:#fff;font-size:var(--fs-small);line-height:1.5}
+  .bp-flow-cycle strong{white-space:nowrap}
+  .bp-flow-cycle span{padding-left:12px;border-left:2px solid var(--gold)}
+  .bp-section p.bp-flow-note{margin:12px 0 0;font-size:var(--fs-small)}
+  @media(max-width:1050px){.bp-flow-lanes{grid-template-columns:repeat(2,minmax(0,1fr))}.bp-flow-lane:nth-child(3)::before{display:none}.bp-flow-cycle{grid-template-columns:1fr 1fr}}
+  @media(max-width:760px){.bp-flow{padding:16px}.bp-flow-lanes{grid-template-columns:1fr;gap:34px}.bp-flow-lane+.bp-flow-lane::before{display:block;left:calc(50% - 8px);top:-26px;border:8px solid transparent;border-top:10px solid var(--gold)}.bp-flow-cycle{grid-template-columns:1fr}.bp-flow-cycle strong{white-space:normal}}
+</style>
+</head>
+<body>
+<nav id="nav-menu" class="nav-menu"><div class="logo-container"></div></nav>
+<div id="layout"><main id="content">
+  <div class="page-eyebrow">Financial Overview</div>
+  <h1 class="page-title">Budget Process</h1>
+  <p class="page-intro">See how a department request becomes Walton County's adopted annual spending plan—and how residents can follow the decisions along the way.</p>
+
+  <div class="bp-jump-links wc-click-through-tabs wc-dept-beta-tabs" role="tablist" aria-label="Budget process topics">
+    <button type="button" role="tab" id="bp-tab-phases-title" data-bp-tab="phases-title" aria-controls="bp-panel-phases-title" aria-selected="true" tabindex="0">Budget phases</button>
+    <button type="button" role="tab" id="bp-tab-roles-title" data-bp-tab="roles-title" aria-controls="bp-panel-roles-title" aria-selected="false" tabindex="-1">Responsibilities</button>
+    <button type="button" role="tab" id="bp-tab-request-title" data-bp-tab="request-title" aria-controls="bp-panel-request-title" aria-selected="false" tabindex="-1">Department requests</button>
+    <button type="button" role="tab" id="bp-tab-adoption-title" data-bp-tab="adoption-title" aria-controls="bp-panel-adoption-title" aria-selected="false" tabindex="-1">After adoption</button>
+    <button type="button" role="tab" id="bp-tab-participation-record-title" data-bp-tab="participation-record-title" aria-controls="bp-panel-participation-record-title" aria-selected="false" tabindex="-1">Public participation</button>
+    <button type="button" role="tab" id="bp-tab-calendar" data-bp-tab="calendar" aria-controls="bp-resource-panel" aria-selected="false" tabindex="-1">Calendar</button>
+    <button type="button" role="tab" id="bp-tab-policies" data-bp-tab="policies" aria-controls="bp-resource-panel" aria-selected="false" tabindex="-1">Financial Policies</button>
+    <button type="button" role="tab" id="bp-tab-funds" data-bp-tab="funds" aria-controls="bp-resource-panel" aria-selected="false" tabindex="-1">Fund Structure</button>
+  </div>
+  <div id="bp-panel-overview">
+  <section class="bp-section" aria-labelledby="phases-title">
+    <div class="bp-section-head"><div><h2 id="phases-title">How the budget is developed</h2></div><p>The proposed budget evolves as forecasts are refined, requests are reviewed, and the Board considers priorities in public meetings.</p></div>
+    <div class="bp-phases">
+      <article class="bp-phase"><span>Phase 1</span><h3>Preparation</h3><p>Departments prepare operating and capital requests based on service needs, staffing, projects, and funding assumptions.</p><small>April–May</small></article>
+      <article class="bp-phase"><span>Phase 2</span><h3>Review</h3><p>OMB and County Administration evaluate requests against revenue estimates, priorities, fund capacity, and policy guidance.</p><small>May–June</small></article>
+      <article class="bp-phase"><span>Phase 3</span><h3>Workshops</h3><p>The proposed budget is reviewed publicly with the Board, including funding requests, service levels, and the proposed millage rate.</p><small>June–July</small></article>
+      <article class="bp-phase"><span>Phase 4</span><h3>Adoption</h3><p>Required public hearings are held before the Board adopts the final millage rate and annual operating budget.</p><small>September</small></article>
+    </div>
+    <div class="bp-flow" aria-labelledby="bp-flow-title">
+      <h3 id="bp-flow-title" class="bp-flow-title">Budget flowchart</h3>
+      <p class="bp-flow-intro">Each step feeds the next. If the budget does not balance, requests and estimates are revised before the Board takes it to public workshops. Steps marked TRIM follow Florida&rsquo;s Truth in Millage deadlines (s. 200.065, F.S.).</p>
+      <div class="bp-flow-lanes">
+        <section class="bp-flow-lane" aria-label="Phase 1: Preparation"><header><span>Phase 1</span>Preparation</header><ol><li class="bp-flow-node"><time>Apr 6</time><h4>Request forms go out</h4><p>OMB distributes operating and capital request forms.</p><div class="bp-flow-meta"><small>OMB</small></div></li><li class="bp-flow-node"><time>May 4</time><h4>Department requests due</h4><p>Departments submit operating, staffing, and capital requests.</p><div class="bp-flow-meta"><small>Departments</small></div></li></ol></section>
+        <section class="bp-flow-lane" aria-label="Phase 2: Review"><header><span>Phase 2</span>Review</header><ol><li class="bp-flow-node"><time>Jun 1</time><h4>Revenue estimates</h4><p>Preliminary revenue and fund balance estimates are prepared.</p><div class="bp-flow-meta"><small>OMB</small></div></li><li class="bp-flow-node"><time>Jun 1</time><h4>Values and officer budgets</h4><p>Preliminary taxable value arrives; Constitutional Officer budgets are due.</p><div class="bp-flow-meta"><small>Property Appraiser · Officers</small></div></li><li class="bp-flow-node"><time>Jun 10–11</time><h4>Staff workshops</h4><p>Requests are weighed against revenue, priorities, and fund capacity.</p><div class="bp-flow-meta"><small>OMB · Administration</small></div></li><li class="bp-flow-decision"><strong>Is the budget balanced?</strong><span><b>No:</b> revise requests and estimates, then review again.</span><span><b>Yes:</b> the proposed budget goes to the Board.</span></li></ol></section>
+        <section class="bp-flow-lane" aria-label="Phase 3: Workshops and TRIM"><header><span>Phase 3</span>Workshops and TRIM</header><ol><li class="bp-flow-node"><time>Jul 1</time><h4>Taxable value certified</h4><p>The Property Appraiser certifies taxable value on Form DR-420, starting the TRIM timeline.</p><div class="bp-flow-meta"><small>Property Appraiser</small><em class="bp-flow-tag-trim">TRIM</em></div></li><li class="bp-flow-node"><time>Jul 7</time><h4>First public budget workshop</h4><p>The Board reviews the proposed budget, funding requests, and proposed millage rate.</p><div class="bp-flow-meta"><small>Board</small><em class="bp-flow-public">Public input</em></div></li><li class="bp-flow-node"><time>Jul 14–28</time><h4>Budget reduction workshop</h4><p>The Board performs the budget reduction exercise now required by state law, identifying ways the budget could be reduced.</p><div class="bp-flow-meta"><small>Board</small><em class="bp-flow-tag-req">Required</em><em class="bp-flow-public">Public input</em></div></li><li class="bp-flow-node"><time>Aug 4</time><h4>Proposed millage certified</h4><p>OMB returns Form DR-420 with the proposed millage rate and hearing dates.</p><div class="bp-flow-meta"><small>OMB</small><em class="bp-flow-tag-trim">TRIM</em></div></li></ol></section>
+        <section class="bp-flow-lane" aria-label="Phase 4: Adoption"><header><span>Phase 4</span>Adoption</header><ol><li class="bp-flow-node"><time>Aug 24</time><h4>TRIM notices mailed</h4><p>Property owners receive notice of proposed taxes and hearing dates.</p><div class="bp-flow-meta"><small>Property Appraiser</small><em class="bp-flow-tag-trim">TRIM</em></div></li><li class="bp-flow-node"><time>Sep 14</time><h4>First public hearing</h4><p>The Board adopts the tentative budget and millage rate.</p><div class="bp-flow-meta"><small>Board</small><em class="bp-flow-tag-trim">TRIM</em><em class="bp-flow-public">Public input</em></div></li><li class="bp-flow-node"><time>Sep 23</time><h4>Budget advertised</h4><p>The Notice of Budget Hearing and Budget Summary are advertised.</p><div class="bp-flow-meta"><small>OMB</small><em class="bp-flow-tag-trim">TRIM</em></div></li><li class="bp-flow-node"><time>Sep 28</time><h4>Final hearing and adoption</h4><p>The Board adopts the final millage rate and budget.</p><div class="bp-flow-meta"><small>Board</small><em class="bp-flow-tag-trim">TRIM</em><em class="bp-flow-public">Public input</em></div></li></ol></section>
+      </div>
+      <div class="bp-flow-cycle"><strong>After adoption</strong><span>Within 30 days, the County certifies TRIM compliance to the Florida Department of Revenue</span><span>Oct 1: the fiscal year begins; OMB and departments monitor spending</span><span>The Board amends the budget by resolution when needs change</span></div>
+      <p class="bp-flow-note">FY 2027 dates from the <a href="budget-calendar.html">Budget Calendar</a>; dates are planning estimates and may shift.</p>
+    </div>
+  </section>
+
+  <section class="bp-section" aria-labelledby="roles-title">
+    <div class="bp-section-head"><div><h2 id="roles-title">Roles and responsibilities</h2></div><p>Budget development is collaborative, but each participant has a distinct responsibility.</p></div>
+    <div class="bp-role-grid">
+      <div class="bp-role-main"><div class="bp-roles">
+        <article class="bp-role"><h3>Departments &amp; constitutional offices</h3><p>Define service needs and submit operating, personnel, and capital requests.</p></article>
+        <article class="bp-role"><h3>Office of Management &amp; Budget</h3><p>Coordinates the cycle, reviews submissions, balances resources, and prepares recommendations.</p></article>
+        <article class="bp-role"><h3>County Administration</h3><p>Evaluates tradeoffs and aligns recommendations with County priorities and capacity.</p></article>
+        <article class="bp-role"><h3>Board of County Commissioners</h3><p>Provides direction, considers public input, sets millage rates, and adopts the budget.</p></article>
+      </div></div>
+      <aside class="bp-public"><div class="bp-public-icon" aria-hidden="true">◎</div><h3>Public input is part of the process.</h3><p>Residents can review proposals and speak before final decisions are made. Meeting notices and agendas provide the most current participation details.</p><ul><li>Attend budget workshops</li><li>Review the final budget</li><li>Comment at public hearings</li></ul></aside>
+    </div>
+  </section>
+
+  <section class="bp-section" aria-labelledby="request-title">
+    <div class="bp-section-head"><div><h2 id="request-title">Department budget requests</h2></div><p>Each department completed the same budget request form. Departments were also directed to keep services at their current level and to identify any area where spending could be reduced.</p></div>
+    <div class="bp-request">
+      <article><span>Department overview</span><h3>Function and goals</h3><p>A description of what the department does and the goals it is working toward.</p></article>
+      <article><span>Performance</span><h3>Performance measures</h3><p>Workload and service-level measures that show what the department delivers.</p></article>
+      <article><span>Context</span><h3>Challenges and accomplishments</h3><p>Challenges, issues, and opportunities facing the department, along with its accomplishments.</p></article>
+      <article><span>Proposed budget</span><h3>Expenditure changes</h3><p>An explanation of any change in expenditures from the prior year.</p></article>
+      <article><span>Proposed budget</span><h3>Staffing changes</h3><p>Any requested additions, reductions, or changes to positions.</p></article>
+      <article><span>Proposed budget</span><h3>Revenue changes</h3><p>Any change expected in revenues the department generates or receives.</p></article>
+      <article><span>Equipment and capital</span><h3>Machinery, equipment and capital projects</h3><p>Machinery and equipment requests, including Fleet Maintenance review, and capital project updates to the five-year Capital Improvement Plan.</p></article>
+      <article><span>Additional information</span><h3>Pertinent information and documents</h3><p>Any other information relevant to the request, plus supporting documents.</p></article>
+      <article class="bp-request-note"><span>Budget direction</span><h3>Keep services constant; identify reductions</h3><p>Departments were told to hold services at current levels and to point out any area that could be reduced, so reviewers could weigh options.</p></article>
+    </div>
+    <div class="bp-request-status" hidden>
+      <div class="bp-section-head"><div><h2 id="request-status-title">FY 2028 request status</h2></div><p>Where each department's FY 2028 budget request stands: not started, draft in progress, or submitted.</p></div>
+      <section class="wc-rs" data-request-status aria-labelledby="request-status-title">
+        <form class="wc-rs-unlock" data-rs-unlock>
+          <label for="wc-rs-code">OMB access code</label>
+          <div class="wc-rs-unlock-row">
+            <input id="wc-rs-code" type="password" autocomplete="off" required>
+            <button type="submit" class="wc-request-primary">Show requests</button>
+          </div>
+          <p class="wc-rs-message" data-rs-message role="status"></p>
+        </form>
+        <div data-rs-board hidden></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="bp-section" aria-labelledby="adoption-title">
+    <div class="bp-section-head"><div><h2 id="adoption-title">Managing the adopted budget</h2></div><p>The adopted budget is both a legal spending plan and an active management tool.</p></div>
+    <div class="bp-after">
+      <article><span>Monitor</span><h3>Track performance</h3><p>Departments and OMB monitor revenues, spending, appropriations, and operational needs throughout the fiscal year.</p></article>
+      <article><span>Control</span><h3>Stay within authority</h3><p>Fund-level budgetary control keeps total appropriations within the limits approved by the Board.</p></article>
+      <article><span>Amend</span><h3>Respond to change</h3><p>The Board may amend the budget by resolution for grants, carry-forward funding, contingencies, or unforeseen needs.</p></article>
+    </div>
+  </section>
+
+  <section class="bp-section bp-participation" aria-labelledby="participation-record-title">
+    <h2 id="participation-record-title">Public participation in the FY 2027 final budget</h2>
+    <p>The County held four public budget workshops. No members of the public engaged in the budget during those workshops, so no changes are attributed to workshop feedback from residents.</p>
+    <p>Residents can still review the final budget and ask questions. <a href="https://walton.civicweb.net/" target="_blank" rel="noopener">View meeting notices, agendas, and recordings</a>, or <a href="budget-calendar.html">open the Budget Calendar</a> for the planned hearing schedule and contact information. Confirm dates and participation details in the official meeting notice.</p>
+  </section>
+  </div>
+  <section class="bp-resource-panel" id="bp-resource-panel" role="tabpanel" tabindex="0" hidden>
+    <h2 id="bp-resource-title"></h2>
+    <p class="bp-resource-status" role="status">Loading…</p>
+    <div id="bp-resource-content"></div>
+  </section>
+</main></div>
+<script src="../assets/search-data.min.js?v=88aa02f4c9"></script>
+<script src="../assets/performance-context.min.js?v=8abc16a486"></script><script src="../assets/budget-data.min.js?v=a9249c1efb"></script>
+<script src="../assets/nav.min.js?v=2411690f28"></script>
+<script src="../assets/budget-pdf.min.js?v=b23abf0acb"></script>
+<script src="../assets/budget-process-tabs.min.js?v=78ba9934ec"></script>
+<script src="../assets/request-status.min.js?v=e8f4237d97"></script>
+</body>
+</html>

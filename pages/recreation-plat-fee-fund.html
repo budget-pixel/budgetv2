@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recreation Plat Fee Fund Capital Ledger — Walton County FY 2027 Budget</title>
+<link rel="stylesheet" href="../assets/style.min.css?v=b96dbac49d">
+</head>
+<body>
+
+<!-- nav#nav-menu.nav-menu is the hook nav.js uses for logo + search injection -->
+<nav id="nav-menu" class="nav-menu">
+  <div class="logo-container"></div>
+</nav>
+
+<div id="layout">
+<main id="content">
+<div class="page-eyebrow">Capital Improvement Plan</div>
+<div class="wc-page-title-row"><h1 class="page-title">Recreation Plat Fee Fund Capital Ledger</h1><a class="wc-asset-back" href="budget-overview.html">&larr; Back to Ledger Directory</a></div>
+
+<section class="statement-of-function content-section">
+  <p>The Recreation Plat Fee Fund is a component of Walton County&rsquo;s Capital Improvement Plan (CIP), providing dedicated resources for recreational facility capital projects. The fund is supported by developer assessments collected in lieu of dedicating on-site recreational space as part of new residential development, which the County directs toward parks and recreation capital improvements.</p>
+  <p>The fund does not yet carry a Board-identified project list &mdash; the ledger below shows the budgeted amount as a placeholder capital project pending Board direction on where the assessments will be spent.</p>
+</section>
+
+<div id="recreationPlatFeeTables"></div>
+
+<script src="../assets/cip-projects-data.min.js?v=e683ccaae6"></script>
+<script src="../assets/cip-fund-schedule.min.js?v=b3abe25cac"></script>
+<script>
+  renderFundSchedule({pdfExport:true,funding:"recreation plat fee fund", mountId:"recreationPlatFeeTables", label:"Recreation Plat Fee Fund", showFundingColumn:true, disableLinks:true, hideSingleYearPicker:true});
+</script>
+</main>
+</div>
+
+<script src="../assets/search-data.min.js?v=88aa02f4c9"></script>
+<script src="../assets/cip-project-popup.min.js?v=3a6676755d"></script>
+<script src="../assets/nav.min.js?v=2411690f28"></script>
+</body>
+</html>

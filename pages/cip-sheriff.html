@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheriff Capital Project Ledger — Walton County FY 2027 Budget</title>
+<link rel="stylesheet" href="../assets/style.min.css?v=b96dbac49d">
+</head>
+<body>
+
+<!-- nav#nav-menu.nav-menu is the hook nav.js uses for logo + search injection -->
+<nav id="nav-menu" class="nav-menu">
+  <div class="logo-container"></div>
+</nav>
+
+<div id="layout">
+<main id="content">
+<div class="page-eyebrow">Capital Improvement Plan</div>
+<div class="wc-page-title-row"><h1 class="page-title">Sheriff Capital Project Ledger</h1><a class="wc-asset-back" href="budget-overview.html">&larr; Back to Ledger Directory</a></div>
+
+<section class="statement-of-function content-section">
+  <p>The Fine &amp; Forfeiture Fund or Sheiff Fund within Walton County’s Capital Improvement Plan (CIP) supports critical infrastructure and facility improvements related to public safety and law enforcement. This fund is financed through fines, forfeitures, and property taxes, ensuring that essential law enforcement services are maintained.</p>
+  <p>These investments focus on law enforcement facilities, emergency response infrastructure, technology enhancements, facility upgrades, and emergency preparedness initiatives that help Walton County provide a safe and secure environment for residents and visitors.</p>
+</section>
+
+<div id="sheriffTables"></div>
+
+<script src="../assets/cip-projects-data.min.js?v=e683ccaae6"></script>
+<script src="../assets/cip-fund-schedule.min.js?v=b3abe25cac"></script>
+<script>
+  renderFundSchedule({pdfExport:true,
+    hideDistrictSort:true,
+    mountId:"sheriffTables",
+    label:"Sheriff Projects",
+    showFundingColumn:true,
+    // The main ledger above is scoped to Capital Projects Fund work only --
+    // Sheriff Fund rows join Grant Funded ones in the secondary ledger
+    // below (both paid for outside the Capital Projects Fund headline
+    // total) instead of sitting in the main one.
+    splitGrantFunded:true,
+    grantLedgerFilter:function(project){
+      var funding = String(project && project.funding || "").toLowerCase();
+      return funding === "grant funded" || funding === "sheriff fund";
+    },
+    grantLedgerLabel:"Sheriff and Grant Funded Ledger",
+    projectFilter:function(project){
+      return String(project && project.department_filter || "").toLowerCase() === "sheriff";
+    }
+  });
+</script>
+</main>
+</div>
+
+<!-- nav.js will inject footer[role="contentinfo"] here -->
+
+<script src="../assets/budget-pages.min.js?v=f1dd3c5cfa"></script>
+<script>/* This page names its own entry differently. */
+window.wcBudgetPages.forEach(function(p,i,a){if(p.title==="Sheriff Fund Schedule"&&p.href==="https://budget-pixel.github.io/budget-fy2027/../pages/cip-sheriff.html")a[i]={title:"Sheriff Projects",section:"Capital Improvement Plan",href:"https://budget-pixel.github.io/budget-fy2027/../pages/cip-sheriff.html"};});
+</script>
+<script src="../assets/cip-project-popup.min.js?v=3a6676755d"></script>
+<script src="../assets/nav.min.js?v=2411690f28"></script>
+</body>
+</html>

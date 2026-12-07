@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Property Tax Allocation Ledger — Walton County FY 2027 Budget</title>
+<link rel="stylesheet" href="../assets/style.min.css?v=b96dbac49d">
+<script>if(new URLSearchParams(window.location.search).get("embed")==="calculator")document.documentElement.classList.add("wc-property-tax-calculator-embed");</script>
+<style>
+  html.wc-property-tax-calculator-embed body #nav-menu,
+  html.wc-property-tax-calculator-embed .wc-breadcrumb,
+  html.wc-property-tax-calculator-embed .page-eyebrow,
+  html.wc-property-tax-calculator-embed .page-title,
+  html.wc-property-tax-calculator-embed .wc-page-title-row,
+  html.wc-property-tax-calculator-embed .wc-ptax-narrative,
+  html.wc-property-tax-calculator-embed .wc-ptax > :not(.wc-tax-grid),
+  html.wc-property-tax-calculator-embed footer { display:none !important; }
+  html.wc-property-tax-calculator-embed,
+  html.wc-property-tax-calculator-embed body,
+  html.wc-property-tax-calculator-embed #layout,
+  html.wc-property-tax-calculator-embed #content { min-height:0; margin:0; background:transparent; }
+  html.wc-property-tax-calculator-embed,
+  html.wc-property-tax-calculator-embed body { overflow:auto; }
+  html.wc-property-tax-calculator-embed body.property-tax-fund-page #content { max-width:none; padding:0; }
+  html.wc-property-tax-calculator-embed .wc-tax-grid { margin:0; }
+  html.wc-property-tax-calculator-embed .wc-tax-panel { padding:24px 28px 30px; border:0; border-radius:0; box-shadow:none; }
+  /* Popup cleanup: white panel (no tinted card), no repeated title (the popup
+     header already says it), and the site type scale -- 14px body text,
+     13px bold field label, 12px hints, standard gold-bar section heading. */
+  html.wc-property-tax-calculator-embed .wc-tax-panel { padding:6px 24px 28px; background:#fff; }
+  html.wc-property-tax-calculator-embed .wc-tax-calc-panel > .wc-millage-panel-head:first-child { justify-content:flex-end; margin:0 0 10px; }
+  html.wc-property-tax-calculator-embed .wc-tax-calc-panel > .wc-millage-panel-head:first-child h3 { display:none; }
+  html.wc-property-tax-calculator-embed .wc-tax-disclaimer { margin:0 0 20px; color:var(--text); font-size:var(--fs-body); line-height:1.6; }
+  html.wc-property-tax-calculator-embed .wc-tax-disclaimer-emphasis { font-size:inherit; }
+  html.wc-property-tax-calculator-embed .wc-tax-calc-field label { display:block; margin:0 0 8px; color:var(--navy); font-size:var(--fs-row); font-weight:800; }
+  html.wc-property-tax-calculator-embed .wc-tax-calc-field small,
+  html.wc-property-tax-calculator-embed .wc-property-search-status,
+  html.wc-property-tax-calculator-embed .wc-tax-columns-prompt { color:var(--muted); font-size:var(--fs-small); line-height:1.5; }
+  html.wc-property-tax-calculator-embed #taxSupportBreakdownSection { display:block; margin:0 0 12px; padding:0; border:0; }
+  html.wc-property-tax-calculator-embed #taxSupportBreakdownSection h4 { margin:0 0 8px; padding:0 0 0 10px; border:0; border-left:4px solid var(--gold); color:var(--navy); font-size:.92rem; font-weight:800; letter-spacing:.05em; line-height:1.3; text-transform:uppercase; }
+  html.wc-property-tax-calculator-embed #personalTaxTotal { display:none; }
+  /* The personalized "What does your own property tax pay for?" calculator
+     lives on the Property Taxes revenue card as its own popup (which
+     embeds this same page with ?embed=calculator, styled above) -- showing
+     it again on this page's own normal view duplicated it. */
+  html:not(.wc-property-tax-calculator-embed) .wc-ptax-calculator-head,
+  html:not(.wc-property-tax-calculator-embed) .wc-tax-grid { display:none; }
+</style>
+</head>
+<body class="property-tax-fund-page">
+
+<!-- nav#nav-menu.nav-menu is the hook nav.js uses for logo + search injection -->
+<nav id="nav-menu" class="nav-menu">
+  <div class="logo-container"></div>
+</nav>
+
+<div id="layout">
+<main id="content">
+
+<div class="page-eyebrow">Financial Overview</div>
+<div class="wc-page-title-row"><h1 class="page-title">Property Tax Allocation Ledger</h1><a class="wc-asset-back" href="budget-overview.html">&larr; Back to Ledger Directory</a></div>
+
+<style>
+  body.property-tax-fund-page #content{
+    max-width:1240px;
+    padding:44px 32px 78px;
+  }
+
+  .wc-ptax{
+    font-family:Arial, Helvetica, sans-serif;
+  }
+
+  .wc-ptax-narrative{
+    font-family:Arial, Helvetica, sans-serif;
+    margin-bottom:20px;
+  }
+
+  #wc-ptax-summary{
+    margin:0 0 28px;
+  }
+
+  .wc-ptax-kpi-split{
+    display:flex;
+    align-items:flex-start;
+    gap:20px;
+    margin-top:14px;
+  }
+  .wc-ptax-kpi-split-item{
+    flex:1;
+    min-width:0;
+  }
+  .wc-ptax-kpi-split-item + .wc-ptax-kpi-split-item{
+    padding-left:20px;
+    border-left:1px solid var(--border);
+  }
+  .wc-ptax-kpi-split-item strong{
+    margin:0 0 4px !important;
+  }
+  .wc-ptax-kpi-split-item small{
+    display:flex;
+    align-items:center;
+    gap:4px;
+  }
+  .wc-budget-kpi .wc-info-button{
+    margin-left:2px;
+  }
+  /* These KPI cards sit right at the top of the page, so an upward-
+     opening tooltip (the site default) has nowhere to go once the card
+     is scrolled under the sticky nav -- it renders off the top of the
+     viewport instead of over the card. Anchored to the card itself
+     (not the info button) and opened below the card's own bottom edge
+     instead, so it lands in the open space under the card rather than
+     overlapping the card's own value text. */
+  .wc-budget-kpi{
+    position:relative;
+  }
+  .wc-budget-kpi .wc-info-button{
+    position:static;
+  }
+  .wc-budget-kpi .wc-info-button::after{
+    bottom:auto;
+    top:calc(100% + 8px);
+    left:24px;
+    z-index:6;
+    box-shadow:0 10px 26px rgba(23,32,51,.28);
+  }
+
+  .wc-ptax-flow{
+    margin:0 0 34px;
+  }
+  #wc-ptax-flow .wc-ptax-agency-detail td:first-child{
+    padding-left:2.25rem;
+    color:var(--muted);
+    font-size:12px;
+  }
+  #wc-ptax-flow .wc-ptax-agency-detail td:first-child::before{
+    content:"↳ ";
+    color:var(--green);
+  }
+  #wc-ptax-flow .wc-ptax-capital-detail td:first-child{
+    padding-left:2.25rem;
+    color:var(--muted);
+    font-size:.9em;
+  }
+  #wc-ptax-flow .wc-ptax-capital-detail td:first-child::before{
+    content:"↳ ";
+    color:var(--green);
+  }
+
+  .wc-ptax-flow-head{
+    max-width:760px;
+    margin:0 0 22px;
+  }
+
+  .wc-ptax-flow-head h2{
+    margin:0 0 6px;
+    color:var(--navy);
+    font-size:1.35rem;
+    line-height:1.2;
+    font-weight:800;
+  }
+
+  .wc-ptax-flow-head p{
+    margin:0;
+    color:var(--muted);
+    font-size:15px;
+    line-height:1.65;
+  }
+
+  .wc-ptax-flow-loading,
+  .wc-ptax-flow-error{
+    padding:20px;
+    border:1px solid var(--border);
+    border-radius:18px;
+    background:var(--light);
+    color:var(--muted);
+    font-weight:800;
+  }
+
+  .wc-ptax-largest{
+    margin:0 0 28px;
+    padding:24px;
+    border:1px solid var(--border);
+    border-radius:18px;
+    background:var(--light);
+  }
+  .wc-ptax-largest h2{margin:0 0 4px;color:var(--navy);font-size:1.25rem}
+  .wc-ptax-largest p{margin:0 0 18px;color:var(--muted);font-size:14px}
+  .wc-ptax-bar-row{display:grid;grid-template-columns:minmax(150px,230px) 1fr auto;gap:12px;align-items:center;margin:10px 0}
+  .wc-ptax-bar-name{font-weight:800;color:var(--navy);font-size:14px}
+  .wc-ptax-bar-track{height:12px;border-radius:99px;background:#e8eef0;overflow:hidden}
+  .wc-ptax-bar-fill{display:block;height:100%;border-radius:inherit;background:var(--green)}
+  .wc-ptax-bar-value{min-width:82px;text-align:right;color:var(--green);font-weight:800;font-size:14px}
+  @media(max-width:640px){.wc-ptax-bar-row{grid-template-columns:1fr auto}.wc-ptax-bar-track{grid-column:1 / -1;grid-row:2}.wc-ptax-bar-value{grid-column:2;grid-row:1}}
+
+  @media(max-width:960px){
+    body.property-tax-fund-page #content{
+      padding:34px 22px 64px;
+    }
+  }
+
+  @media(max-width:640px){
+    body.property-tax-fund-page #content{
+      padding:28px 16px 54px;
+    }
+
+    .wc-ptax-flow{
+      padding:22px;
+      border-radius:22px;
+    }
+  }
+
+  /* "Your Property Tax" personalized calculator -- moved here from the
+     homepage. Uses the same live ad valorem department breakdown as the
+     allocation list above (loadAdValoremRows), just scaled to one
+     taxpayer's own estimated bill instead of shown as countywide totals. */
+  .wc-tax-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    margin-top:0;
+  }
+  .wc-tax-panel{
+    min-width:0;
+    border:1px solid var(--border);
+    background:var(--light);
+    border-radius:28px;
+    box-shadow:0 14px 34px rgba(23,32,51,.05);
+    padding:28px;
+  }
+  .wc-tax-calc-panel h3{
+    margin:0 0 10px;
+    color:var(--text);
+    font-size:20px;
+    font-weight:800;
+  }
+  .wc-tax-calc-panel .wc-millage-panel-head h3{
+    margin-bottom:0;
+  }
+  .wc-tax-single{
+    margin-top:24px;
+    padding-top:22px;
+    border-top:1px solid var(--border);
+  }
+  .wc-tax-columns-prompt{
+    margin:24px 0 0;
+    padding-top:22px;
+    border-top:1px solid var(--border);
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.5;
+  }
+  .wc-tax-single h4{
+    margin:0;
+    color:var(--green);
+    font-size:13px;
+    font-weight:900;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    padding-bottom:8px;
+    border-bottom:2px solid var(--green);
+  }
+  .wc-tax-row-tag{
+    color:var(--muted);
+    font-size:11px;
+    font-weight:700;
+    text-transform:none;
+    letter-spacing:normal;
+  }
+  .wc-tax-table-wrap{
+    margin-top:14px;
+    overflow-x:auto;
+  }
+  .wc-tax-table{
+    width:100%;
+    min-width:520px;
+    border-collapse:collapse;
+  }
+  .wc-tax-table th{
+    padding:0 0 8px;
+    border-bottom:1px solid var(--border);
+    color:var(--muted);
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    text-align:left;
+  }
+  .wc-tax-table th.wc-num,
+  .wc-tax-table td.wc-num{
+    text-align:right;
+  }
+  .wc-tax-table td{
+    padding:11px 0;
+    border-bottom:1px solid var(--border);
+    color:var(--text);
+    font-size:14px;
+    font-weight:700;
+    vertical-align:top;
+  }
+  .wc-tax-table td a{
+    color:inherit;
+    text-decoration:underline;
+    text-underline-offset:3px;
+    text-decoration-color:var(--border);
+  }
+  .wc-tax-table td a:hover{
+    color:var(--green);
+    text-decoration-color:currentColor;
+  }
+  .wc-tax-table td.wc-num{
+    color:var(--green);
+    font-weight:800;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
+  .wc-tax-table td.wc-tax-zero-value{
+    color:var(--muted);
+    font-weight:700;
+  }
+  @media (max-width:760px){
+    .wc-tax-calc-panel .wc-millage-panel-head{
+      flex-direction:column;
+      align-items:flex-start;
+      gap:10px;
+    }
+  }
+  .wc-tax-disclaimer{
+    margin:0 0 18px;
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.5;
+  }
+  .wc-tax-disclaimer-emphasis{
+    color:var(--text);
+    font-size:15px;
+    font-weight:800;
+  }
+  .wc-info-button{
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:15px;
+    height:15px;
+    border-radius:50%;
+    border:1px solid var(--muted);
+    background:none;
+    color:var(--muted);
+    font-size:10px;
+    font-style:italic;
+    font-weight:700;
+    line-height:1;
+    cursor:help;
+    padding:0;
+    vertical-align:middle;
+  }
+  .wc-info-button::after{
+    content:attr(data-tip);
+    position:absolute;
+    z-index:5;
+    bottom:calc(100% + 8px);
+    left:0;
+    width:240px;
+    border-radius:10px;
+    background:var(--text);
+    color:#fff;
+    font-size:11px;
+    font-weight:600;
+    text-transform:none;
+    letter-spacing:normal;
+    line-height:1.5;
+    padding:10px 12px;
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .15s ease;
+    pointer-events:none;
+  }
+  .wc-info-button:hover::after,
+  .wc-info-button:focus::after{
+    opacity:1;
+    visibility:visible;
+  }
+  /* The property tax breakdown table scrolls horizontally
+     (.wc-tax-table-wrap), which forces its vertical overflow to clip too --
+     an upward-opening tooltip on the very first row (Sheriff's Office, the
+     largest ad valorem department) gets cut off by the table header above
+     it. Opening downward instead keeps it inside the table's own bounds. */
+  .wc-tax-table .wc-info-button::after{
+    bottom:auto;
+    top:calc(100% + 8px);
+  }
+  .wc-tax-breakdown-loading,
+  .wc-tax-breakdown-error{
+    margin:0;
+    padding:11px 0;
+    color:var(--muted);
+    font-size:13px;
+  }
+  .wc-tax-calc-field{
+    display:block;
+    margin-bottom:14px;
+  }
+  .wc-tax-calc-field span{
+    display:block;
+    margin-bottom:6px;
+    color:var(--muted);
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+  }
+  .wc-tax-calc-field input{
+    display:block;
+    width:100%;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:10px 12px;
+    color:var(--text);
+    font-size:18px;
+    font-weight:800;
+    font-variant-numeric:tabular-nums;
+    background:var(--light);
+  }
+  .wc-tax-calc-field input:focus{
+    outline:3px solid var(--gold);
+    outline-offset:1px;
+  }
+  .wc-property-search-field{
+    position:relative;
+  }
+  .wc-property-search-field input:disabled{
+    cursor:not-allowed;
+    opacity:.6;
+  }
+  .wc-property-search-status{
+    margin:6px 0 0;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.5;
+  }
+  .wc-property-search-results{
+    position:absolute;
+    z-index:6;
+    top:100%;
+    left:0;
+    right:0;
+    margin-top:4px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:#fff;
+    box-shadow:0 10px 26px rgba(23,32,51,.14);
+    max-height:240px;
+    overflow-y:auto;
+  }
+  .wc-property-search-result{
+    display:block;
+    width:100%;
+    text-align:left;
+    border:0;
+    border-bottom:1px solid var(--border);
+    background:none;
+    padding:10px 12px;
+    cursor:pointer;
+    font:inherit;
+  }
+  .wc-property-search-result:last-child{
+    border-bottom:0;
+  }
+  .wc-property-search-result:hover,
+  .wc-property-search-result:focus{
+    background:rgba(0,98,49,.07);
+  }
+  .wc-property-search-result strong{
+    display:block;
+    color:var(--text);
+    font-size:13px;
+    font-weight:700;
+  }
+  .wc-property-search-result span{
+    display:block;
+    margin-top:2px;
+    color:var(--muted);
+    font-size:11px;
+    text-transform:none;
+    letter-spacing:normal;
+    font-weight:600;
+  }
+  .wc-tax-info-dialog{
+    width:min(92vw, 620px);
+    max-height:86vh;
+    margin:auto;
+    overflow-y:auto;
+    border:1px solid var(--border);
+    border-radius:16px;
+    background:#fff;
+    color:var(--text);
+    box-shadow:0 24px 70px rgba(23,32,51,.28);
+    padding:0;
+  }
+  .wc-tax-info-dialog::backdrop{
+    background:rgba(4,16,11,.52);
+  }
+  .wc-tax-info-dialog-inner{
+    padding:22px;
+  }
+  .wc-tax-info-dialog-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:12px;
+  }
+  .wc-tax-info-dialog h5{
+    margin:0;
+    color:var(--text);
+    font-size:17px;
+    font-weight:900;
+  }
+  .wc-tax-info-dialog p{
+    margin:12px 0 0;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.55;
+  }
+  .wc-tax-info-dialog-source{
+    font-size:11px;
+    font-style:italic;
+  }
+  .wc-tax-info-warning{
+    color:#b3261e;
+  }
+  .wc-millage-panel-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    margin-bottom:18px;
+  }
+  .wc-millage-panel-head h3{
+    margin:0;
+    color:var(--text);
+    font-size:20px;
+    font-weight:800;
+  }
+  .wc-tax-panel-head-actions{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .wc-millage-reset{
+    border:1px solid var(--border);
+    background:#fff;
+    border-radius:999px;
+    padding:7px 16px;
+    color:var(--green);
+    font-size:13px;
+    font-weight:800;
+    cursor:pointer;
+    transition:background-color .15s ease,color .15s ease;
+  }
+  .wc-millage-reset:hover{
+    background:var(--green);
+    color:#fff;
+  }
+  .wc-breakdown-toggle{
+    display:block;
+    width:100%;
+    margin-top:6px;
+    text-align:center;
+  }
+
+  /* Printing this page (see assets/budget-pdf.js for the site-wide print
+     stylesheet) should output just the allocation ledger table -- not the
+     intro paragraph, millage KPI cards, "Largest property tax
+     allocations" bar chart, or the personalized "Your Property Tax"
+     calculator below it. */
+  @media print{
+    .wc-ptax-narrative,
+    #wc-ptax-summary,
+    #wc-ptax-flow .wc-ptax-largest,
+    .wc-ptax > .wc-ptax-flow-head,
+    .wc-tax-grid{
+      display:none !important;
+    }
+  }
+</style>
+
+<section class="page-text wc-ptax-narrative">
+  <p>Walton County's countywide ad valorem (property) tax is the largest funding source for core services that aren&rsquo;t paid for by their own dedicated fees &mdash; constitutional offices, public safety, courts, and general government. This page shows the FY 2027 amount assigned to each department from that tax.</p>
+</section>
+
+<section class="wc-ptax">
+  <div class="wc-budget-kpi-grid" id="wc-ptax-summary" aria-label="Property tax revenue summary">
+    <article class="wc-budget-kpi neutral">
+      <span>Total Countywide Ad Valorem Allocation</span>
+      <strong id="wc-ptax-total">&hellip;</strong>
+      <small>County-only portion, excludes schools and other taxing authorities</small>
+    </article>
+    <article class="wc-budget-kpi neutral">
+      <span>Millage Rate</span>
+      <div class="wc-ptax-kpi-split">
+        <div class="wc-ptax-kpi-split-item">
+          <strong>3.2500</strong>
+          <small>Final adopted</small>
+        </div>
+        <div class="wc-ptax-kpi-split-item">
+          <strong>3.4347</strong>
+          <small>Rolled-Back <button type="button" class="wc-budget-line-tooltip-anchor" aria-label="Rolled-Back Rate info" data-wc-tooltip="The millage rate that would raise approximately the same countywide property tax revenue as last year, excluding new construction.">i</button></small>
+        </div>
+      </div>
+    </article>
+    <article class="wc-budget-kpi neutral">
+      <span>Two-Thirds Vote Maximum <button type="button" class="wc-budget-line-tooltip-anchor" aria-label="Two-Thirds Vote Maximum info" data-wc-tooltip="Under Florida&#39;s TRIM law, this is the maximum millage rate the Board of County Commissioners may adopt with a two-thirds vote. Higher rates require a unanimous vote or voter approval.">i</button></span>
+      <strong>3.7782</strong>
+    </article>
+    <article class="wc-budget-kpi neutral">
+      <span>North Walton Mosquito Control Millage</span>
+      <strong>0.441</strong>
+      <small>Separate district levy, outside the countywide tax &mdash; <a href="mosquito-control.html">see its budget &rarr;</a></small>
+    </article>
+  </div>
+
+  <section class="wc-ptax-flow" id="wc-ptax-flow" aria-live="polite">
+    <div class="wc-ptax-flow-loading">Loading property tax allocation...</div>
+  </section>
+
+  <div class="wc-ptax-flow-head wc-ptax-calculator-head">
+    <h2>What does your own property tax pay for?</h2>
+    <p>Enter your address or home value to see a personalized estimate, scaled from the same countywide allocation above.</p>
+  </div>
+
+  <div class="wc-tax-grid">
+    <article class="wc-tax-panel wc-tax-calc-panel wc-tax-panel-wide">
+      <div class="wc-millage-panel-head">
+        <h3>Your Property Tax</h3>
+        <div class="wc-tax-panel-head-actions">
+          <button type="button" class="wc-millage-reset" id="taxInfoOpen" aria-haspopup="dialog" aria-controls="taxInfoDialog">How This Is Calculated</button>
+          <button type="button" class="wc-millage-reset" id="taxCalcReset">Reset</button>
+        </div>
+      </div>
+      <p class="wc-tax-disclaimer">Enter your address to see an <span class="wc-tax-disclaimer-emphasis">estimate</span> of how much County property tax you pay and exactly which services it funds. This is an <span class="wc-tax-disclaimer-emphasis">estimate only</span>, covering only the County portion of your property tax bill &mdash; your total tax bill also includes schools and other taxing authorities.</p>
+      <div class="wc-tax-calc-field wc-property-search-field">
+        <label for="propertyAddressSearch">Enter Your Address or Taxable Value</label>
+        <input id="propertyAddressSearch" type="text" autocomplete="off" placeholder="e.g. 123 Main St, or $300,000" aria-describedby="taxableValueHelp">
+        <small id="taxableValueHelp">For a manual estimate, enter the taxable value after exemptions, not the market value. Use $ or press Enter to confirm an amount.</small>
+        <div id="propertyAddressResults" class="wc-property-search-results" hidden></div>
+        <p id="propertyAddressStatus" class="wc-property-search-status" role="status" hidden></p>
+        <input id="taxCalcValue" type="hidden">
+      </div>
+      <p class="wc-tax-columns-prompt" id="taxColumnsPrompt">Enter your address or home value above to see your personalized breakdown.</p>
+      <div class="wc-tax-single" id="taxColumns" hidden>
+        <div class="wc-millage-panel-head" id="taxSupportBreakdownSection" tabindex="-1">
+          <h4>What Your Property Tax Supports</h4>
+          <p id="personalTaxTotal" role="status"></p>
+        </div>
+        <div class="wc-tax-table-wrap">
+          <table class="wc-tax-table">
+            <thead>
+              <tr>
+                <th scope="col">Department</th>
+                <th scope="col" class="wc-num">% of Total</th>
+                <th scope="col" class="wc-num">FY 2027 Final Estimate</th>
+              </tr>
+            </thead>
+            <tbody id="personalTaxTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <dialog class="wc-tax-info-dialog" id="taxInfoDialog" aria-labelledby="taxInfoDialogTitle">
+        <div class="wc-tax-info-dialog-inner">
+          <div class="wc-tax-info-dialog-head">
+            <h5 id="taxInfoDialogTitle">How This Is Calculated</h5>
+            <button type="button" class="wc-millage-reset" id="taxInfoClose">Close</button>
+          </div>
+          <p><strong>Taxable value</strong> is the value the Property Appraiser uses to calculate your tax bill &mdash; it is usually lower than your home's market value because of the homestead exemption and other assessment limits. Your official taxable value is on your annual TRIM notice or the Property Appraiser's website.</p>
+          <p><strong>What's included:</strong> this covers the County's own countywide portion of your property tax bill. <strong>What's NOT included:</strong> school district taxes, water management district taxes, special taxing districts (such as North Walton Mosquito Control), and any other independent taxing authorities on your bill &mdash; those are set and billed separately.</p>
+          <p><strong>What Your Property Tax Supports</strong> multiplies your taxable value by the FY2027 final countywide millage rate of 3.2500, divided by 1,000. The table allocates that estimate according to each service's share of the countywide property-tax funding. It is an illustration of how the County portion supports services, not a parcel-specific allocation or official bill.</p>
+          <p>Department spending changes do not directly determine a property's tax increase. This calculator therefore does not add departmental budget-growth percentages to your estimated tax. Schools and other taxing authorities are excluded.</p>
+          <p><strong class="wc-tax-info-warning">These estimates are provided for informational and educational purposes only and should not be considered an official determination of taxes.</strong> Actual tax amounts may vary based on property classification, exemptions, assessment limitations, taxable value determinations, millage rates, voter-approved levies, and other factors. Users should view official records from the Walton County Property Appraiser for parcel-specific tax information.</p>
+          <p class="wc-tax-info-dialog-source">Parcel data is sourced from the Florida GIO statewide dataset.</p>
+        </div>
+      </dialog>
+    </article>
+  </div>
+</section>
+</main>
+</div>
+
+<!-- nav.js will inject footer[role="contentinfo"] here -->
+
+<script src="../assets/budget-pages.min.js?v=f1dd3c5cfa"></script>
+<script src="../assets/performance-context.min.js?v=8abc16a486"></script><script src="../assets/budget-data.min.js?v=a9249c1efb"></script>
+<script>
+(function(){
+  function $(selector){
+    return document.querySelector(selector);
+  }
+
+  function escapeHtml(value){
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function compactCurrency(value){
+    const amount = Number(value) || 0;
+    const abs = Math.abs(amount);
+    if (abs >= 1000000000) return "$" + (amount / 1000000000).toFixed(1).replace(/\.0$/, "") + "B";
+    if (abs >= 1000000) return "$" + (amount / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+    if (abs >= 1000) return "$" + (amount / 1000).toFixed(0) + "K";
+    return "$" + amount.toLocaleString();
+  }
+
+  // A few department names on the revenue sheet don't exactly match the
+  // title used for that department's own page in wcBudgetPages, or the
+  // Dept_Name spelling used elsewhere in the expenditures dataset --
+  // resolved here once so every lookup (page links, tooltips, matching
+  // against real FY2027 budget increases) agrees on the same canonical
+  // name.
+  const NAME_ALIASES = {
+    "county administration": "county administration offices",
+    "clerk of court": "clerk of courts & county comptroller",
+    "environmental services": "environmental resources",
+    "south walton fire": "south walton fire & state control",
+    "state fire": "south walton fire & state control",
+    "volunteer fire": "south walton fire & state control",
+    "statutory & other": "statutory agency funding",
+    "probation services": "probation",
+    "walton county sheriff's office": "sheriff's office"
+  };
+  function normalizeMatchName(name){
+    const normalized = String(name || "")
+      .replace(/\(.*?\)/g, "")
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .trim();
+    return NAME_ALIASES[normalized] || normalized;
+  }
+
+  let pageHrefByName = null;
+  function getPageHref(norm){
+    if (norm === "sheriff projects") return "cip-sheriff.html";
+    if (norm === "transportation and infrastructure") return "cip-capital-projects.html";
+    if (!pageHrefByName){
+      pageHrefByName = {};
+      (window.wcBudgetPages || []).forEach(function(page){
+        if (page && page.title && page.href){
+          pageHrefByName[normalizeMatchName(page.title)] = page.href.replace(/^.*\/pages\//, "");
+        }
+      });
+    }
+    return pageHrefByName[norm] || "";
+  }
+
+  // One-sentence, factual explanations for the names most likely to
+  // confuse a resident (independently elected offices, statutory
+  // spending) -- deliberately short and limited to well-established
+  // facts, not paraphrased guesses.
+  const DEPARTMENT_TOOLTIPS = {
+    "property appraiser": "An independently elected official who determines the value of property for tax purposes. Not a County department.",
+    "tax collector": "An independently elected official who collects and distributes property taxes to the County, schools, and other taxing authorities.",
+    "clerk of courts & county comptroller": "An independently elected official who manages court records and serves as the County's chief financial officer.",
+    "sheriff's office": "Law enforcement, jail operations, and school resource deputies for all of Walton County.",
+    "board of county commissioners": "The elected body that sets County policy and adopts the annual budget.",
+    "supervisor of elections": "An independently elected official who administers voter registration and elections in Walton County.",
+    "capital projects": "Major construction and infrastructure: public safety facilities, roads, and recreational infrastructure."
+  };
+  // Independently elected Constitutional Officers -- shown with a small
+  // "Elected Office" tag so a resident doesn't mistake them for
+  // County-run departments the Board directly manages.
+  const CONSTITUTIONAL_OFFICER_NAMES = {
+    "property appraiser": true,
+    "tax collector": true,
+    "clerk of courts & county comptroller": true,
+    "sheriff's office": true,
+    "supervisor of elections": true
+  };
+
+  // Builds the display label (name + optional "Elected Office" tag +
+  // optional info tooltip) used for a department wherever it appears in
+  // the personalized breakdown table, so the same entity gets the same
+  // treatment everywhere. The name itself links to that department's own
+  // budget page when one exists.
+  function departmentLabelHtml(rawName){
+    const norm = normalizeMatchName(rawName);
+    const displayName = String(rawName || "").replace(/\s*\([^)]*\)\s*/g, "").trim();
+    const parenMatch = String(rawName || "").match(/\(([^)]*)\)/);
+    const tooltip = DEPARTMENT_TOOLTIPS[norm] || (parenMatch ? "Includes: " + parenMatch[1] + "." : "");
+    const tagHtml = CONSTITUTIONAL_OFFICER_NAMES[norm] ? ' <span class="wc-tax-row-tag">&mdash; Elected Office</span>' : "";
+    // The Property Tax Allocation Ledger table scrolls horizontally
+    // (.wc-data-table-scroll), which clips vertical overflow too -- an
+    // absolutely-positioned ::after tooltip anchored inside that scroll
+    // box gets cut off no matter which direction it opens. This reuses
+    // the shared wc-budget-line-tooltip-anchor/bubble system instead
+    // (see bindTooltipAnchors in budget-data.js): the bubble is
+    // position:fixed and appended straight to <body>, so it floats free
+    // of the table's own clipping bounds entirely.
+    const tipHtml = tooltip ? ' <button type="button" class="wc-budget-line-tooltip-anchor" aria-label="' + escapeHtml(displayName) + ' information" data-wc-tooltip="' + escapeHtml(tooltip) + '">i</button>' : "";
+    const href = getPageHref(norm);
+    const nameHtml = href ? '<a href="' + escapeHtml(href) + '">' + escapeHtml(displayName) + '</a>' : escapeHtml(displayName);
+    return nameHtml + tagHtml + tipHtml;
+  }
+
+  const AD_VALOREM_REVENUE_CODES = ["311000", "311001"];
+  // Mosquito Control (fund 105) levies its own separate millage, shown in
+  // its own summary card above rather than folded into this countywide
+  // breakdown.
+  const MOSQUITO_CONTROL_FUND_CODE = "105";
+  // Large ad valorem lines that fund interfund transfers to the Sheriff
+  // Fund (107) and Capital Projects Fund (300) are booked on the revenue
+  // sheet under this one generic bookkeeping Dept_Name rather than either
+  // fund's own name, with no other field distinguishing which row is
+  // which. There are exactly two such rows every year; the larger one is
+  // always the Sheriff Fund transfer (it's by far the County's largest
+  // ad valorem-funded budget) and the other is the Capital Projects Fund
+  // transfer -- split apart below by amount rather than left as one
+  // unlabeled lump sum.
+  const INTERFUND_TRANSFER_DEPT_NAME = "interfund group transfer out";
+  const INTERFUND_TRANSFER_LABELS = ["Sheriff's Office", "Capital Projects"];
+
+  function fundCodeForRow(row){
+    return String((row && row.Dept_Code) || "").trim().slice(0, 3);
+  }
+
+  // Reads the same live revenues sheet (window.WCBudgetData) used
+  // everywhere else on the site -- the FY2027 Ad Valorem Taxes revenue
+  // rows recorded directly against each department, not a separately
+  // curated allocation sheet. Powers both the countywide bar chart above
+  // and the personalized calculator below, so there's exactly one
+  // definition of "the property tax allocation" on this page.
+  let adValoremRowsPromise = null;
+  // Recipients listed under each agency-funding row (by Note tag).
+  let agencyNamesByPage = {};
+  function loadAdValoremRows(){
+    if (adValoremRowsPromise) return adValoremRowsPromise;
+    if (!window.WCBudgetData || typeof window.WCBudgetData.loadBudgetData !== "function"){
+      return Promise.reject(new Error("Budget data is not available"));
+    }
+    adValoremRowsPromise = window.WCBudgetData.loadBudgetData().then(function(data){
+      const totalsByName = new Map();
+      const interfundTransferAmounts = [];
+      // Each recipient's FY 2027 amount. Opioid settlement lines are paid
+      // from settlement revenue, not property tax, so they are left out.
+      const agencyNamesFor = function(tag){
+        const amounts = new Map();
+        (data.expenditures || []).forEach(function(row){
+          const name = String(row.Project_Name || "").trim();
+          const amount = Number(row.FY2027_Proposed) || 0;
+          if (String(row.Note || "").trim() !== tag || amount <= 0 || !name || /opioid/i.test(name)) return;
+          amounts.set(name, (amounts.get(name) || 0) + amount);
+        });
+        return Array.from(amounts.entries())
+          .map(function(entry){ return { name: entry[0], amount: entry[1] }; })
+          .sort(function(a, b){ return b.amount - a.amount || a.name.localeCompare(b.name); });
+      };
+      agencyNamesByPage = {
+        "statutory agency funding": agencyNamesFor("Statutory & Other"),
+        "other agency funding": agencyNamesFor("Other Agency Funding")
+      };
+      (data.revenues || []).forEach(function(row){
+        if (AD_VALOREM_REVENUE_CODES.indexOf(String(row.Revenue_Code || "").trim()) === -1) return;
+        if (fundCodeForRow(row) === MOSQUITO_CONTROL_FUND_CODE){
+          return;
+        }
+        let rawName = String(row.Dept_Name || "").trim();
+        if (!rawName) return;
+        // The revenue sheet still carries the internal "Statutory & Other"
+        // name; show the page's own title.
+        if (rawName === "Statutory & Other") rawName = "Statutory Agency Funding";
+        const amount = Number(row.FY2027_Proposed) || 0;
+        if (normalizeMatchName(rawName) === INTERFUND_TRANSFER_DEPT_NAME){
+          if (amount > 0) interfundTransferAmounts.push(amount);
+          return;
+        }
+        totalsByName.set(rawName, (totalsByName.get(rawName) || 0) + amount);
+      });
+
+      interfundTransferAmounts.sort(function(a, b){ return b - a; });
+      interfundTransferAmounts.forEach(function(amount, index){
+        const name = INTERFUND_TRANSFER_LABELS[index] || "Interfund Group Transfer Out";
+        if (name === "Capital Projects") {
+          totalsByName.set("Sheriff Projects", 7000000);
+          totalsByName.set("Transportation and Infrastructure", amount - 7000000);
+          return;
+        }
+        totalsByName.set(name, (totalsByName.get(name) || 0) + amount);
+      });
+
+      return Array.from(totalsByName.entries())
+        .map(function(entry){ return { name: entry[0], amount: entry[1] }; })
+        .filter(function(d){ return d.amount > 0; })
+        .sort(function(a, b){ return b.amount - a.amount; });
+    });
+    return adValoremRowsPromise;
+  }
+
+  // Independent/autonomous entities (see assets/independent-agencies-data.js's
+  // own fallback list) that can carry ad valorem revenue -- everything not
+  // matched here, in CAPITAL_PROJECT_NAMES, or in CONSTITUTIONAL_OFFICER_NAMES
+  // above falls into the Board Departments group by default. Keyed by
+  // normalizeMatchName's actual output (lowercased only -- "&" and "-" are
+  // NOT stripped), matching the raw revenue-sheet Dept_Name spellings.
+  const INDEPENDENT_AGENCY_NAMES = {
+    "circuit court": true,
+    "county court": true,
+    "court technology & innovations": true,
+    "guardian ad litem": true,
+    "medical examiner": true,
+    "non-profit funding program": true,
+    "public defender": true,
+    "south walton fire & state control": true,
+    "state attorney": true,
+    "statutory agency funding": true,
+    "other agency funding": true,
+    "defuniak springs cra": true,
+    "e911 fund": true,
+    "municipal service benefit unit fund": true,
+    "walton county health department": true
+  };
+
+  // The ad valorem-funded interfund transfer to the Capital Projects Fund
+  // (see INTERFUND_TRANSFER_LABELS above) -- its own subtotal rather than
+  // folded into the Board Departments catch-all.
+  const CAPITAL_PROJECT_NAMES = {
+    "capital projects": true,
+    "sheriff projects": true,
+    "transportation and infrastructure": true
+  };
+
+  // Grouped Constitutional Officers -> Independent Agencies -> Capital ->
+  // Board Departments, each its own subtotal, so the ledger reads the same
+  // way the site's other grouped schedules do (see
+  // buildFundFinancialSchedule). Board Departments is the catch-all and
+  // must stay last.
+  const ALLOCATION_GROUPS = [
+    { key: "constitutional", label: "Constitutional Officers", match: function(norm){ return !!CONSTITUTIONAL_OFFICER_NAMES[norm] || norm === "board of county commissioners"; } },
+    { key: "independent", label: "Other Agencies and Court-Related Functions", match: function(norm){ return !!INDEPENDENT_AGENCY_NAMES[norm]; } },
+    { key: "capital", label: "Capital", match: function(norm){ return !!CAPITAL_PROJECT_NAMES[norm]; } },
+    { key: "board", label: "Board Departments", match: function(){ return true; } }
+  ];
+
+  function renderAllocation(departments){
+    const flowMount = document.getElementById("wc-ptax-flow");
+    const totalEl = document.getElementById("wc-ptax-total");
+    if (!flowMount) return;
+
+    if (!departments.length){
+      flowMount.innerHTML = '<div class="wc-ptax-flow-error">Property tax allocation data is not available right now.</div>';
+      if (totalEl) totalEl.textContent = "—";
+      return;
+    }
+
+    const total = departments.reduce(function(sum, d){ return sum + d.amount; }, 0);
+
+    if (totalEl) totalEl.textContent = compactCurrency(total);
+
+    function rowHtml(d){
+      const norm = normalizeMatchName(d.name);
+      const displayName = String(d.name).replace(/\s*\([^)]*\)\s*/g, "").trim();
+      const href = getPageHref(norm);
+      const nameHtml = href
+        ? '<a class="wc-table-row-link" href="' + escapeHtml(href) + '">' + escapeHtml(displayName) + '</a>'
+        : escapeHtml(displayName);
+      const percent = total ? (d.amount / total) * 100 : 0;
+      const amountHtml = window.WCBudgetData ? window.WCBudgetData.formatCurrency(d.amount) : compactCurrency(d.amount);
+      return '<tr><td>' + nameHtml + '</td><td class="wc-num">' + escapeHtml(amountHtml) + '</td><td class="wc-num">' + percent.toFixed(1) + '%</td></tr>';
+    }
+
+    const remaining = departments.slice();
+    const bodyRows = [];
+    ALLOCATION_GROUPS.forEach(function(group){
+      const groupRows = [];
+      for (let i = remaining.length - 1; i >= 0; i -= 1) {
+        if (group.match(normalizeMatchName(remaining[i].name))) {
+          groupRows.unshift(remaining[i]);
+          remaining.splice(i, 1);
+        }
+      }
+      if (!groupRows.length) return;
+      groupRows.sort(function(a, b){ return b.amount - a.amount; });
+      const groupTotal = groupRows.reduce(function(sum, d){ return sum + d.amount; }, 0);
+      const groupPercent = total ? (groupTotal / total) * 100 : 0;
+      bodyRows.push('<tr class="wc-table-group-row"><td colspan="3">' + escapeHtml(group.label) + '</td></tr>');
+      groupRows.forEach(function(d){
+        bodyRows.push(rowHtml(d));
+        if (agencyNamesByPage[normalizeMatchName(d.name)]) {
+          agencyNamesByPage[normalizeMatchName(d.name)].forEach(function(item){
+            const itemAmount = window.WCBudgetData ? window.WCBudgetData.formatCurrency(item.amount) : compactCurrency(item.amount);
+            const itemPercent = total ? (item.amount / total) * 100 : 0;
+            bodyRows.push('<tr class="wc-ptax-agency-detail"><td>' + escapeHtml(item.name) + '</td><td class="wc-num">' + escapeHtml(itemAmount) + '</td><td class="wc-num">' + (itemPercent > 0 && itemPercent < 0.05 ? "&lt;0.1" : itemPercent.toFixed(1)) + '%</td></tr>');
+          });
+        }
+      });
+      bodyRows.push(
+        '<tr class="wc-table-subtotal-row"><td>Total ' + escapeHtml(group.label) + '</td><td class="wc-num">' +
+        escapeHtml(window.WCBudgetData ? window.WCBudgetData.formatCurrency(groupTotal) : compactCurrency(groupTotal)) +
+        '</td><td class="wc-num">' + groupPercent.toFixed(1) + '%</td></tr>'
+      );
+    });
+    bodyRows.push(
+      '<tr class="wc-table-total-row"><td>Total Countywide Ad Valorem Allocation</td><td class="wc-num">' +
+      escapeHtml(window.WCBudgetData ? window.WCBudgetData.formatCurrency(total) : compactCurrency(total)) +
+      '</td><td class="wc-num">100.0%</td></tr>'
+    );
+
+    const tableHtml = window.WCBudgetData
+      ? window.WCBudgetData.renderTable({
+          caption: "Property Tax Allocation Ledger",
+          hideVisualCaption: true,
+          columns: [
+            { label: "Department" },
+            { label: "FY 2027 Ad Valorem Allocation", num: true },
+            { label: "% of Total", num: true }
+          ],
+          bodyRows: bodyRows
+        })
+      : "";
+
+    const largest = departments.slice().sort(function(a,b){ return b.amount - a.amount; }).slice(0, 10);
+    const largestMax = largest.length ? largest[0].amount : 1;
+    const largestHtml = '<section class="wc-ptax-largest" aria-labelledby="wcPtaxLargestTitle">' +
+      '<h2 id="wcPtaxLargestTitle">Largest property tax allocations</h2>' +
+      '<p>Select a department below to see which services receive the largest share of countywide property tax revenue.</p>' +
+      largest.map(function(d){
+        const name = String(d.name).replace(/\s*\([^)]*\)\s*/g, "").trim();
+        const width = Math.max(3, (d.amount / largestMax) * 100);
+        const amount = window.WCBudgetData ? window.WCBudgetData.formatCurrency(d.amount) : compactCurrency(d.amount);
+        return '<div class="wc-ptax-bar-row"><span class="wc-ptax-bar-name">' + escapeHtml(name) + '</span><span class="wc-ptax-bar-track"><span class="wc-ptax-bar-fill" style="width:' + width.toFixed(2) + '%"></span></span><span class="wc-ptax-bar-value">' + escapeHtml(amount) + '</span></div>';
+      }).join("") + '</section>';
+
+    flowMount.innerHTML =
+      largestHtml +
+      '<div class="wc-ptax-flow-head">' +
+        '<h2>Property tax allocation ledger</h2>' +
+        '<p>Grouped by Constitutional Officers, Other Agencies and Court-Related Functions, Capital, and Board Departments.</p>' +
+      '</div>' +
+      tableHtml;
+    if (window.WCBudgetData && typeof window.WCBudgetData.bindTooltipAnchors === "function") {
+      window.WCBudgetData.bindTooltipAnchors(flowMount);
+    }
+  }
+
+  // Real, already-adopted FY2026 -> FY2027 dollar/percent increases for
+  // departments that are actually funded (in whole or in part) by ad
+  // valorem revenue -- deliberately real budget data, not a
+  // proportional/hypothetical split of anything (an earlier version of
+  // this feature did that and it was inaccurate: e.g. the Sheriff's
+  // budget can be flat while other departments grow, since department
+  // budgets are their own real decisions). Matched by department name
+  // against the same ad valorem revenue list used by the countywide
+  // allocation above; only real matches with a genuine increase are
+  // included. Cached module-wide since it doesn't depend on the
+  // taxpayer's own address/value.
+  let realIncreaseRowsPromise = null;
+  function getRealAdValoremIncreases(){
+    if (realIncreaseRowsPromise) return realIncreaseRowsPromise;
+    realIncreaseRowsPromise = Promise.all([
+      loadAdValoremRows(),
+      (window.WCBudgetData && typeof window.WCBudgetData.loadBudgetData === "function")
+        ? window.WCBudgetData.loadBudgetData()
+        : Promise.resolve(null)
+    ]).then(function(results){
+      const adValoremDepartments = results[0] || [];
+      const data = results[1];
+      const expenditureRows = (data && Array.isArray(data.expenditures)) ? data.expenditures : [];
+      if (!expenditureRows.length) return [];
+
+      const adValoremNames = {};
+      adValoremDepartments.forEach(function(d){ adValoremNames[normalizeMatchName(d.name)] = true; });
+
+      const totalsByDept = {};
+      expenditureRows.forEach(function(row){
+        if (String(row.Dept_Code || "").trim().slice(0, 3) === "503") return;
+        const key = normalizeMatchName(row.Dept_Name);
+        if (!key || !adValoremNames[key]) return;
+        if (!totalsByDept[key]) totalsByDept[key] = { name: row.Dept_Name, fy2026: 0, fy2027: 0 };
+        totalsByDept[key].fy2026 += Number(row.FY2026_Original_Budget) || 0;
+        totalsByDept[key].fy2027 += Number(row.FY2027_Proposed) || 0;
+      });
+
+      return Object.keys(totalsByDept).map(function(key){
+        const d = totalsByDept[key];
+        return { name: d.name, delta: d.fy2027 - d.fy2026, percent: d.fy2026 ? (d.fy2027 - d.fy2026) / d.fy2026 * 100 : 0 };
+      }).filter(function(d){ return d.delta > 0; }).sort(function(a, b){ return b.delta - a.delta; });
+    }).catch(function(){ return []; });
+    return realIncreaseRowsPromise;
+  }
+
+  // Minimal quoted-CSV line splitter (handles "$98,004,256.00"-style
+  // quoted fields with embedded commas) -- same algorithm budget-data.js
+  // uses internally, just not exposed on window.WCBudgetData, so it's
+  // duplicated here in compact form rather than reaching into that
+  // file's closure. Used to parse the local parcel roll below.
+  function parseCsv(text){
+    const rows = [];
+    let row = [];
+    let field = "";
+    let inQuotes = false;
+    const src = String(text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    for (let i = 0; i < src.length; i++){
+      const ch = src[i];
+      if (inQuotes){
+        if (ch === '"'){
+          if (src[i + 1] === '"'){ field += '"'; i++; }
+          else { inQuotes = false; }
+        } else {
+          field += ch;
+        }
+        continue;
+      }
+      if (ch === '"'){ inQuotes = true; }
+      else if (ch === ","){ row.push(field); field = ""; }
+      else if (ch === "\n"){ row.push(field); rows.push(row); row = []; field = ""; }
+      else { field += ch; }
+    }
+    if (field !== "" || row.length){ row.push(field); rows.push(row); }
+    return rows;
+  }
+
+  function parseDollarAmount(value){
+    const n = Number(String(value || "").replace(/[$,]/g, ""));
+    return isFinite(n) ? n : 0;
+  }
+
+  // Shared between initPropertyAddressSearch (sets this on selection) and
+  // initTaxCalculator (reads it to decide whether the homestead exemption
+  // scenario applies). Null when the taxable value field was typed in
+  // manually rather than chosen from a search result.
+  let selectedParcelMeta = null;
+
+  // Property Tax Calculator: estimates one taxpayer's own bill using the
+  // countywide millage rate shown above, then breaks that bill down
+  // proportionally across departments by each one's share of total ad
+  // valorem revenue (same data as the allocation list above).
+  function initTaxCalculator(){
+    const valueInput = $("#taxCalcValue");
+    if (!valueInput) return;
+    const resetButton = $("#taxCalcReset");
+    const infoButton = $("#taxInfoOpen");
+    const infoDialog = $("#taxInfoDialog");
+    const infoCloseButton = $("#taxInfoClose");
+    const propertySearchInput = $("#propertyAddressSearch");
+    const propertySearchResults = $("#propertyAddressResults");
+    const propertySearchStatus = $("#propertyAddressStatus");
+    const COUNTYWIDE_MILLAGE = 3.2500;
+    const BREAKDOWN_PREVIEW_COUNT = 7;
+    // Departments with a real FY2027 increase worth surfacing even
+    // though their ad valorem dollar share falls outside the default
+    // top-7 cutoff (e.g. South Walton Fire & State Control ranks #11).
+    const ALWAYS_VISIBLE_DEPARTMENTS = ["statutory & other agency funding", "south walton fire & state control"];
+    let lastCountyTax = 0;
+    let breakdownShowAll = false;
+    let breakdownRequestId = 0;
+
+    function moneyWithCents(value){
+      return "$" + (Number(value) || 0).toLocaleString("en-US", { minimumFractionDigits:2, maximumFractionDigits:2 });
+    }
+
+    // Allocate the final County tax estimate by proposed funding share.
+    function renderCombinedBreakdown(countyTax){
+      const requestId = ++breakdownRequestId;
+      const tbody = $("#personalTaxTableBody");
+      if (!tbody) return;
+      tbody.innerHTML = '<tr><td colspan="3" class="wc-tax-breakdown-loading">Loading breakdown...</td></tr>';
+      loadAdValoremRows().then(function(departments){
+        if (requestId !== breakdownRequestId) return;
+        const grandTotal = departments.reduce(function(sum, d){ return sum + d.amount; }, 0);
+
+        let rows = departments.map(function(d){
+          const share = grandTotal ? d.amount / grandTotal : 0;
+          const currentAmount = countyTax * share;
+          return {
+            name: d.name,
+            currentAmount: currentAmount,
+            percentShare: share
+          };
+        // A row that rounds to $0.00 Current at this taxable value
+        // isn't meaningfully "where your tax goes" -- dropped as noise.
+        }).filter(function(d){ return Math.abs(d.currentAmount) >= 0.005; });
+
+        // Largest share of property tax allocation first (departments
+        // already arrive from loadAdValoremRows sorted this way, but
+        // re-sorting here keeps this the explicit, guaranteed order
+        // regardless of upstream changes).
+        rows.sort(function(a, b){ return b.percentShare - a.percentShare; });
+
+        let visible;
+        if (breakdownShowAll){
+          visible = rows;
+        } else {
+          const topRows = rows.slice(0, BREAKDOWN_PREVIEW_COUNT);
+          const topNames = {};
+          topRows.forEach(function(d){ topNames[normalizeMatchName(d.name)] = true; });
+          const forcedRows = rows.filter(function(d){
+            return !topNames[normalizeMatchName(d.name)] && ALWAYS_VISIBLE_DEPARTMENTS.indexOf(normalizeMatchName(d.name)) !== -1;
+          });
+          visible = topRows.concat(forcedRows).sort(function(a, b){ return b.percentShare - a.percentShare; });
+        }
+        const rowsHtml = visible.map(function(d){
+          return "<tr>" +
+            "<td>" + departmentLabelHtml(d.name) + "</td>" +
+            '<td class="wc-num">' + (d.percentShare * 100).toFixed(2) + "%</td>" +
+            '<td class="wc-num">' + moneyWithCents(d.currentAmount) + "</td>" +
+          "</tr>";
+        }).join("");
+
+        let toggleRowHtml = "";
+        if (rows.length > BREAKDOWN_PREVIEW_COUNT){
+          toggleRowHtml = '<tr class="wc-tax-table-toggle-row"><td colspan="3">' +
+            '<button type="button" id="personalBreakdownToggle" class="wc-millage-reset wc-breakdown-toggle">' +
+            (breakdownShowAll ? "Show Fewer" : "Explore All " + rows.length + " County Services &rarr;") +
+            "</button></td></tr>";
+        }
+
+        tbody.innerHTML = rowsHtml + toggleRowHtml;
+
+        const toggleButton = $("#personalBreakdownToggle");
+        if (toggleButton){
+          toggleButton.addEventListener("click", function(){
+            const shouldReturnToTop = breakdownShowAll;
+            breakdownShowAll = !breakdownShowAll;
+            renderCombinedBreakdown(lastCountyTax);
+            if (shouldReturnToTop){
+              window.setTimeout(function(){
+                const section = $("#taxSupportBreakdownSection");
+                if (section){
+                  section.scrollIntoView({ behavior:"smooth", block:"start" });
+                  section.focus({ preventScroll:true });
+                }
+              }, 0);
+            }
+          });
+        }
+      }).catch(function(){
+        if (requestId !== breakdownRequestId) return;
+        tbody.innerHTML = '<tr><td colspan="3" class="wc-tax-breakdown-error">Property tax breakdown is not available right now.</td></tr>';
+      });
+    }
+
+    function render(){
+      const taxableValue = parseDollarAmount(valueInput.value);
+
+      // Both columns stay hidden (with a plain prompt in their place)
+      // until a resident actually enters their own address or a
+      // taxable value -- nothing personalized is shown for a value
+      // nobody typed in.
+      const columnsEl = $("#taxColumns");
+      const promptEl = $("#taxColumnsPrompt");
+      const hasValue = valueInput.value.trim() !== "" && taxableValue >= 0;
+      if (columnsEl) columnsEl.hidden = !hasValue;
+      if (promptEl) promptEl.hidden = hasValue;
+      if (!hasValue){
+        breakdownRequestId++;
+        lastCountyTax = 0;
+        return;
+      }
+
+      const countywideAmount = taxableValue * COUNTYWIDE_MILLAGE / 1000;
+      $("#personalTaxTotal").textContent = "Estimated FY2027 County tax: " + moneyWithCents(countywideAmount) + " at 3.2500 mills. Excludes schools and other taxing authorities.";
+
+      lastCountyTax = countywideAmount;
+      renderCombinedBreakdown(countywideAmount);
+    }
+
+    valueInput.addEventListener("input", function(event){
+      if (!event.detail || !event.detail.preserveParcelMeta){
+        selectedParcelMeta = null;
+      }
+      render();
+    });
+    function openInfoDialog(){
+      if (!infoDialog) return;
+      if (typeof infoDialog.showModal === "function"){
+        infoDialog.showModal();
+      } else {
+        infoDialog.setAttribute("open", "");
+      }
+    }
+    if (infoButton && infoDialog){
+      infoButton.addEventListener("click", openInfoDialog);
+    }
+    // Methodology remains available on demand without interrupting entry.
+    if (infoCloseButton && infoDialog){
+      infoCloseButton.addEventListener("click", function(){
+        if (typeof infoDialog.close === "function"){
+          infoDialog.close();
+        } else {
+          infoDialog.removeAttribute("open");
+        }
+      });
+    }
+    if (resetButton){
+      resetButton.addEventListener("click", function(){
+        selectedParcelMeta = null;
+        breakdownShowAll = false;
+        valueInput.value = "";
+        if (propertySearchInput) propertySearchInput.value = "";
+        if (propertySearchResults){
+          propertySearchResults.hidden = true;
+          propertySearchResults.innerHTML = "";
+        }
+        if (propertySearchStatus){
+          propertySearchStatus.textContent = "";
+          propertySearchStatus.hidden = true;
+        }
+        render();
+      });
+    }
+    render();
+  }
+
+  // Property address search: looks up ../data/walton-parcels.csv (columns
+  // parcel,parcelno,address,city,zip,homestead,justValue,assessedValue,
+  // taxableValue). It's the full county parcel roll (~93k rows, ~7MB), so
+  // it's only fetched once the user actually focuses the search box, not
+  // on every page load.
+  function initPropertyAddressSearch(){
+    const input = $("#propertyAddressSearch");
+    if (!input) return;
+    const resultsBox = $("#propertyAddressResults");
+    const statusEl = $("#propertyAddressStatus");
+    const valueInput = $("#taxCalcValue");
+    let records = [];
+    let loaded = false;
+    let loading = false;
+
+    function setStatus(text){
+      statusEl.textContent = text || "";
+      statusEl.hidden = !text;
+    }
+
+    function showResults(matches){
+      if (!matches.length){
+        resultsBox.hidden = true;
+        resultsBox.innerHTML = "";
+        return;
+      }
+      resultsBox.innerHTML = matches.slice(0, 8).map(function(record, index){
+        const parcelLine = record.parcelId ? "Parcel " + escapeHtml(String(record.parcelId)) : "";
+        return '<button type="button" class="wc-property-search-result" data-index="' + index + '">' +
+          "<strong>" + escapeHtml(record.address) + "</strong>" +
+          (parcelLine ? "<span>" + parcelLine + "</span>" : "") +
+        "</button>";
+      }).join("");
+      resultsBox.hidden = false;
+
+      Array.prototype.forEach.call(resultsBox.querySelectorAll(".wc-property-search-result"), function(button, index){
+        button.addEventListener("click", function(){
+          selectRecord(matches[index]);
+        });
+      });
+    }
+
+    function selectRecord(record){
+      input.value = record.address;
+      resultsBox.hidden = true;
+      resultsBox.innerHTML = "";
+      selectedParcelMeta = {
+        taxableValue: record.taxableValue,
+        justValue: record.justValue,
+        isHomestead: record.isHomestead
+      };
+      if (valueInput && typeof record.taxableValue === "number"){
+        valueInput.value = String(record.taxableValue);
+        setStatus("Using a taxable value of $" + record.taxableValue.toLocaleString("en-US") + " for this property.");
+        valueInput.dispatchEvent(new CustomEvent("input", { detail:{ preserveParcelMeta:true } }));
+      }
+    }
+
+    // The single field doubles as an address search and a manual
+    // taxable-value entry -- a query with no letters (just digits/$/,)
+    // is treated as a typed-in dollar amount instead of an address, so
+    // there's no separate "manual estimate" field for that path.
+    function isManualValueQuery(raw){
+      const stripped = raw.replace(/[$,\s]/g, "");
+      return stripped.length > 0 && /^[0-9]+$/.test(stripped);
+    }
+
+    function clearManualValue(promptText){
+      valueInput.value = "";
+      selectedParcelMeta = null;
+      setStatus(promptText);
+      valueInput.dispatchEvent(new CustomEvent("input", { detail:{ preserveParcelMeta:false } }));
+    }
+
+    function commitManualValue(digits){
+      if (!Number.isSafeInteger(Number(digits)) || Number(digits) < 0) {
+        clearManualValue("Enter a non-negative taxable value within the supported numeric range.");
+        return;
+      }
+      showResults([]);
+      selectedParcelMeta = null;
+      const formatted = digits ? "$" + Number(digits).toLocaleString("en-US") : "";
+      if (input.value !== formatted) input.value = formatted;
+      valueInput.value = digits;
+      setStatus("Estimating using a taxable value of " + formatted + ".");
+      valueInput.dispatchEvent(new CustomEvent("input", { detail:{ preserveParcelMeta:false } }));
+    }
+
+    const idlePrompt = "";
+
+    function handleSearchInput(){
+      const raw = input.value;
+      if (/^\s*\$?\s*-\d/.test(raw)) {
+        clearManualValue("Taxable value cannot be negative.");
+        showResults([]);
+        return;
+      }
+
+      if (!raw){
+        clearManualValue(idlePrompt);
+        showResults([]);
+        return;
+      }
+
+      if (isManualValueQuery(raw)){
+        const digits = raw.replace(/[^0-9]/g, "");
+        // A bare run of digits is ambiguous while parcel data is still
+        // loading (or loading failed) -- it could be the start of a
+        // house number ("331 Oak Grove Rd") or a typed-in dollar
+        // amount. Only commit to the dollar-amount reading once we can
+        // confirm no loaded address actually starts with these digits;
+        // otherwise, keep showing it as an in-progress address search
+        // so a house number doesn't get clobbered into "$331" mid-type.
+        if (/^\s*\$/.test(raw)) {
+          commitManualValue(digits);
+        } else if (loaded){
+          const addressMatches = records.filter(function(record){
+            return record.address && record.address.toLowerCase().indexOf(raw.trim().toLowerCase()) === 0;
+          });
+          if (addressMatches.length){
+            showResults(addressMatches);
+            return;
+          }
+          commitManualValue(digits);
+        } else {
+          showResults([]);
+        }
+        return;
+      }
+
+      const query = raw.trim().toLowerCase();
+      valueInput.value = "";
+      selectedParcelMeta = null;
+      valueInput.dispatchEvent(new CustomEvent("input", { detail:{ preserveParcelMeta:false } }));
+      if (query.length < 3){
+        showResults([]);
+        return;
+      }
+      const matches = records.filter(function(record){
+        return record.address && record.address.toLowerCase().indexOf(query) !== -1;
+      });
+      showResults(matches);
+      if (loaded) setStatus(matches.length ? "Select a matching property below." : "No matching address found. Try a street name, or enter a taxable value starting with $.");
+    }
+
+    function loadRecords(){
+      if (loaded || loading) return;
+      loading = true;
+      setStatus("Loading county parcel records...");
+      fetch("../data/walton-parcels.csv").then(function(res){
+        if (!res.ok) throw new Error("Failed to load property records");
+        return res.text();
+      }).then(function(text){
+        const rows = parseCsv(text);
+        const header = (rows.shift() || []).map(function(h){ return h.trim(); });
+        const colIndex = {};
+        header.forEach(function(name, i){ colIndex[name] = i; });
+
+        const seen = Object.create(null);
+        records = [];
+        rows.forEach(function(row){
+          if (!row.length) return;
+          const streetAddress = (row[colIndex.address] || "").trim();
+          if (!streetAddress) return;
+          const city = (row[colIndex.city] || "").trim();
+          const zip = (row[colIndex.zip] || "").trim();
+          const parcelId = (row[colIndex.parcel] || "").trim();
+          if (parcelId && seen[parcelId]) return;
+          if (parcelId) seen[parcelId] = true;
+          records.push({
+            address: [streetAddress, city, zip].filter(Boolean).join(", "),
+            parcelId: parcelId,
+            taxableValue: Number(row[colIndex.taxableValue]) || 0,
+            justValue: Number(row[colIndex.justValue]) || 0,
+            isHomestead: (row[colIndex.homestead] || "").trim() !== ""
+          });
+        });
+
+        loaded = true;
+        loading = false;
+        input.disabled = false;
+        if (input.value){
+          handleSearchInput();
+        } else {
+          setStatus(idlePrompt);
+        }
+      }).catch(function(){
+        loading = false;
+        setStatus("Property address search is not available right now.");
+      });
+    }
+
+    input.addEventListener("focus", loadRecords);
+    input.addEventListener("input", handleSearchInput);
+    input.addEventListener("keydown", function(event){
+      if (event.key === "Enter" && isManualValueQuery(input.value)) {
+        event.preventDefault();
+        commitManualValue(input.value.replace(/[^0-9]/g, ""));
+      }
+    });
+    document.addEventListener("click", function(event){
+      if (!resultsBox.contains(event.target) && event.target !== input){
+        resultsBox.hidden = true;
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    if (window.WCBudgetData && typeof window.WCBudgetData.bindTooltipAnchors === "function") {
+      window.WCBudgetData.bindTooltipAnchors(document.getElementById("wc-ptax-summary"));
+    }
+    loadAdValoremRows()
+      .then(renderAllocation)
+      .catch(function(error){
+        console.error("Failed to load property tax allocation data", error);
+        renderAllocation([]);
+      });
+    initTaxCalculator();
+    initPropertyAddressSearch();
+  });
+})();
+</script>
+<script src="../assets/nav.min.js?v=2411690f28"></script>
+<script src="../assets/budget-pdf.min.js?v=b23abf0acb"></script>
+</body>
+</html>

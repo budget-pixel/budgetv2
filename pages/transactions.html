@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transaction Detail — Walton County FY 2027 Budget</title>
+<link rel="stylesheet" href="../assets/style.min.css?v=b96dbac49d">
+</head>
+<body>
+
+<nav id="nav-menu" class="nav-menu">
+  <div class="logo-container"></div>
+</nav>
+
+<div id="layout">
+<main id="content" class="wc-transaction-page">
+  <div class="page-eyebrow">Budget Detail</div>
+  <a class="wc-transaction-back-link" href="office-of-management-and-budget.html" data-transaction-back>← Back to Budget Lines</a>
+  <h1 class="page-title" id="transaction-title">Transaction Detail</h1>
+  <p class="page-intro" id="transaction-intro">Loading transaction detail...</p>
+
+  <section class="wc-transaction-panel" aria-live="polite">
+    <h2 id="transaction-account-title" class="wc-transaction-account-title">Account transactions</h2>
+    <div class="wc-transaction-chip-row" id="transaction-filter-chips"></div>
+    <div id="transaction-status" class="wc-transaction-status">Loading transactions...</div>
+    <div id="transaction-table"></div>
+  </section>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../assets/supabase-data.min.js?v=f6d5337b76"></script>
+<script src="../assets/transactions.min.js?v=5130b2732e"></script>
+<script src="../assets/nav.min.js?v=2411690f28"></script>
+<script src="../assets/budget-pdf.min.js?v=b23abf0acb"></script>
+</body>
+</html>

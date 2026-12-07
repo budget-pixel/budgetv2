@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board of County Commissioners — Walton County FY 2027 Budget</title>
+<link rel="stylesheet" href="../assets/style.min.css?v=b96dbac49d">
+</head>
+<body>
+
+<!-- nav#nav-menu.nav-menu is the hook nav.js uses for logo + search injection -->
+<nav id="nav-menu" class="nav-menu">
+  <div class="logo-container"></div>
+</nav>
+
+<div id="layout">
+<main id="content">
+
+<div class="page-eyebrow">Constitutional Officers</div>
+<h1 class="page-title">Board of County Commissioners</h1>
+
+
+<div id="department-narrative"></div>
+<style>
+  /* Compact commissioner cards -- same rounded-card, hover-lift visual
+     language as .wc-department-budget-cards on the Board Department
+     Operating Budget Explorer (see style.css), applied here to a static
+     photo/name/district grid instead of a clickable budget-figure card. */
+  .wc-commissioner-cards{
+    display:grid;
+    grid-template-columns:repeat(5, minmax(0, 1fr));
+    gap:10px;
+    margin:0 0 28px;
+  }
+
+  .wc-commissioner-card{
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    border:1px solid rgba(0,63,40,.13);
+    border-radius:13px;
+    background:#fff;
+    color:inherit;
+    text-decoration:none;
+    transition:border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+  }
+
+  .wc-commissioner-card:hover{
+    border-color:var(--green);
+    box-shadow:0 6px 16px rgba(0,63,40,.08);
+    transform:translateY(-1px);
+  }
+
+  .wc-commissioner-card:focus-visible{
+    outline:3px solid rgba(0,119,67,.38);
+    outline-offset:3px;
+  }
+
+  .wc-commissioner-card img{
+    display:block;
+    width:100%;
+    aspect-ratio:1 / 1;
+    object-fit:cover;
+    background:#eef1ec;
+  }
+
+  .wc-commissioner-card-body{
+    padding:10px 12px 12px;
+  }
+
+  .wc-commissioner-card-district{
+    display:block;
+    color:var(--green);
+    font-size:.68rem;
+    font-weight:850;
+    text-transform:uppercase;
+  }
+
+  .wc-commissioner-card-name{
+    display:block;
+    margin-top:4px;
+    color:var(--navy);
+    font-size:.88rem;
+    font-weight:800;
+    line-height:1.3;
+  }
+
+  @media (max-width: 900px){
+    .wc-commissioner-cards{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 560px){
+    .wc-commissioner-cards{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+<div class="wc-commissioner-cards">
+  <a class="wc-commissioner-card" href="https://www.mywaltonfl.gov/113/District-One---Dan-Curry" target="_blank" rel="noopener noreferrer" aria-label="View Dan Curry's official District 1 profile">
+    <img alt="Commissioner Dan Curry" src="../assets/images/page-images/commissioner-dan-curry.webp">
+    <div class="wc-commissioner-card-body">
+      <span class="wc-commissioner-card-district">District 1</span>
+      <span class="wc-commissioner-card-name">Dan Curry</span>
+    </div>
+  </a>
+  <a class="wc-commissioner-card" href="https://www.mywaltonfl.gov/116/District-Two---Danny-Glidewell" target="_blank" rel="noopener noreferrer" aria-label="View Danny Glidewell's official District 2 profile">
+    <img alt="Commissioner Danny Glidewell" src="../assets/images/page-images/commissioner-danny-glidewell.webp">
+    <div class="wc-commissioner-card-body">
+      <span class="wc-commissioner-card-district">District 2</span>
+      <span class="wc-commissioner-card-name">Danny Glidewell</span>
+    </div>
+  </a>
+  <a class="wc-commissioner-card" href="https://www.mywaltonfl.gov/1421/District-Three---Brad-Drake--Chairman" target="_blank" rel="noopener noreferrer" aria-label="View Brad Drake's official District 3 profile">
+    <img alt="Commissioner Brad Drake" src="../assets/images/page-images/commissioner-brad-drake.webp">
+    <div class="wc-commissioner-card-body">
+      <span class="wc-commissioner-card-district">District 3</span>
+      <span class="wc-commissioner-card-name">Brad Drake</span>
+    </div>
+  </a>
+  <a class="wc-commissioner-card" href="https://www.mywaltonfl.gov/833/District-Four---Donna-Johns" target="_blank" rel="noopener noreferrer" aria-label="View Donna Johns' official District 4 profile">
+    <img alt="Commissioner Donna Johns" src="../assets/images/page-images/commissioner-donna-johns.webp">
+    <div class="wc-commissioner-card-body">
+      <span class="wc-commissioner-card-district">District 4</span>
+      <span class="wc-commissioner-card-name">Donna Johns</span>
+    </div>
+  </a>
+  <a class="wc-commissioner-card" href="https://www.mywaltonfl.gov/133/District-Five---Tony-Anderson" target="_blank" rel="noopener noreferrer" aria-label="View Tony Anderson's official District 5 profile">
+    <img alt="Commissioner Tony Anderson" src="../assets/images/page-images/commissioner-tony-anderson.webp">
+    <div class="wc-commissioner-card-body">
+      <span class="wc-commissioner-card-district">District 5</span>
+      <span class="wc-commissioner-card-name">Tony Anderson</span>
+    </div>
+  </a>
+</div>
+<div id="department-performance-table"></div>
+<div id="department-expense-table"></div>
+<div id="department-revenue-table"></div>
+<div id="department-staffing-table"></div>
+<div id="department-personnel-ledger"></div>
+</main>
+</div>
+
+<!-- nav.js will inject footer[role="contentinfo"] here -->
+
+<script src="../assets/budget-pages.min.js?v=f1dd3c5cfa"></script>
+<script src="../assets/performance-context.min.js?v=8abc16a486"></script><script src="../assets/budget-data.min.js?v=a9249c1efb"></script>
+<script src="../assets/nav.min.js?v=2411690f28"></script>
+<script src="../assets/funding-sources.min.js?v=b474168f39"></script><script src="../assets/department-services.min.js?v=2a5e1235ad"></script>
+<script src="../assets/department-beta.min.js?v=5d1b3a1e02" data-board-department-template></script>
+</body>
+</html>

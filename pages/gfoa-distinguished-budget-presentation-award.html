@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GFOA Distinguished Budget Presentation Award — Walton County FY 2027 Budget</title>
+<link rel="stylesheet" href="../assets/style.min.css?v=b96dbac49d">
+</head>
+<body class="gfoa-award-page">
+
+<!-- nav#nav-menu.nav-menu is the hook nav.js uses for logo + search injection -->
+<nav id="nav-menu" class="nav-menu">
+  <div class="logo-container"></div>
+</nav>
+
+<div id="layout">
+<main id="content">
+
+<style>
+  body.gfoa-award-page #content{
+    max-width:1240px;
+    padding:44px 32px 78px;
+  }
+
+  .wc-gfoa-page{
+    font-family:Arial, Helvetica, sans-serif;
+  }
+
+  .wc-gfoa-breadcrumb-source{
+    position:absolute !important;
+    width:1px !important;
+    height:1px !important;
+    padding:0 !important;
+    margin:-1px !important;
+    overflow:hidden !important;
+    clip:rect(0, 0, 0, 0) !important;
+    white-space:nowrap !important;
+    border:0 !important;
+  }
+
+  .wc-gfoa-hero{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:22px;
+    padding:52px 40px 104px;
+    border-radius:var(--radius-card);
+    background:#003f28;
+    color:#ffffff;
+    text-align:center;
+    margin:0 0 -76px;
+  }
+
+  .wc-gfoa-hero-copy{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    max-width:720px;
+  }
+
+  .wc-gfoa-hero-copy h1{
+    margin:0 0 16px;
+    color:#ffffff;
+    font-family:var(--font-editorial);
+    font-size:var(--fs-figure-lg);
+    line-height:1.04;
+    font-weight:500;
+    letter-spacing:0;
+  }
+
+  .wc-gfoa-hero-copy p{
+    max-width:640px;
+    margin:0;
+    color:rgba(255,255,255,.86);
+    font-size:var(--fs-lede);
+    line-height:1.7;
+    text-align:left;
+  }
+
+  .wc-gfoa-hero-copy p + p{
+    margin-top:14px;
+  }
+
+  .wc-gfoa-hero-badges{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+  }
+
+  .wc-gfoa-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 20px;
+    border:1px solid rgba(209,190,120,.45);
+    border-radius:999px;
+    background:rgba(255,255,255,.07);
+    color:#f3ead0;
+    font-size:var(--fs-small);
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+
+  .wc-gfoa-badge strong{
+    color:#ffffff;
+    font-size:var(--fs-body);
+    letter-spacing:0;
+    text-transform:none;
+  }
+
+  .wc-gfoa-certificate-showcase{
+    position:relative;
+    z-index:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:22px;
+    max-width:760px;
+    margin:0 auto 34px;
+    padding:0 20px;
+  }
+
+  .wc-gfoa-certificate-card{
+    padding:20px;
+    border-radius:var(--radius-card);
+    background:#ffffff;
+    box-shadow:0 28px 56px rgba(15,23,38,.22);
+  }
+
+  .wc-gfoa-certificate-card img{
+    width:100%;
+    max-width:320px;
+    height:auto;
+    display:block;
+    margin:0 auto;
+    border:5px solid #1f3a5f;
+    border-radius:var(--radius-inner);
+    background:#ffffff;
+  }
+
+  .wc-gfoa-link-button{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:42px;
+    padding:0 18px;
+    border:1px solid rgba(0,63,40,.18);
+    border-radius:999px;
+    background:#003f28;
+    color:#ffffff;
+    font-size:var(--fs-row);
+    font-weight:900;
+    letter-spacing:.06em;
+    text-decoration:none;
+    text-transform:uppercase;
+    transition:transform .2s ease, background .2s ease;
+  }
+
+  .wc-gfoa-link-button:hover{
+    transform:translateY(-1px);
+    background:#002f1f;
+  }
+
+  .wc-gfoa-criteria{
+    margin:0 0 34px;
+  }
+
+  .wc-gfoa-section-header{
+    max-width:780px;
+    margin:0 0 20px;
+  }
+
+  .wc-gfoa-section-header h2{
+    margin:0 0 10px;
+    color:var(--text);
+    font-size:var(--fs-page-title);
+    line-height:1.1;
+    font-weight:800;
+  }
+
+  .wc-gfoa-section-header p{
+    margin:0;
+    color:var(--muted);
+    font-size:var(--fs-lede);
+    line-height:1.7;
+  }
+
+  .wc-gfoa-criteria-grid{
+    display:grid;
+    grid-template-columns:repeat(4, minmax(0,1fr));
+    gap:14px;
+  }
+
+  .wc-gfoa-criterion{
+    min-height:190px;
+    padding:22px;
+    border:1px solid rgba(0,63,40,.12);
+    border-radius:var(--radius-card);
+    background:var(--light);
+  }
+
+  .wc-gfoa-criterion strong{
+    display:block;
+    margin:0 0 10px;
+    color:var(--green);
+    font-size:var(--fs-card-title);
+    line-height:1.2;
+  }
+
+  .wc-gfoa-criterion p{
+    margin:0;
+    color:var(--muted);
+    font-size:var(--fs-body);
+    line-height:1.65;
+  }
+
+  .wc-gfoa-image-showcase{
+    max-width:900px;
+    margin:0 auto;
+  }
+
+  .wc-gfoa-image-card{
+    padding:20px;
+    border:1px solid rgba(23,32,51,.11);
+    border-radius:var(--radius-card);
+    background:#ffffff;
+    box-shadow:var(--shadow-card);
+  }
+
+  .wc-gfoa-image-card img{
+    width:100%;
+    height:auto;
+    display:block;
+    border-radius:var(--radius-inner);
+  }
+
+  .wc-gfoa-image-card small{
+    display:block;
+    margin-top:14px;
+    color:var(--muted);
+    font-size:var(--fs-small);
+    font-weight:800;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+
+  @media(max-width:960px){
+    body.gfoa-award-page #content{
+      padding:34px 22px 64px;
+    }
+
+    .wc-gfoa-criteria-grid{
+      grid-template-columns:repeat(2, minmax(0,1fr));
+    }
+  }
+
+  @media(max-width:640px){
+    body.gfoa-award-page #content{
+      padding:28px 16px 54px;
+    }
+
+    .wc-gfoa-hero{
+      padding:34px 22px 80px;
+      margin:0 0 -56px;
+      border-radius:var(--radius-card);
+    }
+
+    .wc-gfoa-certificate-card{
+      padding:16px;
+    }
+
+    .wc-gfoa-criteria-grid{
+      grid-template-columns:1fr;
+    }
+  }
+</style>
+
+<div class="wc-gfoa-breadcrumb-source">
+  <div class="page-eyebrow">Introduction and Overview</div>
+  <h1 class="page-title">GFOA Distinguished Budget Presentation Award</h1>
+</div>
+
+<section class="wc-gfoa-page">
+  <div class="wc-gfoa-hero">
+    <div class="wc-gfoa-hero-copy">
+      <h1>Distinguished Budget Presentation Award</h1>
+      <p>The Government Finance Officers Association of the United States and Canada presented a Distinguished Budget Presentation Award to Walton County, Florida for its Annual Budget for the fiscal year beginning October 1, 2025.</p>
+      <p>To receive this award, a government must publish a budget document that meets program criteria as a policy document, a financial plan, an operations guide, and a communications device.</p>
+      <p>This award is valid for one year. Walton County believes the current budget continues to conform to program requirements and is submitting it to GFOA to determine eligibility for another award.</p>
+    </div>
+
+    <div class="wc-gfoa-hero-badges">
+      <span class="wc-gfoa-badge"><strong>Two-Time</strong> Recipient</span>
+      <span class="wc-gfoa-badge">FY 2027 Final Budget</span>
+    </div>
+  </div>
+
+  <div class="wc-gfoa-certificate-showcase">
+    <div class="wc-gfoa-certificate-card">
+      <img alt="GFOA Distinguished Budget Presentation Award certificate for Walton County" src="../assets/images/page-images/gfoa-budget-award-certificate.webp">
+    </div>
+    <a class="wc-gfoa-link-button" href="https://www.gfoa.org/budget-award-winners" target="_blank" rel="noopener">View GFOA Winners</a>
+  </div>
+
+  <section class="wc-gfoa-criteria">
+    <div class="wc-gfoa-section-header">
+      <h2>Four roles of an effective budget document.</h2>
+      <p>GFOA evaluates whether a budget document helps residents, policymakers, and staff understand the government&rsquo;s priorities, resources, services, and financial direction.</p>
+    </div>
+
+    <div class="wc-gfoa-criteria-grid">
+      <article class="wc-gfoa-criterion">
+        <strong>Policy Document</strong>
+        <p>Explains goals, priorities, and major decisions that guide how public resources are allocated.</p>
+      </article>
+      <article class="wc-gfoa-criterion">
+        <strong>Financial Plan</strong>
+        <p>Shows revenue, expenditures, fund structure, and the financial resources needed to deliver services.</p>
+      </article>
+      <article class="wc-gfoa-criterion">
+        <strong>Operations Guide</strong>
+        <p>Connects departments, staffing, capital projects, and service delivery to the adopted financial plan.</p>
+      </article>
+      <article class="wc-gfoa-criterion">
+        <strong>Communications Device</strong>
+        <p>Presents budget information in a format that is understandable, transparent, and useful to the public.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wc-gfoa-image-showcase" aria-label="GFOA award materials">
+    <div class="wc-gfoa-image-card">
+      <img alt="Walton County award recognition graphic" src="../assets/images/page-images/gfoa-award-recognition.webp">
+      <small>Walton County recognition</small>
+    </div>
+  </section>
+</section>
+</main>
+</div>
+
+<!-- nav.js will inject footer[role="contentinfo"] here -->
+
+<script src="../assets/budget-pages.min.js?v=f1dd3c5cfa"></script>
+<script src="../assets/nav.min.js?v=2411690f28"></script>
+</body>
+</html>

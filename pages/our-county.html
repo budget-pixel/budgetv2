@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our County — Walton County FY 2027 Budget</title>
+<link rel="stylesheet" href="../assets/style.min.css?v=b96dbac49d">
+</head>
+<body>
+
+<!-- nav#nav-menu.nav-menu is the hook nav.js uses for logo + search injection -->
+<nav id="nav-menu" class="nav-menu">
+  <div class="logo-container"></div>
+</nav>
+
+<div id="layout">
+<main id="content">
+
+<div class="page-eyebrow">Our County</div>
+<h1 class="page-title">Our County</h1>
+<p class="page-intro">Explore Walton County's community profile, demographics, governance structure, and organization before diving into the budget.</p>
+
+<section aria-label="Our County directory">
+  <ul class="wc-directory-list" id="hubList"></ul>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/search-data.min.js?v=88aa02f4c9"></script>
+<script src="../assets/performance-context.min.js?v=8abc16a486"></script><script src="../assets/budget-data.min.js?v=a9249c1efb"></script>
+<script src="../assets/nav.min.js?v=2411690f28"></script>
+<script src="../assets/budget-pdf.min.js?v=b23abf0acb"></script>
+<script>
+  (function(){
+    var pages = [
+      {
+        title:"Overview of Walton County",
+        href:"overview-of-walton-county.html",
+        description:"Explore the County's history, geography, population, and community profile."
+      },
+      {
+        title:"Organizational Structure",
+        href:"organizational-structure.html",
+        description:"See how the Board, constitutional officers, departments, and offices fit together."
+      },
+      {
+        title:"Statistical & Supplemental Information",
+        href:"statistical-and-supplemental-information.html",
+        description:"Review economic, demographic, property value, and other supporting trends."
+      },
+      {
+        title:"Glossary, Acronyms, and Frequently Asked Questions",
+        href:"glossary-acronyms-and-frequently-asked-questions.html",
+        description:"Find plain-language explanations of budget terms and answers to common questions."
+      }
+    ];
+
+    function $(selector){
+      return document.querySelector(selector);
+    }
+
+    function escapeHtml(value){
+      return String(value === undefined || value === null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderHub(){
+      $("#hubList").innerHTML = pages.map(function(page){
+        return '<li><a class="wc-directory-item" href="' + escapeHtml(page.href) + '">' +
+          '<div class="wc-directory-item-main">' +
+            '<span class="wc-directory-item-title">' + escapeHtml(page.title) + '</span>' +
+            '<span class="wc-directory-item-desc">' + escapeHtml(page.description) + '</span>' +
+          '</div>' +
+          '<span class="wc-directory-item-arrow" aria-hidden="true">&rarr;</span>' +
+        '</a></li>';
+      }).join("");
+    }
+
+    document.addEventListener("DOMContentLoaded", renderHub);
+  })();
+</script>
+</body>
+</html>

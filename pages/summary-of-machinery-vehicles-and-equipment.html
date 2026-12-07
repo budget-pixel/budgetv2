@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machinery, Vehicles, &amp; Equipment Ledger — Walton County FY 2027 Budget</title>
+<link rel="stylesheet" href="../assets/style.min.css?v=b96dbac49d">
+</head>
+<body>
+
+<!-- nav#nav-menu.nav-menu is the hook nav.js uses for logo + search injection -->
+<nav id="nav-menu" class="nav-menu">
+  <div class="logo-container"></div>
+</nav>
+
+<div id="layout">
+<main id="content">
+
+<div class="page-eyebrow">Capital Budget</div>
+<div class="wc-page-title-row"><h1 class="page-title">Machinery, Vehicles, &amp; Equipment Ledger</h1><a class="wc-asset-back" href="budget-overview.html">&larr; Back to Ledger Directory</a></div>
+
+<section class="page-text wc-equipment-narrative">
+  <p>Included below is a summary of all budgeted Machinery, Vehicles, &amp; Equipment by departments. Equipment with a value or cost of $5,000 or more and having a projected useful life of one year or more will be recorded on the General Property List and capitalized; see the Capital Asset Policy for more information.</p>
+</section><style>
+  .wc-equipment-narrative p{
+    font-family:Arial, Helvetica, sans-serif;
+    text-align:left;
+  }
+</style>
+
+<div class="wc-machinery-controls wc-cip-schedule-controls">
+<div class="wc-cip-schedule-control-top">
+  <div>
+    <h2 id="machineryLedgerTitle">FY 2027 Ledger</h2>
+    <p>Use the year controls to review past machinery, vehicles &amp; equipment budgets.</p>
+  </div>
+  <div class="wc-cip-control-actions">
+    <div class="wc-cip-active-total">
+      <strong id="machineryYearTotal">&mdash;</strong>
+      <span id="machineryYearTotalLabel">FY 2027 Total</span>
+    </div>
+    <button id="machineryExportPdf" class="wc-cip-export-pdf" type="button" aria-label="Export selected machinery, vehicles, and equipment ledger as PDF">Export PDF</button>
+  </div>
+</div>
+<div class="wc-cip-year-picker wc-click-through-tabs wc-dept-beta-tabs" role="tablist" aria-label="Select machinery, vehicles &amp; equipment ledger year" id="machineryYearPicker">
+  <button class="wc-cip-year-button" type="button" data-machinery-year="FY2025" role="tab" aria-selected="false">FY 2025<i class="wc-cip-year-button-tag">Past</i></button>
+  <button class="wc-cip-year-button" type="button" data-machinery-year="FY2026" role="tab" aria-selected="false">FY 2026<i class="wc-cip-year-button-tag">Past</i></button>
+  <button class="wc-cip-year-button is-active" type="button" data-machinery-year="FY2027" role="tab" aria-selected="true">FY 2027</button>
+</div>
+
+</div>
+<h2 id="machineryPrintYear" hidden>FY 2027 Machinery, Vehicles &amp; Equipment</h2>
+
+<div id="machinery-summary"></div>
+<div id="machinery-historical-body" hidden></div>
+<style>
+  .wc-cip-year-button-tag{ display: block; margin-top: 2px; color: inherit; font-size: 11px; font-weight: 800; font-style: normal; letter-spacing: .06em; text-transform: uppercase; opacity: 1; }
+  #machinery-historical-body{ margin-top: 6px; }
+  /* Same Export PDF pill as the Transportation and Capital ledgers:
+     white with a green outline, top right beside the year picker. */
+  .wc-cip-export-pdf{ flex:none; margin:0 0 16px; padding:10px 16px; border:1px solid #003f28; border-radius:999px; background:#ffffff; color:#003f28; font:800 12px/1.2 Arial,Helvetica,sans-serif; cursor:pointer; }
+  .wc-cip-export-pdf:hover,.wc-cip-export-pdf:focus-visible{ background:#003f28; color:#ffffff; }
+  @page{ size:letter landscape; margin:.45in; }
+  @media print{
+    body.wc-machinery-print #nav-menu,
+    body.wc-machinery-print footer,
+    body.wc-machinery-print .wc-asset-back,
+    body.wc-machinery-print .wc-equipment-narrative,
+    body.wc-machinery-print #machineryYearPicker,
+    body.wc-machinery-print #machineryExportPdf,
+    body.wc-machinery-print .wc-filter-bar{ display:none !important; }
+    body.wc-machinery-print #layout,
+    body.wc-machinery-print #content,
+    body.wc-machinery-print .wc-data-table-scroll{ display:block !important; width:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; overflow:visible !important; }
+    body.wc-machinery-print #machineryPrintYear{ display:block !important; }
+    body.wc-machinery-print .wc-data-table{ width:100% !important; min-width:0 !important; font-size:8pt !important; }
+    body.wc-machinery-print .wc-data-table thead{ display:table-header-group; }
+    body.wc-machinery-print .wc-data-table tr{ break-inside:avoid; }
+  }
+</style>
+
+</main>
+</div>
+
+<!-- nav.js will inject footer[role="contentinfo"] here -->
+
+<script src="../assets/budget-pages.min.js?v=f1dd3c5cfa"></script>
+<script>/* This page names its own entry differently. */
+window.wcBudgetPages.forEach(function(p,i,a){if(p.title==="Summary of Machinery, Vehicles & Equipment"&&p.href==="https://budget-pixel.github.io/budget-fy2027/../pages/summary-of-machinery-vehicles-and-equipment.html")a[i]={title:"Machinery, Vehicles, & Equipment Ledger",section:"Capital Budget",href:"summary-of-machinery-vehicles-and-equipment.html"};});
+</script>
+<script src="../assets/machinery-fy2025-2026-supplement.min.js?v=da39b0a8fa"></script>
+<script src="../assets/performance-context.min.js?v=8abc16a486"></script><script src="../assets/asset-detail.min.js?v=212d20166f"></script>
+<script src="../assets/budget-data.min.js?v=a9249c1efb"></script>
+<script src="../assets/nav.min.js?v=2411690f28"></script>
+<script>
+(function(){
+  document.addEventListener("DOMContentLoaded", function(){
+    const picker = document.getElementById("machineryYearPicker");
+    const liveEl = document.getElementById("machinery-summary");
+    const historicalEl = document.getElementById("machinery-historical-body");
+    const exportButton = document.getElementById("machineryExportPdf");
+    const printYear = document.getElementById("machineryPrintYear");
+    if(!picker || !liveEl || !historicalEl) return;
+    exportButton.addEventListener("click", function(){
+      const selected = picker.querySelector('[data-machinery-year][aria-selected="true"]');
+      const year = selected ? selected.getAttribute("data-machinery-year") : "FY2027";
+      printYear.textContent = year.replace("FY", "FY ") + " Machinery, Vehicles & Equipment";
+      document.body.classList.add("wc-machinery-print");
+      window.addEventListener("afterprint", function(){
+        document.body.classList.remove("wc-machinery-print");
+      }, { once:true });
+      window.print();
+    });
+    // Header card: "FY 20xx Ledger" title and the selected year's total,
+    // read from the visible funding table's Total row once it renders.
+    const titleEl = document.getElementById("machineryLedgerTitle");
+    const totalEl = document.getElementById("machineryYearTotal");
+    const totalLabelEl = document.getElementById("machineryYearTotalLabel");
+    function updateHeader(){
+      const selected = picker.querySelector('[data-machinery-year][aria-selected="true"]');
+      const label = (selected ? selected.getAttribute("data-machinery-year") : "FY2027").replace("FY", "FY ");
+      const visible = liveEl.hidden ? historicalEl : liveEl;
+      const totalRow = visible.querySelector("tr.wc-table-total-row");
+      const cells = totalRow ? totalRow.querySelectorAll("td") : [];
+      // Only write when the text changes, so this observer doesn't retrigger itself.
+      const set = function(el, text){ if(el.textContent !== text) el.textContent = text; };
+      set(titleEl, label + " Ledger");
+      set(totalLabelEl, label + " Total");
+      set(totalEl, cells.length ? cells[cells.length - 1].textContent.trim() : "\u2014");
+    }
+    new MutationObserver(updateHeader).observe(document.getElementById("content"), { childList:true, subtree:true });
+    updateHeader();
+    picker.querySelectorAll("[data-machinery-year]").forEach(function(button){
+      button.addEventListener("click", function(){
+        const year = button.getAttribute("data-machinery-year");
+        picker.querySelectorAll("[data-machinery-year]").forEach(function(b){
+          const active = b === button;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        if(year === "FY2027"){
+          historicalEl.hidden = true;
+          historicalEl.innerHTML = "";
+          liveEl.hidden = false;
+        } else {
+          liveEl.hidden = true;
+          historicalEl.hidden = false;
+          if(window.WCBudgetData && window.WCBudgetData.renderHistoricalMachineryLedgerYear){
+            window.WCBudgetData.renderHistoricalMachineryLedgerYear(historicalEl, year);
+          }
+        }
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

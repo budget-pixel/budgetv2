@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Other Agencies and Court-Related Functions Ledger — Walton County FY 2027 Budget</title>
+<link rel="stylesheet" href="../assets/style.min.css?v=b96dbac49d">
+</head>
+<body>
+<nav id="nav-menu" class="nav-menu"><div class="logo-container"></div></nav>
+<div id="layout"><main id="content">
+<div class="page-eyebrow">Financial Overview</div>
+<div class="wc-page-title-row"><h1 class="page-title">Other Agencies and Court-Related Functions Ledger</h1><a class="wc-asset-back" href="budget-overview.html">← Back to Ledger Directory</a><a class="wc-asset-back" href="../index.html?explorer=independent">← Back to Explorer</a></div>
+<p class="page-intro">Compare the FY 2027 final budget with the FY 2026 budget for court-related functions and other agencies. Filter by fund or department to narrow the comparison.</p>
+
+<section aria-label="Other Agencies and Court-Related Functions Budget Ledger">
+  <div id="independentAgenciesSummary" class="wc-personnel-dept-summary wc-dept-beta-figures" hidden></div>
+  <div id="independentAgenciesFilters" hidden></div>
+  <div class="wc-department-ledger wc-ledger-page-flush" id="independentAgenciesLedger"></div>
+</section>
+
+</main></div>
+<script src="../assets/search-data.min.js?v=88aa02f4c9"></script>
+<script src="../assets/performance-context.min.js?v=8abc16a486"></script><script src="../assets/budget-data.min.js?v=a9249c1efb"></script>
+<script src="../assets/independent-agencies-data.min.js?v=bb34781c35"></script>
+<script src="../assets/nav.min.js?v=2411690f28"></script>
+<script>
+  (function(){
+    function escapeHtml(value){
+      return String(value === undefined || value === null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Bouncing-dots markup shown in place of the literal "Loading" text
+    // while loadBudgetData() is in flight (see style.css's .wc-loading-dots).
+    var LOADING_DOTS_HTML = '<span class="wc-loading-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
+    var selectedFund = "";
+    var selectedDepartment = "";
+    var readyItems = [];
+    var filtersInitialized = false;
+
+    function formatCurrency(value){
+      var n = Number(value) || 0;
+      if(!n) return "Not listed";
+      if(Math.abs(n) >= 1000000){
+        return "$" + (n / 1000000).toLocaleString("en-US", { maximumFractionDigits:1 }) + "M";
+      }
+      return "$" + Math.round(n).toLocaleString("en-US");
+    }
+
+    function moneyCellHtml(value){
+      return '<td class="wc-num">' + escapeHtml(window.WCBudgetData ? window.WCBudgetData.formatCurrency(value) : formatCurrency(value)) + '</td>';
+    }
+
+    function changeCellHtml(current, prior){
+      var change = current - prior;
+      var cls = change > 0 ? "is-increase" : change < 0 ? "is-decrease" : "";
+      var sign = change > 0 ? "+" : change < 0 ? "−" : "";
+      var amount = window.WCBudgetData ? window.WCBudgetData.formatCurrency(Math.abs(change)) : formatCurrency(Math.abs(change));
+      return '<td class="wc-num ' + cls + '">' + sign + escapeHtml(amount) + '</td>';
+    }
+
+    function loadingRowHtml(item){
+      return '<tr><td>' + escapeHtml(item.name) + '</td><td class="wc-num" colspan="3">' + LOADING_DOTS_HTML + '</td></tr>';
+    }
+
+    function readyRowHtml(item){
+      return '<tr><td><a class="wc-table-row-link" href="' + escapeHtml(item.href) + '">' + escapeHtml(item.name) + '</a></td>' +
+        moneyCellHtml(item.priorBudget) +
+        moneyCellHtml(item.budget) +
+        changeCellHtml(item.budget, item.priorBudget) +
+        '</tr>';
+    }
+
+    function budgetTotals(items){
+      return items.reduce(function(sum, item){
+        sum.budget += item.budget || 0;
+        sum.priorBudget += item.priorBudget || 0;
+        return sum;
+      }, { budget:0, priorBudget:0 });
+    }
+
+    function totalRowHtml(totals){
+      return '<tr class="wc-table-total-row"><td>Total Other Agencies and Court-Related Functions</td>' +
+        moneyCellHtml(totals.priorBudget) +
+        moneyCellHtml(totals.budget) +
+        changeCellHtml(totals.budget, totals.priorBudget) +
+        '</tr>';
+    }
+
+    function renderSummary(totals, items){
+      var summary = document.getElementById("independentAgenciesSummary");
+      summary.hidden = !items.length;
+      if(summary.hidden){
+        summary.replaceChildren();
+        return;
+      }
+      var currency = window.WCBudgetData.formatCurrency;
+      var change = totals.budget - totals.priorBudget;
+      var sign = change > 0 ? "+" : change < 0 ? "−" : "";
+      var changeClass = change > 0 ? "is-increase" : change < 0 ? "is-decrease" : "";
+      summary.innerHTML =
+        '<div><span>FY 2027 final budget</span><b>' + escapeHtml(currency(totals.budget)) + '</b><small>' +
+        (selectedFund || selectedDepartment ? 'Matching the selected filters' : 'All listed entities') + '</small></div>' +
+        '<div><span>Change from FY 2026</span><b class="' + changeClass + '">' + sign + escapeHtml(currency(Math.abs(change))) +
+        '</b><small>FY 2026 budget: ' + escapeHtml(currency(totals.priorBudget)) + '</small></div>';
+    }
+
+    // No entity currently has FY2027 capital funding, so that column is
+    // dropped rather than showing a column of all-zero amounts.
+    var LEDGER_COLUMNS = [
+      { label:"Entity" },
+      { label:"FY 2026 Budget", num:true },
+      { label:"FY 2027 Final", num:true },
+      { label:"+/−", num:true }
+    ];
+
+    function uniqueSorted(values){
+      return values.filter(function(value, index, all){
+        return value && all.indexOf(value) === index;
+      }).sort();
+    }
+
+    function filteredReadyItems(){
+      return readyItems.map(function(item){
+        if(selectedDepartment && item.name !== selectedDepartment) return null;
+        if(!selectedFund) return item;
+        var fundBudget = item.fundBreakdowns && item.fundBreakdowns[selectedFund];
+        if(!fundBudget) return null;
+        return Object.assign({}, item, {
+          budget:Number(fundBudget.budget) || 0,
+          priorBudget:Number(fundBudget.priorBudget) || 0
+        });
+      }).filter(Boolean);
+    }
+
+    function renderLedger(items, isLoading){
+      var host = document.getElementById("independentAgenciesLedger");
+      if(!host) return;
+      var bodyRows = items.map(isLoading ? loadingRowHtml : readyRowHtml);
+      if(!isLoading){
+        var totals = budgetTotals(items);
+        renderSummary(totals, items);
+        if(items.length) bodyRows.push(totalRowHtml(totals));
+      }
+      if(!isLoading && !items.length){
+        bodyRows.push('<tr><td colspan="4" class="wc-data-empty">No other agencies or court-related functions match the selected filters.</td></tr>');
+      }
+      host.innerHTML = window.WCBudgetData
+        ? window.WCBudgetData.renderTable({ caption:"Other Agencies and Court-Related Functions Budget Ledger", hideVisualCaption:true, columns:LEDGER_COLUMNS, bodyRows:bodyRows })
+        : "";
+    }
+
+    function initFilters(items){
+      if(filtersInitialized || !window.WCBudgetData) return;
+      var filterHost = document.getElementById("independentAgenciesFilters");
+      if(!filterHost) return;
+      var funds = uniqueSorted(items.reduce(function(all, item){
+        Object.keys(item.fundBreakdowns || {}).forEach(function(name){
+          if(Number(item.fundBreakdowns[name].budget) || 0) all.push(name);
+        });
+        return all;
+      }, []));
+      var departments = uniqueSorted(items.map(function(item){ return item.name; }));
+      filterHost.className = "wc-filter-bar wc-machinery-picker";
+      filterHost.innerHTML =
+        window.WCBudgetData.filterComboFieldHtml({ idPrefix:"wcIndependentAgencyFund", label:"Fund", options:funds, initialLabel:"All" }) +
+        window.WCBudgetData.filterComboFieldHtml({ idPrefix:"wcIndependentAgencyDepartment", label:"Department", options:departments, initialLabel:"All" });
+      filterHost.hidden = false;
+      window.WCBudgetData.setupFilterCombo({
+        input:filterHost.querySelector("#wcIndependentAgencyFundInput"),
+        results:filterHost.querySelector("#wcIndependentAgencyFundResults"),
+        options:funds,
+        getCurrentValue:function(){ return selectedFund; },
+        onSelect:function(value){
+          selectedFund = value;
+          renderLedger(filteredReadyItems(), false);
+        }
+      });
+      window.WCBudgetData.setupFilterCombo({
+        input:filterHost.querySelector("#wcIndependentAgencyDepartmentInput"),
+        results:filterHost.querySelector("#wcIndependentAgencyDepartmentResults"),
+        options:departments,
+        getCurrentValue:function(){ return selectedDepartment; },
+        onSelect:function(value){
+          selectedDepartment = value;
+          renderLedger(filteredReadyItems(), false);
+        }
+      });
+      filtersInitialized = true;
+    }
+
+    function renderItems(items){
+      var isLoading = items.some(function(item){ return item.status === "loading"; });
+      if(isLoading){
+        renderLedger(items, true);
+        return;
+      }
+      readyItems = items;
+      initFilters(items);
+      renderLedger(filteredReadyItems(), false);
+    }
+
+    document.addEventListener("DOMContentLoaded", function(){
+      if(!window.WCIndependentAgencies) return;
+      window.WCIndependentAgencies.load(renderItems).then(renderItems);
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,692 @@
+const app = document.getElementById("app");
+
+// Green click-to-play cover for YouTube iframes (srcdoc), the same cover the
+// department pages use: dark green (#003f28) play button, brighter on hover.
+function wcVideoCoverSrcdoc(videoId, playUrl, label){
+  const attr = (v) => String(v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const html = '<style>*{margin:0;padding:0;overflow:hidden}html,body{height:100%;background:#000}a{position:absolute;inset:0;display:block}img{width:100%;height:100%;object-fit:cover}span{position:absolute;left:50%;top:50%;width:68px;height:48px;margin:-24px 0 0 -34px;border-radius:12px;background:rgba(0,63,40,.92);box-shadow:0 4px 16px rgba(0,0,0,.35)}span:after{content:"";position:absolute;left:27px;top:14px;border-style:solid;border-width:10px 0 10px 17px;border-color:transparent transparent transparent #fff}a:hover span,a:focus span{background:#006231}</style>' +
+    '<a href="' + attr(playUrl) + '" aria-label="' + attr("Play video: " + label) + '"><img src="https://i.ytimg.com/vi/' + attr(videoId) + '/hqdefault.jpg" alt=""><span></span></a>';
+  return attr(html);
+}
+
+function escapeHtml(value){
+  return String(value ?? "")
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#039;");
+}
+
+
+
+function displayValue(value, fallback = "Not specified"){
+  if(value === null || value === undefined || String(value).trim() === ""){
+    return fallback;
+  }
+  return escapeHtml(value);
+}
+
+function parseBudgetAmount(value){
+  if(value === null || value === undefined){
+    return null;
+  }
+
+  let text = String(value).trim();
+
+  if(!text || text.toLowerCase() === "not specified" || text.toLowerCase() === "tbd"){
+    return null;
+  }
+
+  text = text.replace(/\$/g, "").replace(/,/g, "").trim();
+
+  const multiplierMatch = text.match(/^(-?\d+(?:\.\d+)?)\s*([kKmMbB])$/);
+
+  if(multiplierMatch){
+    const number = Number(multiplierMatch[1]);
+    const suffix = multiplierMatch[2].toLowerCase();
+
+    if(!Number.isFinite(number)){
+      return null;
+    }
+
+    if(suffix === "k") return number * 1000;
+    if(suffix === "m") return number * 1000000;
+    if(suffix === "b") return number * 1000000000;
+  }
+
+  const numeric = Number(text);
+
+  if(!Number.isFinite(numeric)){
+    return null;
+  }
+
+  return numeric;
+}
+
+function displayBudgetValue(value, fallback = "Not specified"){
+  const amount = parseBudgetAmount(value);
+
+  if(amount === null){
+    return displayValue(value, fallback);
+  }
+
+  return escapeHtml("$" + Math.round(amount).toLocaleString("en-US"));
+}
+
+function hasDisplayValue(value){
+  if(value === null || value === undefined){
+    return false;
+  }
+
+  const text = String(value).trim();
+
+  return text !== "" && text.toLowerCase() !== "not specified" && text.toLowerCase() !== "tbd";
+}
+
+function getProjectValue(project, keys, fallback = "Not specified"){
+  for(const key of keys){
+    if(project[key] !== null && project[key] !== undefined && String(project[key]).trim() !== ""){
+      return project[key];
+    }
+  }
+  return fallback;
+}
+
+function normalizeProjectSlug(value){
+  return String(value ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function getRequestedProjectSlug(){
+  const params = new URLSearchParams(window.location.search);
+  const paramSlug = params.get("project") || params.get("slug");
+
+  if(paramSlug){
+    return normalizeProjectSlug(paramSlug);
+  }
+
+  const hashSlug = window.location.hash.replace(/^#\/?/, "");
+
+  if(hashSlug){
+    return normalizeProjectSlug(hashSlug);
+  }
+
+  const pathParts = window.location.pathname.split("/").filter(Boolean);
+  const lastPathPart = pathParts[pathParts.length - 1] || "";
+  const pathSlug = lastPathPart.replace(/\.html$/i, "");
+
+  if(pathSlug && !/^cip-project$/i.test(pathSlug)){
+    return normalizeProjectSlug(pathSlug);
+  }
+
+  return "";
+}
+
+function projectMatchesRequestedSlug(project, requestedSlug){
+  if(!requestedSlug){
+    return false;
+  }
+
+  if(normalizeProjectSlug(project.slug) === requestedSlug){
+    return true;
+  }
+
+  const candidates = [
+    project.title,
+    project.name,
+    project.project_name,
+    project.location,
+    project.project_location,
+    project.location_name,
+    project.project_code,
+    project.code
+  ];
+
+  if(candidates.some(value => normalizeProjectSlug(value) === requestedSlug)){
+    return true;
+  }
+
+  const searchableText = candidates
+    .concat([project.slug, project.description, project.overview, project.summary])
+    .map(value => String(value ?? "").toLowerCase())
+    .join(" ");
+
+  if(requestedSlug === "baldwin-library-learning-center"){
+    return searchableText.includes("baldwin") &&
+      searchableText.includes("library") &&
+      searchableText.includes("learning") &&
+      searchableText.includes("center");
+  }
+
+  return false;
+}
+
+function mergeSameProjectRecords(primaryProject, projects){
+  const titleKey = normalizeProjectSlug(primaryProject && primaryProject.title);
+  const matches = (projects || []).filter(project =>
+    titleKey && normalizeProjectSlug(project && project.title) === titleKey
+  );
+
+  if(matches.length < 2){
+    return primaryProject;
+  }
+
+  const fundingByYear = new Map();
+  matches.forEach(project => {
+    (project.funding_by_year || []).forEach(item => {
+      const year = String(item.year || "").trim();
+      const amountValue = Number(item.amount_value || parseBudgetAmount(item.amount) || 0);
+      const existing = fundingByYear.get(year);
+
+      if(year && (!existing || amountValue > existing.amount_value)){
+        fundingByYear.set(year, {
+          year,
+          amount_value: amountValue,
+          amount: "$" + Math.round(amountValue).toLocaleString("en-US")
+        });
+      }
+    });
+  });
+
+  const combinedFunding = Array.from(fundingByYear.values()).sort((a, b) =>
+    String(a.year).localeCompare(String(b.year), undefined, { numeric:true })
+  );
+  const combinedBudget = combinedFunding.reduce((sum, item) => sum + item.amount_value, 0);
+  const projectCode = matches
+    .map(project => String(project.project_code || "").trim())
+    .filter(Boolean)
+    .pop() || primaryProject.project_code || "";
+  const contracts = matches.flatMap(project => Array.isArray(project.contracts) ? project.contracts : []);
+  const timeline = matches.flatMap(project => Array.isArray(project.timeline) ? project.timeline : []);
+  const videoUrl = matches
+    .map(project => project.video_url || project.youtube_url || project.youtube_video || project.video)
+    .find(hasDisplayValue) || primaryProject.video_url || "";
+
+  return Object.assign({}, primaryProject, {
+    project_code: projectCode,
+    funding_by_year: combinedFunding,
+    budget_value: combinedBudget,
+    budget: "$" + Math.round(combinedBudget).toLocaleString("en-US"),
+    target_years: combinedFunding.map(item => item.year),
+    target: combinedFunding.map(item => item.year).join(", "),
+    contracts,
+    timeline,
+    video_url: videoUrl
+  });
+}
+
+function renderListItem(label, value){
+  if(!hasDisplayValue(value)){
+    return "";
+  }
+
+  return `
+    <div class="wc-project-list-item">
+      <span>${escapeHtml(label)}</span>
+      <strong>${displayValue(value)}</strong>
+    </div>
+  `;
+}
+
+function renderUnifiedProjectTimeline(project){
+  const startDate = getProjectValue(project,["start_date","estimated_start_date"],"");
+  const completionDate = getProjectValue(project,["estimated_completion_date","est_completion_date","completion_date"],"");
+  const isComplete = String(project.status_text || project.status || "").trim().toLowerCase() === "complete";
+  const parts = [];
+
+  if(hasDisplayValue(startDate)) parts.push(`<span>Start: ${displayValue(startDate)}</span>`);
+  if(hasDisplayValue(completionDate)) parts.push(`<span>${isComplete ? "Completed" : "Est. Completion"}: ${displayValue(completionDate)}</span>`);
+
+  return parts.length
+    ? parts.join('<span class="wc-project-timeline-separator" aria-hidden="true">·</span>')
+    : '<span>No project dates are currently listed.</span>';
+}
+
+function getYouTubeEmbedUrl(project){
+  const rawValue = getProjectValue(project,["video_url","youtube_url","youtube_video","project_video","video"],"");
+
+  if(!hasDisplayValue(rawValue)) return "";
+
+  const value = String(rawValue).trim();
+  let videoId = "";
+
+  if(/^[a-zA-Z0-9_-]{11}$/.test(value)){
+    videoId = value;
+  }else{
+    try{
+      const url = new URL(value);
+      const host = url.hostname.replace(/^www\./, "").toLowerCase();
+
+      if(host === "youtu.be") videoId = url.pathname.split("/").filter(Boolean)[0] || "";
+      if(host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com"){
+        videoId = url.searchParams.get("v") || url.pathname.match(/^\/(?:embed|shorts|live)\/([^/?#]+)/)?.[1] || "";
+      }
+    }catch(error){
+      return "";
+    }
+  }
+
+  return /^[a-zA-Z0-9_-]{11}$/.test(videoId)
+    ? `https://www.youtube-nocookie.com/embed/${videoId}?controls=1&modestbranding=1&rel=0&playsinline=1`
+    : "";
+}
+
+function renderProjectVideo(project){
+  const embedUrl = getYouTubeEmbedUrl(project);
+
+  if(!embedUrl) return "";
+
+  return `
+    <section class="wc-project-panel wc-project-video-panel">
+      <h2>Project Video</h2>
+      <div class="wc-project-video-frame">
+        <iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(project.title || "Capital project")} video" srcdoc="${wcVideoCoverSrcdoc((embedUrl.match(/embed\/([^?]+)/) || [])[1] || "", embedUrl + "&autoplay=1", (project.title || "Capital project") + " video")}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+    </section>
+  `;
+}
+
+function renderTimelineItem(label, value){
+  if(!hasDisplayValue(value)){
+    return "";
+  }
+
+  return `
+    <div class="wc-project-timeline-item">
+      <span>${escapeHtml(label)}</span>
+      <strong>${displayValue(value)}</strong>
+    </div>
+  `;
+}
+
+function normalizeProjectImages(project){
+  if(Array.isArray(project.images) && project.images.length){
+    return project.images
+      .map(image => {
+        if(typeof image === "string"){
+          return {
+            url:image,
+            caption:"Project image"
+          };
+        }
+
+        return {
+          url:image.url || image.src || "",
+          caption:image.caption || image.alt || "Project image"
+        };
+      })
+      .filter(image => image.url);
+  }
+
+  if(project.image_url){
+    return [{
+      url:project.image_url,
+      caption:project.image_caption || project.image_alt || "Project image"
+    }];
+  }
+
+  const fallbackSlugs = [
+    project.slug,
+    normalizeProjectSlug(project.title),
+    normalizeProjectSlug(project.name),
+    normalizeProjectSlug(project.project_name),
+    normalizeProjectSlug(project.proposal_name),
+    normalizeProjectSlug(project.location),
+    normalizeProjectSlug(project.location_name),
+    normalizeProjectSlug(project.description),
+    normalizeProjectSlug(project.pertinent_information)
+  ].filter(Boolean);
+
+  if(fallbackSlugs.some(slug => /hu(?:ck|ch)aba/.test(slug) && /(?:^|-)r(?:oa)?d(?:-|$)|bridge/.test(slug))){
+    return [{
+      url:"../assets/images/project-images/huckaba-road-604114-bridge-replacement-featured.webp",
+      caption:"Project image"
+    }];
+  }
+
+  const uniqueSlugs = Array.from(new Set(fallbackSlugs));
+
+  if(uniqueSlugs.length){
+    return uniqueSlugs.flatMap(slug => [
+      {
+        url:`../assets/images/project-images/${slug}.jpg`,
+        caption:"Project image"
+      },
+      {
+        url:`../assets/images/${slug}.jpg`,
+        caption:"Project image"
+      }
+    ]);
+  }
+
+  return [];
+}
+
+function handleProjectImageError(imageElement){
+  const imageCard = imageElement.closest(".wc-project-image-card");
+  const imagePanel = imageElement.closest(".wc-project-panel");
+
+  if(imageCard){
+    imageCard.remove();
+  }
+
+  if(imagePanel && !imagePanel.querySelector(".wc-project-image-card")){
+    imagePanel.remove();
+  }
+}
+
+function openProjectLightbox(src, caption){
+  const lightbox = document.getElementById("wcProjectLightbox");
+  const image = document.getElementById("wcProjectLightboxImage");
+  const captionEl = document.getElementById("wcProjectLightboxCaption");
+
+  if(!lightbox || !image || !captionEl){
+    return;
+  }
+
+  image.src = src;
+  image.alt = caption || "Project image";
+  captionEl.textContent = caption || "";
+  lightbox.classList.add("is-open");
+  lightbox.setAttribute("aria-hidden","false");
+  document.body.style.overflow = "hidden";
+}
+
+function closeProjectLightbox(){
+  const lightbox = document.getElementById("wcProjectLightbox");
+  const image = document.getElementById("wcProjectLightboxImage");
+
+  if(!lightbox || !image){
+    return;
+  }
+
+  lightbox.classList.remove("is-open");
+  lightbox.setAttribute("aria-hidden","true");
+  image.src = "";
+  document.body.style.overflow = "";
+}
+
+window.addEventListener("keydown", event => {
+  if(event.key === "Escape"){
+    closeProjectLightbox();
+  }
+});
+
+function renderProjectImages(project){
+  const images = normalizeProjectImages(project);
+
+  if(!images.length){
+    return "";
+  }
+
+  return `
+    <section class="wc-project-panel">
+      <h2>Project Images</h2>
+      <div class="wc-project-image-grid">
+        ${images.map(image => `
+          <figure class="wc-project-image-card">
+            <img src="${escapeHtml(image.url)}" alt="${escapeHtml(image.caption || project.title || "Project image")}" loading="lazy" decoding="async" onerror="handleProjectImageError(this)" onclick="openProjectLightbox('${escapeHtml(image.url)}','${escapeHtml(image.caption || project.title || "Project image")}')">
+            ${image.caption ? `<figcaption>${escapeHtml(image.caption)}</figcaption>` : ""}
+          </figure>
+        `).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function normalizeFundingBreakdown(project){
+  const possibleBreakdowns = [
+    project.funding_by_year,
+    project.fiscal_year_breakdown,
+    project.funding_breakdown,
+    project.yearly_funding,
+    project.budget_by_year,
+    project.fy_breakdown
+  ];
+
+  const breakdown = possibleBreakdowns.find(item => Array.isArray(item) && item.length);
+
+  if(!breakdown){
+    return [];
+  }
+
+  return breakdown
+    .map(item => {
+      if(Array.isArray(item)){
+        return {
+          year:item[0],
+          amount:item[1]
+        };
+      }
+
+      return {
+        year:item.year || item.fiscal_year || item.fy || item.label,
+        amount:item.amount || item.value || item.budget || item.funding || item.total
+      };
+    })
+    .filter(item => item.year || item.amount);
+}
+
+function renderFundingBreakdown(project){
+  const yearlyFunding = normalizeFundingBreakdown(project);
+
+  if(!yearlyFunding.length){
+    return "";
+  }
+
+  return `
+    <h2 style="margin-top:26px;">Fiscal Year Breakdown</h2>
+    <div class="wc-project-year-breakdown">
+      ${yearlyFunding.map(item => `
+        <div class="wc-project-year-row">
+          <span>${displayValue(item.year)}</span>
+          <strong>${displayBudgetValue(item.amount)}</strong>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+
+function renderStaffDeliveryValue(project){
+  if(!project.has_in_house_engineering){
+    return "";
+  }
+
+  const value = project.in_house_engineering_value_formatted || displayValue(project.in_house_engineering_value);
+  const rows = Array.isArray(project.in_house_engineering_rows) ? project.in_house_engineering_rows : [];
+
+  return `
+    <section class="wc-project-panel">
+      <h2>In-House Engineering</h2>
+      <div class="wc-project-staff-value">
+        <span class="wc-project-staff-label">Estimated Outsource Cost Avoidance</span>
+        <strong>${displayValue(value)}</strong>
+        <p>Engineering services for this project are being delivered by Walton County staff rather than external consultants.</p>
+
+        ${rows.length ? `
+          <div class="wc-project-staff-rows">
+            ${rows.map(row => `
+              <div class="wc-project-staff-row">
+                <span>${displayValue(row.year,"Fiscal Year")}</span>
+                <strong>${displayValue(row.amount)}</strong>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+      </div>
+    </section>
+  `;
+}
+
+function renderOverviewBadges(project){
+  const badges = [];
+
+  if(project.has_in_house_engineering){
+    badges.push(`
+      <div class="wc-project-highlight-badge">
+        In-House Engineering · ${displayValue(project.in_house_engineering_value_formatted || project.in_house_engineering_value)}
+      </div>
+    `);
+  }
+
+  // Removed Priority badge block
+
+  if(!badges.length){
+    return "";
+  }
+
+  return `
+    <div class="wc-project-highlight-badges">
+      ${badges.join("")}
+    </div>
+  `;
+}
+
+function renderProjectPage(){
+  const slug = getRequestedProjectSlug();
+  const projects = Array.isArray(window.wcCipProjects) ? window.wcCipProjects : [];
+  const matchedProject = projects.find(p => projectMatchesRequestedSlug(p, slug));
+  const project = matchedProject ? mergeSameProjectRecords(matchedProject, projects) : null;
+  if(!project){
+
+    app.innerHTML = `
+      <div class="wc-project-not-found">
+        <h1>Project Not Found</h1>
+        <p>The requested project could not be located.</p>
+      </div>
+    `;
+
+    return;
+  }
+
+  const category = getProjectValue(project,["category_label","category"]);
+  const title = getProjectValue(project,["title"],"Untitled Project");
+  const description = getProjectValue(project,["description","overview","summary"],"No project description is currently available.");
+  const statusText = getProjectValue(project,["status_text","status"],"Status not specified");
+  const statusClass = escapeHtml(project.status_class || "wc-status-planning");
+  const recordedBudget = getProjectValue(project,["budget","project_budget","total_budget","cost"]);
+  const fundingBreakdownTotal = normalizeFundingBreakdown(project).reduce((sum, item) => {
+    const amount = parseBudgetAmount(item.amount);
+    return sum + (amount === null ? 0 : amount);
+  }, 0);
+  const recordedBudgetAmount = parseBudgetAmount(recordedBudget);
+  // The fiscal-year breakdown includes both Past CIP and current/future
+  // appropriations. Use its full total when it exceeds the stored headline
+  // (historical-only records can otherwise carry a placeholder $0), while
+  // preserving a larger authoritative total when the breakdown is partial.
+  const budget = fundingBreakdownTotal > 0
+    ? Math.max(fundingBreakdownTotal, recordedBudgetAmount === null ? 0 : recordedBudgetAmount)
+    : recordedBudget;
+  const funding = getProjectValue(project,["funding","funding_source","source"]);
+  const district = getProjectValue(project,["district","commission_district"]);
+  const target = getProjectValue(project,["target","target_year","year","fiscal_year"]);
+  const department = getProjectValue(project,["department","related_department","dept"]);
+  const location = getProjectValue(project,["location","project_location","address"]);
+  const fiscalYear = getProjectValue(project,["fiscal_year","fy","year"]);
+
+  app.innerHTML = `
+
+    <main class="wc-project-page">
+
+      <section class="wc-project-hero">
+        <div class="page-eyebrow">${displayValue(category, "Capital Projects")}</div>
+        <h1 class="wc-project-title page-title">
+          ${displayValue(title)}
+        </h1>
+      </section>
+
+      <div class="wc-project-grid">
+
+        <div class="wc-project-stack">
+
+          <section class="wc-project-panel">
+            <h2>Project Overview</h2>
+            <p class="wc-project-overview-text">${displayValue(description)}</p>
+          </section>
+
+          ${renderProjectVideo(project)}
+
+          ${renderProjectImages(project)}
+
+          <section class="wc-project-panel">
+            <h2>Budget & Funding Summary</h2>
+
+            <div class="wc-project-budget-highlight">
+              <span>Project Budget</span>
+              <strong>${displayBudgetValue(budget)}</strong>
+            </div>
+
+            <div class="wc-project-list">
+              ${renderListItem("Funding Source", funding)}
+            </div>
+
+            ${renderFundingBreakdown(project)}
+          </section>
+
+          ${renderStaffDeliveryValue(project)}
+
+        </div>
+
+        <div class="wc-project-stack">
+
+          <section class="wc-project-panel">
+            <h2>Project Details</h2>
+            <div class="wc-project-list">
+              ${renderListItem("Project Number", project.project_code)}
+              ${renderListItem("Department", department)}
+              ${renderListItem("Project Manager", project.project_manager)}
+              ${renderListItem("District", district)}
+              ${renderListItem("Location", location)}
+            </div>
+          </section>
+
+          <section class="wc-project-panel">
+            <div class="wc-project-panel-heading">
+              <h2>Status & Timeline</h2>
+              <span class="wc-project-panel-status ${statusClass}">${displayValue(statusText)}</span>
+            </div>
+            <div class="wc-project-timeline">
+              ${renderUnifiedProjectTimeline(project)}
+            </div>
+          </section>
+
+        </div>
+
+      </div>
+
+      <div id="wcProjectLightbox" class="wc-project-lightbox" aria-hidden="true">
+        <div class="wc-project-lightbox-inner">
+          <button class="wc-project-lightbox-close" type="button" aria-label="Close image" onclick="closeProjectLightbox()">x</button>
+          <img id="wcProjectLightboxImage" src="" alt="">
+          <div id="wcProjectLightboxCaption" class="wc-project-lightbox-caption"></div>
+        </div>
+      </div>
+      </main>
+  `;
+
+}
+
+function initProjectPage(){
+  if(!app){
+    return;
+  }
+
+  app.innerHTML = '<div class="wc-data-loading">Loading capital project...</div>';
+
+  const ready = window.wcCipProjectsReady || Promise.resolve(window.wcCipProjects || []);
+
+  ready.then(() => {
+    renderProjectPage();
+  }).catch(error => {
+    console.error("Walton CIP: failed to initialize project detail", error);
+    app.innerHTML = '<div class="wc-project-not-found"><h1>Project Not Found</h1><p>Capital project data could not be loaded.</p></div>';
+  });
+}
+
+initProjectPage();

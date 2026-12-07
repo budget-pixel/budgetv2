@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="0; url=cip-capital-projects.html">
+<link rel="canonical" href="cip-capital-projects.html">
+<script>window.location.replace("cip-capital-projects.html" + window.location.hash);</script>
+<title>Transportation Fund CIP Schedules — Walton County FY 2027 Budget</title>
+<link rel="stylesheet" href="../assets/style.min.css?v=b96dbac49d">
+</head>
+<body>
+
+<!-- nav#nav-menu.nav-menu is the hook nav.js uses for logo + search injection -->
+<nav id="nav-menu" class="nav-menu">
+  <div class="logo-container"></div>
+</nav>
+
+<div id="layout">
+<main id="content">
+<div class="page-eyebrow">Capital Improvement Plan</div>
+<h1 class="page-title">Transportation Fund Schedule</h1>
+
+<section class="statement-of-function content-section">
+  <p>The Transportation Fund is a key component of Walton County’s Capital Improvement Plan (CIP), providing financial resources for the construction, maintenance, and repair of County roads and related infrastructure. The fund is supported by revenues from motor fuel taxes, the local option gas tax, state revenue sharing, inter-fund transfers from the Solid Waste and General Fund, and various grants designated for highway and road construction.</p>
+  <p><strong>View project details:</strong> Select a linked project name in the list below to open its project page and review additional budget, funding, schedule, and project information.</p>
+</section>
+
+<div id="transportTables"></div>
+
+<script src="../assets/cip-projects-data.min.js?v=e683ccaae6"></script>
+<script src="../assets/cip-fund-schedule.min.js?v=b3abe25cac"></script>
+<script>
+  renderFundSchedule({funding:"transportation fund", mountId:"transportTables", label:"Transportation Fund"});
+</script>
+</main>
+</div>
+
+<!-- nav.js will inject footer[role="contentinfo"] here -->
+
+<script src="../assets/budget-pages.min.js?v=f1dd3c5cfa"></script>
+<script src="../assets/cip-project-popup.min.js?v=3a6676755d"></script>
+<script src="../assets/nav.min.js?v=2411690f28"></script>
+</body>
+</html>
