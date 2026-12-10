@@ -7319,3 +7319,5 @@ a.wc-request-instructions-button{display:inline-flex;align-items:center;justify-
 .wc-fund-sub-share i{display:block;height:100%;border-radius:inherit;background:var(--green)}
 .wc-fund-sub-name small{flex:none;min-width:32px;margin-right:12px;text-align:right;color:var(--muted);font-size:.85em;font-weight:700}
 @media(max-width:700px){.wc-fund-sub-share{display:none}.wc-data-table tr.wc-fund-activity-sub-row > td:first-child{padding-left:36px}}
+.wc-data-table .wc-fund-sub-name .wc-fund-sub-popup-link{display:inline;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--green);font:inherit;font-weight:700;text-align:left;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.wc-data-table .wc-fund-sub-name .wc-fund-sub-popup-link:hover,.wc-data-table .wc-fund-sub-name .wc-fund-sub-popup-link:focus-visible{color:var(--navy)}

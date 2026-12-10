@@ -992,7 +992,20 @@
           if (linkedPage) {
             event.preventDefault();
             var linkedTitle = linkedFilename === "environmental-resources.html" ? "Environmental Resources" : linkedPage.title;
-            openDepartmentModal(resolvedUrl.href, linkedTitle, departmentTrigger);
+            // Keep the popup's Back history: the page this link was
+            // clicked on (e.g. the Fund Financial Ledger) becomes the Back
+            // target instead of Back dropping to the main explorer.
+            var priorStack = departmentNavigationStack.slice();
+            var priorReturnTo = departmentReturnTo;
+            var fromUrl;
+            try { fromUrl = new URL(embeddedDocument.location.href); fromUrl.searchParams.delete("embed"); }
+            catch (fromUrlError) { fromUrl = null; }
+            var fromTitle = departmentModal.querySelector("#wcHomeDepartmentModalTitle").textContent || "Budget Page";
+            openDepartmentModal(resolvedUrl.href, linkedTitle, departmentTrigger, priorReturnTo);
+            if (fromUrl && !isMobilePages()) {
+              departmentNavigationStack = priorStack.concat([{ href: fromUrl.href, title: fromTitle }]);
+              updateDepartmentBackButton();
+            }
             return;
           }
           // Only this site's own index/search pages close the popup; an

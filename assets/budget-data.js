@@ -126,6 +126,7 @@
   const DEPT_NAME_DISPLAY_OVERRIDES = {};
   const DEPARTMENT_PAGE_TITLE_ALIASES = new Map([
     ["bcc other uses contingency", "Board of County Commissioners"],
+    ["county administration", "County Administration Offices"],
     ["clerk of court", "Clerk of Courts & County Comptroller"],
     ["procurement", "Purchasing"],
     ["probation services", "Probation"],
@@ -206,6 +207,13 @@
     ["tourism north walton", "North Walton"]
   ]);
 
+  const DEPARTMENT_PAGE_OFFICE_HREFS = new Map([
+    ["beach operations", "tourism-beach-operations.html?office=beach-operations"],
+    ["tourism beach operations", "tourism-beach-operations.html?office=beach-operations"],
+    ["beach tram", "tourism-beach-operations.html?office=beach-tram"],
+    ["tourism administration", "tourism-administration.html?office=tourism-administration"]
+  ]);
+
   function localPageHref(filename) {
     if (!filename) return "";
     return window.location.pathname.indexOf("/pages/") !== -1 ? filename : "pages/" + filename;
@@ -216,6 +224,17 @@
   function slugifyId(str) {
     return String(str || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
   }
+
+  // Budget-only lines that have no page of their own; the fund ledger
+  // opens their budget lines in a pop-up instead of linking a parent page.
+  const FUND_LEDGER_POPUP_ONLY_DEPTS = new Set([
+    "beach renourishment",
+    "bcc other uses contingency",
+    "mosquito control state aid",
+    "law enforcement trust fund",
+    "preservation fund",
+    "state housing initiative program fund"
+  ]);
 
   function departmentPageHref(deptName) {
     const norm = normalizeDeptName(deptName);
@@ -233,8 +252,17 @@
       href = (departmentMatch && departmentMatch.href) || localPageHref(DEPARTMENT_PAGE_FALLBACK_HREFS.get(title));
     }
     if (!href) return "";
+    // The page list stores absolute github.io addresses; keep the link on
+    // whichever site is serving this page.
+    const pagesMatch = /\/pages\/([^/]+)$/.exec(href);
+    if (pagesMatch) href = localPageHref(pagesMatch[1]);
+    // Offices that share one page open on their own office view
+    // (?office=), which shows that office's budget and tabs, rather than
+    // a #anchor partway down the combined page.
+    const officeHref = DEPARTMENT_PAGE_OFFICE_HREFS.get(norm);
+    if (officeHref) return localPageHref(officeHref);
     const anchorLabel = DEPARTMENT_PAGE_ANCHOR_OVERRIDES.get(norm);
-    return anchorLabel ? href + "#" + slugifyId(anchorLabel) : href;
+    return anchorLabel ? href + "?office=" + slugifyId(anchorLabel) : href;
   }
 
   // Explanatory notes shown under a sub-group's Expenditure Summary table,
@@ -2195,6 +2223,7 @@
     { dept: "planning", itemPrefix: "cms continuing maintenance services", value: 29900 },
     { dept: "office of management and budget", itemPrefix: "professional services", value: 0 },
     { dept: "procurement", itemPrefix: "opengov purchasing software", value: 60000 },
+    { dept: "purchasing", itemPrefix: "opengov purchasing software", value: 60000 },
     { dept: "recreation", itemPrefix: "security for recreation programs", value: 20000 },
     { dept: "recreation", itemPrefix: "sport officials for recreation programs", value: 30000 },
     { dept: "board of county commissioners", itemPrefix: "state lobbyist", value: 66000 },
@@ -2831,12 +2860,33 @@
         if (!data || !data.expenditures?.length || !data.revenues?.length || Object.keys(data.errors || {}).length) {
           throw new Error("The final budget publication is incomplete.");
         }
+        renameProcurementToPurchasing(data);
         data.expenditures = combineOpioidSettlementRows(data.expenditures, "Project_Name");
         data.revenues = combineOpioidSettlementRows(data.revenues, "Note");
         Object.assign(cache, data);
         return cache;
       });
     return loadPromise;
+  }
+
+  // The source data names the department "Procurement"; the County's
+  // public name is "Purchasing". Renamed once at load so every page,
+  // ledger, and filter shows Purchasing. Job titles and the contract
+  // status "New Procurement" are left as they are.
+  function renameProcurementToPurchasing(data) {
+    Object.keys(data || {}).forEach((key) => {
+      const rows = data[key];
+      if (!Array.isArray(rows)) return;
+      rows.forEach((row) => {
+        if (!row || typeof row !== "object") return;
+        ["Dept_Name", "Dept_Group", "Department"].forEach((field) => {
+          if (typeof row[field] === "string" && row[field].trim().toLowerCase() === "procurement") row[field] = "Purchasing";
+        });
+        if (typeof row.Narrative === "string") {
+          row.Narrative = row.Narrative.replace(/\bProcurement is also responsible\b/g, "Purchasing is also responsible");
+        }
+      });
+    });
   }
 
   // The sheet carries each opioid settlement payment as its own line
@@ -8231,6 +8281,7 @@
     ["court technology / state attorney / public defender", 1],
     ["county administration", 2],
     ["procurement", 2],
+    ["purchasing", 2],
     ["transfer for capital", 3],
     ["transfer for debt service", 3]
   ]);
@@ -9038,7 +9089,7 @@
       if (isExpenseKind) {
         const matchingDeduped = (cache.dedupedExpenseRows || []).filter((r) => inFund(r) && predicate(r));
         const repByCodeAndName = clusterDeptNamesByCode(matchingRaw.concat(matchingDeduped));
-        labelFor = (r) => representativeDeptName(repByCodeAndName, r);
+        labelFor = (r) => departmentDisplayName(representativeDeptName(repByCodeAndName, r));
         names = uniqueSorted(matchingRaw.concat(matchingDeduped).map(labelFor));
       } else {
         labelFor = (r) => collapsedRevenueSourceName(r.Revenue_Name || r.Dept_Name || "Unknown");
@@ -9048,7 +9099,8 @@
       const currentYearIndex = FUND_SCHEDULE_YEAR_COLUMNS.findIndex((c) => c.field === "FY2027_Proposed");
       let entries = names.map((name) => ({
         label: name,
-        values: rowValues((r) => predicate(r) && labelFor(r) === name, sourceRows)
+        values: rowValues((r) => predicate(r) && labelFor(r) === name, sourceRows),
+        rows: isExpenseKind ? matchingRaw.filter((r) => labelFor(r) === name) : []
       }));
       if (!isExpenseKind && isMosquitoControlFundOnlyView) {
         const adValoremEntry = entries.find((e) => normalizeDeptName(e.label) === "ad valorem taxes");
@@ -9088,9 +9140,21 @@
     // nested table), so each source's amounts sit directly under the
     // activity row's own year columns. Each line shows its share of the
     // activity's FY 2027 total as a small bar.
-    function activityBreakdownRowsHtml(entries, parentValues, rowId, groupKey) {
+    function activityBreakdownRowsHtml(entries, parentValues, rowId, groupKey, isExpenseKind) {
       const currentYearIndex = FUND_SCHEDULE_YEAR_COLUMNS.findIndex((c) => c.field === "FY2027_Proposed");
       const parentTotal = parentValues[currentYearIndex] || 0;
+      // Department lines link to that department's page. Budget-only lines
+      // with no page of their own (or that only borrow a parent's page)
+      // open their budget lines in the shared Budget Detail pop-up instead.
+      const nameHtml = (e) => {
+        if (!isExpenseKind) return escapeHtml(e.label);
+        const href = FUND_LEDGER_POPUP_ONLY_DEPTS.has(normalizeDeptName(e.label)) ? "" : departmentPageHref(e.label);
+        if (href) return '<a class="wc-department-row-link" href="' + escapeHtml(href) + '">' + escapeHtml(e.label) + "</a>";
+        const lines = e.rows && e.rows.length ? renderBudgetLinesToggle(e.rows, "Note", "expense") : null;
+        const idMatch = lines && /data-target="([^"]+)"/.exec(lines.button);
+        if (!idMatch) return escapeHtml(e.label);
+        return '<button type="button" class="wc-view-budget-lines-toggle wc-fund-sub-popup-link" data-target="' + idMatch[1] + '" data-closed-label="' + escapeHtml(e.label + " Budget Lines") + '" aria-expanded="false">' + escapeHtml(e.label) + "</button>" + lines.detail;
+      };
       return entries.map((e, idx) => {
         const share = parentTotal ? (e.values[currentYearIndex] || 0) / parentTotal * 100 : 0;
         const shareText = share >= 0.5 ? Math.round(share) + "%" : share > 0 ? "<1%" : "";
@@ -9098,7 +9162,7 @@
           ? '<span class="wc-fund-sub-share" aria-label="' + escapeHtml(shareText + " of FY 2027 total") + '"><i style="width:' + Math.max(0, Math.min(100, share)).toFixed(1) + '%"></i></span><small>' + escapeHtml(shareText) + "</small>"
           : "";
         return '<tr class="wc-fund-activity-sub-row' + (idx === entries.length - 1 ? " is-last" : "") + '" data-fund-activity-parent="' + rowId + '" data-fund-activity-group="' + groupKey + '" hidden>' +
-          '<td><div class="wc-fund-sub-name"><span>' + escapeHtml(e.label) + "</span>" + bar + "</div></td>" +
+          '<td><div class="wc-fund-sub-name"><span>' + nameHtml(e) + "</span>" + bar + "</div></td>" +
           e.values.map((v, i) => '<td class="wc-num' + fundScheduleColumnCellClass(i) + '">' + formatCurrency(v) + "</td>").join("") +
           "</tr>";
       }).join("");
@@ -9122,7 +9186,7 @@
       fundScheduleActivityCounter += 1;
       const rowId = "wc-fund-activity-detail-" + fundScheduleActivityCounter;
       const detailEntries = predicate ? activityBreakdownEntries(predicate, isExpenseKind, extraLine) : [];
-      const detailHtml = detailEntries.length ? activityBreakdownRowsHtml(detailEntries, values, rowId, groupKey) : "";
+      const detailHtml = detailEntries.length ? activityBreakdownRowsHtml(detailEntries, values, rowId, groupKey, isExpenseKind) : "";
       const toggleClass = detailHtml ? " wc-fund-activity-toggle" : "";
       const toggleAttrs = detailHtml ? ' data-target="' + rowId + '" tabindex="0" role="button" aria-expanded="false"' : "";
       const row =

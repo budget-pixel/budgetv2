@@ -109,7 +109,7 @@ window.wcHistoricalMachinery = {
     { dept: "Code Compliance", item: "UTV", amount: 18000 },
     { dept: "Planning", item: "SUV", amount: 50000 },
     { dept: "Planning", item: "SUV", amount: 50000 },
-    { dept: "Procurement", item: "Ford Transit Van", amount: 55000 },
+    { dept: "Purchasing", item: "Ford Transit Van", amount: 55000 },
     { dept: "Recreation", item: "Soccer Goals", amount: 30000 },
     { dept: "Eagle Springs Golf and Recreation Center", item: "Dump Trailer", amount: 13500 },
     { dept: "Eagle Springs Golf and Recreation Center", item: "Plate Temp Post Driver", amount: 8000 },
