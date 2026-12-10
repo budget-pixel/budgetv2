@@ -7306,3 +7306,16 @@ a.wc-request-instructions-button{display:inline-flex;align-items:center;justify-
 .wc-instructions-dialog[open]{display:flex;flex-direction:column;height:88vh;overflow:hidden}
 .wc-instructions-dialog .wc-request-dialog-head{flex:none;margin-bottom:0}
 .wc-instructions-frame{flex:1;width:100%;min-height:0;border:0}
+
+/* Fund ledger activity breakdown: indented rows aligned to the ledger's
+   own year columns, each with a share-of-FY 2027 bar. */
+.wc-data-table tr.wc-fund-activity-sub-row > td{padding-top:7px;padding-bottom:7px;background:#fbfcfa;border-bottom:1px solid #eef2ee;color:var(--muted);font-size:.92em;font-weight:500}
+.wc-data-table tr.wc-fund-activity-sub-row > td:first-child{padding-left:56px;box-shadow:inset 3px 0 0 var(--gold,#d1be78)}
+.wc-data-table tr.wc-fund-activity-sub-row.is-last > td{border-bottom:1px solid var(--border);padding-bottom:10px}
+.wc-data-table tr.wc-fund-activity-sub-row .wc-num{font-variant-numeric:tabular-nums;color:var(--text)}
+.wc-fund-sub-name{display:flex;align-items:center;gap:10px;min-width:0}
+.wc-fund-sub-name > span{color:var(--text)}
+.wc-fund-sub-share{flex:none;margin-left:auto;width:64px;height:5px;border-radius:999px;background:#e4ece6;overflow:hidden}
+.wc-fund-sub-share i{display:block;height:100%;border-radius:inherit;background:var(--green)}
+.wc-fund-sub-name small{flex:none;min-width:32px;margin-right:12px;text-align:right;color:var(--muted);font-size:.85em;font-weight:700}
+@media(max-width:700px){.wc-fund-sub-share{display:none}.wc-data-table tr.wc-fund-activity-sub-row > td:first-child{padding-left:36px}}

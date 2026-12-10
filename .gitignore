@@ -29,3 +29,6 @@ output/**
 # GFOA award reference forms (local only)
 /GFOA budget award critera.pdf
 /Budget-Criteria-Guide-Form*.pdf
+
+# Local draft resolutions and legal-review working files; never publish.
+/output/legal-review/

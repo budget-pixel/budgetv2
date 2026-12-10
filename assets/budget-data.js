@@ -4551,6 +4551,17 @@
   function closeBudgetDetailModal() {
     const modal = document.querySelector(".wc-budget-detail-modal:not(.wc-project-popup-modal)");
     if (!modal) return;
+    const infoBody = modal.querySelector(".wc-info-page-popup");
+    const policyFrame = infoBody && infoBody.querySelector(".wc-info-page-frame");
+    if (policyFrame) {
+      try {
+        const policyUrl = new URL(policyFrame.src, window.location.href);
+        if (/\/pages\/policy-[a-z0-9-]+\.html$/i.test(policyUrl.pathname)) {
+          openInfoPopupPage(new URL("budget-process.html#policies", policyUrl).href, "Budget Process", "Financial Overview", null);
+          return;
+        }
+      } catch (error) {}
+    }
     if (budgetDetailCloseHook) {
       const hook = budgetDetailCloseHook;
       budgetDetailCloseHook = null;
@@ -5001,6 +5012,7 @@
     document.body.classList.add("wc-budget-detail-open");
     lockBudgetDetailBackgroundScroll();
     const closeButton = modal.querySelector(".wc-budget-detail-close");
+    if (closeButton) closeButton.setAttribute("aria-label", opts.closeLabel || "Close budget detail");
     if (closeButton) closeButton.focus({ preventScroll: true });
   }
 
@@ -5018,6 +5030,7 @@
       html: '<iframe class="wc-info-page-frame" allowfullscreen title="' + escapeHtml(title || "") + '" src="' + escapeHtml(url.href) + '"></iframe>',
       trigger,
       seal: true,
+      closeLabel: /\/pages\/policy-[a-z0-9-]+\.html$/i.test(url.pathname) ? "Back to Financial Policies" : "Close budget detail",
       bodyClass: "wc-info-page-popup" + (/\/overview-of-walton-county\.html$/i.test(url.pathname) ? " wc-overview-info-popup" : "")
     });
     const frame = document.querySelector(".wc-info-page-frame");
@@ -5143,10 +5156,16 @@
   // accordion-style within that one table, so opening another activity
   // closes whichever one was already open instead of stacking several at
   // once.
+  // A toggle's detail is either one row with its id (nested table) or
+  // several ledger rows tagged with data-fund-activity-parent.
+  function fundActivityDetailTargets(toggle) {
+    const id = toggle.dataset.target;
+    const byId = document.getElementById(id);
+    return (byId ? [byId] : []).concat(Array.from(document.querySelectorAll('[data-fund-activity-parent="' + id + '"]')));
+  }
   function closeFundActivityDetail(toggle) {
     if (!toggle) return;
-    const target = document.getElementById(toggle.dataset.target);
-    if (target) target.hidden = true;
+    fundActivityDetailTargets(toggle).forEach((t) => { t.hidden = true; });
     toggle.setAttribute("aria-expanded", "false");
   }
 
@@ -5193,8 +5212,7 @@
     if (wasOpen) {
       closeFundActivityDetail(activityToggle);
     } else {
-      const target = document.getElementById(activityToggle.dataset.target);
-      if (target) target.hidden = false;
+      fundActivityDetailTargets(activityToggle).forEach((t) => { t.hidden = false; });
       activityToggle.setAttribute("aria-expanded", "true");
     }
   });
@@ -9010,10 +9028,10 @@
     // collapsed inside the activity row's own detail row (see
     // activityRowHtml) rather than always-on, since most users only ever
     // need to drill into one or two activities at a time.
-    function activityBreakdownHtml(predicate, isExpenseKind, extraLine) {
+    function activityBreakdownEntries(predicate, isExpenseKind, extraLine) {
       const sourceRows = isExpenseKind ? expenseRows : revenueRows;
       const matchingRaw = sourceRows.filter((r) => inFund(r) && predicate(r));
-      if (!matchingRaw.length && !extraLine) return "";
+      if (!matchingRaw.length && !extraLine) return [];
 
       let labelFor;
       let names;
@@ -9061,17 +9079,29 @@
       // given activity.
       entries = entries.filter((e) => e.values.some((v) => v));
       entries.sort((a, b) => (b.values[currentYearIndex] || 0) - (a.values[currentYearIndex] || 0));
-      if (!entries.length) return "";
+      if (!entries.length) return [];
 
-      return (
-        '<div class="wc-fund-activity-detail">' +
-        '<table class="wc-data-table wc-fund-activity-detail-table">' +
-        "<thead><tr><th>" + escapeHtml(isExpenseKind ? "Department" : "Revenue Source") + "</th>" +
-        FUND_SCHEDULE_YEAR_COLUMNS.map((c, i) => '<th class="wc-num' + fundScheduleColumnCellClass(i) + '">' + escapeHtml(c.label.toUpperCase()) + "</th>").join("") +
-        "</tr></thead><tbody>" +
-        entries.map((e) => rowHtml(e.label, e.values)).join("") +
-        "</tbody></table></div>"
-      );
+      return entries;
+    }
+
+    // Breakdown lines render as indented rows of the ledger itself (not a
+    // nested table), so each source's amounts sit directly under the
+    // activity row's own year columns. Each line shows its share of the
+    // activity's FY 2027 total as a small bar.
+    function activityBreakdownRowsHtml(entries, parentValues, rowId, groupKey) {
+      const currentYearIndex = FUND_SCHEDULE_YEAR_COLUMNS.findIndex((c) => c.field === "FY2027_Proposed");
+      const parentTotal = parentValues[currentYearIndex] || 0;
+      return entries.map((e, idx) => {
+        const share = parentTotal ? (e.values[currentYearIndex] || 0) / parentTotal * 100 : 0;
+        const shareText = share >= 0.5 ? Math.round(share) + "%" : share > 0 ? "<1%" : "";
+        const bar = entries.length > 1 && shareText
+          ? '<span class="wc-fund-sub-share" aria-label="' + escapeHtml(shareText + " of FY 2027 total") + '"><i style="width:' + Math.max(0, Math.min(100, share)).toFixed(1) + '%"></i></span><small>' + escapeHtml(shareText) + "</small>"
+          : "";
+        return '<tr class="wc-fund-activity-sub-row' + (idx === entries.length - 1 ? " is-last" : "") + '" data-fund-activity-parent="' + rowId + '" data-fund-activity-group="' + groupKey + '" hidden>' +
+          '<td><div class="wc-fund-sub-name"><span>' + escapeHtml(e.label) + "</span>" + bar + "</div></td>" +
+          e.values.map((v, i) => '<td class="wc-num' + fundScheduleColumnCellClass(i) + '">' + formatCurrency(v) + "</td>").join("") +
+          "</tr>";
+      }).join("");
     }
 
     // The Revenues/Expenditures groups open expanded (their activity rows
@@ -9091,7 +9121,8 @@
     function activityRowHtml(label, values, groupKey, predicate, isExpenseKind, extraLine) {
       fundScheduleActivityCounter += 1;
       const rowId = "wc-fund-activity-detail-" + fundScheduleActivityCounter;
-      const detailHtml = predicate ? activityBreakdownHtml(predicate, isExpenseKind, extraLine) : "";
+      const detailEntries = predicate ? activityBreakdownEntries(predicate, isExpenseKind, extraLine) : [];
+      const detailHtml = detailEntries.length ? activityBreakdownRowsHtml(detailEntries, values, rowId, groupKey) : "";
       const toggleClass = detailHtml ? " wc-fund-activity-toggle" : "";
       const toggleAttrs = detailHtml ? ' data-target="' + rowId + '" tabindex="0" role="button" aria-expanded="false"' : "";
       const row =
@@ -9099,10 +9130,7 @@
         (detailHtml ? '<span class="wc-fund-activity-chevron" aria-hidden="true"></span>' : "") + escapeHtml(label) + "</td>" +
         values.map((v, i) => '<td class="wc-num' + fundScheduleColumnCellClass(i) + '">' + formatCurrency(v) + "</td>").join("") +
         "</tr>";
-      const detailRow = detailHtml
-        ? '<tr class="wc-fund-activity-detail-row" id="' + rowId + '" data-fund-activity-group="' + groupKey + '" hidden><td colspan="' + (values.length + 1) + '">' + detailHtml + "</td></tr>"
-        : "";
-      return row + detailRow;
+      return row + detailHtml;
     }
 
     const bodyRows = [];
