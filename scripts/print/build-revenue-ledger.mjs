@@ -76,11 +76,11 @@ const REV_GROUPS = [
     ["Discretionary Sales Surtax", "$39,688,937", "$40,000,000"],
     ["Local Government 1/2 Cent Sales Tax", "$17,000,000", "$16,768,997"],
     ["Local Option Fuel Tax", "$3,772,033", "$4,010,212"],
-    ["Constitutional Fuel Tax", "$1,750,000", "$1,750,000"],
+    ["Constitutional Fuel Tax – 80% Surplus", "$1,750,000", "$1,750,000"],
     ["Ad Valorem Taxes (Mosquito Control Fund)", "$1,355,460", "$1,426,937"],
-    ["County Fuel Tax", "$1,000,000", "$1,000,000"],
+    ["County Fuel Tax – Seventh Cent", "$1,000,000", "$1,000,000"],
     ["9th Cent Voted Fuel Tax", "$750,000", "$800,000"],
-    ["Municipal Fuel Tax", "$500,000", "$500,000"],
+    ["Constitutional Fuel Tax – 20% Surplus", "$500,000", "$500,000"],
     ["Telecommunication and Local Communication Tax", "$320,000", "$350,000"]
   ]],
   ["Charges for Services", [
