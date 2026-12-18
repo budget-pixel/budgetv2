@@ -7321,3 +7321,9 @@ a.wc-request-instructions-button{display:inline-flex;align-items:center;justify-
 @media(max-width:700px){.wc-fund-sub-share{display:none}.wc-data-table tr.wc-fund-activity-sub-row > td:first-child{padding-left:36px}}
 .wc-data-table .wc-fund-sub-name .wc-fund-sub-popup-link{display:inline;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--green);font:inherit;font-weight:700;text-align:left;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
 .wc-data-table .wc-fund-sub-name .wc-fund-sub-popup-link:hover,.wc-data-table .wc-fund-sub-name .wc-fund-sub-popup-link:focus-visible{color:var(--navy)}
+
+/* Shared revenue note under a revenue name in budget ledgers */
+.wc-shared-revenue-note{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:6px}
+.wc-shared-revenue-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:#f5efd9;border:1px solid #d1be78;color:#5c4a12;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;line-height:1.5;white-space:nowrap}
+.wc-shared-revenue-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:#b39a45}
+.wc-shared-revenue-text{color:#5a6e7f;font-size:.8rem;line-height:1.4;font-style:italic}

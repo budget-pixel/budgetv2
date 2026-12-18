@@ -3967,6 +3967,13 @@
         ? CONSTITUTIONAL_EXPENSE_DESCRIPTIONS.get(String(r.Object_Code).trim())
         : "";
       const lineDescription = suppressDescription ? "" : itemizedDescriptionForBudgetLine(r, descriptionField, isExpense);
+      const sharedRevenueNote = !isExpense && !combineByName &&
+        (isAllocatedRevenueRow(r) || splitBudgetLineCodes(r[codeField]).some((code) =>
+          code !== r[codeField] && isAllocatedRevenueRow({ ...r, Revenue_Code: code })
+        ))
+        ? '<span class="wc-shared-revenue-note"><span class="wc-shared-revenue-badge">Shared revenue</span>' +
+          '<span class="wc-shared-revenue-text">Amounts may reflect this department\'s share of the total.</span></span>'
+        : "";
       return (
         '<tr class="' + rowClass + (isZeroCurrent ? " wc-budget-line-zero-current" : "") + (isZeroPriorBudget ? " wc-budget-line-zero-prior-budget" : "") + '">' +
         '<td class="wc-category-column">' + escapeHtml(r[categoryField] || "") + "</td>" +
@@ -3974,7 +3981,7 @@
         // data-object-code lets the compact prior-years layout (style.css)
         // show the code above the name once the Object Code column is
         // hidden -- an attribute, so cell text parsed elsewhere is unchanged.
-        "<td" + (isExpense && !showRevenueSource && r[codeField] && !r._organizationLine ? ' data-object-code="' + escapeHtml(r[codeField]) + '"' : "") + ">" + escapeHtml(r[nameField] || "") + "</td>" +
+        "<td" + (isExpense && !showRevenueSource && r[codeField] && !r._organizationLine ? ' data-object-code="' + escapeHtml(r[codeField]) + '"' : "") + ">" + escapeHtml(r[nameField] || "") + sharedRevenueNote + "</td>" +
         '<td class="wc-itemized-description-column">' + escapeHtml(lineDescription.trim() ? lineDescription : (accountDescription || "")) + "</td>" +
         priorYearColumns.map((c) => {
           const href = transactionHrefForBudgetLine(r, c, drilldownFields);
