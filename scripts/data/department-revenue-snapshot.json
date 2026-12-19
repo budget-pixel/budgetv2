@@ -1953,7 +1953,7 @@
       {
         "Dept_Code": "101335",
         "Dept_Name": "Public Works",
-        "Note": "The 20% surplus portion of the Constitutional Fuel Tax budgeted for county transportation purposes.",
+        "Note": "A state-collected fuel tax of 2 cents per gallon. The 20% share originally went to the county for local roads and bridges. Today, Florida generally sends both shares to the county but still tracks them separately.",
         "Project_Code": "",
         "Project_Name": "",
         "Revenue_Code": "335420",
@@ -1991,7 +1991,7 @@
       {
         "Dept_Code": "101335",
         "Dept_Name": "Public Works",
-        "Note": "A state-collected 2-cent per gallon fuel tax distributed to counties under Florida law to fund eligible road construction, reconstruction, and maintenance projects.",
+        "Note": "A state-collected fuel tax of 2 cents per gallon. The 80% share originally went to the state road department for state roads and bridges within the county. Today, Florida generally sends both shares to the county but still tracks them separately.",
         "Project_Code": "",
         "Project_Name": "",
         "Revenue_Code": "335422",
