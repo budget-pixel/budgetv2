@@ -14,7 +14,10 @@
   const HISTORICAL_ACTUAL_YEARS = [2020, 2021, 2022, 2023, 2024, 2025];
   const currentScriptSrc = document.currentScript && document.currentScript.src;
   const assetBaseUrl = currentScriptSrc ? currentScriptSrc.replace(/[^/]+$/, "") : "assets/";
-  const STATIC_BUDGET_URL = assetBaseUrl + "static-data/budget.json?v=e77a486d29";
+  const STATIC_BUDGET_URL = assetBaseUrl + "static-data/budget.json?v=a3d0308ed2";
+  // Adopted budgets FY 2020-2027, built by scripts/data/build-adopted-budget-workbook.py.
+  const ADOPTED_BUDGET_XLSX_URL = assetBaseUrl + "static-data/walton-county-adopted-budgets-fy2020-2027.xlsx?v=1df26c81a7";
+  const ADOPTED_BUDGET_XLSX_LINK = '<a class="wc-view-budget-lines-toggle wc-ledger-download" href="' + ADOPTED_BUDGET_XLSX_URL + '" download aria-label="Download adopted budgets, FY 2020 to FY 2027, as an Excel workbook">Download Excel</a>';
 
   // The published sheets use department names that differ slightly between
   // tabs (and from this site's page titles). These aliases map a page's
@@ -269,7 +272,7 @@
   // in the same italic callout style as the staffing notes.
   const EXPENSE_GROUP_NOTES = {
     "public safety": [
-      "Under Florida Statutes §125.0104(5)(c), eligible counties may allocate up to 10% of Tourist Development Tax revenues to reimburse public safety expenses necessitated by increased tourism and visitor impacts."
+      "Under Florida Statutes §125.0104(5)(c), eligible counties may use up to 10% of Tourist Development Tax revenue received to reimburse public safety expenses resulting from increased tourism. These funds cannot replace normal public safety operating expenses. Reimbursement requires a recommendation from the Tourist Development Council and approval by a majority of the Board of County Commissioners."
     ],
     "south walton fire": [
       "The rise in the budget is attributed to contractual obligations, specifically, the contractual provision for incremental adjustments within the agreement with the South Walton Fire District, tied to the Consumer Price Index Municipal Class Size D - South, calculated from April of the preceding year to April of the current year."
@@ -1284,12 +1287,17 @@
     });
   }
 
-  function categoryCellHtml(label, showTooltip) {
+  function categoryCellHtml(label, showTooltip, alignTip) {
     const message = showTooltip === false ? null : TYPE_TOOLTIPS[label];
     const anchor = message
       ? '<button type="button" class="wc-budget-line-tooltip-anchor" aria-label="' +
         escapeHtml(label) + ' information" data-wc-tooltip="' + escapeHtml(message) + '">i</button>'
       : "";
+    // alignTip: label on the left, info icon pinned to the right edge of
+    // the cell so every row's icon lines up in one column.
+    if (alignTip) {
+      return '<td class="wc-budget-line-tooltip-cell"><span class="wc-tip-aligned"><span>' + escapeHtml(label || "Other") + "</span>" + anchor + "</span></td>";
+    }
     return '<td class="wc-budget-line-tooltip-cell">' + escapeHtml(label || "Other") + anchor + "</td>";
   }
 
@@ -2273,6 +2281,13 @@
     return "Tourism - " + (stripped || name);
   }
 
+  // Task order lines have no vendor or agreement yet; they are shown as
+  // New Procurement.
+  function contractStatusLabel(status) {
+    const value = String(status || "").trim();
+    return /^task orders? services$/i.test(value) ? "New Procurement" : value;
+  }
+
   function buildContractualServicesRowsFromExpenditures(rows) {
     const baseRows = (rows || [])
       // A row belongs on this page if it's been tagged with a Contract
@@ -2316,7 +2331,7 @@
           Vendor: row.Vendor || "",
           Contract_No: row.Contract_No || "",
           Contract_Link: row.Contract_Link || "",
-          Contract_Status: row.Contract_Status || "",
+          Contract_Status: contractStatusLabel(row.Contract_Status),
           Is_Cip: false
         };
       })
@@ -2352,7 +2367,7 @@
         Vendor: entry.row.Vendor || "",
         Contract_No: entry.row.Contract_No || "",
         Contract_Link: entry.row.Contract_Link || "",
-        Contract_Status: entry.row.Contract_Status || ""
+        Contract_Status: contractStatusLabel(entry.row.Contract_Status)
       });
     });
 
@@ -2380,7 +2395,7 @@
           Vendor: primary.Vendor || "",
           Contract_No: primary.Contract_No || "",
           Contract_Link: primary.Contract_Link || "",
-          Contract_Status: primary.Contract_Status || ""
+          Contract_Status: contractStatusLabel(primary.Contract_Status)
         });
       }
     }
@@ -3017,6 +3032,26 @@
     return BUDGET_LINE_PRIOR_YEAR_COLUMNS;
   }
 
+  // Revenue source popups: show the source's account numbers in the
+  // dialog header, next to the close button.
+  function syncRevenueDialogAccounts(dialog) {
+    if (!dialog) return;
+    const head = dialog.querySelector(".wc-revenue-source-dialog-head");
+    if (!head) return;
+    let slot = head.querySelector(".wc-rev-dialog-accounts");
+    const source = dialog.querySelector("[data-rev-accounts]");
+    const codes = source ? source.getAttribute("data-rev-accounts") : "";
+    if (!codes) { if (slot) slot.remove(); return; }
+    if (!slot) {
+      slot = document.createElement("p");
+      slot.className = "wc-rev-dialog-accounts";
+      const close = head.querySelector("button");
+      head.insertBefore(slot, close);
+    }
+    const count = codes.split(",").length;
+    slot.innerHTML = '<span>' + (count === 1 ? "Revenue account" : "Revenue accounts") + '</span>' + escapeHtml(codes);
+  }
+
   function splitBudgetLineCodes(value) {
     return String(value || "")
       .split(",")
@@ -3260,6 +3295,340 @@
     return (rows || []).reduce((sum, row) => sum + (row[column.field] || 0), 0);
   }
 
+  // State law that authorizes or governs each revenue, by revenue code.
+  // Appended to the itemized description in revenue ledgers unless the
+  // description already cites a statute. Codes left out (grants, sales,
+  // transfers, reimbursements and others without a single governing
+  // statute) show no citation. Checked against the 2025 Florida Statutes
+  // on flsenate.gov in December 2026. Home-rule entries are fees, permits and
+  // rentals the Board sets by ordinance or resolution.
+  // County documents that levy or set a revenue, shown under Authority on
+  // its profile. Checked December 2026 against the Clerk's ordinance files.
+  const INVESTMENT_REVENUE_TITLE = /^(?:interest(?: and investment earnings)?(?: \(sheriff\))?|investments? \(.+\)|constitutional officer interest)$/i;
+  // Plain-language notes added to a revenue's "What it is", kept visible.
+  const REVENUE_PROFILE_NOTES = [
+    // Confirmed by OMB: covers the tourism-related portion of beach code
+    // compliance and the Sheriff's beach patrol; the $3,050,000 direct
+    // Sheriff Beach Patrol line also counts toward the 10% cap. 10% of
+    // FY 2027 TDT ($58,965,950) is $5,896,595.
+    [/^tdc public safety reimbursements?$/i, [
+      "This reimbursement covers the tourism-related portion of two public safety services: Beach Code Compliance and the Sheriff's beach patrol. The Tourist Development Fund reimburses the General Fund for these expenses, and the reimbursement is recorded as General Fund revenue.",
+      "With $58,965,950 in Tourist Development Tax revenue budgeted for FY 2027, the estimated public safety funding limit is $5,896,595. The actual limit depends on the amount of tax revenue collected.",
+      "Two budgeted items count toward this limit: the $2,244,645 General Fund reimbursement and $3,050,000 paid directly from the Tourist Development Fund for the Sheriff's beach patrol. Together, these total $5,294,645, or approximately 9.0% of budgeted Tourist Development Tax revenue."
+    ]],
+    [/^federal grant \((?:economic environment|section 8)\)$/i, [
+      "In FY 2025 the County spent $3.09 million in Section 8 Housing Choice Voucher funds ($3.24 million including Mainstream Vouchers), as reported in its annual audit. The auditors tested the program as a major federal program and found no compliance issues. They also review the program's annual financial report to HUD."
+    ]],
+    [INVESTMENT_REVENUE_TITLE, [
+      "The Clerk of Court invests County funds under the Board's written Investment Policy, as required by Section 218.415, Florida Statutes. An Investment Committee made up of the Clerk, the Board's Finance Director and two appointed advisors sets the investment strategy and monitors the portfolio, and the Clerk reports to the Board quarterly.",
+      "The County's independent auditors review investment compliance each year. For FY 2025, Carr, Riggs & Ingram found the County complied with the policy and state law in all material respects."
+    ]]
+  ];
+  // Outside sources a reader can use to check a revenue, shown in Learn more.
+  const REVENUE_LEARN_MORE = [
+    [/^animal shelter fees?$/i, [["Walton County Sheriff’s Office — Animal Services", "https://waltonso.org/animal-services/"]]],
+    [/^supplemental fire support$/i, [["Florida Chief Financial Officer — Uniform Accounting System Manual, supplemental firefighter compensation", "https://www.myfloridacfo.com/docs-sf/accounting-and-auditing-libraries/manuals/local-government/2024-2025-uas-manual.pdf#page=81"]]],
+    [/^coastal armoring fees$/i, [["Walton County — Habitat Conservation Plan", "https://www.mywaltonfl.gov/99/Habitat-Conservation-Plan"]]],
+    [/^investments? \(sba florida prime\)$/i, [["State Board of Administration — Florida PRIME", "https://prime.sbafla.com/"]]],
+    [/^contractor registration$/i, [["Walton County — Contractor licensing and registration", "https://www.mywaltonfl.gov/78/Contractors-License"]]],
+    [/^sales & promotions(?: out of state)?$/i, [["Walton County Tourism — Cooperative marketing program", "https://coop.visitsouthwalton.com/"]]],
+    [/^sidewalk fees?$/i, [["Walton County — Approved sidewalk buyout calculation", "https://walton.civicweb.net/document/502162/#page=74"]]],
+    [/^sewer and wastewater fees?$/i, [["Mossy Head wastewater treatment facility — Operation and maintenance agreement renewal", "https://walton.civicweb.net/document/512445/"]]],
+    [/^e-?911 (?:utility permits?|plat fee)$/i, [["Walton County — How to obtain a 911 address", "https://www.mywaltonfl.gov/180/How-to-Get-a-9-1-1-Address"]]],
+    [/^morrison springs entry fee$/i, [["Walton County — Morrison Springs park admission information", "https://mywaltonfl.gov/523/Morrison-Springs"]]],
+    [/^insurance agents llc$/i, [["Florida Office of Economic and Demographic Research — Insurance license fees", "https://www.edr.state.fl.us/content/revenues/reports/tax-handbook/taxhandbook.pdf#page=122"]]],
+    [/^mobile home licenses$/i, [["Florida Office of Economic and Demographic Research — Mobile home license tax", "https://edr.state.fl.us/content/local-government/reports/lgfih25.pdf#page=85"]]],
+    [/^state shared cigarette tax$/i, [["Florida Office of Economic and Demographic Research — County revenue sharing", "https://edr.state.fl.us/Content/local-government/reports/lgfih25.pdf#page=44"]]],
+    [/^scrap sales$/i, [["Walton County Central Landfill — Scrap metal and recycling services", "https://www.mywaltonfl.gov/869/Walton-County-Central-Landfill"]]],
+    [/^state payment in lieu of tax$/i, [
+      ["Florida Department of Environmental Protection: Payment in Lieu of Taxes program (agency budget request)", "https://floridafiscalportal.state.fl.us/Document.aspx?DocType=PDF&ID=29070#page=31"],
+      ["Northwest Florida Water Management District: 2024 payments by county (page 46)", "https://nwfwater.com/wp-content/uploads/2025/05/UTF-8202505_Folder.pdf#page=46"]
+    ]],
+    [/^ordinance fine \(parking\)$/i, [["Walton County: Parking rules and citation information", "https://www.mywaltonfl.gov/1487/Code-Compliance-FAQ"]]],
+    [/^\$2 recording fee$/i, [["Walton County Clerk: Official records and recording fees", "https://waltonclerkfl.gov/officialrecordfees"]]],
+    [/^code enforcement fees?$/i, [["Walton County: Code Compliance Department", "https://www.mywaltonfl.gov/90/Code-Compliance"]]],
+    [/^program & sports fees?$/i, [["Resolution 2017-84 — adoption of the sports program fee schedule (Board minutes, September 25, 2017)", "https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/09-25-2017RegMinutes.pdf#page=8"]]],
+    [/^beach vehicle permits?$/i, [["Walton County: Beach driving permit requirements and applications", "https://www.mywaltonfl.gov/1329/Beach-Driving-Charter-Fishing-Dog-Beach-"]]],
+    [/^development order inspection$/i, [["Walton County: Planning and Development Services applications and fees", "https://www.mywaltonfl.gov/508/Applications-and-Fees"]]],
+    [/^florida boating improvement program allocation$/i, [["Florida Office of Economic and Demographic Research: Vessel registration fees", "https://www.edr.state.fl.us/content/local-government/reports/lgfih25.pdf#page=115"]]],
+    [/^racing tax$/i, [
+      ["Chapter 59-753, Laws of Florida (1959) — $10,250 a year for school bus driver pay supplements", "https://www.mywaltonfl.gov/DocumentCenter/View/46185/Bus-Driver-59-753"],
+      ["Florida Office of Economic and Demographic Research: Distribution of sales taxes to counties", "https://edr.state.fl.us/Content/local-government/reports/lgfih25.pdf#page=49"],
+      ["Florida Legislature: County and School Board distribution amounts (2003 report, Walton County)", "https://oppaga.fl.gov/Documents/Reports/03-56.pdf#page=16"]
+    ]],
+    [/^probation fees?$/i, [["Walton County: Probation Services", "https://www.mywaltonfl.gov/128/Walton-County-Probation"]]],
+    [/^beach dog permits?$/i, [["Walton County: Dogs on the beach permit information and application", "https://www.mywaltonfl.gov/1329/Beach-Driving-Charter-Fishing-Dog-Beach-"]]],
+    [/^lien search(?:es)?$/i, [["Walton County: Code Compliance Department", "https://www.mywaltonfl.gov/90/Code-Compliance"]]],
+    [/telecommunication and local communication tax|communications services tax/i, [
+      ["Florida Department of Revenue: Communications Services Tax", "https://floridarevenue.com/taxes/taxesfees/Pages/cst.aspx"],
+      ["Florida Department of Revenue: FY 2027 local communications tax rates and revenue estimates (Walton County, page 10)", "https://edr.state.fl.us/Content/local-government/data/county-municipal/CST26-27.pdf#page=10"],
+      ["Florida Department of Revenue: Limits on local rate increases", "https://www.floridarevenue.com/taxes/tips/Documents/TIP_25A19-01.pdf"]
+    ]],
+    [/^special events? permits?$/i, [["Walton County: Beach vendor and special event permits", "https://www.mywaltonfl.gov/1297/Beach-Vendor-Permits-and-Special-Event-P"]]],
+    [/^e-?911 communications/i, [["Florida Emergency Communications State Plan: Fee collection and distribution", "https://www.dms.myflorida.com/content/download/440839/file/Emergency%20Communications%20Plan_Revised%202025.pdf#page=31"]]],
+    [/^membership fees?$/i, [["Eagle Springs Golf and Recreation Center: Membership options and rates", "https://www.eaglespringsgolf.com/memberships"]]],
+    [/^(?:green fees?|cart fees?|pro shop sales|golf course non-taxable)$/i, [["Eagle Springs Golf and Recreation Center: Golf rates and services", "https://www.eaglespringsgolf.com/golf"]]],
+    [/^pool entry fees?$/i, [["Walton County: November 23, 2026 Board action on the closed swimming pool", "https://www.mywaltonfl.gov/m/newsflash/Home/Detail/3622"]]],
+    [/^(?:grill (?:food|beverage) revenue|restaurant (?:sales|non-taxable))$/i, [["Eagle Springs Restaurant: Current menu", "https://www.eaglespringsgolf.com/restaurant"]]],
+    [/^landfill fees?$/i, [["Walton County Central Landfill: Disposal services and current fee schedule", "https://www.mywaltonfl.gov/869/Walton-County-Central-Landfill"]]],
+    [/^beach bonfire permits?$/i, [["Walton County: Bonfire rules and permit fees", "https://mywaltonfl.gov/727/Bonfire-Rules-and-Permits"]]],
+    [/^local option fuel tax$/i, [["Florida Department of Revenue: Local fuel tax renewal requirements", "https://www.floridarevenue.com/taxes/tips/Documents/TIP_25B05-01.pdf"], ["Florida Department of Revenue: Local option fuel taxes and statewide diesel requirements", "https://floridarevenue.com/taxes/taxesfees/Pages/local_option.aspx"]]],
+    [/^9th cent voted fuel tax$/i, [["Florida Department of Revenue: FY 2027 Ninth-Cent Fuel Tax revenue estimates (Walton County, page 2)", "https://edr.state.fl.us/content/local-government/data/county-municipal/NFT26-27.pdf#page=2"], ["Florida Department of Revenue: Local fuel tax renewal requirements", "https://www.floridarevenue.com/taxes/tips/Documents/TIP_25B05-01.pdf"], ["Florida Department of Revenue: Local option fuel taxes and statewide diesel requirements", "https://floridarevenue.com/taxes/taxesfees/Pages/local_option.aspx"]]],
+    [/^county fuel tax\b/i, [["Florida Department of Revenue: FY 2027 County Fuel Tax revenue estimates (Walton County, page 2)", "https://www.edr.state.fl.us/Content/local-government/data/county-municipal/CFT26-27.pdf#page=2"]]],
+    [/^constitutional fuel tax\b/i, [["Florida Department of Revenue: FY 2027 Constitutional Fuel Tax revenue estimates (Walton County, page 2)", "https://www.edr.state.fl.us/Content/local-government/data/county-municipal/ConFT26-27.pdf#page=2"]]],
+    [/^beach vending permits?$/i, [
+      ["Walton County: Beach vendor permits and applications", "https://www.mywaltonfl.gov/1297/Beach-Vendor-Permits-and-Special-Event-P"],
+      ["Resolution 2025-86: Beach vendor permit fees", "https://www.mywaltonfl.gov/DocumentCenter/View/44693/Resolution-2025-86-Beach-Vendor-Permit--Violation-Fines#page=2"],
+      ["Managed beach vending contract (25-01)", "https://walton.civicweb.net/document/480966/Request%20to%20approve%20and%20authorize%20the%20Chair%20to%20s.pdf?handle=7199A12AE823497BAD6220141312240D"],
+      ["October 27, 2026: Managed beach vending contract renewal", "https://walton.civicweb.net/document/541349/_p_Request%20direction%20regarding%20the%20renewal%20of%20t.pdf?handle=AA962C01EEE445E2AFC35D2B665178F8"]
+    ]],
+    [/^short-term rental certificate fee$/i, [["Walton County: Vacation Rental Registration and fee schedule", "https://www.mywaltonfl.gov/1386/Office-of-Short-Term-Vacation-Rental-Reg"], ["Walton County: Vacation Rental Registration FAQs", "https://www.mywaltonfl.gov/1524/FAQs"], ["Land Development Code, Section 1.13.16 (certificate requirements and exemptions)", "https://www.mywaltonfl.gov/DocumentCenter/View/44593/Chapter-1-Revised-November-24-2025#page=60"], ["Section 509.242, Florida Statutes (lodging classifications)", "https://www.flsenate.gov/Laws/Statutes/2026/509.242"]]],
+    [/^ambulance fees$/i, [["Walton County Sheriff's Office contact information", "https://waltonso.org/contact-us/"], ["Medicare ambulance fee schedule", "https://www.cms.gov/medicare/payment/fee-schedules/ambulance"], ["Florida Medicaid emergency transportation services", "https://ahca.myflorida.com/medicaid/medicaid-policy-quality-and-operations/medicaid-policy-and-quality/medicaid-policy/medical-and-behavioral-health-coverage-policy/specialized-health-services/emergency-transportation-services.html"], ["FY 2025 audit: Management's discussion of revenue changes", "https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/Annual_Comprehensive_Financial_Report_Walton_County_Florida_FY2025_ACFR_with_Constitutionals(1).pdf#page=27"]]],
+    [/^federal grant \((?:economic environment|section 8)\)$/i, [
+      ["FY 2025 audit: Schedule of Expenditures of Federal Awards", "https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/Annual_Comprehensive_Financial_Report_Walton_County_Florida_FY2025_ACFR_with_Constitutionals(1).pdf#page=216"],
+      ["FY 2025 audit: Auditor's report on compliance for major federal programs", "https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/Annual_Comprehensive_Financial_Report_Walton_County_Florida_FY2025_ACFR_with_Constitutionals(1).pdf#page=213"],
+      ["FY 2025 audit: Summary of auditor's results", "https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/Annual_Comprehensive_Financial_Report_Walton_County_Florida_FY2025_ACFR_with_Constitutionals(1).pdf#page=224"]
+    ]]
+  ];
+  function revenueLearnMoreLinks(title) {
+    const entry = REVENUE_LEARN_MORE.find(([pattern]) => pattern.test(String(title || "").trim()));
+    return entry ? entry[1].map(([label, url]) => '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(label) + "</a>") : [];
+  }
+  function revenueProfileNotes(title) {
+    const entry = REVENUE_PROFILE_NOTES.find(([pattern]) => pattern.test(String(title || "").trim()));
+    return entry ? entry[1] : [];
+  }
+  const REVENUE_LOCAL_DOCUMENTS = [
+    [/^animal shelter fees?$/i, [["Ordinance 2022-16 — Section 5-41, animal shelter fees", "https://www.mywaltonfl.gov/DocumentCenter/View/40879/Walton-County-Animal-Control-Ordinance#page=11"]]],
+    [/^ordinance fine \(animal control\)$/i, [["Ordinance 2022-16 — Section 5-43, animal control fines", "https://www.mywaltonfl.gov/DocumentCenter/View/40879/Walton-County-Animal-Control-Ordinance#page=12"]]],
+    [/^library fines & fees$/i, [["Board-approved library fee schedule (October 26, 2021)", "https://waltonlibraries.com/wp-content/uploads/2021/11/Fee-Schedule-Updated-2021.pdf"]]],
+    [/^library rentals$/i, [["Resolution 2016-88 — Exhibit A, library meeting room fees", "https://www.mywaltonfl.gov/DocumentCenter/View/46182/2016-88#page=4"], ["Board-approved library fee schedule", "https://waltonlibraries.com/wp-content/uploads/2021/11/Fee-Schedule-Updated-2021.pdf"], ["Walton County library policies — Meeting room policy", "https://waltonlibraries.com/library-policies/"]]],
+    [/^ordinance fine \(handicap parking\)$/i, [["Ordinance 2025-19 — Section 20-21, accessible parking violations", "https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2025-19.pdf#page=10"]]],
+    [/^white sands fee$/i, [["Resolution 2023-26 — Exhibit A, white sand inspection fees", "https://www.mywaltonfl.gov/DocumentCenter/View/41606/-Walton-County-Resolution-2023-26---Planning-Fees#page=3"]]],
+    [/^sidewalk fees?$/i, [["Land Development Code — Section 5.04.03(H), sidewalk requirements and buyouts", "https://www.mywaltonfl.gov/67/Land-Development-Code"], ["September 11, 2023 — Board approval of sidewalk buyout rate", "https://walton.civicweb.net/document/323057/"]]],
+    [/^e-?911 utility permits?$/i, [["Ordinance 2006-17 — Article 7(D), E9-1-1 signage fee", "https://www.mywaltonfl.gov/DocumentCenter/View/231/Addressing-Ordinance#page=6"]]],
+    [/^e-?911 plat fee$/i, [["Ordinance 2006-17 — Article 13(B), subdivision fee schedule", "https://www.mywaltonfl.gov/DocumentCenter/View/231/Addressing-Ordinance#page=11"]]],
+    [/^state grant \(mosquito control state aid\)$/i, [["FDACS Contract 34438 — FY 2027 mosquito control funding agreement", "https://walton.civicweb.net/document/540554/Request%20to%20approve%20and%20_del___del_authorize%20the.pdf?handle=D1F3054B3D3D4F9FA5C314D1C6AEE76A#page=3"]]],
+    [/^prisoner work detail$/i, [["City of Freeport and Walton County Sheriff’s Office — 2026 work-detail contract (agenda copy)", "https://cms2.revize.com/revize/freeport/0.%20Agenda%20Packet%2007142026.pdf?t=202607101442410#page=58"]]],
+    [/^park rental fee$/i, [["Resolution 2023-78 — Community centers and indoor facilities (agenda copy)", "https://walton.civicweb.net/document/433769/Request%20to%20approve%20and%20authorize%20the%20Chairman%20t.pdf?handle=A99E46216349463284A89CA2441868EA#page=2"], ["Resolution 2023-79 — Field, court and green space rental fees (agenda copy)", "https://walton.civicweb.net/document/433769/Request%20to%20approve%20and%20authorize%20the%20Chairman%20t.pdf?handle=A99E46216349463284A89CA2441868EA#page=10"]]],
+    [/^ordinance fine \(beach activities\)$/i, [["Resolution 2025-86 — Beach activities fine schedule", "https://www.mywaltonfl.gov/DocumentCenter/View/44693/Resolution-2025-86-Beach-Vendor-Permit--Violation-Fines#page=3"]]],
+    [/^ordinance fine \(parking\)$/i, [
+      ["Ordinance 2025-19 — Chapter 20, traffic and motor vehicles", "https://www.mywaltonfl.gov/DocumentCenter/View/44548/2025-19-Replacing-Chapter-20#page=12"],
+      ["October 28, 2025 parking fine resolution — Exhibit A, agenda packet copy", "https://walton.civicweb.net/document/508191/Request%20to%20approve%20and%20authorize%20the%20Chair%20to%20s.pdf?handle=FF490DC9B0534E56A200E7EA8A3D88A4#page=4"],
+      ["December 8, 2026 paid parking fee and fine resolution — agenda packet copy", "https://walton.civicweb.net/document/545060/#page=8"]
+    ]],
+    [/^code enforcement fees?$/i, [["Resolution 2023-26 — Exhibit A, Code Enforcement fees", "https://www.mywaltonfl.gov/DocumentCenter/View/41606/-Walton-County-Resolution-2023-26---Planning-Fees#page=3"]]],
+    [/^beach vehicle permits?$/i, [
+      ["Ordinance 2025-22 — Section 22-57, beach vehicle permits", "https://www.mywaltonfl.gov/DocumentCenter/View/44641/Ordinance-2025-22-Waterways--Beach-Activities-Ordinance#page=13"],
+      ["Resolution 2025-86 — Beach driving permit fees", "https://www.mywaltonfl.gov/DocumentCenter/View/44693/Resolution-2025-86-Beach-Vendor-Permit--Violation-Fines#page=2"]
+    ]],
+    [/^development order inspection$/i, [["Resolution 2023-26 — Exhibit A, Planning Department inspection fees", "https://www.mywaltonfl.gov/DocumentCenter/View/41606/-Walton-County-Resolution-2023-26---Planning-Fees#page=4"]]],
+    [/^beach dog permits?$/i, [
+      ["Ordinance 2025-22 — Section 22-31, animals on beaches", "https://www.mywaltonfl.gov/DocumentCenter/View/44641/Ordinance-2025-22-Waterways--Beach-Activities-Ordinance#page=5"],
+      ["Resolution 2025-86 — Beach dog permit fees", "https://www.mywaltonfl.gov/DocumentCenter/View/44693/Resolution-2025-86-Beach-Vendor-Permit--Violation-Fines#page=2"]
+    ]],
+    [/^lien search(?:es)?$/i, [["Resolution 2023-26 — Exhibit A, Code Enforcement lien search fee", "https://www.mywaltonfl.gov/DocumentCenter/View/41606/-Walton-County-Resolution-2023-26---Planning-Fees#page=3"]]],
+    [/^special events? permits?$/i, [
+      ["Ordinance 2025-22 — Section 22-59, beach special events", "https://www.mywaltonfl.gov/DocumentCenter/View/44641/Ordinance-2025-22-Waterways--Beach-Activities-Ordinance#page=18"],
+      ["Resolution 2025-86 — Beach special event permit fees", "https://www.mywaltonfl.gov/DocumentCenter/View/44693/Resolution-2025-86-Beach-Vendor-Permit--Violation-Fines#page=2"]
+    ]],
+    [/^beach bonfire permits?$/i, [
+      ["Ordinance 2025-22 — Waterways and Beach Activities, Section 22-54", "https://www.mywaltonfl.gov/DocumentCenter/View/44641/Ordinance-2025-22-Waterways--Beach-Activities-Ordinance#page=6"],
+      ["Resolution 2025-86 — Bonfire permit fees", "https://www.mywaltonfl.gov/DocumentCenter/View/44693/Resolution-2025-86-Beach-Vendor-Permit--Violation-Fines#page=2"]
+    ]],
+    // In effect for FY 2027: South Walton 5% (86-18, 2017-11, 2004-05,
+    // 2019-15) and North Walton 3% (2021-01, 2023-14). The 2009-11 half
+    // cent expired September 30, 2014; 2023-09 is the current plan.
+    // Replaced ordinances (1991-09 by 1991-12, 1998-23 by 2017-11) stay on
+    // Supporting Budget Documentation but are left out of this list.
+    [/^tourist development tax(?:es)?$/i, [
+      ["Ordinance 1986-18 (first and second cent, South Walton)", "CLERK1986-18.pdf"],
+      ["Ordinance 2017-11 (third cent, South Walton)", "https://www.mywaltonfl.gov/DocumentCenter/View/46167/2017-11-TDT-3rd-Penny-Beach-Nourishment-Ordinance-Capital-Project"],
+      ["Ordinance 2004-05 (fourth cent, South Walton)", "CLERK2004-05.pdf"],
+      ["Ordinance 2019-15 (fifth cent, South Walton)", "CLERK2019-15.pdf"],
+      ["Ordinance 2021-01 (first and second cent, North Walton)", "CLERK2021-01.pdf"],
+      ["Ordinance 2023-14 (third cent, North Walton)", "CLERK2023-14.pdf"],
+      ["Ordinance 1991-12 (Clerk of Court collects the tax)", "https://www.mywaltonfl.gov/DocumentCenter/View/46168/TDT-Clerk-of-Court-Collection-1st-2-pennies-1991-12"],
+      ["Ordinance 2023-09 (Tourist Development Plan)", "CLERK2023-09.pdf"]
+    ]],
+    [/^(?:local option fuel tax|9th cent voted fuel tax)$/i, [
+      ["Ordinance 2017-20 (re-levies the five-cent, sixth-cent and ninth-cent fuel taxes)", "CLERK2017-20.pdf"]
+    ]],
+    [/^short-term rental certificate fee$/i, [["Ordinance 2023-03 (Short Term Vacation Rental Certificate program)", "CLERK2023-03.pdf"]]],
+    [/^landfill fees?$/i, [["Resolution 2026-09 — Central Landfill rates and fees", "https://www.mywaltonfl.gov/DocumentCenter/View/44792/Resolution-2026-09-Landfill-Fees#page=3"]]],
+    [/^court facilities trust fund fee$/i, [
+      ["Ordinance 2004-23 (court facilities surcharge under s. 318.18(13)(a))", "CLERK2004-23.pdf"],
+      ["Ordinance 2009-16 (amends Ordinance 2004-23)", "CLERK2009-16.pdf"]
+    ]],
+    [/^recreation plat fees?$/i, [
+      ["Land Development Code, Section 3.01.02(E) — Recreation and Open Space", "https://www.mywaltonfl.gov/DocumentCenter/View/42553/Chapter-3-Concurrency-Adopted-December-19-2023#page=4"],
+      ["Ordinance 2023-29 — Chapter 3 amendment", "https://waltonclerk.com/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2023-29.pdf#page=14"]
+    ]],
+    [/^(?:(?:membership|green|cart) fees?|pool entry fees?)$/i, [["Resolution 2026-04 — Eagle Springs fee schedule, agenda packet copy", "https://walton.civicweb.net/document/511811/Request%20to%20approve%20and%20authorize%20the%20Chairman%20t.pdf?handle=55ED03C87AC547DFA6BDB9B0FF368482#page=2"]]],
+    [/^morrison springs entry fee$/i, [["Board meeting packet, April 8, 2025 ($4-per-vehicle admission fee)", "https://walton.civicweb.net/document/488373/Board%20of%20County%20Commissioners%20-%20Apr%2008%202025.pdf?handle=F35F0025D47F46AEA46E34DFF9371C86"]]],
+    [/^additional court cost \((?:law library|juvenile justice|legal aid|innovative programs)\)$/i, [["Ordinance 2004-22 ($65 additional court cost under s. 939.185)", "CLERK2004-22.pdf"]]],
+    [/^(?:ad valorem taxes|property taxes)(?: \(mosquito control fund\))?$/i, [["Board minutes, September 28, 2026 final budget hearing (Resolution 2026-67 adopting the FY 2027 millage rates; Resolution 2026-68 adopting the budget)", "CLERK20260928_BH.pdf"]]],
+    [/^discretionary sales surtax$/i, [
+      ["Ordinance 1994-16 (levies the small county surtax)", "https://www.mywaltonfl.gov/DocumentCenter/View/46170/1994-16-Small-County-Surtax-Ordiance"],
+      ["Ordinance 2002-12 (amends Ordinance 1994-16 on the use of surtax proceeds)", "CLERK2002-12.pdf"]
+    ]],
+    [/^contractor registration$/i, [["Ordinance 2002-13 (local contractor registration fees)", "CLERK2002-13.pdf"]]],
+    [/^(?:msbu fees \(fire rescue\)|fire rescue msbus?)$/i, [["Resolution 2026-53 — Fire Rescue annual assessment rates, agenda packet copy", "https://walton.civicweb.net/document/534076/Request%20to%20approve%20and%20authorize%20the%20Chairman%20t.pdf?handle=86E874C29E3E403DAB3641F277CA96C7#page=2"]]],
+    [/^msbu fees \(daughette canal\)$/i, [["Resolution 2026-52 — Daughette Canal annual assessment, agenda packet copy", "https://walton.civicweb.net/document/534069/Request%20to%20approve%20and%20authorize%20the%20Chairman%20t.pdf?handle=AFC996E27AF34064A8A8E84AF03C5B59#page=2"]]],
+    [/^cremation fees$/i, [["Resolution 2012-17 — Cremation authorization fee (reproduced in the District One Medical Examiner audit)", "https://okaloosaclerk.com/uploads/2024/11/District-One-Medical-Examiner-Audit-Report-1.pdf#page=50"], ["Resolution 2020-70 — Funeral homes collect the fee (amends Resolution 2012-17)", "https://www.mywaltonfl.gov/DocumentCenter/View/46180/Resolution-2020-70"]]],
+    [INVESTMENT_REVENUE_TITLE, [
+      ["Walton County Investment Policy", "https://mywaltonfl.gov/DocumentCenter/View/9816/Investment-Policy"],
+      ["Auditors' FY 2025 report on compliance with Section 218.415 (Investment guidelines)", "https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/Annual_Comprehensive_Financial_Report_Walton_County_Florida_FY2025_ACFR_with_Constitutionals(1).pdf#page=226"]
+    ]],
+    [/^indirect administrative fees$/i, [["FY 2025 Full Cost Allocation Plan", "https://www.mywaltonfl.gov/DocumentCenter/View/46166/Walton-County-FL-FY---2025-Full-Cost-Allocation-Plan"]]],
+    [/^ambulance fees$/i, [["Certificate of Public Convenience and Necessity (Board-issued to the Sheriff d/b/a Walton County Fire Rescue, May 9, 2025 to May 8, 2027)", "https://walton.civicweb.net/document/485827/Board%20of%20County%20Commissioners%20-%20Mar%2011%202025.pdf?handle=B30A712039244BB88AD6811D12F90078#page=73"]]],
+    [/^beach (?:vending|dog|vehicle) permits$/i, [["Ordinance 2019-05 (Waterways and Beach Activities Ordinance)", "https://walton.civicweb.net/document/17144/Current%20Ordinance%20Copy%202019-05.pdf?handle=CC61E71B48644A1489F0A50F713DC754"]]]
+  ].map(([pattern, docs]) => [pattern, docs.map(([label, url]) => [label, url.indexOf("CLERK") === 0 ? "https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/" + url.slice(5) : url])]);
+  // Authority citations link to the official text on the Florida Senate site
+  // (2026 Florida Statutes; the Constitution's Article VII, Section 9).
+  function linkStatuteCitations(text) {
+    const base = "https://www.flsenate.gov/Laws/Statutes/2026/";
+    const a = (href, label) => '<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + label + "</a>";
+    let html = escapeHtml(text);
+    html = html.replace(/Article XII, Section 9\(c\), Florida Constitution/g, (m) => a("https://www.flsenate.gov/Laws/Constitution#A12S09", m));
+    html = html.replace(/Article VII, Section 9, Florida Constitution/g, (m) => a("https://www.flsenate.gov/Laws/Constitution#A7S09", m));
+    html = html.replace(/\b(Part (I{1,3}|IV|V)), Chapter (\d+)/g, (m, part, roman, chapter) => a(base + "Chapter" + chapter + "/PART_" + roman, m));
+    html = html.replace(/\b(Chapters? )(\d+(?:(?:, | and )\d+)*)(?![^<]*<\/a>)/g, (m, word, list) => word + list.replace(/\d+/g, (n) => a(base + "Chapter" + n, n)));
+    html = html.replace(/\b(\d{1,3})\.(\d{2,5})((?:\([0-9a-z]+\))*(?:\d+\.(?:[a-z]\.)?)?)(?![^<]*<\/a>)/g, (m, ch, sec) => a(base + ch + "." + sec, m));
+    return html;
+  }
+  function revenueLocalDocumentLinks(title) {
+    const entry = REVENUE_LOCAL_DOCUMENTS.find(([pattern]) => pattern.test(String(title || "").trim()));
+    // Each label keeps its short note on what the document does, such as
+    // "(third cent, beach renourishment)", so readers can tell them apart.
+    return entry ? entry[1].map(([label, url]) => '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(label) + "</a>") : [];
+  }
+  const REVENUE_STATUTE_AUTHORITY = {
+    "311000": "Article VII, Section 9, Florida Constitution; Chapters 193 and 200, Florida Statutes",
+    "311001": "Article VII, Section 9, Florida Constitution; Chapters 193 and 200, Florida Statutes",
+    "312120": "Section 125.0104, Florida Statutes",
+    "312130": "Section 125.0104, Florida Statutes",
+    "312140": "Section 125.0104, Florida Statutes",
+    "312150": "Section 125.0104, Florida Statutes",
+    "312160": "Section 125.0104, Florida Statutes",
+    "312170": "Section 125.0104, Florida Statutes",
+    "312300": "Sections 336.021, 336.025 and 206.87, Florida Statutes",
+    "312410": "Sections 336.025 and 206.87, Florida Statutes",
+    "312600": "Section 212.055(3), Florida Statutes (Small County Surtax)",
+    "315001": "Sections 202.12, 202.18 and 202.19, Florida Statutes",
+    "322000": "Section 553.80, Florida Statutes",
+    "323700": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "324001": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "324002": "Section 125.01(1)(k)1., Florida Statutes",
+    "324004": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes; Ordinance 2006-17",
+    "329001": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "329002": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "329003": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "329004": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "329005": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "329006": "Section 489.131(3), Florida Statutes",
+    "329007": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "329008": "Section 125.01(1)(r), Florida Statutes",
+    "329009": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "334610": "Section 388.261, Florida Statutes",
+    "335120": "Section 210.20(2)(a) and Part II, Chapter 218, Florida Statutes",
+    "335121": "Part II, Chapter 218, Florida Statutes (Revenue Sharing Act of 1972)",
+    "335130": "Sections 624.501 and 624.506, Florida Statutes",
+    "335140": "Section 320.081, Florida Statutes",
+    "335150": "Section 561.342, Florida Statutes",
+    "335160": "Section 212.20(6)(d)6.a., Florida Statutes",
+    "335180": "Part VI, Chapter 218, Florida Statutes (Local Government Half-cent Sales Tax Program)",
+    "335210": "Section 633.422, Florida Statutes",
+    "335221": "Sections 365.172 and 365.173, Florida Statutes",
+    "335222": "Sections 365.172 and 365.173, Florida Statutes",
+    "335420": "Article XII, Section 9(c), Florida Constitution; Sections 206.41(1)(a) and 206.47, Florida Statutes",
+    "335421": "Sections 206.41(1)(b) and 206.60, Florida Statutes",
+    "335422": "Article XII, Section 9(c), Florida Constitution; Sections 206.41(1)(a) and 206.47, Florida Statutes",
+    "335490": "Chapter 207, Florida Statutes",
+    "335700": "Section 328.72(1) and (15), Florida Statutes",
+    "336000": "Sections 259.032(10) and 373.59, Florida Statutes",
+    "337200": "Section 1006.12, Florida Statutes",
+    "341160": "Sections 28.24(13)(e)1. and 29.008, Florida Statutes",
+    "341201": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "341202": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "341203": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "341205": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "341302": "Section 119.07(4), Florida Statutes",
+    "342600": "Section 125.01(1)(e), Florida Statutes (county ambulance services); Chapter 401 and Section 401.25, Florida Statutes (emergency medical services licensing)",
+    "342900": "Section 125.01 and Chapter 162, Florida Statutes",
+    "342902": "Sections 406.08 and 406.11, Florida Statutes",
+    "342903": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "343400": "Section 403.706, Florida Statutes",
+    "343410": "Section 125.01(1)(q), Florida Statutes",
+    "343500": "Section 125.01(1)(k)1., Florida Statutes",
+    "346400": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "347100": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "347200": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "347201": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "347202": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "347203": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "347211": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "348140": "Section 939.185, Florida Statutes",
+    "348141": "Section 939.185, Florida Statutes",
+    "348142": "Section 939.185, Florida Statutes",
+    "348143": "Section 939.185, Florida Statutes",
+    "348144": "Section 318.18(14)(a)1., Florida Statutes",
+    "348880": "Sections 948.09(1)(b) and 948.15, Florida Statutes",
+    "354000": "Section 125.69, Florida Statutes",
+    "354001": "Section 125.69, Florida Statutes",
+    "354002": "Sections 316.008 and 318.18(6), Florida Statutes",
+    "354003": "Section 316.008, Florida Statutes",
+    "359000": "Section 30.231, Florida Statutes",
+    "361100": "Section 218.415, Florida Statutes",
+    "361102": "Section 218.415, Florida Statutes",
+    "361103": "Section 218.415, Florida Statutes",
+    "361104": "Section 218.415, Florida Statutes",
+    "361105": "Section 218.415, Florida Statutes",
+    "361106": "Section 218.415, Florida Statutes",
+    "361107": "Section 218.415, Florida Statutes",
+    "361108": "Section 218.415, Florida Statutes",
+    "361109": "Section 218.415, Florida Statutes",
+    "361110": "Section 218.415, Florida Statutes",
+    "361111": "Section 218.415, Florida Statutes",
+    "361112": "Section 218.415, Florida Statutes",
+    "362000": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "362001": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "362002": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "362003": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "364000": "Chapter 274, Florida Statutes",
+    "364001": "Sections 274.05 and 274.06, Florida Statutes",
+    "364002": "Chapter 274, Florida Statutes",
+    "365000": "Chapter 274, Florida Statutes",
+    "369902": "Sections 125.01 and 163.31801, Florida Statutes",
+    "369903": "Section 125.0104(5)(c), Florida Statutes",
+    "369910": "Board of County Commissioners home rule authority, Section 125.01, Florida Statutes",
+    "386200": "Section 218.36, Florida Statutes",
+    "386600": "Section 218.36, Florida Statutes",
+    "386700": "Section 218.36, Florida Statutes",
+    "386800": "Section 218.36, Florida Statutes",
+    "386900": "Section 218.36, Florida Statutes",
+    "389000": "Section 129.01, Florida Statutes",
+    "389001": "Article VII, Section 9, Florida Constitution; Chapters 193 and 200, Florida Statutes"
+  };
+
+  function revenueStatuteCitation(row) {
+    const codes = splitBudgetLineCodes(row && row.Revenue_Code);
+    const cites = [];
+    codes.forEach((code) => {
+      const cite = REVENUE_STATUTE_AUTHORITY[code];
+      if (cite && cites.indexOf(cite) < 0) cites.push(cite);
+    });
+    return cites.length ? "Authority: " + cites.join("; ") + "." : "";
+  }
+
+  function withRevenueStatute(row, description) {
+    const text = String(description || "").trim();
+    if (/Florida Statute|Florida Constitution|F\.S\.|§|Authority:/i.test(text)) return text;
+    const cite = revenueStatuteCitation(row);
+    if (!cite) return text;
+    return text ? text.replace(/([^.!?])$/, "$1.") + " " + cite : cite;
+  }
+
   function defaultRevenueItemizedDescription(row) {
     const revenueName = String((row && row.Revenue_Name) || "").trim();
     const normalizedName = normalizeDeptName(revenueName);
@@ -3280,12 +3649,13 @@
       if (row.Project_Name && row.Note && row.Project_Name !== row.Note) return row.Project_Name + " — " + row.Note;
       return row.Project_Name || row.Note || "";
     }
-    if (!descriptionField) return row.Note || row.Project_Name || (isExpense ? "" : defaultRevenueItemizedDescription(row));
+    if (!descriptionField) return withRevenueStatute(row, row.Note || row.Project_Name || defaultRevenueItemizedDescription(row));
     const primary = row[descriptionField] || "";
     const fallback = isExpense ? (row.Project_Name || row.Note || "") : (row.Note || row.Project_Name || "");
-    if (primary && fallback && primary !== fallback) return primary + " — " + fallback;
-    if (primary || fallback) return primary || fallback;
-    return isExpense ? "" : defaultRevenueItemizedDescription(row);
+    let description;
+    if (primary && fallback && primary !== fallback) description = primary + " — " + fallback;
+    else description = primary || fallback || (isExpense ? "" : defaultRevenueItemizedDescription(row));
+    return isExpense ? description : withRevenueStatute(row, description);
   }
 
   function slugParam(value) {
@@ -3967,7 +4337,12 @@
         ? CONSTITUTIONAL_EXPENSE_DESCRIPTIONS.get(String(r.Object_Code).trim())
         : "";
       const lineDescription = suppressDescription ? "" : itemizedDescriptionForBudgetLine(r, descriptionField, isExpense);
-      const sharedRevenueNote = !isExpense && !combineByName &&
+      // Interfund Transfers In (381000) and Balance Brought Forward (389000)
+      // are not shared revenue, so they get no tag.
+      const revenueCode = String(r.Revenue_Code || "").trim();
+      const isNotSharedSource = revenueCode === "381000" || revenueCode === "389000" ||
+        /interfund (?:group )?transfers? in|balance brought forward/i.test(String(r[nameField] || ""));
+      const sharedRevenueNote = !isExpense && !combineByName && !isNotSharedSource &&
         (isAllocatedRevenueRow(r) || splitBudgetLineCodes(r[codeField]).some((code) =>
           code !== r[codeField] && isAllocatedRevenueRow({ ...r, Revenue_Code: code })
         ))
@@ -5086,9 +5461,10 @@
       title: title || "",
       html: '<iframe class="wc-info-page-frame" allowfullscreen title="' + escapeHtml(title || "") + '" src="' + escapeHtml(url.href) + '"></iframe>',
       trigger,
-      seal: true,
+      // The OMB access code pop-up is just the code box: no seal.
+      seal: !/\/omb-access\.html$/i.test(url.pathname),
       closeLabel: /\/pages\/policy-[a-z0-9-]+\.html$/i.test(url.pathname) ? "Back to Financial Policies" : "Close budget detail",
-      bodyClass: "wc-info-page-popup" + (/\/overview-of-walton-county\.html$/i.test(url.pathname) ? " wc-overview-info-popup" : "")
+      bodyClass: "wc-info-page-popup" + (/\/overview-of-walton-county\.html$/i.test(url.pathname) ? " wc-overview-info-popup" : "") + (/\/omb-access\.html$/i.test(url.pathname) ? " wc-omb-access-popup" : "")
     });
     const frame = document.querySelector(".wc-info-page-frame");
     if (!frame) return;
@@ -6652,7 +7028,7 @@
     const bodyRows = [];
     bodyRows.push('<tr class="wc-table-group-row"><td>' + escapeHtml(config.groupRowLabel) + "</td>" + headerCells.slice(1).map(() => "<td></td>").join("") + "</tr>");
     typeRowRecords.forEach((tr) => {
-      bodyRows.push("<tr>" + categoryCellHtml(tr.label) + tr.cells.map((c) => '<td class="wc-num">' + escapeHtml(c) + "</td>").join("") + "</tr>");
+      bodyRows.push("<tr>" + categoryCellHtml(tr.label, true, true) + tr.cells.map((c) => '<td class="wc-num">' + escapeHtml(c) + "</td>").join("") + "</tr>");
     });
     bodyRows.push(
       '<tr class="wc-table-total-row"><td>' + escapeHtml(config.totalRowLabel) + "</td>" +
@@ -6660,7 +7036,7 @@
       "</tr>"
     );
     bodyRows.push(
-      "<tr>" + categoryCellHtml(config.otherLineLabel) +
+      "<tr>" + categoryCellHtml(config.otherLineLabel, true, true) +
       otherFinancingCells.map((c) => '<td class="wc-num">' + escapeHtml(c) + "</td>").join("") +
       "</tr>"
     );
@@ -9645,13 +10021,26 @@
     }, 0);
   }
 
+  // Account 343410 is shared by two separate assessments. Keep the original
+  // accounting name/code in the source data, but distinguish their public labels.
+  function revenueAccountDisplayName(row) {
+    const name = String(row.Revenue_Name || "Unclassified Revenue").trim() || "Unclassified Revenue";
+    if (String(row.Revenue_Code || "").trim() !== "343410" || !/^msbu fees$/i.test(name)) return name;
+    const fund = fundCodeForRow(row);
+    if (fund === "107") return "MSBU Fees (Fire Rescue)";
+    if (fund === "102") return "MSBU Fees (Daughette Canal)";
+    if (fund === "001") return "MSBU Fees (Legacy General Fund)";
+    return name;
+  }
+
   function revenueLedgerSourceLabel(name) {
     if (name === "Federal Grant (Economic Environment)") return "Federal Grant (Section 8)";
     if (name === "State Grant (Health)") return "State Grant (Mosquito Control State Aid)";
     return name;
   }
 
-  function renderConsolidatedRevenueSummaryTable(rowsOverride) {
+  // extraColumn (optional): { label, cell(rows) } shown after the source name.
+  function renderConsolidatedRevenueSummaryTable(rowsOverride, extraColumn) {
     const rows = rowsOverride || cache.revenues || [];
     if (!rows.length) return "";
 
@@ -9799,7 +10188,7 @@
     const individualRevenueTotals = new Map();
     function collectIndividualRevenueRow(row) {
       allMatchingRows.push(row);
-      const name = String(row.Revenue_Name || "Unclassified Revenue").trim() || "Unclassified Revenue";
+      const name = revenueAccountDisplayName(row);
       const entry = individualRevenueTotals.get(name) || { rows: [] };
       entry.rows.push(row);
       individualRevenueTotals.set(name, entry);
@@ -9851,6 +10240,7 @@
         // control profile of its own, so it isn't given a detail
         // page/graph like the real sources above it.
         '<tr><td>' + ((NON_SOURCE_REVENUE_NAME_PATTERN.test(name) || NON_CLICKABLE_SURPLUS_REVENUE_NAME_PATTERN.test(name)) ? escapeHtml(name) : '<button type="button" class="wc-revenue-ledger-source-link" data-revenue-ledger-source="' + escapeHtml(revenueLedgerDetailTarget(name)) + '" title="View ' + escapeHtml(revenueLedgerSourceLabel(name)) + ' graph and information">' + escapeHtml(revenueLedgerSourceLabel(name)) + '</button>') + '</td>' +
+        (extraColumn ? "<td>" + extraColumn.cell(entry.rows) + "</td>" : "") +
         CONSOLIDATED_REVENUE_SUMMARY_COLUMNS.map((col, i) => {
           const sum = dedupedRevenueSum(entry.rows, col.field);
           totals[i] += sum;
@@ -9859,7 +10249,7 @@
         "</tr>"
       );
     bodyRows.push(
-      '<tr class="wc-table-total-row"><td>Total</td>' +
+      '<tr class="wc-table-total-row"><td>Total</td>' + (extraColumn ? "<td></td>" : "") +
       totals.map((t, i) => '<td class="wc-num' + columnCellClass(CONSOLIDATED_REVENUE_SUMMARY_COLUMNS[i]) + '">' + formatCurrency(t) + "</td>" + (CONSOLIDATED_REVENUE_SUMMARY_COLUMNS[i].field === "FY2027_Proposed" ? revenueChangeCellHtml(rows.filter((row) => !isReportedElsewhere(row))) : "")).join("") +
       "</tr>"
     );
@@ -9869,7 +10259,7 @@
       '<div class="wc-table-wrap">' +
       '<div class="wc-data-table-scroll" tabindex="0" role="region" aria-label="Budget table; scroll horizontally for more columns">' +
       '<table class="wc-data-table">' +
-      "<thead><tr><th>Revenue Sources</th>" +
+      "<thead><tr><th>Revenue Sources</th>" + (extraColumn ? "<th>" + escapeHtml(extraColumn.label) + "</th>" : "") +
       CONSOLIDATED_REVENUE_SUMMARY_COLUMNS.map((c) => '<th class="wc-num' + columnCellClass(c) + '">' + escapeHtml(c.label) + "</th>" + (c.field === "FY2027_Proposed" ? '<th class="wc-num">+/−</th>' : "")).join("") +
       "</tr></thead>" +
       "<tbody>" + bodyRows.join("") + "</tbody>" +
@@ -9895,7 +10285,7 @@
       const funds = uniqueSorted(sourceRows.map(fundNameForRow));
       const departments = uniqueSorted(sourceRows.map((row) => row.Dept_Name));
       const revenueLedgerSourceName = (row) => {
-        let name = String(row.Revenue_Name || "Unclassified Revenue").trim() || "Unclassified Revenue";
+        let name = revenueAccountDisplayName(row);
         if (/interest/i.test(name)) name = "Interest and Investment Earnings";
         if (/^ad valorem taxes$/i.test(name)) name = "Property Taxes";
         if (String(row.Revenue_Code || "").trim() === "312140" || normalizeDeptName(name) === "tourist development tax other") return "Tourist Development Tax Other";
@@ -9923,27 +10313,205 @@
       const revenueLedgerSizeOptions = ["Major (2% or more)", "Minor (under 2%)"];
       const revenueLedgerRecurrenceOptions = ["Recurring", "Non-recurring"];
       const revenueLedgerControlOptions = ["Low control", "Limited control", "Moderate control"];
+      // Revenue type from the Uniform Accounting System code (Florida
+      // Department of Financial Services): 31 taxes; 32 permits, fees and
+      // special assessments and 34 charges for services (paid by the people
+      // who use the service); 33 intergovernmental; 35 fines; 36
+      // miscellaneous (interest, rents); 38 transfers and balances.
+      const revenueLedgerTypeOptions = ["Taxes", "User fees & charges", "State & federal revenue", "Fines & forfeitures", "Interest & other", "Transfers & balances"];
+      function revenueTypeForRow(row) {
+        if (/ad valorem/i.test(String(row.Revenue_Name || ""))) return "Taxes";
+        const prefix = String(row.Revenue_Code || "").trim().slice(0, 2);
+        return { "31": "Taxes", "32": "User fees & charges", "34": "User fees & charges", "33": "State & federal revenue", "35": "Fines & forfeitures", "36": "Interest & other", "38": "Transfers & balances" }[prefix] || "Interest & other";
+      }
       const hiddenRevenueLedgerSources = new Set(["human services fees", "general government fees", "physical environment fees"]);
       let selectedFund = "";
       let selectedDepartment = "";
       let selectedRevenueSize = "";
       let selectedRevenueRecurrence = "";
       let selectedRevenueControl = "";
+      let selectedRevenueType = "";
+      // Identify who sets a rate or what determines an amount, rather than
+      // implying that every revenue source has a locally adjustable rate.
+      const FEE_RATE_STATE = new Set(["341160", "359000"]);
+      const FEE_RATE_STATE_LIMIT = new Set(["322000", "329006", "341302", "348140", "348141", "348142", "348143", "348144", "369902"]);
+      const FEE_RATE_AGREEMENT = new Set(["342300", "342901", "329007", "323700"]);
+      const FEE_RATE_COUNTY = new Set([
+        "329001", "329002", "329003", "329004", "329005", "324001", "324002", "324004",
+        "341201", "341202", "341203", "341204", "341205", "342900", "342902", "342903",
+        "343400", "343410", "343500", "346400", "347100", "347200", "347201", "347202",
+        "347203", "347211", "362002"
+      ]);
+      const FEE_RATE_PRICES = new Set(["347204", "347205", "347206", "347207", "347208", "347209", "347210"]);
+      function feeRateSetter(rows) {
+        const chip = (label, cls, tip) => ({ label, cls, tip });
+        const county = () => chip("County sets", "is-submitted", "The County establishes this fee and can change it through the appropriate public approval process.");
+        const agreement = () => chip("Set by agreement", "is-draft", "The parties establish the payment in an agreement. Changes must follow the agreement’s terms.");
+        const rateForRow = (row) => {
+          const code = String(row.Revenue_Code || "").trim();
+          const name = revenueAccountDisplayName(row);
+          if (/^ad valorem taxes/i.test(name) || code === "311000" || code === "311001" || code === "389001") {
+            return chip("County, within state limit", "is-draft", "The Board adopts millage rates each year under Florida law. The Property Appraiser determines taxable property values.");
+          }
+          if (/^3121[2-7]0$/.test(code)) {
+            return chip("County, within state limit", "is-draft", "Florida law authorizes the local lodging tax rates. The County must follow the applicable approval requirements, including voter approval where required.");
+          }
+          if (code === "312300" || code === "312410") {
+            return chip("County (gasoline), state (diesel)", "is-draft", "The County can set or renew the gasoline tax within Florida’s rate limits and voting requirements. Florida law fixes the diesel fuel tax rate statewide.");
+          }
+          if (code === "312600") {
+            return chip("County, within state limit", "is-draft", "Florida law authorizes a small county surtax of one-half or one percent, with an extraordinary Board vote or voter approval as required by the intended use.");
+          }
+          if (code === "315001") {
+            return chip("County, within state limit", "is-draft", "The County sets the local communications services tax rate by ordinance within the limits of Florida law.");
+          }
+          if (/^331/.test(code) || /^federal grant/i.test(name)) {
+            return chip("Federal funding", "is-not-started", "Federal appropriations, eligibility rules and grant terms determine how much funding the County receives.");
+          }
+          if (/^334/.test(code) || /^state grant/i.test(name)) {
+            return chip("State grant award", "is-not-started", "State funding, eligibility and the grant agreement determine the amount awarded.");
+          }
+          if (code === "335210") {
+            return chip("State reimbursement", "is-not-started", "Florida law sets the supplemental pay for eligible firefighters and the state reimburses qualifying payments.");
+          }
+          if (code === "335160") {
+            return chip("State law", "is-not-started", "Florida law establishes the annual distribution to counties in place of the former racing tax payment.");
+          }
+          if (/^335/.test(code)) {
+            return chip("State distribution", "is-not-started", "Florida law determines the County’s share of these state-collected taxes, fees or other revenues.");
+          }
+          if (code === "336000") {
+            return chip("State program rules", "is-not-started", "The payment depends on eligible land acquisitions, past property taxes and available state funding.");
+          }
+          if (code === "337200" || code === "362001") return agreement();
+          if (code === "354003") {
+            return chip("County sets", "is-submitted", "The Board adopts the fines for violations of local parking rules. State law governs parking enforcement.");
+          }
+          if (code === "354002") {
+            return chip("County sets", "is-submitted", "Florida law allows the Board to establish the fine for illegally parking in a space reserved for people with disabilities.");
+          }
+          if (code === "354000" || code === "354001") {
+            return chip("County, within state limit", "is-draft", "The Board adopts animal control or beach activity fines, subject to the limits and enforcement procedures in Florida law.");
+          }
+          if (/^351/.test(code)) {
+            return chip("Court determines", "is-not-started", "Judgments and court-imposed fines depend on the applicable law and court decisions.");
+          }
+          if (/^361/.test(code) || INVESTMENT_REVENUE_TITLE.test(name)) {
+            return chip("Market interest rates", "is-not-started", "Earnings depend on prevailing interest rates, investment terms and the amount of money invested.");
+          }
+          if (code === "369901") {
+            return chip("Cost allocation plan", "is-draft", "Each fund pays its share of central County services based on the cost allocation plan.");
+          }
+          if (code === "369903") {
+            return chip("Eligible costs & state cap", "is-draft", "The Board approves reimbursements for eligible tourism-related public safety costs on the Tourist Development Council’s recommendation, within Florida’s 10% limit.");
+          }
+          if (code === "369900") {
+            return chip("Varies by source", "is-draft", "The amount depends on the underlying receipts, settlement terms or other sources of miscellaneous revenue.");
+          }
+          if (/^364/.test(code) || code === "365000") {
+            return chip("Sale prices", "is-not-started", "The County decides when to sell surplus property or scrap, but the proceeds depend on the items available and what buyers pay.");
+          }
+          if (code === "369902") {
+            return chip("County, within state limit", "is-draft", "The County sets the recreation plat fee in its Land Development Code, subject to state law. The fee is based on assessed land value.");
+          }
+          if (code === "369910") {
+            return chip("County sets", "is-submitted", "The County sets the sidewalk buyout rate based on sidewalk construction costs.");
+          }
+          if (code === "362003") {
+            return chip("County sets", "is-submitted", "The Board sets the park admission fee subject to the state-approved park management plan.");
+          }
+          if (code === "362000") return county();
+          if (code === "369300") {
+            return chip("Refunds due", "is-not-started", "The amount depends on money returned for expenses the County paid in prior years.");
+          }
+          if (/^386/.test(code) || /^surplus budget/i.test(name)) {
+            return chip("Year-end surplus", "is-not-started", "The amount depends on the constitutional officer’s collections, expenses and funds returned at year-end.");
+          }
+          if (code === "381000") {
+            return chip("County budget", "is-submitted", "The Board approves transfers between funds as part of the County budget, subject to fund restrictions.");
+          }
+          if (code === "389000" || NON_SOURCE_REVENUE_NAME_PATTERN.test(name)) {
+            return chip("Available balance", "is-not-started", "The amount depends on available money carried forward from a prior year. It is not a new revenue collection.");
+          }
+          if (/^msbu fees \(legacy general fund\)$/i.test(name)) {
+            return chip("Prior assessments", "is-not-started", "These are receipts from earlier County assessments, not a separate current rate.");
+          }
+          if (code === "329004") {
+            return /managed beach vendor/i.test(String(row.Note || "")) || /board of county commissioners/i.test(String(row.Dept_Name || "")) ? agreement() : county();
+          }
+          if (code === "342600") {
+            return chip("Provider & insurers", "is-draft", "Walton County Fire Rescue bills for ambulance services. Medicare, Medicaid and insurance payment rules determine or limit what is paid.");
+          }
+          if (code === "329009") {
+            return chip("County sets its share", "is-submitted", "The Board sets the County’s portion of the bonfire fee. The South Walton Fire District sets its own portion and collects both.");
+          }
+          if (code === "348880") {
+            return chip("Court sets", "is-not-started", "Florida law sets a minimum of $40 per month for misdemeanor probation. The sentencing court determines the amount.");
+          }
+          if (code === "341302") {
+            return chip("County, within state limit", "is-draft", "Florida law limits charges for public records and allows recovery of certain actual costs.");
+          }
+          if (code === "343410") {
+            return chip("County sets", "is-submitted", "The Board adopts the annual special assessment for properties that benefit from the service, subject to Florida law.");
+          }
+          if (code === "324002") {
+            return chip("County sets", "is-submitted", "The County sets local sewer connection or capacity charges, subject to applicable legal requirements.");
+          }
+          if (code === "329006") {
+            return chip("County, within state limit", "is-draft", "Florida law limits the types of local contractor registration and licensing fees the County may charge.");
+          }
+          if (code === "345900" || code === "345901") {
+            return chip("Program terms", "is-draft", "Payments depend on the terms of individual tourism sales and promotional activities, rather than a single fee.");
+          }
+          if (code === "341208" || code === "341209" || code === "341210") {
+            return chip("Health plan terms", "is-draft", "Contributions depend on the County health plan and applicable coverage requirements.");
+          }
+          if (FEE_RATE_STATE.has(code)) return chip("State sets", "is-not-started", "Florida law sets the fee; the County cannot change the statutory amount.");
+          if (FEE_RATE_STATE_LIMIT.has(code)) return chip("County, within state limit", "is-draft", "The Board sets the local amount within the maximum or cost requirements established by Florida law.");
+          if (FEE_RATE_AGREEMENT.has(code)) return agreement();
+          if (FEE_RATE_PRICES.has(code)) return chip("County prices", "is-submitted", "The County sets the selling prices. Revenue depends on sales; there is no single rate for all purchases.");
+          if (FEE_RATE_COUNTY.has(code)) return county();
+          return chip("Varies by source", "is-not-started", "The amount depends on the applicable rules and terms for the source.");
+        };
+        // A combined source may include different payment arrangements. Ignore
+        // zero-budget historical duplicates when identifying the active rate.
+        const active = rows.filter((row) => Number(row.FY2027_Proposed || 0) !== 0 || Number(row.FY2026_Original_Budget || 0) !== 0);
+        const rates = new Map((active.length ? active : rows).map(rateForRow).map((r) => [r.label, r]));
+        if (rates.size === 1) return rates.values().next().value;
+        if (rates.size === 2 && rates.has("County sets") && rates.has("Set by agreement")) {
+          return chip("County & agreement", "is-draft", "The Board sets regular permit fees, while the managed beach vending payment is established by contract.");
+        }
+        return chip("Varies by source", "is-draft", "The amounts collected under this heading have different rate-setting rules.");
+      }
+      const feeRateColumn = { label: "Rate set by", cell: (rows) => { const r = feeRateSetter(rows); return '<span class="wc-rs-chip ' + r.cls + '" title="' + escapeHtml(r.tip) + '">' + escapeHtml(r.label) + "</span>"; } };
       let showHistoricalYears = false;
       let showFutureYears = false;
+      // Search box on the year-toggle row: every word typed must appear in
+      // the source name, account name or account number. Fund and
+      // department have their own filters.
+      let searchTerms = [];
       container.innerHTML =
         '<div class="wc-revenue-ledger-list-view" data-revenue-ledger-list-view>' +
         '<div class="wc-filter-bar wc-machinery-picker">' +
         filterComboFieldHtml({ idPrefix: "wcRevenueLedgerFund", label: "Fund", options: funds }) +
         filterComboFieldHtml({ idPrefix: "wcRevenueLedgerDepartment", label: "Department", options: departments }) +
+        filterComboFieldHtml({ idPrefix: "wcRevenueLedgerType", label: "Type", options: revenueLedgerTypeOptions }) +
         filterComboFieldHtml({ idPrefix: "wcRevenueLedgerSize", label: "Source size", options: revenueLedgerSizeOptions }) +
         filterComboFieldHtml({ idPrefix: "wcRevenueLedgerRecurrence", label: "Recurrence", options: revenueLedgerRecurrenceOptions }) +
         filterComboFieldHtml({ idPrefix: "wcRevenueLedgerControl", label: "Control", options: revenueLedgerControlOptions }) +
+        "</div>" +
+        // Search, the year toggles and export sit on their own row above
+        // the table, so the filter bar holds only the filters.
+        '<div class="wc-revenue-ledger-actions">' +
         '<div class="wc-revenue-ledger-view-toggles">' +
         '<button type="button" class="wc-view-budget-lines-toggle" id="wcRevenueLedgerHistoryToggle" aria-pressed="false">View Prior Years</button>' +
         '<button type="button" class="wc-view-budget-lines-toggle" id="wcRevenueLedgerFutureToggle" aria-pressed="false">View Projected Future Years</button>' +
+        '<button type="button" class="wc-view-budget-lines-toggle wc-cip-export-pdf" id="wcRevenueLedgerExportPdf" aria-label="Export the revenue ledger as PDF">Export PDF</button>' +
+        ADOPTED_BUDGET_XLSX_LINK +
         "</div>" +
-        '<button type="button" class="wc-cip-export-pdf" id="wcRevenueLedgerExportPdf" aria-label="Export the revenue ledger as PDF">Export PDF</button>' +
+        '<label class="wc-revenue-ledger-search"><span class="wc-visually-hidden">Search revenue sources</span>' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>' +
+        '<input type="search" id="wcRevenueLedgerSearch" placeholder="Search revenue sources" autocomplete="off" /></label>' +
         "</div>" +
         '<div class="wc-revenue-ledger-filtered-table"></div>' +
         "</div>" +
@@ -9962,7 +10530,7 @@
       const detailView = container.querySelector("[data-revenue-ledger-detail-view]");
       const detailBody = container.querySelector("[data-revenue-ledger-detail-body]");
       function ledgerExplorerSourceName(row) {
-        let name = String(row.Revenue_Name || "Unclassified Revenue").trim() || "Unclassified Revenue";
+        let name = revenueAccountDisplayName(row);
         if (/interest/i.test(name)) name = "Interest and Investment Earnings";
         if (/^ad valorem taxes$/i.test(name)) name = "Property Taxes";
         if (String(row.Revenue_Code || "").trim() === "312140" || normalizeDeptName(name) === "tourist development tax other") {
@@ -9996,7 +10564,7 @@
           narrativeKey: sourceTitle,
           useLedgerNotes: true,
           accessLabel: /^Tourist Development Taxes$/i.test(sourceTitle) ? "State Restricted" : revenueRestrictionLabel(sourceTitle),
-          recurrenceLabel: /^Interest and Investment Earnings$/i.test(sourceTitle) ? "Non-recurring" : "Recurring",
+          recurrenceLabel: revenueRecurrenceLabel(sourceTitle),
           matches: (row) => revenueTopicSlug(ledgerExplorerSourceName(row)) === target
         };
         // Opens in the same Revenue Source Detail dialog the Revenue
@@ -10007,6 +10575,7 @@
         const dialogBody = dialog.querySelector("[data-revenue-ledger-dialog-body]");
         showDialogForDevice(dialog, sourceButton);
         renderRevenueTopicCards(dialogBody, [topic], "wc-chart-revenue-ledger-popup");
+        syncRevenueDialogAccounts(dialog);
         dialogBody.querySelectorAll(".wc-revenue-topic-block").forEach((block) => { block.hidden = false; });
         bindTooltipAnchors(dialogBody);
         window.setTimeout(() => window.dispatchEvent(new Event("resize")), 0);
@@ -10043,16 +10612,21 @@
           if (hiddenRevenueLedgerSources.has(normalizeDeptName(sourceName))) return false;
           const sourceSize = revenueSourceSize(sourceName);
           const isClassifiableRevenueSource = !NON_SOURCE_REVENUE_NAME_PATTERN.test(String(row.Revenue_Name || ""));
-          const recurrence = sourceName === "Interest and Investment Earnings" ? "Non-recurring" : "Recurring";
+          const recurrence = revenueRecurrenceLabel(sourceName);
           const control = revenueControlProfile({ title: sourceName }, row.Revenue_Type).level.replace(/ local control$/i, " control");
+          if (searchTerms.length) {
+            const haystack = [sourceName, revenueLedgerSourceLabel(sourceName), row.Revenue_Name, row.Revenue_Code].join(" ").toLowerCase();
+            if (!searchTerms.every((term) => haystack.includes(term))) return false;
+          }
           return (!selectedFund || fundNameForRow(row) === selectedFund) &&
+            (!selectedRevenueType || revenueTypeForRow(row) === selectedRevenueType) &&
             (!selectedRevenueSize || (isClassifiableRevenueSource && selectedRevenueSize === sourceSize)) &&
             (!selectedRevenueRecurrence || selectedRevenueRecurrence === recurrence) &&
             (!selectedRevenueControl || selectedRevenueControl === control);
         });
         tableContainer.innerHTML = filteredRows.length
-          ? renderConsolidatedRevenueSummaryTable(filteredRows)
-          : '<div class="wc-data-empty">No revenue rows match the current filters.</div>';
+          ? renderConsolidatedRevenueSummaryTable(filteredRows, { ...feeRateColumn, label: ["Taxes", "User fees & charges", "Fines & forfeitures"].includes(selectedRevenueType) ? "Rate set by" : "Amount determined by" })
+          : '<div class="wc-data-empty">No revenue rows match the current filters' + (searchTerms.length ? " or search" : "") + '.</div>';
         tableContainer.classList.toggle("show-revenue-history", showHistoricalYears);
         tableContainer.classList.toggle("show-revenue-future", showFutureYears);
         bindPriorYearsToggle(tableContainer);
@@ -10070,6 +10644,13 @@
         options: departments,
         getCurrentValue: () => selectedDepartment,
         onSelect: (value) => { selectedDepartment = value; renderFilteredLedger(); }
+      });
+      setupFilterCombo({
+        input: container.querySelector("#wcRevenueLedgerTypeInput"),
+        results: container.querySelector("#wcRevenueLedgerTypeResults"),
+        options: revenueLedgerTypeOptions,
+        getCurrentValue: () => selectedRevenueType,
+        onSelect: (value) => { selectedRevenueType = value; renderFilteredLedger(); }
       });
       setupFilterCombo({
         input: container.querySelector("#wcRevenueLedgerSizeInput"),
@@ -10091,6 +10672,16 @@
         options: revenueLedgerControlOptions,
         getCurrentValue: () => selectedRevenueControl,
         onSelect: (value) => { selectedRevenueControl = value; renderFilteredLedger(); }
+      });
+      const searchInput = container.querySelector("#wcRevenueLedgerSearch");
+      searchInput.addEventListener("input", () => {
+        const wasSearching = searchTerms.length > 0;
+        searchTerms = searchInput.value.toLowerCase().split(/\s+/).filter(Boolean);
+        // Hold the table's height while searching so the pop-up around the
+        // ledger doesn't shrink as rows drop out.
+        if (searchTerms.length && !wasSearching) tableContainer.style.minHeight = tableContainer.offsetHeight + "px";
+        if (!searchTerms.length) tableContainer.style.minHeight = "";
+        renderFilteredLedger();
       });
       const historyToggle = container.querySelector("#wcRevenueLedgerHistoryToggle");
       historyToggle.addEventListener("click", () => {
@@ -10182,6 +10773,15 @@
     // visible columns; FY2027 Proposed is the current/default view.
     const expenditureLedgerColumns = CONSOLIDATED_REVENUE_SUMMARY_COLUMNS.filter((column) => !column.projected);
     const historyClass = (column) => column.field === "FY2026_Original_Budget" || column.field === "FY2027_Proposed" ? "" : " wc-prior-year";
+    // +/− after FY 2027 Final, same as the Revenue Ledger.
+    const priorIndex = expenditureLedgerColumns.findIndex((c) => c.field === "FY2026_Original_Budget");
+    const changeCellHtml = (values, col, i) => {
+      if (col.field !== "FY2027_Proposed" || priorIndex < 0) return "";
+      const change = values[i] - values[priorIndex];
+      const tone = change > 0 ? " is-increase" : change < 0 ? " is-decrease" : "";
+      const sign = change > 0 ? "+" : change < 0 ? "−" : "";
+      return '<td class="wc-num' + tone + '">' + sign + formatCurrency(Math.abs(change)) + "</td>";
+    };
     const totals = expenditureLedgerColumns.map(() => 0);
     const allMatchingRows = [];
     const allMatchingDedupedRows = [];
@@ -10191,13 +10791,19 @@
       const matchingDeduped = dedupedRows.filter((r) => expenseActivityForRow(r).toLowerCase() === activityNorm);
       allMatchingRows.push(...matching);
       allMatchingDedupedRows.push(...matchingDeduped);
+      // Search text for the ledger's search box: the area name plus every
+      // department and account name budgeted in it.
+      const searchText = [section.title || section.activity, section.activity]
+        .concat(Array.from(new Set(matching.flatMap((r) => [r.Dept_Name, r.Object_Name]).filter(Boolean))))
+        .join(" ").toLowerCase();
       return (
-        '<tr><td><button type="button" class="wc-revenue-ledger-source-link" data-expenditure-ledger-activity="' + escapeHtml(section.containerId) + '" title="View ' + escapeHtml(section.title || section.activity) + ' graph and explanation">' + escapeHtml(section.title || section.activity) + "</button></td>" +
+        '<tr data-expense-search="' + escapeHtml(searchText) + '"><td><button type="button" class="wc-revenue-ledger-source-link" data-expenditure-ledger-activity="' + escapeHtml(section.containerId) + '" title="View ' + escapeHtml(section.title || section.activity) + ' graph and explanation">' + escapeHtml(section.title || section.activity) + "</button></td>" +
         expenditureLedgerColumns.map((col, i) => {
           const published = col.field === "FY2026_Original_Budget" ? PUBLISHED_FY2026_EXPENSE_BY_ACTIVITY[section.activity] : undefined;
-          const sum = published !== undefined ? published : columnSum(matching, matchingDeduped, col);
+          return published !== undefined ? published : columnSum(matching, matchingDeduped, col);
+        }).map((sum, i, values) => {
           totals[i] += sum;
-          return '<td class="wc-num' + historyClass(col) + '">' + formatCurrency(sum) + "</td>";
+          return '<td class="wc-num' + historyClass(expenditureLedgerColumns[i]) + '">' + formatCurrency(sum) + "</td>" + changeCellHtml(values, expenditureLedgerColumns[i], i);
         }).join("") +
         "</tr>"
       );
@@ -10224,19 +10830,25 @@
     if (unclassifiedExpenseValues.some((v) => v !== 0)) {
       bodyRows.push(
         '<tr class="wc-table-unclassified-row"><td>Unclassified</td>' +
-        unclassifiedExpenseValues.map((v, i) => '<td class="wc-num' + historyClass(expenditureLedgerColumns[i]) + '">' + formatCurrency(v) + "</td>").join("") +
+        unclassifiedExpenseValues.map((v, i) => '<td class="wc-num' + historyClass(expenditureLedgerColumns[i]) + '">' + formatCurrency(v) + "</td>" + changeCellHtml(unclassifiedExpenseValues, expenditureLedgerColumns[i], i)).join("") +
         "</tr>"
       );
     }
     bodyRows.push(
       '<tr class="wc-table-total-row"><td>Total</td>' +
-      totals.map((t, i) => '<td class="wc-num' + historyClass(expenditureLedgerColumns[i]) + '">' + formatCurrency(t) + "</td>").join("") +
+      totals.map((t, i) => '<td class="wc-num' + historyClass(expenditureLedgerColumns[i]) + '">' + formatCurrency(t) + "</td>" + changeCellHtml(totals, expenditureLedgerColumns[i], i)).join("") +
       "</tr>"
     );
 
     const showPrior = getShowPriorYears();
     return (
       '<div class="wc-revenue-ledger-list-view" data-expenditure-ledger-list-view>' +
+      '<div class="wc-revenue-ledger-actions">' +
+      '<div class="wc-revenue-ledger-view-toggles">' + ADOPTED_BUDGET_XLSX_LINK + "</div>" +
+      '<label class="wc-revenue-ledger-search"><span class="wc-visually-hidden">Search expense areas, departments or accounts</span>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>' +
+      '<input type="search" id="wcExpenditureLedgerSearch" placeholder="Search expense areas, departments or accounts" autocomplete="off" /></label>' +
+      "</div>" +
       '<div class="wc-budget-lines-card' + (showPrior ? " show-prior-years" : "") + '">' +
       '<div class="wc-table-wrap">' +
       '<div class="wc-table-label-row">' +
@@ -10246,13 +10858,13 @@
       '<div class="wc-data-table-scroll" tabindex="0" role="region" aria-label="Budget table; scroll horizontally for more columns">' +
       '<table class="wc-data-table">' +
       "<thead><tr><th>Expense Area</th>" +
-      expenditureLedgerColumns.map((c) => '<th class="wc-num' + historyClass(c) + '">' + (c.field === "FY2027_Proposed" ? "FY 2027<br>Final" : escapeHtml(c.label)) + "</th>").join("") +
+      expenditureLedgerColumns.map((c) => '<th class="wc-num' + historyClass(c) + '">' + escapeHtml(c.label) + "</th>" + (c.field === "FY2027_Proposed" ? '<th class="wc-num">+/−</th>' : "")).join("") +
       "</tr></thead>" +
       "<tbody>" + bodyRows.join("") + "</tbody>" +
       "</table>" +
       "</div>" +
+      '<div class="wc-data-empty" data-expenditure-ledger-no-match hidden>No expense areas match the search.</div>' +
       "</div>" +
-      renderExpenseDepartmentBudgetLinesFooter(allMatchingRows, allMatchingDedupedRows) +
       "</div>" +
       "</div>" +
       '<section class="wc-revenue-ledger-detail-view" data-expenditure-ledger-detail-view hidden>' +
@@ -11173,6 +11785,30 @@
       }
       container.innerHTML = renderConsolidatedExpenseSummaryTable();
       bindPriorYearsToggle(container);
+      // Hides the expense areas that don't match every word typed. The
+      // Total row is hidden while searching, since it sums all areas.
+      const expenseSearch = container.querySelector("#wcExpenditureLedgerSearch");
+      if (expenseSearch) {
+        const expenseCard = container.querySelector("[data-expenditure-ledger-list-view] .wc-budget-lines-card");
+        expenseSearch.addEventListener("input", () => {
+          const terms = expenseSearch.value.toLowerCase().split(/\s+/).filter(Boolean);
+          // Hold the table's height while searching so the pop-up around
+          // the ledger doesn't shrink as rows are hidden.
+          if (expenseCard) {
+            if (terms.length && !expenseCard.style.minHeight) expenseCard.style.minHeight = expenseCard.offsetHeight + "px";
+            if (!terms.length) expenseCard.style.minHeight = "";
+          }
+          let shown = 0;
+          container.querySelectorAll("[data-expenditure-ledger-list-view] tbody tr").forEach((tr) => {
+            const text = tr.getAttribute("data-expense-search");
+            const match = text === null ? !terms.length : terms.every((t) => text.includes(t));
+            tr.hidden = !match;
+            if (match && text !== null) shown += 1;
+          });
+          const noMatch = container.querySelector("[data-expenditure-ledger-no-match]");
+          if (noMatch) noMatch.hidden = shown > 0 || !terms.length;
+        });
+      }
       const listView = container.querySelector("[data-expenditure-ledger-list-view]");
       const detailView = container.querySelector("[data-expenditure-ledger-detail-view]");
       const detailBody = container.querySelector("[data-expenditure-ledger-detail-body]");
@@ -11185,16 +11821,45 @@
         const sourceSection = sourceChart && sourceChart.closest(".wc-revenue-full-bleed");
         const sourceHeading = sourceSection && sourceSection.querySelector(".wc-revenue-heading-inner");
         const detailChartId = "wc-expenditure-ledger-detail-chart";
-        detailBody.innerHTML =
-          '<section class="wc-expenditure-ledger-detail-content">' +
-          (sourceHeading ? sourceHeading.outerHTML : '<div class="wc-revenue-heading-inner"><span>Expenditure Classification</span><h2>' + escapeHtml(section.title || section.activity) + "</h2>" + (section.description ? "<p>" + escapeHtml(section.description) + "</p>" : "") + "</div>") +
-          '<div id="' + detailChartId + '-mount"></div>' +
+        const description = sourceHeading ? sourceHeading.querySelector("p") : null;
+        const dialog = ensureExpenseAreaDialog();
+        dialog.querySelector("#wcExpenditureLedgerDialogTitle").textContent = section.title || section.activity;
+        const dialogBody = dialog.querySelector("[data-expenditure-ledger-dialog-body]");
+        const descriptionHtml = description ? "<p>" + description.innerHTML + "</p>" : (section.description ? "<p>" + escapeHtml(section.description) + "</p>" : "");
+        // Same Overview / Trend tabs as the revenue source popup.
+        dialogBody.innerHTML =
+          '<section class="wc-expenditure-ledger-detail-content wc-rev-profile">' +
+          revenueProfileTabsHtml("expense-" + section.containerId, [
+            ["overview", "Overview", '<section class="wc-rev-section wc-rev-what"><h3>What it is</h3>' + (descriptionHtml || '<p class="wc-data-empty">Description coming soon.</p>') + "</section>" + expenseActivityLearnMoreHtml(section)],
+            ["trend", "Trend", '<div id="' + detailChartId + '-mount"></div>'],
+            ["departments", "Departments", expenseActivityDepartmentsHtml(section)],
+            ["comparison", "Comparison", expenseActivityComparisonHtml(section, detailChartId + "-peer")]
+          ]) +
           "</section>";
-        listView.hidden = true;
-        detailView.hidden = false;
-        renderExpenseActivityChart(detailBody.querySelector("#" + detailChartId + "-mount"), section, detailChartId);
-        detailView.scrollIntoView({ behavior: "smooth", block: "start" });
+        dialogBody.querySelectorAll(".wc-rev-tabs [data-rev-tab]").forEach((tab) => {
+          tab.addEventListener("click", () => window.setTimeout(() => window.dispatchEvent(new Event("resize")), 0));
+        });
+        showDialogForDevice(dialog, activityButton);
+        renderExpenseActivityChart(dialogBody.querySelector("#" + detailChartId + "-mount"), section, detailChartId);
+        renderExpenseActivityComparison(dialogBody, section, detailChartId + "-peer");
+        window.setTimeout(() => window.dispatchEvent(new Event("resize")), 0);
       });
+      let expenseAreaDialog = null;
+      function ensureExpenseAreaDialog() {
+        if (expenseAreaDialog) return expenseAreaDialog;
+        container.insertAdjacentHTML("beforeend",
+          '<dialog class="wc-revenue-source-dialog" data-expenditure-ledger-dialog aria-labelledby="wcExpenditureLedgerDialogTitle">' +
+          '<div class="wc-revenue-source-dialog-shell"><div class="wc-revenue-source-dialog-head"><div><span>Expenditure classification</span><h2 id="wcExpenditureLedgerDialogTitle">Expense Area</h2></div><button type="button" class="wc-revenue-source-dialog-close" data-expenditure-ledger-dialog-close aria-label="Close">&times;</button></div>' +
+          '<div class="wc-revenue-source-dialog-body" data-expenditure-ledger-dialog-body></div></div></dialog>');
+        expenseAreaDialog = container.querySelector("[data-expenditure-ledger-dialog]");
+        const body = expenseAreaDialog.querySelector("[data-expenditure-ledger-dialog-body]");
+        expenseAreaDialog.querySelector("[data-expenditure-ledger-dialog-close]").addEventListener("click", () => expenseAreaDialog.close());
+        expenseAreaDialog.addEventListener("close", () => {
+          document.documentElement.classList.remove("wc-modal-open");
+          body.innerHTML = "";
+        });
+        return expenseAreaDialog;
+      }
       const backButton = container.querySelector("[data-expenditure-ledger-back]");
       if (backButton) backButton.addEventListener("click", () => {
         detailView.hidden = true;
@@ -11429,6 +12094,179 @@
 
   // One narrative banner + full-width stacked-bar chart (grouped by
   // contributing department) per expense Activity classification.
+  // Expense-area popup "Departments" tab: each department's FY 2026
+  // budget and FY 2027 final for the area, grouped the same way as the
+  // chart and filtered the same way as the Expenditure Ledger, so the
+  // total matches that ledger row.
+  // Expense-area popup "Learn more": the Florida Uniform Accounting
+  // System Manual (DFS, Rule 69I-51.0012, F.A.C.) defines each of these
+  // functional categories; links open at that category's section.
+  const EXPENSE_ACTIVITY_UAS_PAGES = {
+    "general government": ["General Government Services (510)", 120],
+    "public safety": ["Public Safety (520)", 121],
+    "physical environment": ["Physical Environment (530)", 123],
+    "transportation": ["Transportation (540)", 124],
+    "economic environment": ["Economic Environment (550)", 125],
+    "human services": ["Human Services (560)", 126],
+    "culture and recreation": ["Culture/Recreation (570)", 127],
+    "other uses": ["Other Uses (580)", 128],
+    "court related cost": ["Court-Related Expenditures (600–700)", 132]
+  };
+  const UAS_MANUAL_URL = "https://www.myfloridacfo.com/docs-sf/accounting-and-auditing-libraries/manuals/local-government/2024-2025-uas-manual.pdf";
+  function expenseActivityLearnMoreHtml(section) {
+    const entry = EXPENSE_ACTIVITY_UAS_PAGES[section.activity.toLowerCase()];
+    if (!entry) return "";
+    return '<section class="wc-rev-section wc-rev-learn"><h3>Learn more</h3><ul class="wc-rev-links">' +
+      '<li><a href="' + UAS_MANUAL_URL + "#page=" + entry[1] + '" target="_blank" rel="noopener noreferrer">Florida Uniform Accounting System Manual: ' + escapeHtml(entry[0]) + "</a></li>" +
+      (entry[1] === 120 ? "" : '<li><a href="' + UAS_MANUAL_URL + '#page=120" target="_blank" rel="noopener noreferrer">Florida Uniform Accounting System Manual: all expenditure categories</a></li>') +
+      "</ul></section>";
+  }
+
+  // Expense-area popup "Comparison": FY 2024 county-government spending
+  // per resident by function, governmental funds only (general, special
+  // revenue, debt service, capital projects, permanent), for the same peer
+  // counties as the revenue comparison. Source: EDR county fiscal data
+  // (cntyfiscal/<county>countyexpenditures.xlsx, 2024 sheet) and its 2024
+  // countywide population. Fiduciary funds are left out because Walton
+  // reports about $403M of custodial pass-through money under General
+  // Government. Enterprise-fund spending is added for the three services
+  // Walton runs from governmental funds but peers run as enterprises --
+  // building inspections (524), ambulance and rescue (526) and solid waste
+  // (534) -- so fund type does not decide the rank. Other Uses (mostly
+  // interfund transfers) has no comparison.
+  const EXPENSE_PEER_YEAR = 2024;
+  const EXPENSE_PEER_DATA = [
+    { county: "Walton", gg: 595.42, ps: 1204.40, pe: 212.60, tr: 463.71, ee: 632.64, hs: 53.53, cr: 101.51, cc: 9.91 },
+    { county: "Bay", gg: 680.44, ps: 676.98, pe: 131.54, tr: 366.48, ee: 343.75, hs: 121.42, cr: 64.03, cc: 96.63 },
+    { county: "Okaloosa", gg: 258.58, ps: 555.70, pe: 91.83, tr: 281.44, ee: 150.24, hs: 25.35, cr: 55.69, cc: 34.66 },
+    { county: "Santa Rosa", gg: 324.86, ps: 426.24, pe: 115.07, tr: 138.67, ee: 49.78, hs: 41.98, cr: 34.78, cc: 37.09 },
+    { county: "Nassau", gg: 413.14, ps: 927.27, pe: 38.81, tr: 285.17, ee: 115.18, hs: 64.51, cr: 65.17, cc: 60.19 },
+    { county: "Charlotte", gg: 703.31, ps: 1018.75, pe: 301.64, tr: 532.07, ee: 32.48, hs: 170.47, cr: 208.05, cc: 50.45 },
+    { county: "Monroe", gg: 772.44, ps: 2018.51, pe: 523.69, tr: 206.83, ee: 691.60, hs: 161.66, cr: 161.29, cc: 167.87 }
+  ];
+  const EXPENSE_PEER_METRIC = {
+    "general government": "gg",
+    "public safety": "ps",
+    "physical environment": "pe",
+    "transportation": "tr",
+    "economic environment": "ee",
+    "human services": "hs",
+    "culture and recreation": "cr",
+    "court related cost": "cc"
+  };
+  function expenseActivityComparisonHtml(section, chartId) {
+    if (!EXPENSE_PEER_METRIC[section.activity.toLowerCase()]) return "";
+    return '<section class="wc-rev-section wc-expense-peer"><h3>How Walton compares</h3>' +
+      '<p>FY ' + EXPENSE_PEER_YEAR + ' actual county-government spending per resident on ' + escapeHtml((section.title || section.activity).toLowerCase()) + ', compared with regional and tourism-oriented Florida counties.</p>' +
+      '<div class="wc-revenue-peer-chart-wrap"><canvas id="' + chartId + '"></canvas></div>' +
+      "</section>" +
+      '<section class="wc-rev-section wc-rev-learn"><h3>Learn more</h3><ul class="wc-rev-links">' +
+      '<li><a href="https://edr.state.fl.us/Content/local-government/data/revenues-expenditures/cntyfiscal.cfm" target="_blank" rel="noopener noreferrer">Florida Office of Economic and Demographic Research: county government revenues and expenditures</a></li>' +
+      "</ul></section>";
+  }
+  function renderExpenseActivityComparison(root, section, chartId) {
+    const metric = EXPENSE_PEER_METRIC[section.activity.toLowerCase()];
+    const canvas = root && root.querySelector("#" + chartId);
+    if (!metric || !canvas || typeof Chart === "undefined") return;
+    const sorted = EXPENSE_PEER_DATA.slice().sort((a, b) => b[metric] - a[metric]);
+    const chart = new Chart(canvas, {
+      type: "bar",
+      data: { labels: sorted.map((item) => item.county + " County"), datasets: [{ label: "Spending per resident", data: sorted.map((item) => item[metric]), backgroundColor: sorted.map((item) => item.county === "Walton" ? "#d1be78" : "#2f6f4d"), borderRadius: 6 }] },
+      options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, scales: { x: { beginAtZero: true, grid: { color: () => wcChartThemeColors().grid }, ticks: { color: () => wcChartThemeColors().text, callback: (value) => formatCurrency(value) } }, y: { grid: { display: false }, ticks: { color: () => wcChartThemeColors().text, font: { weight: 700 } } } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (context) => formatCurrency(context.parsed.x) + " per resident" } } } }
+    });
+    registerWcThemedChart(chart);
+  }
+
+  function expenseActivityDepartmentsHtml(section) {
+    const activityNorm = section.activity.toLowerCase();
+    const matches = (r) =>
+      expenseActivityForRow(r).toLowerCase() === activityNorm &&
+      !CONSOLIDATED_SCHEDULE_EXCLUDED_FUND_CODES.has(fundCodeForRow(r)) &&
+      !isOtherFinancingExpenseRow(r);
+    const inScope = (r) =>
+      !CONSOLIDATED_SCHEDULE_EXCLUDED_FUND_CODES.has(fundCodeForRow(r)) &&
+      !isOtherFinancingExpenseRow(r);
+    const allRows = (cache.expenditures || []).filter(inScope);
+    const allDeduped = (cache.dedupedExpenseRows || []).filter(inScope);
+    const rows = allRows.filter(matches);
+    if (!rows.length) return "";
+    const rep = clusterDeptNamesByCode(allRows.concat(allDeduped));
+    const areaOf = (r) => expenseActivityForRow(r).toLowerCase();
+    const totalsByDeptArea = (source, field) => {
+      const map = new Map();
+      source.forEach((r) => {
+        const key = expenditureLedgerDeptName(rep, r) + "\u0000" + areaOf(r);
+        map.set(key, (map.get(key) || 0) + (r[field] || 0));
+      });
+      return map;
+    };
+    const priorSource = HISTORICAL_EXPENSE_DEDUP_FIELD_SET.has("FY2026_Original_Budget") ? allDeduped : allRows;
+    const priorAll = totalsByDeptArea(priorSource, "FY2026_Original_Budget");
+    const currentAll = totalsByDeptArea(allRows, "FY2027_Proposed");
+    // A department that moved expense areas between years (Engineering
+    // Services: General Government in FY 2026, Transportation in FY 2027)
+    // shows its FY 2026 budget in the area it is budgeted in for FY 2027,
+    // as the published FY 2026 area totals do.
+    const currentAreas = new Map();
+    currentAll.forEach((value, key) => {
+      if (!value) return;
+      const [name, area] = key.split("\u0000");
+      if (!currentAreas.has(name)) currentAreas.set(name, new Set());
+      currentAreas.get(name).add(area);
+    });
+    const prior = new Map();
+    priorAll.forEach((value, key) => {
+      if (!value) return;
+      const [name, area] = key.split("\u0000");
+      const areas = currentAreas.get(name);
+      const target = areas && !areas.has(area) && areas.size === 1 ? Array.from(areas)[0] : area;
+      if (target === activityNorm) prior.set(name, (prior.get(name) || 0) + value);
+    });
+    const current = new Map();
+    currentAll.forEach((value, key) => {
+      const [name, area] = key.split("\u0000");
+      if (area === activityNorm) current.set(name, (current.get(name) || 0) + value);
+    });
+    // Published FY 2026 department amounts (print Expenditure Ledger,
+    // scripts/print/build-summary-of-expenses.mjs) where the live FY 2026
+    // rows differ, so each area's department total matches the published
+    // FY 2026 area total in PUBLISHED_FY2026_EXPENSE_BY_ACTIVITY.
+    const publishedPrior = {
+      "general government": { "Board of County Commissioners": 12339938 },
+      "public safety": { "Code Compliance": 4873159 },
+      "human services": { "Statutory & Other": 1640687 },
+      "culture and recreation": { "Boating Improvement Program": 0 }
+    }[activityNorm] || {};
+    Object.keys(publishedPrior).forEach((name) => {
+      if (prior.has(name) || current.has(name)) prior.set(name, publishedPrior[name]);
+    });
+    const names = Array.from(new Set(Array.from(current.keys()).concat(Array.from(prior.keys()))))
+      .filter((name) => (current.get(name) || 0) !== 0 || (prior.get(name) || 0) !== 0)
+      .sort((a, b) => (current.get(b) || 0) - (current.get(a) || 0) || (prior.get(b) || 0) - (prior.get(a) || 0) || a.localeCompare(b));
+    if (!names.length) return "";
+    const changeCell = (p, c) => {
+      const change = c - p;
+      const tone = change > 0 ? " is-increase" : change < 0 ? " is-decrease" : "";
+      const sign = change > 0 ? "+" : change < 0 ? "−" : "";
+      return '<td class="wc-num' + tone + '">' + sign + escapeHtml(formatCurrency(Math.abs(change))) + "</td>";
+    };
+    let totalPrior = 0;
+    let totalCurrent = 0;
+    const bodyRows = names.map((name) => {
+      const p = prior.get(name) || 0;
+      const c = current.get(name) || 0;
+      totalPrior += p;
+      totalCurrent += c;
+      return "<tr><td>" + escapeHtml(name) + '</td><td class="wc-num">' + escapeHtml(formatCurrency(p)) + '</td><td class="wc-num">' + escapeHtml(formatCurrency(c)) + "</td>" + changeCell(p, c) + "</tr>";
+    }).join("");
+    return '<section class="wc-rev-section"><h3>Departments</h3>' +
+      '<div class="wc-data-table-scroll" tabindex="0" role="region" aria-label="Departments in this expense area">' +
+      '<table class="wc-data-table wc-expense-area-departments"><thead><tr><th>Department</th><th class="wc-num">FY 2026 Budget</th><th class="wc-num">FY 2027 Final</th><th class="wc-num">+/−</th></tr></thead>' +
+      "<tbody>" + bodyRows +
+      '<tr class="wc-table-total-row"><td>Total</td><td class="wc-num">' + escapeHtml(formatCurrency(totalPrior)) + '</td><td class="wc-num">' + escapeHtml(formatCurrency(totalCurrent)) + "</td>" + changeCell(totalPrior, totalCurrent) + "</tr>" +
+      "</tbody></table></div></section>";
+  }
+
   function renderExpenseActivityChart(container, section, idPrefix) {
     if (!container) return;
     const activityNorm = section.activity.toLowerCase();
@@ -11476,7 +12314,7 @@
     const baseColors = Array.from(byDept.keys()).map((_, i) => REVENUE_TOPIC_CHART_COLORS[i % REVENUE_TOPIC_CHART_COLORS.length]);
     const datasets = Array.from(byDept.entries()).map(([name, rowsForName], i) => ({
       label: name,
-      data: REVENUE_TOPIC_CHART_YEARS.map((y) => {
+      data: EXPENSE_ACTIVITY_CHART_YEARS.map((y) => {
         const source = HISTORICAL_EXPENSE_DEDUP_FIELD_SET.has(y.field) ? (dedupedByDept.get(name) || []) : rowsForName;
         return source.reduce((s, r) => s + (r[y.field] || 0), 0);
       }),
@@ -11492,7 +12330,7 @@
 
     const chart = new Chart(canvas, {
       type: "bar",
-      data: { labels: REVENUE_TOPIC_CHART_YEARS.map((y) => y.label), datasets: datasets },
+      data: { labels: EXPENSE_ACTIVITY_CHART_YEARS.map((y) => y.label), datasets: datasets },
       plugins: [stackedBarRoundingPlugin(6)],
       options: {
         responsive: true,
@@ -11634,7 +12472,9 @@
   }
 
   function buildChargesForServicesTopics() {
-    const planningFees = { title: "Planning Fees", narrativeKey: "Planning Fees", matches: byRevenueCodes(["341201", "341202", "341205"]) };
+    const planningFees = { title: "Planning Fees", narrativeKey: "Planning Fees", matches: byRevenueCodes(["341201"]) };
+    const developmentInspection = { title: "Development Order Inspection", narrativeKey: "Development Order Inspection", matches: byRevenueCodes(["341202"]) };
+    const shortTermRentalFees = { title: "Short-Term Rental Certificate Fee", narrativeKey: "Short-Term Rental Certificate Fee", matches: byRevenueCodes(["341205"]) };
     const eagleSprings = {
       title: "Eagle Springs Golf and Recreation Center Revenue",
       narrativeKey: "Eagle Springs Golf and Recreation Center Revenue",
@@ -11642,9 +12482,9 @@
     };
     const ambulanceFees = { title: "Ambulance Fees", narrativeKey: "Ambulance Fees", matches: byRevenueCodes(["342600"]) };
     const fireRescueMsbu = { title: "Fire Rescue MSBUs", narrativeKey: "Fire Rescue MSBUs", matches: byRevenueCodeAndDeptCode("343410", "107343") };
-    const siblings = [planningFees, eagleSprings, ambulanceFees, fireRescueMsbu].map((t) => t.matches);
+    const siblings = [planningFees, developmentInspection, shortTermRentalFees, eagleSprings, ambulanceFees, fireRescueMsbu].map((t) => t.matches);
     const remainder = { title: "Charges for Services", narrativeKey: "Charges for Services", matches: remainderOfType("Charges for Services", siblings) };
-    return [planningFees, eagleSprings, ambulanceFees, fireRescueMsbu, remainder];
+    return [planningFees, developmentInspection, shortTermRentalFees, eagleSprings, ambulanceFees, fireRescueMsbu, remainder];
   }
 
   function buildPermitsFeesTopics() {
@@ -11845,6 +12685,10 @@
     { field: "FY2029_Projected", label: "FY 2029 Projected", projectedYear: 2029 }
   ];
 
+  // Expense rows carry no FY 2028/2029 projections, so the expense-area
+  // charts stop at FY 2027 instead of showing two empty bars.
+  const EXPENSE_ACTIVITY_CHART_YEARS = REVENUE_TOPIC_CHART_YEARS.filter((y) => !y.projectedYear);
+
   const REVENUE_TOPIC_CHART_COLORS = [
     "#003f28", "#097FBB", "#D1BE78", "#FFDE59", "#3A9FD6", "#2F6F4D",
     "#A3955C", "#C7AA3F", "#065A86", "#002b1b", "#BFAE6A", "#FFE98A",
@@ -11869,6 +12713,156 @@
 
   function revenueControlProfile(topic, topicType) {
     const title = String((topic && topic.title) || "");
+    if (/^animal shelter fees?$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board can raise or lower shelter service fees by adopting a new fee resolution. Revenue depends on the number of animals adopted, reclaimed or receiving other paid shelter services."
+    };
+    if (/^library (?:fines & fees|rentals)$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board can change library fees by approving an updated fee schedule or policy at a public meeting. Revenue depends on the number of paid services or reservations."
+    };
+    if (/^cremation fees$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board can change the cremation authorization fee by adopting a new resolution, consistent with Florida law. Revenue depends on the number of paid authorizations."
+    };
+    if (/^supplemental fire support$/i.test(title)) return {
+      level: "Low local control",
+      className: "is-low",
+      text: "Florida law sets the payment amounts and eligibility requirements. The County cannot change those amounts. Revenue depends on the number of firefighters who qualify."
+    };
+    if (/^ordinance fine \(handicap parking\)$/i.test(title)) return {
+      level: "Limited local control",
+      className: "is-limited",
+      text: "The Board can change the fine by amending its parking ordinance within the limits of Florida law. Revenue depends on violations and payments. The purpose of the fine is to protect access to designated parking spaces, not to raise revenue."
+    };
+    if (/^coastal armoring fees$/i.test(title)) return {
+      level: "Limited local control",
+      className: "is-limited",
+      text: "The County can revise fees or agreement terms only through the applicable approval process and within the terms of existing agreements and state law. Revenue depends on the projects and agreements subject to a fee."
+    };
+    if (/^copies and public records request$/i.test(title)) return {
+      level: "Limited local control",
+      className: "is-limited",
+      text: "Florida law limits what the County may charge for public records. The County may set charges within those limits and recover reasonable costs when a request requires extensive staff or technology resources. It cannot impose a charge simply to raise revenue."
+    };
+    if (/^ordinance fine \(animal control\)$/i.test(title)) return {
+      level: "Limited local control",
+      className: "is-limited",
+      text: "The Board can revise the fine schedule by amending the animal control ordinance within the limits of Florida law. Revenue depends on violations and payments; fines are intended to encourage compliance with animal control rules."
+    };
+    if (/^contractor registration$/i.test(title)) return {
+      level: "Limited local control",
+      className: "is-limited",
+      text: "The Board can revise its registration fees only where state law allows local registration and fees. The County cannot require a local license for work that Florida law reserves to state licensing."
+    };
+    if (/^sewer impact fees$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board can change applicable connection or capacity charges through its public rate-setting process, subject to state law and the cost of providing sewer capacity. Revenue depends on new connections and development."
+    };
+    if (/^white sands fee$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board can revise inspection charges by adopting a new fee schedule at a public meeting. Revenue depends on the number of paid inspections."
+    };
+    if (/^sales & promotions(?: out of state)?$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The County can change its promotional programs and participation terms through the Tourism Department’s approved program and budget. Revenue depends on participation and the terms of each activity."
+    };
+    if (/^sidewalk fees?$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The County Engineer updates the cost of building a sidewalk each year. The Board can approve an updated buyout rate and can change the eligibility rules by amending the Land Development Code. Revenue depends on the amount of sidewalk that developers are allowed to buy out."
+    };
+    if (/^sewer and wastewater fees?$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The County can review and change its wastewater service rates through the applicable service agreements and public approval process. Revenue depends on the customers served and the amount of wastewater treated."
+    };
+    if (/^e-?911 utility permits?$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board can revise the local permit fee through its public fee-setting process, subject to the County addressing ordinance. The number of permits issued affects the amount collected."
+    };
+    if (/^e-?911 plat fee$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board can change the subdivision fee schedule by amending the addressing ordinance at a public hearing. Revenue depends on how many subdivisions are recorded and their sizes."
+    };
+    if (/^alcoholic beverage licenses$/i.test(title)) return {
+      level: "Low local control",
+      className: "is-low",
+      text: "Florida law sets the license taxes and the shares paid to counties and cities. Walton County cannot change either. Revenue depends on the number and types of licenses issued or renewed."
+    };
+    if (/^state grant \(mosquito control state aid\)$/i.test(title)) return {
+      level: "Low local control",
+      className: "is-low",
+      text: "The County can apply for annual funding, budget its local matching funds and meet the state’s program requirements. The state determines the grant amount based on available funding and the program rules. The money may only be used for approved mosquito control expenses."
+    };
+    if (/^civil process fees?$/i.test(title)) return {
+      level: "Low local control",
+      className: "is-low",
+      text: "Florida law sets the Sheriff’s civil process fees. The Board cannot change those rates. Revenue depends on how many legal documents the Sheriff is asked to serve and the services required."
+    };
+    if (/^prisoner work detail$/i.test(title)) return {
+      level: "Limited local control",
+      className: "is-limited",
+      text: "The Sheriff’s Office and the City of Freeport can negotiate the terms and payment of a renewed work-detail agreement. The County cannot raise the payment on its own during the contract term."
+    };
+    if (/^morrison springs entry fee$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board can change the admission price or the collection dates at a public meeting, subject to the state-approved park management plan. Revenue depends on the number of paying vehicles entering the park."
+    };
+    if (/^park rental fee$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board can raise or lower rental fees by adopting a new fee resolution at a public meeting. Revenue depends on the number of reservations, the facilities rented and applicable fee waivers."
+    };
+    if (/^msbu fees \(daughette canal\)$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board can change the annual assessment at a public hearing. The amount must reflect the cost of maintaining the canal and be fairly divided among the properties that benefit. A higher assessment may require additional notice to affected property owners. The money must be used for the canal."
+    };
+    if (/^insurance agents llc$/i.test(title)) return {
+      level: "Low local control",
+      className: "is-low",
+      text: "The Florida Legislature sets the fees and how the money is distributed. Walton County cannot change the rate or its share. Collections depend on insurance agent appointments and renewals."
+    };
+    if (/^mobile home licenses$/i.test(title)) return {
+      level: "Low local control",
+      className: "is-low",
+      text: "Florida sets the annual license tax and how it is divided. Walton County cannot change those rules. Revenue depends on the number and types of taxable units located outside city limits."
+    };
+    if (/^state shared cigarette tax$/i.test(title)) return {
+      level: "Low local control",
+      className: "is-low",
+      text: "Florida law sets the tax and the county revenue-sharing formula. Walton County cannot change either. Revenue depends on statewide taxable cigarette sales and the County’s share under state law."
+    };
+    if (/^scrap sales$/i.test(title)) return {
+      level: "Low local control",
+      className: "is-low",
+      text: "The County can recover and sell recyclable materials, but prices depend on the market and the amount of material collected. It cannot guarantee a particular level of sales each year."
+    };
+    if (/^office rental$/i.test(title)) return {
+      level: "Limited local control",
+      className: "is-limited",
+      text: "The County can negotiate lease rates and terms when a lease is signed or renewed. Existing leases govern payments during their term. Revenue depends on rented space and the terms of those leases."
+    };
+    if (/^ordinance fine \(beach activities\)$/i.test(title)) return {
+      level: "Limited local control",
+      className: "is-limited",
+      text: "The Board can revise the fine schedule by resolution within the limits of the beach ordinance and state law. Code Compliance officers and deputies enforce the rules, and contested citations may be decided at a hearing. Fines are intended to encourage compliance, not to raise revenue."
+    };
+    if (/^additional court cost/i.test(title)) return {
+      level: "Limited local control",
+      className: "is-limited",
+      text: "The Board may reduce or repeal the additional court cost by amending Ordinance 2004-22. The current $65 charge is the maximum allowed under Florida law. The County cannot change the four equal shares or use this money for unrelated services."
+    };
     if (/coastal armoring fees/i.test(title)) return {
       level: "Low local control",
       className: "is-low",
@@ -11899,15 +12893,20 @@
       className: "is-moderate",
       text: "The County establishes the certificate fee through its adopted short-term-rental program and may revise the fee through the required public process. Revenue also depends on the number of participating rental properties, renewals, compliance activity, and the reasonable cost of administering the program."
     };
-    if (/beach (?:vending|bonfire) permit/i.test(title)) return {
+    if (/beach bonfire permit/i.test(title)) return {
       level: "Moderate local control",
       className: "is-moderate",
-      text: "The County establishes this permit fee and may revise the adopted fee schedule through a public process. Actual revenue depends on permit activity and program demand; the receipt is classified as unrestricted for this revenue presentation."
+      text: "The Board of County Commissioners can raise or lower the County’s permit fees by adopting a new resolution at a public meeting. The Board does not set the Fire District’s separate fee. County revenue depends on the number of permits issued and the type of fuel used."
+    };
+    if (/beach vending permit/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board can change regular beach vending fees by adopting a new fee schedule at a public meeting. The managed beach vending payment is set by contract; changes must follow the contract terms. Revenue also depends on the number of permits sold."
     };
     if (/surplus equipment sales|scrap sales/i.test(title)) return {
       level: "Low local control",
       className: "is-low",
-      text: "This is non-recurring revenue from disposing of surplus County property. The County controls when eligible items are sold, but proceeds depend on the assets available and market bids and should not be increased as a recurring operating-revenue strategy."
+      text: "The County can decide which items are no longer needed and when to sell them, following Florida law. It cannot guarantee how much buyers will pay. Once an item is sold, it cannot be sold again, so this money should not be counted on to pay for ongoing expenses."
     };
     if (/refund of prior year expenditures/i.test(title)) return {
       level: "Low local control",
@@ -11917,7 +12916,7 @@
     if (/miscellaneous revenue/i.test(title)) return {
       level: "Low local control",
       className: "is-low",
-      text: "The FY 2027 amount is primarily supported by scheduled opioid-settlement proceeds. The County may direct the funds to eligible purposes but cannot increase the settlement payment schedule or treat it as a locally adjustable recurring revenue source."
+      text: "The settlement agreements determine how much the County receives and when payments are made. The County decides which eligible programs to support but cannot increase the settlement payments on its own. Its ability to change other miscellaneous revenue varies by source."
     };
     if (title === "Property Taxes") return {
       level: "Moderate local control",
@@ -11927,7 +12926,7 @@
     if (title === "Tourist Development Taxes") return {
       level: "Limited local control",
       className: "is-limited",
-      text: "Walton County can levy additional percentages of this local-option lodging tax, up to the maximum rate Florida law allows and subject to the statutory adoption requirements. That authority is why local control is limited rather than low: the Board can act on the rate, but only within the levies, adoption process, and eligible tourism-related uses the state defines."
+      text: "South Walton already levies five cents (first through fifth). The only cent left there is a sixth cent, which Florida law limits to paying for a new professional sports or spring training facility and to tourism promotion. North Walton levies three cents (first through third), so the County could add a fourth, fifth and sixth cent there, up to the six-cent maximum. Under current state law, any new cent must be approved by voters in a referendum, and the money can go only to the tourism-related uses the state allows."
     };
     if (/discretionary sales surtax/i.test(title)) return {
       level: "Low local control",
@@ -11935,14 +12934,17 @@
       text: "The State of Florida governs which discretionary sales surtaxes counties may impose, the available rates, the authorization process, and how the tax is administered and collected. Walton County cannot independently create or increase this revenue outside that state framework, and collections also depend on taxable sales activity."
     };
     if (/9th cent voted fuel tax/i.test(title)) return {
-      level: "Low local control",
-      className: "is-low",
-      text: "Florida law governs this one-cent-per-gallon local-option fuel tax and its eligible transportation uses. Walton County cannot increase it beyond the state-authorized levy, and collections depend primarily on taxable fuel consumption."
+      level: "Limited local control",
+      className: "is-limited",
+      text: "The County cannot raise the Ninth-Cent Fuel Tax above one cent per gallon. To continue the gasoline tax in 2028, the County must renew it before October 1, 2027, with an extraordinary Board vote (at least four of five commissioners) or voter approval through a referendum. The diesel tax and Walton County’s share of that revenue continue even if the gasoline tax expires. Adopting the separate additional gasoline tax of one to five cents per gallon would also require at least four Board votes or voter approval at a general election."
     };
+    // s. 336.025(1)(b): a second local option fuel tax of 1 to 5 cents on
+    // motor fuel, by majority-plus-one vote or referendum; Walton does not
+    // levy it, so the Board has room to add it.
     if (title === "Local Option Fuel Tax") return {
-      level: "Low local control",
-      className: "is-low",
-      text: "Florida law controls the available local-option fuel-tax levies, adoption requirements, administration, and eligible transportation uses. Walton County cannot increase the tax outside that state framework, and collections depend largely on taxable fuel consumption."
+      level: "Limited local control",
+      className: "is-limited",
+      text: "The Board can renew the existing six-cent gasoline tax by a majority vote (at least three of five commissioners) before October 1, 2027, and must redetermine how the revenue is shared. The separate one-cent gasoline tax requires at least four Board votes or voter approval. If either gasoline tax expires, the corresponding diesel tax and the County’s share of that revenue continue. Adopting the separate additional gasoline tax of one to five cents per gallon requires at least four of five commissioners to approve an ordinance, or voter approval at a general election."
     };
     if (/local government\s+(?:half|1\s*\/\s*2)[ -]?cent sales tax/i.test(title)) return {
       level: "Low local control",
@@ -11959,7 +12961,17 @@
       className: "is-low",
       text: "These proceeds come through Florida's revenue-sharing program. Walton County cannot set the underlying state taxes or distribution formula; its share depends on statutory eligibility, state collections, and the allocation calculated by the State of Florida."
     };
-    if (/constitutional fuel tax|county fuel tax|municipal fuel tax|motor fuel use tax/i.test(title)) return {
+    if (/^county fuel tax\b/i.test(title)) return {
+      level: "Low local control",
+      className: "is-low",
+      text: "The County cannot raise or lower this one-cent tax or change how the state shares the money. Any change to the rate or the sharing rules would have to be made at the state level. The amount Walton County receives can change as fuel purchases and the factors in the state formula change. The Board can decide which eligible transportation projects to pay for, but it cannot spend this money on unrelated County services."
+    };
+    if (/constitutional fuel tax/i.test(title)) return {
+      level: "Low local control",
+      className: "is-low",
+      text: "Walton County cannot change the two-cent state tax rate or the formula Florida uses to distribute the money. The County’s share can change as fuel sales and population change. The Board can decide which eligible road projects to fund, but cannot spend the money on unrelated services."
+    };
+    if (/county fuel tax|municipal fuel tax|motor fuel use tax/i.test(title)) return {
       level: "Low local control",
       className: "is-low",
       text: "The State of Florida establishes, collects, and distributes this fuel-tax revenue under state law. Walton County cannot set the state tax or distribution formula; receipts depend on taxable fuel activity and the applicable statutory allocation."
@@ -11967,14 +12979,29 @@
     if (/e-?911 communications/i.test(title)) return {
       level: "Low local control",
       className: "is-low",
-      text: "This is a state-administered distribution of E911 surcharge revenue. Walton County cannot set the surcharge or allocation and must use the proceeds for eligible emergency-communications system costs."
+      text: "Walton County cannot raise or lower the 911 fee, set its share of the revenue or add a local 911 fee to phone bills. The Florida Emergency Communications Board can adjust the statewide rate with a two-thirds vote, up to the 50-cent limit set by state law. County revenue depends on phone subscriptions and the state’s distribution rules."
     };
     if (/telecommunication and local communication tax|communications services tax/i.test(title)) return {
       level: "Limited local control",
       className: "is-limited",
-      text: "Florida law establishes the communications-services-tax framework, including administration and limits on local rates. Walton County may act only within that framework; collections ultimately depend on taxable communications activity and state-administered distributions."
+      text: "The Board of County Commissioners can lower or repeal the County’s local tax by passing an ordinance. Florida law prohibits increasing the rate that was in effect on January 1, 2023, until January 1, 2031. The County cannot change the state tax rate. The amount collected depends on how much customers spend on taxable communications services."
     };
-    if (/racing tax|state payment in lieu of tax|alcoholic beverage licenses|insurance agents|mobile home licenses|state shared cigarette tax/i.test(title)) return {
+    if (/^racing tax$/i.test(title)) return {
+      level: "Low local control",
+      className: "is-low",
+      text: "Walton County cannot raise the statewide payment or change the amount directed to the School Board on its own. The Florida Legislature would have to change the state law governing the distribution or the local law governing the split. The County can decide how to use its own share for lawful County purposes."
+    };
+    if (/^probation fees?$/i.test(title)) return {
+      level: "Low local control",
+      className: "is-low",
+      text: "Florida law sets the minimum monthly supervision fee, and the sentencing judge determines the amount a person must pay. The Board of County Commissioners cannot raise court-ordered probation fees by changing the County budget. Revenue depends on the number of people placed on County probation, the length of supervision and payments collected."
+    };
+    if (/^state payment in lieu of tax$/i.test(title)) return {
+      level: "Low local control",
+      className: "is-low",
+      text: "The County can apply for eligible payments and document the property taxes lost when land becomes publicly owned. The County cannot set the payment amount or change state eligibility rules. Payments depend on qualifying land purchases, the taxes previously paid on those properties and available state funding."
+    };
+    if (/racing tax|alcoholic beverage licenses|insurance agents|mobile home licenses|state shared cigarette tax/i.test(title)) return {
       level: "Low local control",
       className: "is-low",
       text: "This revenue is collected or calculated by the State of Florida and distributed to eligible counties under state law. Walton County cannot set the underlying state charge or allocation and therefore has little ability to increase the receipt directly."
@@ -11982,7 +13009,7 @@
     if (/florida boating improvement program allocation/i.test(title)) return {
       level: "Low local control",
       className: "is-low",
-      text: "This is a state-directed allocation associated with vessel-registration revenue. Walton County cannot set the allocation and must use the proceeds for eligible boating-access and waterway purposes."
+      text: "Florida sets the boat registration rates and the amounts available to counties. Walton County cannot change its share of this state-required fee. The Board can decide which eligible public boating projects to fund, but cannot use this money for unrelated County services."
     };
     if (/section 8|housing choice voucher/i.test(title)) return {
       level: "Low local control",
@@ -12009,12 +13036,27 @@
       className: "is-low",
       text: "Funding depends on the outside awarding agency, eligibility, and the terms of the award. The County can pursue eligible opportunities and maintain compliance, but it cannot set the award amount or guarantee renewal."
     };
+    if (/^(?:msbu fees \(fire rescue\)|fire rescue msbus?)$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "Each year, the Board of County Commissioners can raise, lower or keep the Fire Rescue assessment the same. The Board holds a public hearing during the budget process and votes on the rates for the next year. Residents can speak at the hearing. For FY 2027, the charge is $75 per home. The Board has already approved a maximum rate of $150 per home, so it can raise the charge up to that amount after a public hearing without sending a new individual notice just for the increase. To go above $150, the County would need to notify affected property owners and hold a public hearing to approve a higher limit. Any increase must be based on the cost of providing fire rescue services and shared fairly among the properties that benefit. The money can only be used for fire rescue services, facilities and programs in the district."
+    };
     if (/fire rescue.*msbu|msbu/i.test(title)) return {
       level: "Moderate local control",
       className: "is-moderate",
       text: "The Board may adjust the assessment through the required public process, subject to Florida law and the adopted benefit and apportionment methodology. Revenue is dedicated to the services and properties benefiting from the assessment."
     };
-    if (/\$2 recording fee|court facilities trust fund fee|additional court cost/i.test(title)) return {
+    if (/^\$2 recording fee$/i.test(title)) return {
+      level: "Low local control",
+      className: "is-low",
+      text: "The Florida Legislature sets the fee at $2 per eligible recorded page. The County cannot raise or lower it. Revenue depends on the number of pages recorded, and the funds can only be used for the court technology needs allowed by state law."
+    };
+    if (/^court facilities trust fund fee$/i.test(title)) return {
+      level: "Limited local control",
+      className: "is-limited",
+      text: "The Board of County Commissioners can lower or repeal the surcharge by amending its ordinance at a public hearing. Walton County already charges the $30 maximum allowed by state law, so an increase would require a change in Florida law. The court cannot waive the surcharge. The money must be spent for purposes permitted by state law."
+    };
+    if (/additional court cost/i.test(title)) return {
       level: "Low local control",
       className: "is-low",
       text: "The amount and authorized use of this court-related fee are governed by Florida law. Walton County cannot independently increase the statutory charge, and collections depend on the volume of eligible court or recording activity."
@@ -12029,20 +13071,95 @@
       className: "is-low",
       text: "This revenue is associated with prisoner work-detail activity administered by the Walton County Sheriff's Office. It depends on eligible assignments and reimbursement arrangements rather than a rate the Board can independently increase."
     };
+    if (/^lien search(?:es)?$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board of County Commissioners can raise or lower the lien search fee by adopting a new fee resolution at a public meeting. The fee should reflect the cost of providing the search. Revenue depends on the number of searches requested."
+    };
+    if (/^ordinance fine \(parking\)$/i.test(title)) return {
+      level: "Limited local control",
+      className: "is-limited",
+      text: "The Board of County Commissioners can change County-set parking fines by adopting a new resolution at a public meeting, within the limits of state law and the County Code. Fines are meant to encourage safe and lawful parking. Revenue depends on actual violations, whether citations are upheld and whether fines are paid."
+    };
+    if (/^code enforcement fees?$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board can change County-set code enforcement service fees by adopting a new fee schedule at a public meeting. Fees should reflect the cost of the services provided. Collections depend on how many inspections and other fee-based services are needed."
+    };
+    if (/^program & sports fees?$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board of County Commissioners can change registration fees by adopting an updated fee resolution at a public meeting. The amount collected depends on the fees charged and how many people register for each activity."
+    };
+    if (/^beach vehicle permits?$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board can change the permit fees by adopting a new resolution at a public meeting. Changes to eligibility, the lottery or the number of permits authorized would require an amendment to the beach ordinance. Revenue depends on the number and types of permits purchased."
+    };
+    if (/^development order inspection$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board of County Commissioners can raise or lower inspection fees by adopting a new fee resolution at a public meeting. The fees should reflect the cost of providing inspection services. Revenue depends on the number and types of inspections required by development projects."
+    };
+    if (/^beach dog permits?$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board of County Commissioners can raise or lower the permit fee by adopting a new resolution at a public meeting. The ordinance requires the fee to be reasonable. The Board can also change the permit rules by amending the ordinance. Revenue depends on how many dog owners purchase permits."
+    };
+    if (/^special events? permits?$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board of County Commissioners can raise or lower beach special event permit fees by adopting a new resolution at a public meeting. The Board sets the fee for each event size. Revenue depends on the number and size of events that require permits."
+    };
+    if (/^landfill fees?$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board of County Commissioners can change the landfill rates and resident exemptions by adopting a new fee resolution at a public meeting. Florida law requires disposal fees to be reasonable. Revenue depends on the amount and type of waste brought to the landfill by customers who pay for these services."
+    };
     if (/recreation plat fee/i.test(title)) return {
       level: "Moderate local control",
       className: "is-moderate",
-      text: "The Board may revise the locally adopted fee through a public process, subject to Florida law and requirements connecting the charge to the impact or benefit being funded. Proceeds remain dedicated to their authorized purpose."
+      text: "The Board of County Commissioners can change the fee by amending the Land Development Code through an ordinance adopted at a public hearing. Florida law requires impact fees to be based on the cost of serving new growth and limits how quickly rates can increase. Revenue also depends on land values, new development and whether developers provide land instead of paying the fee. The money must be used for eligible parks and recreation capital projects."
     };
     if (/ambulance/i.test(title)) return {
       level: "Low local control",
       className: "is-low",
-      text: "This ambulance revenue is collected by the Walton County Sheriff's Office. Collections depend on emergency-service activity, payer mix, Medicare, Medicaid and insurer reimbursement rules, and collection experience; it is not a Board-controlled revenue rate."
+      text: "Collections depend on the number of transports, patients' insurance coverage, and Medicare, Medicaid and insurer payment rules, so the amount the County receives can change from year to year even when service levels are steady."
+    };
+    if (/^pool entry fees?$/i.test(title)) return {
+      level: "Low local control",
+      className: "is-low",
+      text: "The County cannot collect admission fees while the pool is closed. If a replacement pool opens, the Board of County Commissioners can adopt a new admission fee schedule by resolution at a public meeting."
+    };
+    if (/^grill food revenue$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The County can change menu prices and food offerings. Higher prices may increase the amount earned per sale, but may also affect how much customers buy. Total revenue depends on the number of customers and how much they spend."
+    };
+    if (/^grill beverage revenue$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The County can change drink prices and beverage offerings. Revenue depends on how many customers buy drinks and how much they spend."
+    };
+    if (/^(?:pro shop sales|restaurant sales)$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The County can adjust product prices and what it offers for sale. Revenue depends on customer demand and the number of purchases. The cost of supplies and operating the facility also affects how much money is available after expenses."
+    };
+    if (/^(?:golf course|restaurant) non-taxable$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The County can adjust the prices of goods and services it offers. It cannot change which transactions are subject to Florida sales tax. Revenue depends on the number and type of purchases."
     };
     if (/golf|eagle springs/i.test(title)) return {
       level: "Moderate local control",
       className: "is-moderate",
       text: "The Board can revise County-adopted user fees through a public action. Actual revenue depends on participation, pricing, operating capacity, and customer demand, so fee changes do not guarantee a proportional increase in collections."
+    };
+    if (/^(?:membership|green|cart) fees?$/i.test(title)) return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board of County Commissioners can raise or lower Eagle Springs rates by adopting a new fee resolution at a public meeting, under Section 14-15 of the County Code. A change in rates does not guarantee more revenue because it may also affect how many people use the golf course."
     };
     if (/membership fee|green fee|cart fee|grill (?:food|beverage) revenue|pro shop sales|program & sports fee|pool entry fee|restaurant non-taxable|golf course non-taxable|morrison springs entry fee|park rental fee|office rental|library rentals/i.test(title)) return {
       level: "Moderate local control",
@@ -12052,7 +13169,7 @@
     if (/permits|fees|charges/i.test(title) || topicType === "Charges for Services" || topicType === "Permits, Fees, and Special Assessments") return {
       level: "Moderate local control",
       className: "is-moderate",
-      text: "The Board can generally revise County-adopted rates or fee schedules through a public action, subject to state law and any requirement that charges reasonably relate to the cost or benefit of the service. Actual revenue still depends on service demand and collection activity."
+      text: "The Board can change County fees through a public vote, within the limits of Florida law. Where required, fees must reasonably reflect the cost or benefit of the service. Revenue depends on how many people use the service and pay the fee."
     };
     if (/fine|forfeit/i.test(title) || topicType === "Judgments, Fines and Forfeits") return {
       level: "Limited local control",
@@ -12062,23 +13179,28 @@
     if (/interest|investment/i.test(title)) return {
       level: "Low local control",
       className: "is-low",
-      text: "The County can manage cash and investments within its adopted policy, but it cannot set market interest rates. Revenue changes mainly with available cash balances, investment duration, and financial-market conditions."
+      text: "The County can manage its cash and investments under its investment policy, but it cannot set interest rates. Earnings depend on how much money is invested, for how long and at what interest rate."
     };
     if (topicType === "Intergovernmental Revenues") return {
       level: "Low local control",
       className: "is-low",
-      text: "This receipt is administered or provided by another governmental entity. Walton County cannot independently set the amount, underlying rate, or distribution method; collections depend on external authorization, eligibility, appropriations, or activity measured outside the County's direct control."
+      text: "Another government agency provides or administers this revenue. Walton County cannot set the amount or decide how the money is divided."
     };
     return {
       level: "Low local control",
       className: "is-low",
-      text: "The County does not have documented independent authority to materially increase this revenue source. Collections depend on outside requirements, agreements, economic activity, reimbursement terms, or other factors that the County does not directly control."
+      text: "The County has limited control over this revenue. The amount depends on factors such as state rules, agreements, economic activity and payments from other organizations."
     };
+  }
+
+  function revenueRecurrenceLabel(name) {
+    return /^(?:Interest and Investment Earnings|Surplus Equipment Sales|Refund of Prior Year Expenditures)$/i.test(name) ? "Non-recurring" : "Recurring";
   }
 
   function revenueRestrictionLabel(name) {
     const evidence = String(name || "");
-    const explicitlyUnrestricted = /short-term rental certificate|beach vending permit|beach bonfire permit/i;
+    if (/^miscellaneous revenue$/i.test(evidence)) return "Varies by source";
+    const explicitlyUnrestricted = /short-term rental certificate|beach vending permit|beach bonfire permit|beach dog permit|beach vehicle permit/i;
     if (explicitlyUnrestricted.test(evidence)) return "Unrestricted";
     const dedicatedPattern = /(?:fuel tax|federal grant|state grant|tourist development|\btdc\b|\bmsbu\b|e-?911|boating improvement|recreation plat|sidewalk|sewer|wastewater|court|law library|juvenile justice|legal aid|innovative programs|building permits|beach (?:dog|vehicle)|coastal armoring|landfill|resource officer|opioid|miscellaneous revenue|supplemental fire|planning fees|development order inspection|code enforcement fees|\$2 recording fee|housing prisoners|ambulance)/i;
     return dedicatedPattern.test(evidence) ? "Restricted" : "Unrestricted";
@@ -12228,7 +13350,7 @@
     const narrativeRows = cache.departmentNarratives || [];
 
     function explorerSourceName(row) {
-      let name = String(row.Revenue_Name || "Unclassified Revenue").trim() || "Unclassified Revenue";
+      let name = revenueAccountDisplayName(row);
       if (/interest/i.test(name)) name = "Interest and Investment Earnings";
       if (/^ad valorem taxes$/i.test(name)) name = "Property Taxes";
       if (String(row.Revenue_Code || "").trim() === "312140" || normalizeDeptName(name) === "tourist development tax other") {
@@ -12257,10 +13379,15 @@
     container.innerHTML = topics.map((topic, topicIndex) => {
       const topicDisplayTitle = /^tourist development taxes$/i.test(topic.title)
         ? "Tourist Development Tax"
-        : topic.title;
+        : revenueLedgerSourceLabel(topic.title);
       const narrativeRow = narrativeRows.find((r) => normalizeDeptName(r.Dept_Name) === normalizeDeptName(topic.narrativeKey));
       const paragraphs = narrativeRow ? splitIntoParagraphs(narrativeRow.Narrative) : [];
       const topicRows = rowsForRevenueTopic(topic);
+      // Revenue account (object) codes behind this source, shown in the
+      // popup header (see syncRevenueDialogAccounts).
+      const topicAccountCodes = Array.from(new Set(topicRows
+        .flatMap((r) => splitBudgetLineCodes(r.Revenue_Code))))
+        .sort();
       let narrativeHtml = paragraphs.length
         ? paragraphs.map((p) => "<p>" + formatNarrativeText(p) + "</p>").join("")
         : '<p class="wc-data-empty">Narrative coming soon.</p>';
@@ -12274,12 +13401,24 @@
         }
       }
       if (/indirect administrative fee/i.test(topic.title)) {
-        narrativeHtml = '<p>Indirect Administrative Fees reimburse the General Fund for centralized services provided to special revenue funds. The allocation is based on a formal cost-allocation plan prepared by an independent third party.</p>';
-      } else if (/^local discretionary sales surtax$/i.test(topic.title)) {
-        narrativeHtml = '<p>Walton County\'s discretionary 1-cent small county surtax, authorized under Florida Statute 212.055(3) and established by Ordinance No. 94-16 adopted December 5th, 1994, is the funding mechanism for solid waste collection and disposal throughout the county. This funding source also provides a significant portion of funding for capital projects. The tax is ongoing and does not have a sunset clause.</p>' +
-          '<p>While revenues from the surtax experienced steady growth over many years, collections have remained relatively flat in recent fiscal years, reflecting a stabilization in consumer spending patterns and economic activity that impacts sales tax revenue. Despite this leveling off, the surtax continues to be a critical source of funding for essential county services and infrastructure investments.</p>' +
-          '<p><a href="https://waltonclerk.com/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/1994-16.pdf" target="_blank" rel="noopener noreferrer">Ordinance 94-16</a><br>' +
-          '<a href="https://view.officeapps.live.com/op/view.aspx?src=http%3A%2F%2Fedr.state.fl.us%2FContent%2Flocal-government%2Fdata%2Fdata-a-to-z%2Fdiscstxco.xlsx&amp;wdOrigin=BROWSELINK" target="_blank" rel="noopener noreferrer">Office of Economic &amp; Demographic Research (Local Option Sales Tax)</a></p>';
+        // FY 2027 charges (account 549006, Indirect Admin Allocation) total
+        // the $4,112,604 revenue.
+        narrativeHtml = '<p class="wc-rev-lead">Indirect Administrative Fees reimburse the General Fund for central services that also support departments paid for by other funds, such as County Administration, the County Attorney, Human Resources, the Office of Management and Budget, Procurement, Geographic Information Systems and building maintenance. Each of those funds pays its share, and the payment becomes General Fund revenue.</p>' +
+          '<p class="wc-rev-lead">For FY 2027 the charges total $4,112,604: the Tourist Development Fund pays $2,479,489 (Tourism Administration, Beach Operations, Marketing, Beach Tram, Sales and Visitors Center, Communications and North Walton Tourist Development Tax), the Solid Waste Fund $697,192, the Building Fund $671,740 and the Mosquito Control Fund $264,183.</p>' +
+          '<p class="wc-rev-lead">The amounts come from a full cost allocation plan prepared by an independent consultant. The plan measures the cost of each central service and assigns a share to every department that uses it, including General Fund departments. Only departments outside the General Fund are billed, because charging a General Fund department would move money out of the General Fund and straight back in, with no change to its total.</p>';
+      } else if (/^(?:local )?discretionary sales surtax$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Florida collects an extra penny for every dollar spent on items that are subject to sales tax. Walton County uses this money to pick up and dispose of trash and to pay for other eligible capital projects.</p>' +
+          '<p class="wc-rev-lead"><strong>How Florida splits the tax money.</strong> Florida uses the number of people who live in each area to figure out its share. Each city counts everyone who lives there. The county counts everyone outside city limits and two out of every three people inside the cities.</p>' +
+          '<p class="wc-rev-lead">Florida estimates that the total tax money for the 2027 budget year will be split this way. <strong>Walton County 82.07%, DeFuniak Springs 6.06%, Freeport 11.29%, and Paxton 0.58%.</strong></p>' +
+          '<p class="wc-rev-lead"><strong>DeFuniak Springs.</strong> The city sends one-third of its share to the county for trash costs. It keeps two-thirds and pays for trash pickup at homes. At the end of December, the city and county check what the service actually cost. If the city paid too much, the county sends back the extra. If it paid too little, the city pays the rest.</p>' +
+          '<p class="wc-rev-lead"><strong>Freeport.</strong> The city sends its whole share to the county to cover trash pickup and disposal. At the end of the budget year, the county uses the state’s formula to share the money left over.</p>' +
+          '<p class="wc-rev-lead"><strong>Paxton.</strong> The city sends all of its surtax share to Walton County. The county lets the city use the landfill without a fee for covered trash. At the end of the budget year, the county uses the state’s formula to share the money left over.</p>' +
+          '<p class="wc-rev-lead"><strong>What the cities were owed back in 2026.</strong> After the landfill bills were paid, the Walton County Clerk of Court and County Comptroller calculated how much tax money was left and how much was due back to each city. The county owed the cities $3,166,837.75 in all. DeFuniak Springs was due $514,112.28, Freeport was due $2,507,177.70, and Paxton was due $145,547.77.</p>' +
+          '<p><a href="https://walton.civicweb.net/document/519067/Board%20of%20County%20Commissioners%20-%20Jan%2013%202026.pdf?handle=B129F9DDF8EB45AF85CCB69AC5C48C92#page=65" target="_blank" rel="noopener noreferrer">DeFuniak Springs Interlocal Agreement</a><br>' +
+          '<a href="https://www.mywaltonfl.gov/DocumentCenter/View/46014/Paxton-Interlocalpdf--Solid-Waste" target="_blank" rel="noopener noreferrer">Paxton Interlocal Agreement</a><br>' +
+          '<a href="https://www.mywaltonfl.gov/1501/Curbside-Collection-Services" target="_blank" rel="noopener noreferrer">County trash collection service in Freeport and Paxton</a><br>' +
+          '<a href="https://www.edr.state.fl.us/Content/local-government/data/county-municipal/LDSS26-27R1.pdf#page=11" target="_blank" rel="noopener noreferrer">Florida’s FY 2027 municipal surtax estimates</a><br>' +
+          '<a href="https://flsenate.gov/Laws/Statutes/2026/212.055" target="_blank" rel="noopener noreferrer">Florida small county surtax law</a></p>';
       } else if (/^tourist development taxes?$/i.test(topic.title)) {
         narrativeHtml = '<p>Walton County\'s Tourist Development Tax (TDT) were established in accordance with Florida Statute 125.0104. The Walton County Tourism Department and its related divisions are funded by these taxes collected from visitors on short-term lodging rentals within two distinct TDT districts. The South Walton TDT district collects 5% on short-term rental accommodations located south of the Intracoastal Waterway, while the North Walton TDT district collects 3% on short-term rental accommodations located north of the Intracoastal Waterway.</p>' +
           '<p>Tourist Development Tax revenues have seen growth in prior years, resulting from increased tourism. It is projected to remain flat for fiscal year 2026, which is a natural rebalancing as global travel normalizes post-pandemic.</p>' +
@@ -12290,21 +13429,244 @@
           '<p>Ad Valorem Tax revenues for Walton County have consistently increased, reflecting rising property values and effective property tax assessments. The projection for Ad Valorem taxes is supported by an increase in the County-Wide Certified Taxable Value, rising from $42.5 billion in fiscal year 2025 to $46.5 billion in fiscal year 2026, a 9% increase. In accordance with statutory budgeting practices, the County budgets only 95% of anticipated Ad Valorem tax collections, providing a conservative estimate that accounts for potential delinquencies and collection variances.</p>' +
           '<p><a href="https://view.officeapps.live.com/op/view.aspx?src=http%3A%2F%2Fedr.state.fl.us%2FContent%2Flocal-government%2Fdata%2Fdata-a-to-z%2Fadvaltxco.xlsx&amp;wdOrigin=BROWSELINK" target="_blank" rel="noopener noreferrer">Office of Economic and Demographic Research—Florida County Ad Valorem Tax Profiles</a></p>';
       } else if (/^local option fuel tax$/i.test(topic.title)) {
-        narrativeHtml = '<p>In Walton County, the local option fuel tax, established under Florida Statute 206.41(1)(e) and applied according to Statute 336.025, finances essential transportation and infrastructure projects. The tax is set at five cents per gallon for motor fuel and diesel fuel, with an additional one-cent tax known as the &ldquo;ninth cent.&rdquo; These funds are used for maintaining and repairing county roads and bridges, enhancing traffic safety, and improving public transportation. This revenue ensures that transportation remains safe, reliable, and efficient for both residents and visitors, supporting the county\'s growth and development. According to Florida Statute 336.025, counties can impose this local option fuel tax for up to ten years, meaning it will need to be renewed in 2028 to continue its benefits.</p>' +
-          '<p>The Local Option Fuel Tax and Ninth Cent Tax have maintained a relatively stable revenue stream, with minor fluctuations. This stability underscores consistent fuel consumption and reliable tax collection efforts.</p>' +
+        // The lead paragraphs stay visible (wc-rev-lead); the trend
+        // note expands under "Read more".
+        narrativeHtml = '<p class="wc-rev-lead">Walton County collects six cents per gallon of gasoline and taxable diesel fuel through the Local Option Fuel Tax. A separate Ninth-Cent Fuel Tax adds one cent per gallon, bringing these two taxes to seven cents per gallon.</p>' +
+          '<p class="wc-rev-lead">The six-cent Local Option Fuel Tax is shared by the County and its three cities. For FY 2027, the revenue is divided as follows: <strong>Walton County 92.08%, DeFuniak Springs 7.61%, Freeport 0.27%, and Paxton 0.04%.</strong> Together, the cities receive 7.92%. Florida law allows the County and cities to agree on how to share the money. Without an agreement, the state uses transportation spending over the previous five years to set the shares. Walton County keeps all of the separate one-cent Ninth-Cent Fuel Tax.</p>' +
+          '<p class="wc-rev-lead">This money pays for transportation needs such as maintaining roads and bridges, improving roads and making travel safer.</p>' +
+          '<p class="wc-rev-lead">The County renewed both taxes on gasoline in 2017. The local ordinance expires December 31, 2027. If the County allows the gasoline taxes to expire, it will lose the revenue from gasoline but will continue receiving its share of the diesel taxes. Florida requires the full seven cents of diesel taxes in every county.</p>' +
+          '<p class="wc-rev-lead"><strong>Additional fuel tax:</strong> The County can also collect up to five more cents per gallon of gasoline, but not diesel. Walton County does not currently collect this tax. It would be shared with eligible cities and could pay for road construction, resurfacing, paving unpaved roads and other qualifying transportation projects, but not routine road maintenance.</p>' +
+          '<p>Local Option Fuel Tax and Ninth-Cent Fuel Tax revenues have remained relatively stable, with minor fluctuations in annual collections.</p>' +
           '<p><a href="https://waltonclerk.com/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2017-20.pdf" target="_blank" rel="noopener noreferrer">Ordinance 2017-20</a><br>' +
-          '<a href="https://view.officeapps.live.com/op/view.aspx?src=http%3A%2F%2Fedr.state.fl.us%2FContent%2Flocal-government%2Fdata%2Fdata-a-to-z%2Flocfueltxco.xlsx&amp;wdOrigin=BROWSELINK" target="_blank" rel="noopener noreferrer">Office of Economic &amp; Demographic Research (Local Option Fuel Tax)</a></p>';
+          '<a href="https://www.edr.state.fl.us/Content/local-government/data/county-municipal/LOFT26-27.pdf#page=9" target="_blank" rel="noopener noreferrer">Florida Department of Revenue: FY 2027 Local Option Fuel Tax distribution percentages</a><br><a href="https://www.flsenate.gov/Laws/Statutes/2026/336.025" target="_blank" rel="noopener noreferrer">Section 336.025, Florida Statutes (sharing the fuel tax)</a><br><a href="https://view.officeapps.live.com/op/view.aspx?src=http%3A%2F%2Fedr.state.fl.us%2FContent%2Flocal-government%2Fdata%2Fdata-a-to-z%2Flocfueltxco.xlsx&amp;wdOrigin=BROWSELINK" target="_blank" rel="noopener noreferrer">Office of Economic &amp; Demographic Research (Local Option Fuel Tax)</a></p>';
+      } else if (/^9th cent voted fuel tax$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">This is a separate one-cent tax on each gallon of gasoline and taxable diesel fuel. It is added to the price at the pump. The State collects the tax and sends the money to Walton County. Unlike the six-cent local option fuel tax, the County keeps 100% of its ninth-cent tax revenue and does not share it with the cities.</p>' +
+          '<p class="wc-rev-lead">The money can only pay for transportation needs, such as maintaining and improving roads and bridges. The County renewed the tax on gasoline in 2017. The local ordinance expires December 31, 2027. The one-cent diesel tax is required statewide, so Walton County will continue receiving that diesel tax revenue even if it does not renew the gasoline tax.</p>' +
+          '<p class="wc-rev-lead"><strong>Additional fuel tax:</strong> Florida law allows a separate tax of up to five more cents per gallon of gasoline, but not diesel. Walton County does not currently collect it. The money would be shared with eligible cities and could be used for road construction and other qualifying transportation improvements, but not routine road maintenance.</p>';
+      } else if (/^surplus equipment sales$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">This is money the County receives when it sells vehicles, machinery or other equipment it no longer needs. Equipment may be sold because it is worn out, costs too much to maintain or has been replaced. Florida law sets the rules for selling surplus property, including public auctions or bids when required.</p>' +
+          '<p class="wc-rev-lead">For FY 2027, the County budgets $876,000 from these sales: $776,000 for Public Works and $100,000 for the Sheriff’s Office.</p>';
+      } else if (/^miscellaneous revenue$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Miscellaneous revenue includes income that does not fall under another budget category.</p>' +
+          '<p class="wc-rev-lead">The FY 2027 budget includes $254,887 in payments from legal settlements related to the opioid crisis. These funds must be used for approved purposes, such as overdose prevention, addiction treatment, and recovery services.</p>' +
+          '<p class="wc-rev-lead">The remaining $700,000 includes revenue budgeted by the Sheriff’s Office ($500,000), the Board of County Commissioners ($100,000), and Public Works ($100,000).</p>';
       } else if (/^morrison springs entry fee$/i.test(topic.title)) {
-        narrativeHtml = '<p>Revenue derived from the $4 per-vehicle admission fee at Morrison Springs County Park, providing a dedicated revenue source to help offset costs associated with park operations, maintenance, and visitor services.</p>';
+        narrativeHtml = '<p>Visitors pay $4 per vehicle to enter Morrison Springs Park during the County’s designated fee collection season. The park is owned by the state and leased to Walton County to maintain and preserve. Admission fees help manage visitation and pay for park operations and maintenance. In 2026, the Board approved collecting the fee from March 1 through October 1.</p>';
       } else if (/local government\s+(?:half|1\s*\/\s*2)[ -]?cent sales tax/i.test(topic.title)) {
         narrativeHtml = '<p>Florida&rsquo;s Local Government Half-cent Sales Tax Program provides counties and municipalities with a share of state sales-tax proceeds. The state places earmarked revenue in the clearing trust fund and distributes it monthly to participating local governments; despite the program&rsquo;s name, the local payment is not calculated by simply applying 0.5% to taxable sales.</p>' +
           '<p><a href="https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&amp;URL=0200-0299/0218/Sections/0218.62.html" target="_blank" rel="noopener noreferrer">Section 218.62, Florida Statutes</a>, divides the money among the county and its municipalities mainly according to population. The County receives credit for everyone who lives outside a municipality, plus part of the population living inside municipalities. Each municipality receives a share based on the number of people who live within its boundaries. The state uses these population shares to determine how much of the available half-cent sales-tax money each local government receives.</p>' +
           '<p>This revenue generally moves with statewide sales-tax activity and the statutory population allocation. It supports general County services and facilities, but Walton County does not establish the tax rate or distribution formula.</p>' +
           '<p><a href="https://view.officeapps.live.com/op/view.aspx?src=http%3A%2F%2Fedr.state.fl.us%2FContent%2Flocal-government%2Fdata%2Fdata-a-to-z%2Fhfctstxco.xlsx&amp;wdOrigin=BROWSELINK" target="_blank" rel="noopener noreferrer">Office of Economic &amp; Demographic Research (Local Option Government Half-Cent Sales Tax)</a></p>';
+      } else if (/^(?:msbu fees \(fire rescue\)|fire rescue msbus?)$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">The Fire Rescue Municipal Service Benefit Unit (MSBU) is an area where property owners help pay for Walton County Fire Rescue. The County collects this charge once a year on the property tax bill. Unlike regular property taxes, the amount is based on the type and size of the property, not its value. The money helps pay for fire rescue services, equipment and facilities in the area.</p>' +
+          '<p class="wc-rev-lead">The area includes property outside city limits and in Freeport and Paxton, except property in the Liberty, Argyle and South Walton independent fire districts. Some properties are exempt.</p>' +
+          '<p class="wc-rev-lead">For FY 2027, the Board set the charge at $75 per home or dwelling unit, 12 cents per square foot for commercial and institutional buildings, 1 cent per square foot for industrial buildings and warehouses, and 7 cents per acre for land that is not exempt. These rates were adopted on August 25, 2026, in Resolution 2026-53.</p>';
+      } else if (/^msbu fees \(daughette canal\)$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Property owners in the Daughette Canal area pay a yearly charge to help maintain the canal. The charge appears on the property tax bill and is based on the number of boat slips, not the value of the property. For FY 2027, the Board set the charge at $325 per boat slip under Resolution 2026-52, adopted August 25, 2026.</p>';
+      } else if (/^msbu fees \(legacy general fund\)$/i.test(topic.title)) {
+        narrativeHtml = '<p>These are older special assessment payments collected by the General Fund.</p>';
+      } else if (/^membership fees?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Membership fees are monthly payments from people who join the County-owned Eagle Springs Golf and Recreation Center in DeFuniak Springs. Golfers can choose a Silver membership with unlimited rounds of golf and driving range balls, or a Gold membership that also includes use of a golf cart. Membership is optional; golfers can also pay for individual rounds.</p>' +
+          '<p class="wc-rev-lead"><strong>Silver membership:</strong> Walton County residents pay $65 a month for an individual membership or $90 for a family. Nonresidents pay $125 or $165, respectively.</p>' +
+          '<p class="wc-rev-lead"><strong>Gold membership:</strong> Walton County residents pay $180 a month for an individual membership or $225 for a family. Nonresidents pay $300 or $330, respectively. These are standard rates before any eligible discounts.</p>' +
+          '<p class="wc-rev-lead">Membership revenue helps pay for operating and maintaining the golf course and recreation center.</p>';
+      } else if (/^green fees?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Green fees are what golfers pay to play a round at the County-owned Eagle Springs Golf and Recreation Center in DeFuniak Springs. The price depends on residency, the number of holes played, the day of the week and whether the golfer uses a cart.</p>' +
+          '<p class="wc-rev-lead"><strong>Walking rates:</strong> Walton County residents pay $20 to $35 per round, and nonresidents pay $25 to $40 per round, depending on the number of holes and the day.</p>' +
+          '<p class="wc-rev-lead"><strong>Rates including a cart:</strong> Residents pay $25 to $55 per round, and nonresidents pay $30 to $63 per round. These rates took effect February 1, 2026, under Resolution 2026-04 and do not include applicable tax.</p>' +
+          '<p class="wc-rev-lead">Golfers age 15 and younger play without a green fee. Membership fees and separately charged cart fees are other sources of golf course revenue.</p>';
+      } else if (/^cart fees?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Cart fees are payments for using golf carts at Eagle Springs Golf and Recreation Center. The fee is $8 per player for nine holes and $16 per player for 18 holes, before applicable tax. Gold memberships include cart use, while Silver memberships do not. Day rates advertised with a cart already include the cart.</p>' +
+          '<p class="wc-rev-lead">Eligible golfers who use their own approved golf carts pay a separate private cart membership fee of $175 per month. The rates are established under Resolution 2026-04.</p>';
+      } else if (/^pro shop sales$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">This revenue comes from purchases at the Eagle Springs golf course pro shop, including golf-related merchandise and accessories. These sales are separate from fees for playing golf, renting carts and buying memberships.</p>';
+      } else if (/^pool entry fees?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Pool entry fees were charges for public admission to the swimming pool at Eagle Springs Golf and Recreation Center. The former admission rate was $8 per person before applicable tax.</p>' +
+          '<p class="wc-rev-lead">On July 14, 2026, the Board of County Commissioners voted to permanently close the existing pool. On November 23, 2026, the Board voted to fill it in. No pool admission revenue is budgeted for FY 2027.</p>';
+      } else if (/^grill food revenue$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">This revenue comes from meals, snacks and other food sold at the County-operated Eagle Springs restaurant in DeFuniak Springs. Customers include golfers, local residents and visitors. Drink sales are listed separately in the budget.</p>';
+      } else if (/^grill beverage revenue$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">This revenue comes from beverages sold at the County-operated Eagle Springs restaurant in DeFuniak Springs, including drinks purchased with meals or on their own. Food sales are listed separately in the budget.</p>';
+      } else if (/^restaurant sales$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">This source includes sales at the Eagle Springs restaurant. The County budgets food, drink and other restaurant sales separately for FY 2027 instead of using this general sales account.</p>';
+      } else if (/^golf course non-taxable$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">This is money from transactions at the County-owned Eagle Springs Golf and Recreation Center that are not subject to Florida sales tax. The County records this money separately from taxable sales. Other purchases at the golf course may still be subject to sales tax.</p>';
+      } else if (/^restaurant non-taxable$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">This is money from transactions at the County-operated Eagle Springs restaurant that are not subject to Florida sales tax. The County records this money separately from taxable food and beverage sales.</p>';
+      } else if (/^eagle springs golf and recreation center revenue$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Eagle Springs is a County-owned golf and recreation facility in DeFuniak Springs. The County receives money from monthly memberships, fees for individual rounds of golf and golf cart use, pro shop purchases, and restaurant food and beverage sales. These revenues help cover the cost of operating the facility. The pool closed permanently in July 2026 and no admission fees are budgeted for FY 2027.</p>';
+      } else if (/^e-?911 communications/i.test(topic.title)) {
+        const nonWireless = /non[- ]?wireless/i.test(topic.title);
+        narrativeHtml = '<p class="wc-rev-lead">' + (nonWireless
+          ? 'Florida charges a statewide 911 fee of <strong>40 cents per month for each eligible landline or internet-based phone line</strong>. This is the County’s share of the fees paid by customers who use non-wireless phone services.'
+          : 'Florida charges a statewide 911 fee of <strong>40 cents per month for each eligible cell phone line</strong>. Phone companies collect the fee as part of customers’ monthly bills and send the money to the state. This is the County’s share of wireless 911 fee revenue. Prepaid wireless services are charged separately when purchased.') + '</p>' +
+          '<p class="wc-rev-lead">The state distributes the money to counties each month based on the number of ' + (nonWireless ? 'non-wireless phone lines' : 'wireless phone lines') + ' in each county. Florida law sets a standard county distribution of ' + (nonWireless ? '96%' : '95%') + ' of statewide ' + (nonWireless ? 'non-wireless' : 'wireless') + ' fee revenue, subject to changes approved by the Florida Emergency Communications Board.</p>' +
+          '<p class="wc-rev-lead">The money goes into the County’s E911 Fund and can only be used for eligible emergency call center expenses, such as answering and transferring 911 calls, locating callers, training staff, and maintaining the equipment and software needed to operate the 911 system. It cannot be spent on unrelated County services.</p>';
+      } else if (/^constitutional fuel tax/i.test(topic.title)) {
+        const share = /20%/.test(topic.title) ? "20%" : "80%";
+        narrativeHtml = '<p class="wc-rev-lead">Florida collects a two-cent tax on each gallon of gasoline and other taxable motor fuel. The state divides the money among all 67 counties using a formula in the Florida Constitution: 50% based on fuel tax collections in each county, 25% based on population, and 25% based on geographic area.</p>' +
+          '<p class="wc-rev-lead">After certain existing road debts are paid, the remaining money is called surplus fuel tax revenue. It is divided into an 80% share and a 20% share. After any debt payments required from those shares, the State sends the remaining funds to the County. This budget line shows the <strong>' + share + ' share</strong>.</p>' +
+          '<p class="wc-rev-lead">Both shares are restricted to eligible road costs, including buying land for roads, building or maintaining roads, and other eligible improvements such as sidewalks, bike paths, and traffic signals.</p>';
+      } else if (/^landfill fees?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Landfill fees are charges for disposing of waste at the Walton County Central Landfill north of DeFuniak Springs. Commercial customers and customers who do not qualify for the resident exemption generally pay based on the type and weight of their waste.</p>' +
+          '<p class="wc-rev-lead">Walton County residents can dispose of their own household trash, construction and demolition debris, yard waste, and recyclables without paying the standard disposal fees. Proof of residency may be required. The exemption does not cover every service or item, and commercial deliveries do not automatically qualify.</p>' +
+          '<p class="wc-rev-lead">Under Resolution 2026-09, effective February 26, 2026, the standard rates are <strong>$50 per ton</strong> for household and similar garbage (Class I), and <strong>$42 per ton</strong> for construction and demolition debris (Class III), yard waste, and recyclables. Other items, including tires, certain large boats, and mobile homes, have separate fees.</p>' +
+          '<p class="wc-rev-lead">These fees help pay for the County’s solid waste services. They are separate from the one-percent sales surtax that also helps fund these services.</p>';
+      } else if (/^recreation plat fees?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">New residential developments, including mixed-use developments with homes, must help provide public parks and recreation facilities to meet the needs of a growing community. Developers can dedicate at least 5% of the total development area for public recreation, provide suitable land of similar value within one mile, or pay a recreation fee instead.</p>' +
+          '<p class="wc-rev-lead">The cash fee is <strong>6% of the assessed value of the unimproved land</strong>, as determined by the Walton County Property Appraiser. Buildings and other improvements are not included in the land value. The fee is due before the plat is approved, or when the development order is issued if no plat is required.</p>' +
+          '<p class="wc-rev-lead"><strong>Example:</strong> For a 10-acre residential development with an assessed land value of $1,000,000, the developer could dedicate at least half an acre for public recreation or pay a fee of $60,000 ($1,000,000 × 6%). A qualifying off-site land dedication is another option.</p>' +
+          '<p class="wc-rev-lead">The money is restricted to buying land and expanding parks and recreation facilities needed to serve new development. It is not used for routine park maintenance or general County operations.</p>';
+      } else if (/telecommunication and local communication tax|communications services tax/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">This is a local tax on services such as cell phone plans, landline and internet-based phone services, cable television and taxable video or music streaming subscriptions. Service providers collect the tax on customer bills and send it to the Florida Department of Revenue, which distributes the local revenue. Internet access itself is not taxed.</p>' +
+          '<p class="wc-rev-lead">Walton County’s local communications services tax rate is <strong>1.30%</strong> for service addresses outside city limits. For example, $100 in taxable services generates $1.30 under this rate. This is in addition to applicable state taxes and any separate county sales surtax conversion. Cities set their own local communications tax rates. Satellite television is subject to a separate state tax, not this local tax.</p>';
+      } else if (/^racing tax$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Despite its name, this money no longer comes from taxes on betting at horse or dog races. In 2000, Florida replaced those payments to counties with money from state sales and use taxes. The state still uses the former racing tax distribution arrangement.</p>' +
+          '<p class="wc-rev-lead">Each year, Florida divides $29,915,500 equally among its 67 counties, or $446,500 per county. In Walton County, the allocation is divided between the Board of County Commissioners ($224,000) and the Walton County School Board ($222,500). Only the County government’s share is included here. It can be used for general County services.</p>';
+      } else if (/^probation fees?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Probation allows a person to remain in the community under court supervision. Walton County Probation Services supervises people placed on probation for misdemeanor offenses and helps make sure they follow the court’s requirements, such as reporting to a probation officer, completing community service or attending required classes.</p>' +
+          '<p class="wc-rev-lead">Florida law sets a minimum supervision fee of <strong>$40 per month</strong> for people placed on misdemeanor probation by a county court. The sentencing judge determines the amount. These payments help cover the cost of supervision and are separate from court fines and restitution owed to victims.</p>';
+      } else if (/^beach dog permits?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Walton County permanent residents and property owners may purchase an annual permit to walk their dogs on public beaches. Visitors who do not live in or own property in the County cannot obtain a permit. Owners must provide proof of eligibility and current rabies vaccination for each dog. Service animals are exempt from the permit requirement.</p>' +
+          '<p class="wc-rev-lead">The annual cost is <strong>$40 per dog</strong>, including a $30 permit fee and a $10 processing fee. Permits expire at midnight on July 31 each year. Permitted dogs must be on a leash and may be on the beach from 3:30 p.m. until 8:30 a.m. the next morning. Owners must clean up after their dogs.</p>';
+      } else if (/^ordinance fine \(parking\)$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">These are fines paid by people who violate Walton County’s parking rules, such as parking in a no-parking area, blocking a fire hydrant or leaving a vehicle where it obstructs traffic. The Board adopted a $100 fine for listed violations under Chapter 20 on October 28, 2025. The Clerk also charges separate administrative fees for processing citations.</p>' +
+          '<p class="wc-rev-lead">County paid parking lots have a separate fine schedule. Under the schedule approved December 8, 2026, failing to pay for parking carries a $40 fine plus the unpaid parking fee, or $80 plus the unpaid fee if paid after 30 days. Parking in these lots during closed hours carries higher fines. These are fines for breaking parking rules, not ordinary parking fees.</p>';
+      } else if (/^\$2 recording fee$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">When documents such as deeds or mortgages are recorded in the County’s official records, Florida law requires an additional $4 fee for each eligible page. The Walton County Clerk of Court collects the fee. The Board of County Commissioners receives $2 of each $4 fee, the Clerk keeps $1.90 for its records technology, and 10 cents goes to the Florida Association of Court Clerks and Comptrollers for its statewide case information system.</p>' +
+          '<p class="wc-rev-lead">The County’s $2 share must be used for court technology, such as computers, software, networks and information systems for the state trial courts, State Attorney, Public Defender and regional counsel. It cannot be used for unrelated County services.</p>';
+      } else if (/^court facilities trust fund fee$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Florida law allows counties to add a surcharge to certain traffic and criminal violations to help pay for court facilities. Walton County first established this surcharge in 2004 and increased it to <strong>$30 per eligible violation</strong> in 2009 through Ordinance 2009-16. The Clerk of Court collects this amount in addition to other fines and court costs.</p>' +
+          '<p class="wc-rev-lead">The money is restricted to state court facilities. Florida law also allows up to 25% of this revenue to support qualifying local law libraries when the required level of service is maintained.</p>';
+      } else if (/^code enforcement fees?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">These are fees collected by Code Compliance for services related to County code requirements. The department helps make sure properties meet County rules for land use, buildings and other activities.</p>' +
+          '<p class="wc-rev-lead">The County charges $120 for a White Sands inspection or reinspection, $115 for a sand grain-size inspection and $10 for a temporary sign. The White Sands rules help protect the natural appearance of beach sand. Lien search fees and ordinance fines are listed separately in the budget.</p>';
+      } else if (/^program & sports fees?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">These fees are paid by people who register for recreation programs offered by Walton County Parks and Recreation. Programs include youth soccer, basketball, volleyball, golf clinics and other recreational activities. Registration fees help cover program expenses, such as equipment, officials and supplies. Prices vary by activity.</p>';
+      } else if (/^beach vehicle permits?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Driving a vehicle on designated Walton County beaches requires a County permit. People who qualify under older permit rules can renew their existing permits. Each year, up to 150 additional one-year permits are available through a lottery for eligible full-time Walton County residents. Lottery permits cannot be renewed automatically.</p>' +
+          '<p class="wc-rev-lead">Under Resolution 2025-86, a private beach vehicle permit costs <strong>$135</strong> and a private trailer permit costs <strong>$40</strong>, including the $10 processing fee for each. Different permits and rates apply to charter vehicles and qualifying disability access. Applications and eligibility requirements are available from Code Compliance.</p>';
+      } else if (/^development order inspection$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Developers pay these fees when the County’s Planning Department inspects a project for compliance with its approved development order. A development order is the County’s approval of the plans and conditions for a development. Inspections help verify that work such as site grading, drainage and other approved improvements meets those conditions. These inspections are separate from building permit inspections.</p>' +
+          '<p class="wc-rev-lead">Under Resolution 2023-26, a final development order inspection costs <strong>$250</strong>. A lot grading and stormwater inspection costs $100, and a re-inspection costs $75. Other planning inspection fees are listed in the County’s fee schedule.</p>';
+      } else if (/^florida boating improvement program allocation$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">When owners register recreational boats in Florida, part of the registration fee is designated for local boating improvements. The fee varies by boat length. The Walton County Tax Collector distributes the County’s share, after amounts required by state law are sent to the state.</p>' +
+          '<p class="wc-rev-lead">The money is restricted to eligible boating projects, such as maintaining public boat ramps, docks and waterway markers, providing public launching facilities, and removing abandoned or unsafe vessels and debris that blocks boat access. It cannot be spent on unrelated County services.</p>';
+      } else if (/^sidewalk fees?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">When a developer is required to build sidewalks, the County may allow the developer to pay into the Sidewalk Fund instead under certain conditions. This is called a sidewalk buyout. The money helps build sidewalks and pedestrian connections elsewhere in the County.</p>' +
+          '<p class="wc-rev-lead">The Board approved a rate of <strong>$10 per square foot</strong> in 2023, or $50 for each foot of a five-foot-wide sidewalk. For example, buying out 100 feet of a five-foot-wide sidewalk at that rate costs $5,000. The rate is based on the cost of constructing the sidewalk.</p>';
+      } else if (/^sewer and wastewater fees?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">These are fees paid by customers using the County-owned Mossy Head Wastewater Treatment Facility, which serves the Mossy Head Industrial Park and Mossy Head Elementary School. The facility collects and treats wastewater so it can be safely handled. The fees help pay for operating and maintaining the sewer system.</p>';
+      } else if (/^e-?911 utility permits?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">This fee is collected by the County Building Department when qualifying permits are issued. The County charges a minimum $5 addressing signage fee on new building and mobile home permits. These fees help emergency responders locate properties quickly. This is separate from the monthly 911 charge on phone bills.</p>';
+      } else if (/^e-?911 plat fee$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Developers pay this fee when a new subdivision is recorded. It helps the County GIS Department add streets and addresses to the maps used by 911 emergency responders.</p>' +
+          '<p class="wc-rev-lead">Under Ordinance 2006-17, the fee is based on the number of lots: <strong>$100</strong> for 1–10, <strong>$300</strong> for 11–30, <strong>$500</strong> for 31–50, <strong>$750</strong> for 51–75 and <strong>$1,000</strong> for more than 75 lots. The money is restricted to 911 mapping and location equipment.</p>';
+      } else if (/^alcoholic beverage licenses$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Businesses that sell alcoholic beverages pay state license taxes. Florida returns <strong>24%</strong> of certain license taxes collected in Walton County to the County Tax Collector. For businesses within city limits, the city receives a separate <strong>38%</strong> share. These are license taxes, not sales taxes on individual purchases.</p>';
+      } else if (/^state grant \(mosquito control state aid\)$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">The Florida Department of Agriculture and Consumer Services provides annual funding to help the County control mosquitoes. The money helps pay for approved mosquito control expenses such as treatment supplies, employee training and waste tire disposal.</p>' +
+          '<p class="wc-rev-lead">For FY 2027, Contract 34438 provides up to <strong>$69,587.50</strong>, paid quarterly after required reports are submitted. State law provides for matching local mosquito control funds, subject to available state funding.</p>';
+      } else if (/^civil process fees?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">The Sheriff’s Office collects these fees for officially delivering legal papers in civil court cases, such as summonses, subpoenas and court orders. These documents notify people about legal proceedings or require them to take a specific action.</p>' +
+          '<p class="wc-rev-lead">Florida law generally sets a <strong>$40 fee</strong> for each summons or writ served and $40 for serving a witness subpoena. Certain court orders requiring property to be seized carry additional fees.</p>';
+      } else if (/^prisoner work detail$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">The City of Freeport pays the Walton County Sheriff’s Office to provide supervised work crews from the County jail for outdoor maintenance and landscaping within the city. The city provides the equipment and supplies needed for the work.</p>' +
+          '<p class="wc-rev-lead">The 2026 agreement submitted to the City Council sets the annual payment at <strong>$58,972</strong>, paid in monthly installments of $4,914.34.</p>';
+      } else if (/^park rental fee$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Residents, organizations and businesses pay these fees to reserve County parks and recreation facilities. Under the Board’s 2023 fee schedules, community centers and indoor facilities cost <strong>$75 per day</strong>, while fields, courts and green spaces cost <strong>$50 per hour</strong>, including lights. Eligible charitable, nonprofit and public school groups may request a fee waiver.</p>';
+      } else if (/^insurance agents llc$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Florida collects license and appointment fees from insurance professionals. For many types of insurance agents, a $60 appointment or two-year renewal fee includes a <strong>$6 county license tax</strong>. The state sends each county its share of the county tax after required administrative deductions. The money can support general County services.</p>';
+      } else if (/^mobile home licenses$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Owners of mobile homes and certain large trailers that are not taxed as real property pay an annual license tax. The tax ranges from $20 to $80 depending on the type and length of the unit.</p>' +
+          '<p class="wc-rev-lead">After state deductions, half of the remaining money goes to the school district. The other half goes to Walton County for units outside city limits, or to the appropriate city for units within city limits.</p>';
+      } else if (/^state shared cigarette tax$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Florida collects a state tax on cigarettes. State law directs <strong>2.9% of net cigarette tax collections statewide</strong> to the Revenue Sharing Trust Fund for Counties. The state distributes this money to eligible counties through its county revenue-sharing program. This is not a cigarette tax imposed by Walton County.</p>';
+      } else if (/^scrap sales$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">The County’s Solid Waste Department receives money from the sale of scrap metal and other recoverable materials collected through its waste and recycling operations. The amount varies with the quantity of material available for sale and the price recycling buyers are willing to pay.</p>';
+      } else if (/^office rental$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">This is rental income from County-owned office space leased to other occupants. The amount collected depends on the terms of the lease agreements, including the rent and the length of each lease.</p>';
+      } else if (/^ordinance fine \(beach activities\)$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">These fines are paid by people or businesses that violate Walton County’s beach activity rules. Under Resolution 2025-86, a typical first uncontested violation costs $100, a second costs $200, and later violations can cost up to $500. Certain violations, including a bonfire without a permit, beach driving without a permit or entering the water during double red flags, carry a $500 fine. The Clerk collects the fines. Separate Clerk processing fees may apply.</p>';
+      } else if (/^additional court cost \(law library\)$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Under Ordinance 2004-22, Walton County adds a $65 court cost when a person pleads guilty or no contest or is found guilty of an eligible criminal or criminal traffic offense. State law divides the money into four equal shares.</p>' +
+          '<p class="wc-rev-lead">This 25% share, or <strong>$16.25 of each full $65 payment</strong>, supports public access to legal resources, including law library staff and legal materials.</p>';
+      } else if (/^additional court cost \(juvenile justice\)$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Under Ordinance 2004-22, Walton County adds a $65 court cost to eligible criminal or criminal traffic cases. State law divides the money into four equal shares.</p>' +
+          '<p class="wc-rev-lead">This 25% share, or <strong>$16.25 of each full $65 payment</strong>, supports teen court, juvenile assessment centers and other programs that offer alternatives to traditional juvenile justice proceedings.</p>';
+      } else if (/^additional court cost \(legal aid\)$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Under Ordinance 2004-22, Walton County adds a $65 court cost to eligible criminal or criminal traffic cases. State law divides the money into four equal shares.</p>' +
+          '<p class="wc-rev-lead">This 25% share, or <strong>$16.25 of each full $65 payment</strong>, helps fund required legal aid programs that provide legal assistance to eligible people who cannot afford an attorney.</p>';
+      } else if (/^additional court cost \(innovative programs\)$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Under Ordinance 2004-22, Walton County adds a $65 court cost to eligible criminal or criminal traffic cases. State law divides the money into four equal shares.</p>' +
+          '<p class="wc-rev-lead">This 25% share, or <strong>$16.25 of each full $65 payment</strong>, supports court programs and improvements selected by the chief judge to supplement state and local court funding. State law also directs unspent balances from the other three shares to this purpose at the end of the fiscal year.</p>';
+      } else if (/^animal shelter fees?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">These fees are paid by people adopting animals, reclaiming lost pets or using other paid services at the Walton County Animal Shelter. The fees help cover the cost of caring for animals.</p>' +
+          '<p class="wc-rev-lead">The standard fee to adopt a dog or cat is <strong>$55</strong>. Eligible seniors and retired military members pay $25. Boarding and other services have separate fees.</p>';
+      } else if (/^library fines & fees$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Walton County libraries provide free library cards to eligible residents and do not charge late fees for most borrowed materials. Fees may apply to lost or damaged items, overdue equipment, printing and nonresident library cards.</p>' +
+          '<p class="wc-rev-lead">Overdue equipment costs $2 per day. Nonresident library cards cost $25 for six months or $35 for one year. Lost or damaged materials may be charged at their replacement cost.</p>';
+      } else if (/^cremation fees$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Before remains can be cremated, the Medical Examiner must authorize the cremation. Walton County established a <strong>$40 cremation authorization fee</strong> in Resolution 2012-17 to help cover the cost of medical examiner services. Under Resolution 2020-70, funeral homes and other cremation providers collect the fee and send it to the County. The fee does not apply to unclaimed remains cremated at public expense. This is separate from the cost of cremation itself.</p>';
+      } else if (/^refund of prior year expenditures$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">This is money returned to the County for expenses it paid in an earlier fiscal year, such as refunds for overpayments or credits for past purchases. Because the County paid the original expense in a previous year, the refund counts as revenue in the year it is received.</p>';
+      } else if (/^supplemental fire support$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Florida reimburses local governments for additional pay to qualifying firefighters who earn certain college degrees. Under Section 633.422, eligible firefighters can receive $50 per month for a qualifying associate degree or $110 per month for a qualifying bachelor’s degree. The state reimburses employers for eligible payments, subject to available state funding.</p>';
+      } else if (/^ordinance fine \(handicap parking\)$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">These fines are paid by people who illegally park in spaces reserved for people with disabilities. Walton County’s parking ordinance sets a <strong>$250 fine</strong> for this violation. Court costs may also apply. Florida law allows the fine to be waived when proof of a valid permit or plate is provided under the conditions set by law.</p>';
+      } else if (/^coastal armoring fees$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Property owners may pay these fees when the County reviews or administers agreements and permits for coastal protection structures, such as seawalls. These structures protect property from erosion and storm damage. The fees help support the County’s review and oversight of these projects.</p>';
+      } else if (/^investments? \(sba florida prime\)$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Florida PRIME is a state-managed investment pool for local governments. Walton County can deposit funds it does not need immediately into the pool and earn interest. The revenue is the interest earned, not the original amount invested. Earnings depend on interest rates and the amount invested.</p>';
+      } else if (/^motor fuel use tax$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Florida collects this tax from qualifying commercial vehicles, such as large trucks that travel between states. It is based on fuel used while traveling in Florida, even if the fuel was purchased in another state. The state distributes a share to the County for eligible transportation costs.</p>';
+      } else if (/^library rentals$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Walton County libraries rent meeting rooms to individuals, community groups and organizations. The rental fee is $25 for up to four hours and $50 for more than four hours per day. Qualifying educational institutions can use the rooms for free.</p>';
+      } else if (/^copies and public records request$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Florida law generally allows people to inspect public records at no charge. The County may charge for copies: up to 15 cents per one-sided standard page, plus 5 cents for the second side, or the actual cost of other types of copies. Certified copies may cost up to $1 each.</p>' +
+          '<p class="wc-rev-lead">The County may also charge a reasonable fee based on actual costs if a request requires extensive staff time or use of technology.</p>';
+      } else if (/^ordinance fine \(animal control\)$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">These fines are paid for breaking County animal control rules, such as allowing a dog to run loose or failing to meet vaccination requirements. Under Ordinance 2022-16, the fine for an animal running loose starts at $50 and increases for repeat violations. Other violations have separate fines.</p>';
+      } else if (/^contractor registration$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Contractors have paid registration fees to the County Building Department. State and local rules determine which contractors must be licensed or registered. Contractors must still meet any licensing or registration requirements that apply to their work.</p>';
+      } else if (/^sewer impact fees$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">These are one-time charges associated with new development or connections to the County-owned Mossy Head wastewater system. They help pay for sewer capacity needed to serve new customers. Regular wastewater service charges are recorded separately.</p>';
+      } else if (/^white sands fee$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">The County checks sand used in certain beach and coastal projects to make sure it meets local standards. Resolution 2023-26 sets a $120 inspection or reinspection fee and a $115 grain size testing fee.</p>';
+      } else if (/^sales & promotions$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">This is money the County receives from tourism sales and promotional activities. The Tourism Department offers cooperative marketing opportunities that allow local tourism businesses to share in the cost of advertising and promotion.</p>';
+      } else if (/^sales & promotions out of state$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">This is money from tourism promotional activities outside Florida.</p>';
+      } else if (/^state payment in lieu of tax$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">When qualifying land is bought by the state or a water management district for conservation or water protection, it may be removed from the property tax rolls. A Payment in Lieu of Tax (PILT) helps replace the property tax revenue the County loses because it can no longer tax that land.</p>' +
+          '<p class="wc-rev-lead">Under Florida law, these programs are available to qualifying counties with populations of 150,000 or fewer and eligible local governments within them. Payments are generally based on the average property taxes actually paid on the land during the three years before acquisition. They are not based on what the property would be worth today.</p>';
+      } else if (/^lien search(?:es)?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">A lien search is a review of County records to find out whether a property has outstanding code violations, unpaid code enforcement fines or liens. A lien is a legal claim against property for money owed. Property owners, homebuyers and title companies often request these searches before a property is sold.</p>' +
+          '<p class="wc-rev-lead">The County charges <strong>$75 per search</strong> under Resolution 2023-26. The fee helps cover the staff time needed to review County records and respond to the request. It is a fee for performing the search, not payment of any outstanding fine or lien.</p>';
+      } else if (/^special events? permits?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">These fees are paid by organizers of special events on Walton County beaches, such as weddings and group celebrations. A permit is required for an event expecting 30 or more people, an event that needs equipment set up by a vendor (other than bonfires), or any wedding at a public beach access. The permit process helps protect beach access and public safety.</p>' +
+          '<p class="wc-rev-lead">Under Resolution 2025-86, the fee per event depends on the number of people: <strong>$150</strong> for up to 30 people, <strong>$250</strong> for 31–50, <strong>$500</strong> for 51–75, and <strong>$1,000</strong> for 76 or more.</p>' +
+          '<p class="wc-rev-lead">Developments approved for commercial use must submit an annual event calendar and pay $1,000 per calendar year. Nonprofit organizations can have the fee waived by providing proof of their nonprofit or tax-exempt status. Outdoor events away from the beach are handled separately by the Planning Department.</p>';
+      } else if (/^beach bonfire permits?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Anyone planning a bonfire on Walton County’s Gulf beaches must obtain a permit from the South Walton Fire District. Permits are required on both public and private beaches to help protect public safety and the beach environment.</p>' +
+          '<p class="wc-rev-lead">A propane bonfire permit costs $100: $50 goes to Walton County and $50 goes to the Fire District. A wood-burning bonfire permit costs $150: $100 goes to Walton County and $50 goes to the Fire District. Additional online processing fees may apply. The Fire District collects both shares.</p>' +
+          '<p class="wc-rev-lead">On November 24, 2025, the Board of County Commissioners increased the County’s fee for wood-burning bonfires from $50 to $100 under Resolution 2025-86. The propane fee remained unchanged. The FY 2027 budget includes $750,000 for the County’s share of these fees. Businesses that provide bonfire services also need a separate beach vending permit.</p>';
+      } else if (/^beach vending permits?$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Businesses that rent beach chairs, umbrellas, paddleboards or other beach equipment, or provide services such as beach bonfires and picnics, must get the appropriate County permit. The fee depends on the type of service and where the business operates. These fees are paid by businesses, not by people visiting the beach.</p>' +
+          '<p class="wc-rev-lead">The County also has a contract with Coastal Parasail, Inc. to provide beach chair and umbrella rentals at designated public beach access points. The company pays the County $1,530,000 a year for the right to provide these services. In October 2026, the Board approved extending the contract through February 2029.</p>' +
+          '<p class="wc-rev-lead">The FY 2027 budget includes $350,000 in regular beach vending permit fees and $1,530,000 from the managed beach vending contract, for a total of $1,880,000. The contract revenue is budgeted separately for projects and priorities of the Board of County Commissioners.</p>';
+      } else if (/^short-term rental certificate fee$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Owners who rent out homes for short vacation stays in Walton County, outside city limits, generally need a County certificate every year. The fee is $300 per property for individual registrations and $227 per property for qualifying community registrations. These rates took effect February 1, 2025, under Resolution 2024-57. The fees help pay to run the program and make sure owners follow the rules.</p>' +
+          '<p class="wc-rev-lead">The rules apply to homes rented more than three times a year for stays shorter than 30 days or one calendar month, whichever is shorter. Homes advertised for these types of stays are also covered. Hotel and motel rooms do not need this certificate. Condominiums and certain other residential properties are exempt under Section 1.13.16 of the Land Development Code. This fee is separate from the Tourist Development Tax. Owners who break the certificate rules may face fines.</p>' +
+          '<p class="wc-rev-lead">The County collected $1,570,715 in FY 2025 and budgeted $2,200,000 for FY 2027. If every registration cost $300, those amounts would cover about 5,200 registrations in FY 2025 and 7,300 in FY 2027. These numbers do not tell us how many properties are actually registered. Some owners pay different rates, and other fees and the timing of payments can affect the totals.</p>';
+      } else if (INVESTMENT_REVENUE_TITLE.test(topic.title)) {
+        narrativeHtml = '<p>Interest and investment earnings are what the County earns on cash it does not need right away. The money is held in bank accounts and in public investment pools, such as the Florida Local Government Investment Trust and the State Board of Administration\'s Florida PRIME. Earnings rise and fall with interest rates and with how much cash the County has on hand during the year.</p>';
       } else if (/housing prisoners revenue/i.test(topic.title)) {
-        narrativeHtml = '<p>Housing Prisoners Revenue is collected by the Walton County Sheriff\'s Office for prisoner-housing activity under the applicable reimbursement arrangements.</p>';
+        narrativeHtml = '<p class="wc-rev-lead">Housing Prisoners Revenue is collected by the Walton County Sheriff\'s Office for prisoner-housing activity under the applicable reimbursement arrangements.</p>' +
+          '<p class="wc-rev-lead wc-rev-contact">For more information about this revenue, contact the <a href="https://waltonso.org/" target="_blank" rel="noopener noreferrer">Walton County Sheriff\'s Office</a>.</p>';
       } else if (/ambulance/i.test(topic.title)) {
-        narrativeHtml = '<p>Ambulance Fees are revenues collected by the Walton County Sheriff\'s Office for emergency medical transport services. Actual collections reflect service activity, payer mix, reimbursement rules, and collection experience.</p>';
+        narrativeHtml = '<p class="wc-rev-lead">Ambulance Fees are charges for emergency medical transport. The Walton County Sheriff\'s Office provides ambulance service as Walton County Fire Rescue under a Certificate of Public Convenience and Necessity issued by the Board of County Commissioners. The Sheriff\'s Office bills patients and their insurers, including Medicare and Medicaid, and remits the collections to the County each month.</p>' +
+          '<p class="wc-rev-lead">Collections totaled $3.06 million in FY 2023, $3.13 million in FY 2024 and $2.45 million in FY 2025. The FY 2027 budget estimates $3.0 million.</p>';
       }
       if (topic.isAllOtherRevenue) {
         const sourceDetails = new Map();
@@ -12318,6 +13680,7 @@
         const detailRows = Array.from(sourceDetails.entries()).sort((a, b) => b[1].amount - a[1].amount);
         const restrictedRows = detailRows.filter((entry) => revenueRestrictionLabel(entry[0]) === "Restricted");
         const unrestrictedRows = detailRows.filter((entry) => revenueRestrictionLabel(entry[0]) === "Unrestricted");
+        const mixedRows = detailRows.filter((entry) => revenueRestrictionLabel(entry[0]) === "Varies by source");
         const directoryRowsHtml = (entries) => entries.map((entry) =>
           '<button type="button" data-revenue-explorer-target="' + escapeHtml(revenueTopicSlug(entry[0])) + '"><span>' + escapeHtml(entry[0]) + '</span><strong>' + (entry[0] === "Building Permits" && !entry[1].amount ? 'Fees suspended' : escapeHtml(formatCurrency(entry[1].amount))) + '</strong><b aria-hidden="true">→</b></button>'
         ).join("");
@@ -12325,6 +13688,7 @@
           '<div class="wc-other-revenue-groups">' +
           '<section class="wc-other-revenue-group is-restricted"><h3><span aria-hidden="true"></span>Restricted <small>' + restrictedRows.length + ' sources</small></h3><div class="wc-other-revenue-directory">' + directoryRowsHtml(restrictedRows) + '</div></section>' +
           '<section class="wc-other-revenue-group is-unrestricted"><h3><span aria-hidden="true"></span>Unrestricted <small>' + unrestrictedRows.length + ' sources</small></h3><div class="wc-other-revenue-directory">' + directoryRowsHtml(unrestrictedRows) + '</div></section>' +
+          (mixedRows.length ? '<section class="wc-other-revenue-group is-mixed"><h3><span aria-hidden="true"></span>Varies by source <small>' + mixedRows.length + ' sources</small></h3><div class="wc-other-revenue-directory">' + directoryRowsHtml(mixedRows) + '</div></section>' : '') +
           '</div>';
       }
 
@@ -12377,7 +13741,9 @@
           '<p>Tourist Development Tax is presented as entirely visitor-supported because it is collected on short-term lodging rather than residents&rsquo; regular property-tax bills.</p></div>'
         : '';
       const accessBadgeHtml = topic.accessLabel
-        ? (/interest and investment earnings/i.test(topic.title) && new Set(topicRows.map((row) => revenueRestrictionLabel(row.Revenue_Name))).size > 1
+        ? (topic.accessLabel === "Varies by source"
+          ? '<div class="wc-revenue-snapshot-access is-mixed" data-revenue-tooltip="Some receipts have required uses; other receipts depend on their source.">Varies by source</div>'
+          : /interest and investment earnings/i.test(topic.title) && new Set(topicRows.map((row) => revenueRestrictionLabel(row.Revenue_Name))).size > 1
           ? '<div class="wc-revenue-snapshot-access is-restricted" data-revenue-tooltip="Restricted funds may be used only for the legally or locally designated purpose.">Restricted</div><span class="wc-revenue-badge-separator">&amp;</span><div class="wc-revenue-snapshot-access is-unrestricted" data-revenue-tooltip="Unrestricted revenue may support general County priorities through the adopted budget.">Unrestricted</div>'
           : '<div class="wc-revenue-snapshot-access ' + (/restricted/i.test(topic.accessLabel) && !/^unrestricted$/i.test(topic.accessLabel) ? 'is-restricted' : 'is-unrestricted') + '" data-revenue-tooltip="' + (/restricted/i.test(topic.accessLabel) && !/^unrestricted$/i.test(topic.accessLabel) ? 'Restricted funds may be used only for the legally or locally designated purpose.' : 'Unrestricted revenue may support general County priorities through the adopted budget.') + '">' + escapeHtml(topic.accessLabel) + '</div>')
         : '';
@@ -12481,11 +13847,12 @@
           '<div class="wc-rev-summary-stat"><span>FY 2027 final</span><strong>' + escapeHtml(formatCurrency(profileCurrent)) + '</strong></div>' +
           '<div class="wc-rev-summary-stat"><span>Change from FY 2026</span><strong class="' + changeClass + '">' +
             (profilePrior ? (profileChange >= 0 ? "+" : "−") + escapeHtml(formatAbbreviatedCurrency(Math.abs(profileChange))) +
-              (profileChangePct === null ? "" : ' <em>(' + (profileChangePct >= 0 ? "+" : "−") + Math.abs(profileChangePct).toFixed(1) + '%)</em>') : "New in FY 2027") +
+              (profileChangePct === null ? "" : ' <em>(' + (profileChangePct >= 0 ? "+" : "−") + Math.abs(profileChangePct).toFixed(1) + '%)</em>') : "No FY 2026 budget") +
           '</strong></div>' +
           '<div class="wc-rev-summary-stat"><span>Share of total revenue</span><strong>' + (profileShare === null ? "—" : (profileShare < 1 ? "<1" : Math.round(profileShare)) + "%") + '</strong></div>' +
           topicBadgesHtml +
-        '</section>';
+        '</section>' +
+        (topicAccountCodes.length ? '<span hidden data-rev-accounts="' + escapeHtml(topicAccountCodes.join(", ")) + '"></span>' : "");
       // Description: link-only paragraphs move to "Learn more"; the first
       // paragraph shows, the rest expand under "Read more".
       const narrativeParagraphs = narrativeHtml.match(/<p\b[^>]*>[\s\S]*?<\/p>/g) || [narrativeHtml];
@@ -12496,9 +13863,18 @@
         if (linkOnly(para)) (para.match(/<a\b[\s\S]*?<\/a>/gi) || []).forEach((link) => learnLinks.push(link));
         else descriptionParas.push(para);
       });
-      const descriptionHtml = descriptionParas.slice(0, 1).join("") +
-        (descriptionParas.length > 1
-          ? '<details class="wc-rev-more"><summary>Read more</summary>' + descriptionParas.slice(1).join("") + '</details>'
+      const profileNotes = revenueProfileNotes(topic.title);
+      if (profileNotes.length && descriptionParas.length) {
+        // Notes stay visible right after the opening paragraph.
+        if (!/class="[^"]*\bwc-rev-lead\b/.test(descriptionParas[0])) descriptionParas[0] = descriptionParas[0].replace(/^<p(?=[\s>])/, '<p class="wc-rev-lead"');
+        descriptionParas.splice(1, 0, ...profileNotes.map((note) => '<p class="wc-rev-lead">' + escapeHtml(note) + "</p>"));
+      }
+      // Paragraphs marked wc-rev-lead all stay visible; otherwise only the first does.
+      const firstNonLead = descriptionParas.findIndex((para) => !/class="[^"]*\bwc-rev-lead\b/.test(para));
+      const leadCount = Math.max(1, firstNonLead < 0 ? descriptionParas.length : firstNonLead);
+      const descriptionHtml = descriptionParas.slice(0, leadCount).join("") +
+        (descriptionParas.length > leadCount
+          ? '<details class="wc-rev-more"><summary>Read more</summary>' + descriptionParas.slice(leadCount).join("") + '</details>'
           : "");
       // Trend: one plain-language line, then the full projection note.
       let trendLine = "";
@@ -12534,9 +13910,36 @@
         '</section>';
       // The property-tax calculator and allocation ledger now live on the
       // Revenue Budget explorer's action line, not in Learn more.
-      const learnMoreHtml = learnLinks.length
+      // County documents that levy or set the revenue (ordinances,
+      // resolutions, agreements) belong under Authority; research and state
+      // references stay in Learn more.
+      const isLocalAuthorityLink = (link) => /\b(?:ordinance|resolution|interlocal|agreement|contract|fee schedule)\b/i.test(link.replace(/<[^>]+>/g, " ")) ||
+        /waltonclerk|municode|civicweb|library\.municode/i.test((link.match(/href="([^"]*)"/i) || [])[1] || "");
+      const authorityLinks = learnLinks.filter(isLocalAuthorityLink);
+      revenueLocalDocumentLinks(topic.title).forEach((link) => {
+        const label = link.replace(/<[^>]+>/g, "").split(" (")[0];
+        if (!authorityLinks.some((existing) => existing.indexOf(label) !== -1)) authorityLinks.push(link);
+      });
+      const researchLinks = learnLinks.filter((link) => !isLocalAuthorityLink(link)).concat(revenueLearnMoreLinks(topic.title));
+      const learnMoreHtml = researchLinks.length
         ? '<section class="wc-rev-section wc-rev-learn"><h3>Learn more</h3>' +
-            (learnLinks.length ? '<ul class="wc-rev-links">' + learnLinks.map((link) => '<li>' + link + '</li>').join("") + '</ul>' : "") +
+            '<ul class="wc-rev-links">' + researchLinks.map((link) => '<li>' + link + '</li>').join("") + '</ul>' +
+          '</section>'
+        : "";
+      // State law behind this source, from the same table the revenue
+      // ledgers use (REVENUE_STATUTE_AUTHORITY). Shown on every profile
+      // with a citation, even when the description also names the statute.
+      const authorityCites = [];
+      topicRows.forEach((row) => {
+        splitBudgetLineCodes(row.Revenue_Code).forEach((code) => {
+          const cite = REVENUE_STATUTE_AUTHORITY[code];
+          if (cite && authorityCites.indexOf(cite) < 0) authorityCites.push(cite);
+        });
+      });
+      const authorityHtml = authorityCites.length || authorityLinks.length
+        ? '<section class="wc-rev-section wc-rev-authority"><h3>Authority</h3>' +
+            (authorityCites.length ? '<p>' + linkStatuteCitations(authorityCites.join("; ")) + '.</p>' : "") +
+            (authorityLinks.length ? '<ul class="wc-rev-links">' + authorityLinks.map((link) => '<li>' + link + '</li>').join("") + '</ul>' : "") +
           '</section>'
         : "";
       const whatHtml = '<section class="wc-rev-section wc-rev-what"><h3>What it is</h3>' + descriptionHtml + '</section>';
@@ -12550,7 +13953,7 @@
         '<h2 class="wc-revenue-topic-title">' + escapeHtml(topicDisplayTitle) + "</h2>" +
         summaryHtml +
         revenueProfileTabsHtml(revenueTopicSlug(topic.title), [
-          ["overview", "Overview", whatHtml + controlHtml + learnMoreHtml],
+          ["overview", "Overview", whatHtml + authorityHtml + controlHtml + learnMoreHtml],
           ["trend", "Trend", trendHtml],
           ["who-pays", "Who Pays", whoPaysHtml]
         ]) +
@@ -12809,7 +14212,7 @@
             !/(balance brought forward|fund balance|cash balance|prior[- ]year balance|carryforward|carry forward)/i.test(name);
         });
         function sourceName(row) {
-          let name = String(row.Revenue_Name || "Unclassified Revenue").trim() || "Unclassified Revenue";
+          let name = revenueAccountDisplayName(row);
           if (/interest/i.test(name)) name = "Interest and Investment Earnings";
           if (/^ad valorem taxes$/i.test(name)) name = "Property Taxes";
           if (String(row.Revenue_Code || "").trim() === "312140" || normalizeDeptName(name) === "tourist development tax other") {
@@ -12838,7 +14241,7 @@
             narrativeKey: matchingOriginal ? matchingOriginal.narrativeKey : entry.name,
             useLedgerNotes: true,
             accessLabel: /^Tourist Development Taxes$/i.test(entry.name) ? "State Restricted" : revenueRestrictionLabel(entry.name),
-            recurrenceLabel: sourceIndex < 5 ? (/^Interest and Investment Earnings$/i.test(entry.name) ? "Non-recurring" : "Recurring") : "",
+            recurrenceLabel: sourceIndex < 5 ? revenueRecurrenceLabel(entry.name) : "",
             matches: (row) => sourceName(row) === entry.name
           };
         });
@@ -12947,7 +14350,7 @@
       const revenueBySource = new Map();
       const revenueRowsBySource = new Map();
       sourceAnalysisRows.forEach((row) => {
-        let sourceName = String(row.Revenue_Name || "Unclassified Revenue").trim() || "Unclassified Revenue";
+        let sourceName = revenueAccountDisplayName(row);
         if (/interest/i.test(sourceName)) sourceName = "Interest and Investment Earnings";
         // Property Taxes is the countywide levy only; the North Walton
         // Mosquito Control District's separate levy (fund 105) gets its own
@@ -12984,8 +14387,9 @@
       function revenueChangeHtml(currentAmount, priorAmount, sourceName) {
         const change = currentAmount - priorAmount;
         const percent = priorAmount ? change / Math.abs(priorAmount) * 100 : null;
-        const amountText = (change >= 0 ? "+" : "−") + compactRevenueCurrency(Math.abs(change));
-        const percentText = percent === null ? "No prior-year base" : ((percent >= 0 ? "+" : "") + percent.toFixed(1) + "%");
+        const amountText = (change >= 0 ? "+" : "−") + wholeMillionRevenueCurrency(Math.abs(change));
+        const roundedPercent = percent === null ? null : (Math.round(percent) || 0);
+        const percentText = percent === null ? "No prior-year base" : ((roundedPercent > 0 ? "+" : "") + roundedPercent + "%");
         const isFlatProjection = /^(?:Property Taxes|Tourist Development Taxes|Discretionary Sales Surtax|Local Government (?:1\/2|Half)[ -]?Cent Sales Tax)$/i.test(String(sourceName || ""));
         const isLocalGovernmentHalfCent = /^Local Government (?:1\/2|Half)[ -]?Cent Sales Tax$/i.test(String(sourceName || ""));
         const trendText = isFlatProjection ? "Relatively flat" : (percent === null ? "Trend unavailable" : (Math.abs(percent) < 0.5 ? "Relatively flat" : (percent > 0 ? "Trending up" : "Trending down")));
@@ -12999,6 +14403,12 @@
         if (amount >= 1000) return sign + "$" + Math.round(amount / 1000).toLocaleString("en-US") + "K";
         return sign + formatCurrency(amount);
       }
+      // Card headline amounts are shown in whole millions ($16.8M -> $17M).
+      function wholeMillionRevenueCurrency(value) {
+        const amount = Math.abs(value || 0);
+        if (amount < 1000000) return compactRevenueCurrency(value);
+        return (value < 0 ? "−" : "") + "$" + Math.round(amount / 1000000).toLocaleString("en-US") + "M";
+      }
       const largestSourceCardsHtml = twelveLargestSources.map((source, sourceIndex) => {
         const target = revenueSourceExplorerTarget(source);
         const isRestrictedTourism = /tourist development/i.test(source.name);
@@ -13008,11 +14418,13 @@
         // read "Unrestricted" on the card while its own detail view
         // correctly reads "Restricted".
         const cardIsRestricted = isRestrictedTourism || revenueRestrictionLabel(source.name) === "Restricted";
-        const recurrenceLabel = /^Interest and Investment Earnings$/i.test(source.name) ? "Non-recurring" : "Recurring";
+        const recurrenceLabel = revenueRecurrenceLabel(source.name);
         const sourceRows = revenueRowsBySource.get(source.name) || [];
         const control = revenueControlProfile({ title: source.name }, sourceRows[0] && sourceRows[0].Revenue_Type);
         const sourceRestrictionLabels = new Set(sourceRows.map((row) => revenueRestrictionLabel(row.Revenue_Name)));
-        const sourceAccessBadgeHtml = /interest and investment earnings/i.test(source.name) && sourceRestrictionLabels.size > 1
+        const sourceAccessBadgeHtml = revenueRestrictionLabel(source.name) === "Varies by source"
+          ? '<div class="wc-revenue-snapshot-access is-mixed" data-revenue-tooltip="Some receipts have required uses; other receipts depend on their source.">Varies by source</div>'
+          : /interest and investment earnings/i.test(source.name) && sourceRestrictionLabels.size > 1
           ? '<div class="wc-revenue-access-pair"><div class="wc-revenue-snapshot-access is-restricted" data-revenue-tooltip="Restricted funds may be used only for the legally or locally designated purpose.">Restricted</div><span class="wc-revenue-badge-separator">&amp;</span><div class="wc-revenue-snapshot-access is-unrestricted" data-revenue-tooltip="Unrestricted revenue may support general County priorities through the adopted budget.">Unrestricted</div></div>'
           : '<div class="wc-revenue-snapshot-access ' + (cardIsRestricted ? "is-restricted" : "is-unrestricted") + '" data-revenue-tooltip="' + (cardIsRestricted ? "Restricted funds may be used only for the legally or locally designated purpose." : "Unrestricted revenue may support general County priorities through the adopted budget.") + '">' + (isRestrictedTourism ? "State Restricted" : cardIsRestricted ? "Restricted" : "Unrestricted") + '</div>';
         // Use the actual FY2026 budget for every source, including Property
@@ -13020,10 +14432,10 @@
         // replace the prior-year ledger value in this comparison.
         const priorAmount = sumRevenueRowsForField(sourceRows, "FY2026_Original_Budget");
         const tag = target ? "button" : "article";
-        return '<' + tag + (target ? ' type="button" data-revenue-explorer-target="' + escapeHtml(target) + '"' : "") + '><div class="wc-revenue-card-head"><div class="wc-revenue-card-head-main"><strong>' + escapeHtml(source.name) + '</strong><b class="wc-revenue-card-amount">' + escapeHtml(compactRevenueCurrency(source.amount)) + '</b><small class="wc-revenue-card-share">' + Math.round(source.share * 100) + '% of total budget</small></div><div class="wc-revenue-card-badge-stack"><div class="wc-revenue-card-badges">' + sourceAccessBadgeHtml + '<div class="wc-revenue-recurrence-badge ' + (recurrenceLabel === "Non-recurring" ? "is-nonrecurring" : "is-recurring") + '" data-revenue-tooltip="' + (recurrenceLabel === "Non-recurring" ? "Non-recurring revenue is expected as a one-time or irregular source rather than a dependable annual stream." : "Recurring revenue is expected to continue as an annual source, subject to changes in collections and policy.") + '">' + recurrenceLabel + '</div><div class="wc-revenue-control-badge ' + escapeHtml(control.className) + '" data-revenue-tooltip="' + escapeHtml(control.text) + '">' + escapeHtml(control.level.replace(/ local control$/i, " control")) + '</div></div></div></div>' + revenueChangeHtml(source.amount, priorAmount, source.name) + '</' + tag + '>';
+        return '<' + tag + (target ? ' type="button" data-revenue-explorer-target="' + escapeHtml(target) + '"' : "") + '><div class="wc-revenue-card-head"><div class="wc-revenue-card-head-main"><strong>' + escapeHtml(revenueLedgerSourceLabel(source.name)) + '</strong><b class="wc-revenue-card-amount">' + escapeHtml(wholeMillionRevenueCurrency(source.amount)) + '</b><small class="wc-revenue-card-share">' + Math.round(source.share * 100) + '% of total budget</small></div><div class="wc-revenue-card-badge-stack"><div class="wc-revenue-card-badges">' + sourceAccessBadgeHtml + '<div class="wc-revenue-recurrence-badge ' + (recurrenceLabel === "Non-recurring" ? "is-nonrecurring" : "is-recurring") + '" data-revenue-tooltip="' + (recurrenceLabel === "Non-recurring" ? "Non-recurring revenue is expected as a one-time or irregular source rather than a dependable annual stream." : "Recurring revenue is expected to continue as an annual source, subject to changes in collections and policy.") + '">' + recurrenceLabel + '</div><div class="wc-revenue-control-badge ' + escapeHtml(control.className) + '" data-revenue-tooltip="' + escapeHtml(control.text) + '">' + escapeHtml(control.level.replace(/ local control$/i, " control")) + '</div></div></div></div>' + revenueChangeHtml(source.amount, priorAmount, source.name) + '</' + tag + '>';
       }).join("");
       const concentrationHtml = '<section class="wc-revenue-concentration" aria-labelledby="revenue-explorer-title">' +
-        '<div class="wc-revenue-concentration-head"><div><h3 id="revenue-explorer-title">Revenue Budget Explorer</h3><p>See where Walton County&rsquo;s FY 2027 funding comes from and how each source supports the budget.</p><p>Select a card for details or open the ledger for the full budget. Select About revenue badges for help with the labels.</p><div class="wc-revenue-card-summary-row wc-explorer-head-split"><div class="wc-revenue-support-split"><div><span>Estimated paid by visitors</span><b>' + escapeHtml(compactRevenueCurrency(visitorSupportedRevenue)) + '</b></div><div><span>Estimated paid by non-visitors</span><b>' + escapeHtml(compactRevenueCurrency(locallySupportedRevenue)) + '</b></div></div></div><div class="wc-revenue-card-summary-row wc-explorer-head-share"><p class="wc-revenue-concentration-summary"><strong>' + twelveLargestSharePercent + '%</strong> of the total revenue budget is represented by the 12 sources shown below.</p></div></div><aside class="wc-revenue-total-budget"><div class="wc-revenue-total-primary"><span>Total revenue budget</span><strong>' + escapeHtml(formatCurrency(total)) + '</strong><small class="wc-revenue-total-change ' + (totalRevenueChange > 0 ? "is-increase" : totalRevenueChange < 0 ? "is-decrease" : "") + '">' + (totalRevenueChange >= 0 ? "+" : "−") + escapeHtml(compactRevenueCurrency(Math.abs(totalRevenueChange))) + ' (' + (totalRevenueChangePercent === null ? "No prior-year base" : (totalRevenueChangePercent >= 0 ? "+" : "−") + Math.abs(totalRevenueChangePercent).toFixed(1) + '%') + ')</small><div class="wc-revenue-view-actions"><button type="button" class="wc-capital-about-button" data-property-tax-calculator-open aria-haspopup="dialog">Property Tax Calculator</button><a class="wc-ledger-card-button" href="summary-of-property-tax-allocations.html" data-explorer-popup-trigger="Property Tax Allocation Ledger">View Property Tax Ledger</a><a class="wc-revenue-ledger-trigger wc-ledger-card-button" href="revenue-ledger.html" data-explorer-popup-trigger="Revenue Ledger">View Revenue Ledger</a><button type="button" class="wc-revenue-peer-trigger" hidden aria-controls="revenue-peer-comparison" aria-expanded="false">View Revenue Comparison</button></div></div></aside></div>' +
+        '<div class="wc-revenue-concentration-head"><div><h3 id="revenue-explorer-title">Revenue Budget Explorer</h3><p>See where Walton County&rsquo;s FY 2027 funding comes from and how each source supports the budget.</p><p>Select a card for details or open the ledger for the full budget. Select About revenue badges for help with the labels.</p><div class="wc-revenue-card-summary-row wc-explorer-head-split"><div class="wc-revenue-support-split"><div><span>Estimated paid by visitors</span><b>' + escapeHtml(wholeMillionRevenueCurrency(visitorSupportedRevenue)) + '</b></div><div><span>Estimated paid by non-visitors</span><b>' + escapeHtml(wholeMillionRevenueCurrency(locallySupportedRevenue)) + '</b></div></div></div><div class="wc-revenue-card-summary-row wc-explorer-head-share"><p class="wc-revenue-concentration-summary"><strong>' + twelveLargestSharePercent + '%</strong> of the total revenue budget is represented by the 12 sources shown below.</p></div></div><aside class="wc-revenue-total-budget"><div class="wc-revenue-total-primary"><span>Total revenue budget</span><strong>' + escapeHtml(formatCurrency(total)) + '</strong><small class="wc-revenue-total-change ' + (totalRevenueChange > 0 ? "is-increase" : totalRevenueChange < 0 ? "is-decrease" : "") + '">' + (totalRevenueChange >= 0 ? "+" : "−") + escapeHtml(compactRevenueCurrency(Math.abs(totalRevenueChange))) + ' (' + (totalRevenueChangePercent === null ? "No prior-year base" : (totalRevenueChangePercent >= 0 ? "+" : "−") + Math.abs(totalRevenueChangePercent).toFixed(1) + '%') + ')</small><div class="wc-revenue-view-actions"><button type="button" class="wc-capital-about-button" data-property-tax-calculator-open aria-haspopup="dialog">Property Tax Calculator</button><a class="wc-ledger-card-button" href="summary-of-property-tax-allocations.html" data-explorer-popup-trigger="Property Tax Allocation Ledger">View Property Tax Ledger</a><a class="wc-revenue-ledger-trigger wc-ledger-card-button" href="revenue-ledger.html" data-explorer-popup-trigger="Revenue Ledger">View Revenue Ledger</a><button type="button" class="wc-revenue-peer-trigger" hidden aria-controls="revenue-peer-comparison" aria-expanded="false">View Revenue Comparison</button></div></div></aside></div>' +
         '<button type="button" class="wc-capital-about-button wc-revenue-badges-help-button" data-revenue-badges-help>About revenue badges</button>' +
         '<div class="wc-revenue-snapshot">' +
           largestSourceCardsHtml +
@@ -13100,10 +14512,10 @@
             narrativeKey: source.name,
             useLedgerNotes: true,
             accessLabel: /^Tourist Development Taxes$/i.test(source.name) ? "State Restricted" : revenueRestrictionLabel(source.name),
-            recurrenceLabel: /^Interest and Investment Earnings$/i.test(source.name) ? "Non-recurring" : "Recurring",
+            recurrenceLabel: revenueRecurrenceLabel(source.name),
             matches: (row) => sourceRows.includes(row)
           };
-          if (explorerDialogTitle) explorerDialogTitle.textContent = source.name;
+          if (explorerDialogTitle) explorerDialogTitle.textContent = revenueLedgerSourceLabel(source.name);
           if (isMobilePages()) showRevenueSourcePage(target);
           else showDialogForDevice(explorerDialog, sourceCard);
           if (explorerDialogWave) {
@@ -13113,6 +14525,7 @@
             if (playPromise && typeof playPromise.catch === "function") playPromise.catch(() => {});
           }
           renderRevenueTopicCards(explorerDialogBody, [topic], "wc-chart-revenue-explorer-popup");
+          syncRevenueDialogAccounts(explorerDialog);
           explorerDialogBody.querySelectorAll(".wc-revenue-topic-block").forEach((block) => { block.hidden = false; });
           bindTooltipAnchors(explorerDialogBody);
           window.setTimeout(() => window.dispatchEvent(new Event("resize")), 0);
@@ -14820,6 +16233,7 @@
     // Both helpers below are function declarations further down in this
     // function, so they're available here.
     const allRows = rows.concat(unfundedRows);
+    const MACHINERY_STATUS_OPTIONS = ["Not yet", "Encumbered", "Purchasing", "Purchased", "Reduced by Board"];
     const requestTypes = uniqueSorted(allRows.map((r) => machineryRequestType(r)));
     const revenueSources = uniqueSorted(allRows.map((r) => revenueSourceText(r)));
 
@@ -14830,6 +16244,7 @@
       filterComboFieldHtml({ idPrefix: "wcMachineryType", label: "Type", options: types }) +
       filterComboFieldHtml({ idPrefix: "wcMachineryRequest", label: "New / Replacement", options: requestTypes }) +
       filterComboFieldHtml({ idPrefix: "wcMachinerySource", label: "Revenue Source", options: revenueSources }) +
+      filterComboFieldHtml({ idPrefix: "wcMachineryStatus", label: "Purchase Status", options: MACHINERY_STATUS_OPTIONS }) +
       "</div>" +
       '<div class="wc-financial-summary-table"></div>' +
       (unfundedRows.length
@@ -14844,6 +16259,7 @@
     let selectedType = "";
     let selectedRequestType = "";
     let selectedSource = "";
+    let selectedStatus = "";
 
     function assetNumberHtml(row) {
       const assetNumber = String(row.BCC_Replacement || "").trim();
@@ -14947,6 +16363,111 @@
       );
     }
 
+    // FY 2027 purchase status, checked against Purchase Order Central.
+    // "encumbered" = Central showed the full PO amount open; "actual" =
+    // invoiced and liquidated (shown as Purchased); "partial" = part
+    // invoiced, part open (shown as Purchasing). Site
+    // amounts are budget allocations, not PO totals. Rules apply in data
+    // order; a rule with `uses` matches only that many rows.
+    const MACHINERY_PURCHASE_STATUS = [
+      { dept: "11141010", re: /hunter 4-post lift/i, status: "encumbered", vendor: "Mohawk Lifts", po: "27001166" },
+      { dept: "11141010", re: /change message board/i, asset: "8323", status: "encumbered", vendor: "American Signal", po: "27001259" },
+      { dept: "11141010", re: /change message board/i, asset: "8637", status: "encumbered", vendor: "American Signal", po: "27001267" },
+      { dept: "11141010", re: /^20' trailer/i, status: "encumbered", vendor: "Kaufman Trailers", po: "27001216" },
+      { dept: "11141010", re: /^16' utility trailer/i, status: "encumbered", vendor: "Kaufman Trailers", po: "27001280" },
+      { dept: "11141010", re: /^14k tilt trailer/i, status: "encumbered", vendor: "Kaufman Trailers; Kaufman Enterprises", po: "27001078, 27001255" },
+      { dept: "11141010", re: /bronco/i, status: "encumbered", vendor: "Bozard Ford", po: "27000954" },
+      { dept: "11141010", re: /transit van/i, status: "encumbered", vendor: "Bozard Ford", po: "27000956" },
+      { dept: "11141010", re: /f250 super cab 4x4\. new specialist/i, uses: 1, status: "encumbered", vendor: "Bozard Ford", po: "27000957" },
+      { dept: "11141010", re: /f250 super cab 4x4 service/i, status: "encumbered", vendor: "Bozard Ford", po: "27000987" },
+      { dept: "11141010", re: /f250 super cab 4x4\.-replacement/i, status: "encumbered", vendor: "Bozard Ford", po: "27001060" },
+      { dept: "00117000", re: /^van/i, status: "encumbered", vendor: "Step One Automotive", po: "27001168" },
+      { dept: "00117000", re: /crew cab truck - replacement/i, status: "encumbered", vendor: "Step One Automotive", po: "27001199" },
+      { dept: "00117000", re: /lawn mower/i, status: "actual", vendor: "Southern Powerworks", po: "27001148" },
+      { dept: "10528000", re: /ulv spray/i, status: "partial", vendor: "ES OPCO USA", po: "27000960" },
+      { dept: "10528000", re: /4x4 cab truck/i, status: "encumbered", vendor: "Step One Automotive", po: "27001176" },
+      { dept: "00112010", re: /golf lift/i, status: "encumbered", vendor: "Beard Equipment", po: "27000993" },
+      { dept: "00112010", re: /reel grinder/i, status: "encumbered", vendor: "Jerry Pate Turf & Irrigation", po: "27000887" },
+      { dept: "00111001", re: /harris xl/i, status: "encumbered", vendor: "Williams Communications", po: "27001190" },
+      { dept: "10116001", re: /21 yard dump truck/i, status: "encumbered", vendor: "Truckworx", po: "27001195" },
+      { dept: "10116001", re: /flatbed dump/i, status: "encumbered", vendor: "Truckworx", po: "27001194" },
+      { dept: "10116001", re: /mulching head/i, status: "encumbered", vendor: "Thompson Tractor", po: "27001198" },
+      { dept: "10116001", re: /tractor w\/loader/i, status: "encumbered", vendor: "Beard Equipment", po: "27001172" },
+      { dept: "10116001", re: /water tank/i, status: "encumbered", vendor: "SunSouth", po: "27001064" },
+      { dept: "10116001", re: /mid-size excavator/i, status: "encumbered", vendor: "Parish Tractor", po: "27001196" },
+      { dept: "11242000", re: /^compactor$/i, status: "encumbered", vendor: "Thompson Tractor", po: "27000774" },
+      { dept: "11242000", re: /pickup truck/i, uses: 1, status: "encumbered", vendor: "Duval Ford", po: "27000888" },
+      { dept: "11242000", re: /service truck/i, status: "encumbered", vendor: "Step One Automotive", po: "27001218" },
+      { dept: "11242000", re: /roll-off/i, status: "encumbered", vendor: "Wastequip", po: "27000879" },
+      { dept: "11141000", re: /suv/i, status: "encumbered", vendor: "Bozard Ford", po: "27000947" }
+    ];
+    // Items the Board removed from the FY 2027 list (struck through).
+    const MACHINERY_BOARD_REDUCTIONS = [
+      { dept: "County Administration", re: /^suv$/i },
+      { dept: "Emergency Management", re: /^utv/i },
+      { dept: "Engineering Services", re: /crew cab truck/i },
+      { dept: "Environmental Services", re: /^atv/i },
+      { dept: "Human Resources", re: /^suv/i },
+      { dept: "Planning", re: /^suv/i },
+      { dept: "Planning Short-Term Rental", re: /^suv/i },
+      { dept: "Solid Waste", re: /lull/i },
+      // Public Works $311,000 reduction: attributed to these five rows by
+      // inference (they total $311,000 and the lube truck has a 12/17
+      // requisition), not a confirmed itemized cut.
+      { dept: "Public Works", re: /1\/2 ton pickup crew cab/i, asset: "9214", provisional: true },
+      { dept: "Public Works", re: /1\/2 ton pickup crew cab/i, asset: "10427", provisional: true },
+      { dept: "Public Works", re: /3\/4 ton crew cab truck/i, asset: "9005", provisional: true },
+      { dept: "Public Works", re: /3\/4 ton crew cab truck/i, asset: "8213", provisional: true },
+      { dept: "Public Works", re: /3\/4 ton crew cab truck/i, asset: "8511", provisional: true }
+    ];
+    function machineryBoardReduction(row) {
+      const name = String(row.Dept_Name || "");
+      const desc = String(row.Item_Description || "");
+      const asset = String(row.BCC_Replacement || "");
+      return MACHINERY_BOARD_REDUCTIONS.find((r) => r.dept === name && r.re.test(desc) && (!r.asset || r.asset === asset)) || null;
+    }
+    function machineryReducedByBoard(row) {
+      return !!machineryBoardReduction(row);
+    }
+    const machineryPurchaseByRow = new WeakMap();
+    (function assignMachineryPurchases() {
+      const used = new Map();
+      rows.forEach((row) => {
+        const code = String(row.Dept_Code || "");
+        const desc = String(row.Item_Description || "");
+        const asset = String(row.BCC_Replacement || "");
+        const rule = MACHINERY_PURCHASE_STATUS.find((r) =>
+          r.dept === code && r.re.test(desc) && (!r.asset || r.asset === asset) &&
+          (!r.uses || (used.get(r) || 0) < r.uses));
+        if (!rule) return;
+        used.set(rule, (used.get(rule) || 0) + 1);
+        machineryPurchaseByRow.set(row, rule);
+      });
+    })();
+
+    function machineryPurchaseStatusLabel(row) {
+      if (machineryBoardReduction(row)) return "Reduced by Board";
+      const rule = machineryPurchaseByRow.get(row);
+      if (!rule) return "Not yet";
+      return { actual: "Purchased", partial: "Purchasing", encumbered: "Encumbered" }[rule.status];
+    }
+
+    function machineryPurchaseStatusHtml(row) {
+      if (machineryBoardReduction(row)) return "Reduced by Board";
+      const rule = machineryPurchaseByRow.get(row);
+      if (!rule) return '<span class="wc-rs-chip is-not-started">Not yet</span>';
+      const label = { actual: "Purchased", partial: "Purchasing", encumbered: "Encumbered" }[rule.status];
+      const cls = rule.status === "encumbered" ? "is-draft" : "is-submitted";
+      return '<span class="wc-rs-chip ' + cls + '">' + label + '</span><span class="wc-me-vendor">' + escapeHtml(rule.vendor) + "</span>" +
+        (rule.note ? '<span class="wc-me-note' + (rule.shared ? " is-shared" : "") + '">' + escapeHtml(rule.note) + "</span>" : "");
+    }
+
+    function machineryPurchaseOrderHtml(row) {
+      const rule = machineryPurchaseByRow.get(row);
+      if (!rule) return "—";
+      return rule.po.split(", ").map((po) => '<span class="wc-me-po">' + escapeHtml(po) + "</span>").join("");
+    }
+
     function matchesMachineryFilters(row, deptName, typeName) {
       if (deptName && row.Dept_Name !== deptName) return false;
       if (typeName && row.ME_Type !== typeName) return false;
@@ -14960,6 +16481,7 @@
       const typeName = selectedType;
       const items = rows
         .filter((r) => matchesMachineryFilters(r, deptName, typeName))
+        .filter((r) => !selectedStatus || machineryPurchaseStatusLabel(r) === selectedStatus)
         .slice()
         .sort((a, b) => String(a.Dept_Name || "").localeCompare(String(b.Dept_Name || "")));
       const total = items.reduce((s, r) => s + (r.Amount || 0), 0);
@@ -14967,21 +16489,31 @@
       renderSourceTotals(items);
 
       const bodyRows = items.map((r) =>
-        "<tr>" +
+        (machineryReducedByBoard(r) ? '<tr class="wc-me-reduced">' : "<tr>") +
         (showDeptColumn ? "<td>" + escapeHtml(r.Dept_Name || "") + "</td>" : "") +
         "<td>" + escapeHtml(machineryItemDescription(r)) + "</td>" +
         "<td>" + escapeHtml(machineryRequestType(r)) + "</td>" +
         "<td>" + escapeHtml(r.ME_Type || "") + "</td>" +
         "<td>" + assetNumberHtml(r) + "</td>" +
         "<td>" + revenueSourceHtml(r) + "</td>" +
+        '<td class="wc-me-status-cell">' + machineryPurchaseStatusHtml(r) + "</td>" +
+        "<td>" + machineryPurchaseOrderHtml(r) + "</td>" +
         '<td class="wc-num">' + formatCurrency(r.Amount || 0) + "</td></tr>"
       );
       bodyRows.push(
-        '<tr class="wc-table-total-row"><td' + (showDeptColumn ? ' colspan="6"' : ' colspan="5"') + ">Total</td><td class=\"wc-num\">" + formatCurrency(total) + "</td></tr>"
+        '<tr class="wc-table-total-row"><td' + (showDeptColumn ? ' colspan="8"' : ' colspan="7"') + ">Total</td><td class=\"wc-num\">" + formatCurrency(total) + "</td></tr>"
       );
+      const reducedTotal = items.filter(machineryReducedByBoard).reduce((s, r) => s + (r.Amount || 0), 0);
+      if (reducedTotal) {
+        bodyRows.push(
+          '<tr class="wc-table-total-row"><td' + (showDeptColumn ? ' colspan="8"' : ' colspan="7"') + ">Total after Board reductions (" + formatCurrency(reducedTotal) + " removed)</td><td class=\"wc-num\">" + formatCurrency(total - reducedTotal) + "</td></tr>"
+        );
+      }
 
-      const columns = (showDeptColumn ? [{ label: "Department" }] : [])
-        .concat([{ label: "Item Description" }, { label: "New / Replacement" }, { label: "Type" }, { label: "BCC Replacement #" }, { label: "Revenue Source" }, { label: "Amount", num: true }]);
+      const baseColumns = (showDeptColumn ? [{ label: "Department" }] : [])
+        .concat([{ label: "Item Description" }, { label: "New / Replacement" }, { label: "Type" }, { label: "BCC Replacement #" }, { label: "Revenue Source" }]);
+      const columns = baseColumns.concat([{ label: "Purchase Status" }, { label: "PO #" }, { label: "Amount", num: true }]);
+      const unfundedColumns = baseColumns.concat([{ label: "Amount", num: true }]);
 
       if (!items.length) {
         mountOrHide(tableEl, '<div class="wc-data-empty">No rows match the current filters.</div>');
@@ -14998,7 +16530,7 @@
 
       if (!unfundedTableEl) return;
       const unfundedItems = unfundedRows
-        .filter((r) => matchesMachineryFilters(r, deptName, typeName))
+        .filter((r) => !selectedStatus && matchesMachineryFilters(r, deptName, typeName))
         .slice()
         .sort((a, b) => String(a.Dept_Name || "").localeCompare(String(b.Dept_Name || "")));
       const unfundedTotal = unfundedItems.reduce((s, r) => s + (r.Amount || 0), 0);
@@ -15019,7 +16551,7 @@
         mountOrHide(
           unfundedTableEl,
           renderTable({
-            columns: columns,
+            columns: unfundedColumns,
             bodyRows: unfundedBodyRows
           })
         );
@@ -15065,6 +16597,16 @@
       getCurrentValue: () => selectedSource,
       onSelect: (value) => {
         selectedSource = value;
+        showFiltered();
+      }
+    });
+    setupFilterCombo({
+      input: container.querySelector("#wcMachineryStatusInput"),
+      results: container.querySelector("#wcMachineryStatusResults"),
+      options: MACHINERY_STATUS_OPTIONS,
+      getCurrentValue: () => selectedStatus,
+      onSelect: (value) => {
+        selectedStatus = value;
         showFiltered();
       }
     });
@@ -15280,7 +16822,8 @@
         let fundAmount = 0;
         fundItems.forEach((r) => {
           fundAmount += r.Amount || 0;
-          const contractLabel = r.Contract_Link ? "View document" : (r.Contract_No || "");
+          const isNewProcurement = r.Contract_Status === "New Procurement";
+          const contractLabel = r.Contract_Link ? "View document" : (r.Contract_No || (isNewProcurement ? "New Procurement" : ""));
           const contractDocument = r.Contract_Link
             ? '<a class="wc-contract-document-link" href="' + escapeHtml(r.Contract_Link) + '" target="_blank" rel="noopener">' + escapeHtml(contractLabel) + "</a>"
             : escapeHtml(contractLabel);
@@ -15290,7 +16833,7 @@
             "<td>" + escapeHtml(r.Item_Description || "") + "</td>" +
             '<td class="wc-num">' + formatCurrency(r.Amount || 0) + "</td>" +
             "<td>" + escapeHtml(r.Contract_Status || "") + "</td>" +
-            "<td>" + escapeHtml(r.Vendor || "") + "</td>" +
+            "<td>" + escapeHtml(r.Vendor || (isNewProcurement ? "New Procurement" : "")) + "</td>" +
             "<td>" + contractDocument + "</td></tr>"
           );
         });
@@ -15354,7 +16897,7 @@
 
   function renderContractualServicesSummary(container) {
     if (!container) return;
-    const rows = cache.contractualServices || [];
+    const rows = (cache.contractualServices || []).map((row) => Object.assign({}, row, { Contract_Status: contractStatusLabel(row.Contract_Status) }));
     if (!rows.length) {
       container.innerHTML = '<div class="wc-data-empty">No contractual services data is available.</div>';
       return;
@@ -15362,6 +16905,8 @@
 
     container.innerHTML =
       '<section class="wc-contract-ledger-section">' +
+      '<div class="page-text wc-equipment-narrative"><h2>Budgeted Contractual Services</h2>' +
+      '<p>FY 2027 contracted operating services by fund and department. Filter by department below.</p></div>' +
       '<div id="wcContractualServicesDeptLedger"></div>' +
       "</section>";
 
@@ -15378,8 +16923,7 @@
   // Current intergovernmental and in-kind agreements are shown separately
   // from the adopted-budget vendor ledger above; they are not budget amounts.
   function renderCurrentAgreementsRegister(container) {
-    // Retain the collected data for the upcoming release while the public
-    // register stays hidden until explicitly enabled.
+    // Turned on and off by WC_SHOW_CURRENT_AGREEMENTS (department-beta.js).
     if (window.WC_SHOW_CURRENT_AGREEMENTS !== true) return;
     const agreementsByDepartment = window.WCDepartmentAgreements || {};
     const departmentLabels = {
@@ -15413,7 +16957,7 @@
             : "Document link to be added";
         rows.push(
           "<tr>" +
-          '<td><a href="' + escapeHtml(departmentSlug + ".html") + '">' + escapeHtml(departmentName) + "</a></td>" +
+          "<td>" + escapeHtml(departmentName) + "</td>" +
           "<td>" + escapeHtml(agreement.title || "") + "</td>" +
           "<td>" + escapeHtml(agreement.partner || "") + "</td>" +
           "<td>" + escapeHtml(agreement.support || "") + "</td>" +
@@ -15426,13 +16970,17 @@
 
     const section = document.createElement("section");
     section.className = "wc-contract-ledger-section wc-current-agreement-register";
+    // Heading and text use the page's own narrative style (About This
+    // Ledger, Understanding the Information); the table uses the standard card.
     section.innerHTML =
-      "<h2>Current MOUs, MOAs &amp; Interlocal Agreements</h2>" +
-      '<p class="wc-contract-ledger-section-note">Current county agreements for shared services, facilities, and in-kind support. These records are listed separately from budgeted contractual services and do not represent FY 2027 amounts.</p>' +
-      '<div class="wc-data-table-wrap"><table class="wc-data-table"><thead><tr>' +
-      "<th scope=\"col\">Department</th><th scope=\"col\">Agreement</th><th scope=\"col\">Partner</th>" +
-      "<th scope=\"col\">Support / responsibilities</th><th scope=\"col\">Term / status</th><th scope=\"col\">Document</th>" +
-      "</tr></thead><tbody>" + rows.join("") + "</tbody></table></div>";
+      '<div class="page-text wc-equipment-narrative"><h2>Current MOUs, MOAs &amp; Interlocal Agreements</h2>' +
+      '<p>Current county agreements for shared services, facilities, and in-kind support. These are listed separately from budgeted contractual services and are not FY 2027 amounts.</p></div>' +
+      renderTable({
+        caption: "Current MOUs, MOAs & Interlocal Agreements",
+        hideVisualCaption: true,
+        columns: [{ label: "Department" }, { label: "Agreement" }, { label: "Partner" }, { label: "Support / responsibilities" }, { label: "Term / status" }, { label: "Document" }],
+        bodyRows: rows
+      });
     container.appendChild(section);
   }
 
@@ -16060,8 +17608,9 @@
       const personnelShareOfBudgetPct = totalCountywideBudget2027 ? (totalCost2027 / totalCountywideBudget2027 * 100) : 0;
       const boardShareOfPersonnelPct = totalCost2027 ? (boardDepartmentPersonnelCost / totalCost2027 * 100) : 0;
       const constitutionalShareOfPersonnelPct = totalCost2027 ? (constitutionalPersonnelCost / totalCost2027 * 100) : 0;
+      // Workforce explorer amounts: whole millions at $1M+, whole thousands below.
       function compactCurrency(value) {
-        if (Math.abs(value) >= 1000000) return "$" + (value / 1000000).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "M";
+        if (Math.abs(value) >= 1000000) return "$" + Math.round(value / 1000000).toLocaleString("en-US") + "M";
         if (Math.abs(value) >= 1000) return "$" + Math.round(Math.abs(value) / 1000).toLocaleString("en-US") + "K";
         return formatCurrency(value);
       }
@@ -16158,7 +17707,7 @@
           const costChangeAmt = cost2027 - costPrior;
           const costChangePctDept = costPrior ? (costChangeAmt / costPrior * 100) : null;
           const shareOfPersonnel = totalCost2027 ? (cost2027 / totalCost2027 * 100) : 0;
-          const costChangeHtml = '<div class="wc-revenue-comparison"><span>Compared to Prior Year</span><div><strong>' + (costChangeAmt >= 0 ? "+" : "−") + escapeHtml(compactCurrency(Math.abs(costChangeAmt))) + '</strong><em>' + (costChangePctDept === null ? "No FY 2026 base" : (costChangePctDept >= 0 ? "+" : "") + costChangePctDept.toFixed(1) + "%") + '</em></div></div>';
+          const costChangeHtml = '<div class="wc-revenue-comparison"><span>Compared to Prior Year</span><div><strong>' + (costChangeAmt >= 0 ? "+" : "−") + escapeHtml(compactCurrency(Math.abs(costChangeAmt))) + '</strong><em>' + (costChangePctDept === null ? "No FY 2026 base" : (Math.round(costChangePctDept) > 0 ? "+" : "") + (Math.round(costChangePctDept) || 0) + "%") + '</em></div></div>';
           const fteChangeHtml = '<div class="wc-revenue-trend"><small>FTE Change</small><b>' + (fteDelta >= 0 ? "+" : "−") + formatNumber(Math.abs(fteDelta)) + ' FTE</b></div>';
           // All the largest-staffing-department cards (including "All
           // Other Departments") send the reader to the Personnel Ledger
@@ -16171,14 +17720,14 @@
           const href = isAllOther ? "personnel-ledger.html?scope=board" : "personnel-ledger.html?dept=" + encodeURIComponent(item[0]) + (isSheriff ? '' : '&positions=1');
           const popupTitle = isAllOther ? "Personnel Ledger" : item[0] + (isSheriff ? ' Personnel Ledger' : ' Staffing and Cost by Position');
           personnelDeptPopupData.push({ name: item[0], isAllOther, isSheriff, fte2027, ftePrior, fteDelta, cost2027, costPrior, shareOfPersonnel, href, popupTitle });
-          return '<a href="' + escapeHtml(href) + '" data-personnel-dept-popup="' + (personnelDeptPopupData.length - 1) + '"><div class="wc-revenue-card-head"><div class="wc-revenue-card-head-main"><strong>' + escapeHtml(item[0]) + '</strong><b class="wc-revenue-card-amount">' + escapeHtml(compactCurrency(cost2027)) + '</b><small class="wc-revenue-card-share">' + shareOfPersonnel.toFixed(1) + '% of personnel budget</small></div><div class="wc-revenue-card-badge-stack"><span class="wc-personnel-dept-fte-badge">' + escapeHtml(formatNumber(fte2027)) + ' FTE</span></div></div><div class="wc-revenue-snapshot-change' + (costChangeAmt < 0 ? " is-down" : "") + '">' + costChangeHtml + fteChangeHtml + '</div></a>';
+          return '<a href="' + escapeHtml(href) + '" data-personnel-dept-popup="' + (personnelDeptPopupData.length - 1) + '"><div class="wc-revenue-card-head"><div class="wc-revenue-card-head-main"><strong>' + escapeHtml(item[0]) + '</strong><b class="wc-revenue-card-amount">' + escapeHtml(compactCurrency(cost2027)) + '</b><small class="wc-revenue-card-share">' + (shareOfPersonnel > 0 && shareOfPersonnel < 0.5 ? "&lt;1" : Math.round(shareOfPersonnel)) + '% of personnel budget</small></div><div class="wc-revenue-card-badge-stack"><span class="wc-personnel-dept-fte-badge">' + escapeHtml(formatNumber(fte2027)) + ' FTE</span></div></div><div class="wc-revenue-snapshot-change' + (costChangeAmt < 0 ? " is-down" : "") + '">' + costChangeHtml + fteChangeHtml + '</div></a>';
         }).join("");
         const personnelSplitHtml = '<div class="wc-revenue-card-summary-row wc-explorer-head-split"><div class="wc-revenue-support-split">' +
           '<div><span>Board Departments</span><div class="wc-revenue-support-amount-row"><b>' + escapeHtml(compactCurrency(boardDepartmentPersonnelCost)) + '</b><small>' + Math.round(boardShareOfPersonnelPct) + '%</small></div></div>' +
           '<div><span>Constitutional Officers</span><div class="wc-revenue-support-amount-row"><b>' + escapeHtml(compactCurrency(constitutionalPersonnelCost)) + '</b><small>' + Math.round(constitutionalShareOfPersonnelPct) + '%</small></div></div>' +
           '</div></div>';
         const personnelShareHtml = '<div class="wc-revenue-card-summary-row wc-explorer-head-share"><p class="wc-revenue-concentration-summary"><strong>' + Math.round(personnelShareOfBudgetPct) + '%</strong> of the total expenditure budget is personnel funding.</p></div>';
-        explorer.innerHTML = '<section class="wc-personnel-explorer" aria-labelledby="personnel-explorer-title"><div class="wc-personnel-explorer-head"><div><h2 id="personnel-explorer-title">Personnel Budget Explorer</h2><div class="wc-capital-head-tools wc-personnel-intro-row"><p>Explore FY 2027 staffing and costs for ' + escapeHtml(formatNumber(totalFte2027)) + ' full-time equivalent (FTE) positions.</p><button type="button" class="wc-capital-about-button" data-personnel-explainer-open>What&rsquo;s in Personnel Cost?</button></div>' + personnelSplitHtml + personnelShareHtml + '</div><aside class="wc-personnel-total-budget"><div class="wc-personnel-explorer-total"><span>Total budgeted personnel cost</span><strong>' + escapeHtml(formatCurrency(totalCost2027)) + '</strong><small>' + (costChange >= 0 ? "+" : "−") + escapeHtml(compactCurrency(Math.abs(costChange))) + ' (' + (costChangePct >= 0 ? "+" : "−") + Math.abs(costChangePct).toFixed(1) + '%)</small><div><a class="wc-personnel-ledger-trigger wc-ledger-card-button" href="personnel-ledger.html" data-explorer-popup-trigger="Personnel Ledger">View Personnel Ledger</a></div></div></aside></div>' +
+        explorer.innerHTML = '<section class="wc-personnel-explorer" aria-labelledby="personnel-explorer-title"><div class="wc-personnel-explorer-head"><div><h2 id="personnel-explorer-title">Personnel Budget Explorer</h2><div class="wc-capital-head-tools wc-personnel-intro-row"><p>Explore FY 2027 staffing and costs for ' + escapeHtml(formatNumber(totalFte2027)) + ' full-time equivalent (FTE) positions.</p><button type="button" class="wc-capital-about-button" data-personnel-explainer-open>What&rsquo;s in Personnel Cost?</button></div>' + personnelSplitHtml + personnelShareHtml + '</div><aside class="wc-personnel-total-budget"><div class="wc-personnel-explorer-total"><span>Total budgeted personnel cost</span><strong>' + escapeHtml(formatCurrency(totalCost2027)) + '</strong><small>' + (costChange >= 0 ? "+" : "−") + escapeHtml(compactCurrency(Math.abs(costChange))) + ' (' + (Math.round(costChangePct) > 0 ? "+" : Math.round(costChangePct) < 0 ? "−" : "") + Math.abs(Math.round(costChangePct)) + '%)</small><div><a class="wc-personnel-ledger-trigger wc-ledger-card-button" href="personnel-ledger.html" data-explorer-popup-trigger="Personnel Ledger">View Personnel Ledger</a></div></div></aside></div>' +
           '<div class="wc-revenue-snapshot">' + deptCards + '</div></section>';
         // "What's in Personnel Cost?" opens the centered info popup (same
         // dialog as "About capital projects" and the asset record); it also
@@ -18911,6 +20460,18 @@
         if (Math.abs(value) >= 1000000) return "$" + (value / 1000000).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "M";
         return formatCurrency(value);
       }
+      // Card amounts: whole millions at $1M+, whole thousands below.
+      function cardWholeCurrency(value) {
+        const amount = Math.abs(value || 0);
+        const sign = value < 0 ? "−" : "";
+        if (amount >= 1000000) return sign + "$" + Math.round(amount / 1000000).toLocaleString("en-US") + "M";
+        if (amount >= 1000) return sign + "$" + Math.round(amount / 1000).toLocaleString("en-US") + "K";
+        return sign + formatCurrency(amount);
+      }
+      function cardWholePercent(value) {
+        const rounded = Math.round(value) || 0;
+        return (rounded > 0 ? "+" : "") + rounded + "%";
+      }
       function pageHref(name) {
         const special = { "building":"building-department.html", "parks and recreation":"recreation.html", "environmental services":"environmental-resources.html", "beach operations":"tourism-beach-operations.html", "engineering services":"engineering-department.html", "county libraries":"libraries.html" };
         const key = normalizeDeptName(name);
@@ -19123,8 +20684,8 @@
       // which gets its own stat below -- previously folded into this total
       // alongside internal-service allocations and everything else.
       const totalOperatingAll = departments.reduce((sum, dept) => sum + dept.internal + dept.operating, 0);
-      function costCategoryPct(value) { return totalExcludingCapital ? (value / totalExcludingCapital * 100).toFixed(1) : "0.0"; }
-      const costCategorySplitHtml = '<div class="wc-revenue-support-split"><div><span>Total Personnel</span><div class="wc-revenue-support-amount-row"><b>' + escapeHtml(compactCurrency(totalPersonnel)) + '</b><small>' + costCategoryPct(totalPersonnel) + '%</small></div></div><div><span>Total Contractual Services</span><div class="wc-revenue-support-amount-row"><b>' + escapeHtml(compactCurrency(totalContracts)) + '</b><small>' + costCategoryPct(totalContracts) + '%</small></div></div><div><span>Total Operating</span><div class="wc-revenue-support-amount-row"><b>' + escapeHtml(compactCurrency(totalOperatingAll)) + '</b><small>' + costCategoryPct(totalOperatingAll) + '%</small></div></div></div>';
+      function costCategoryPct(value) { return totalExcludingCapital ? Math.round(value / totalExcludingCapital * 100) : 0; }
+      const costCategorySplitHtml = '<div class="wc-revenue-support-split"><div><span>Total Personnel</span><div class="wc-revenue-support-amount-row"><b>' + escapeHtml(cardWholeCurrency(totalPersonnel)) + '</b><small>' + costCategoryPct(totalPersonnel) + '%</small></div></div><div><span>Total Contractual Services</span><div class="wc-revenue-support-amount-row"><b>' + escapeHtml(cardWholeCurrency(totalContracts)) + '</b><small>' + costCategoryPct(totalContracts) + '%</small></div></div><div><span>Total Operating</span><div class="wc-revenue-support-amount-row"><b>' + escapeHtml(cardWholeCurrency(totalOperatingAll)) + '</b><small>' + costCategoryPct(totalOperatingAll) + '%</small></div></div></div>';
       const compositionHtml = '<div class="wc-revenue-card-summary-row wc-explorer-head-share"><p class="wc-revenue-concentration-summary"><strong>' + Math.round(boardShareOfBudgetPct) + '%</strong> of the total expenditure budget is board department funding.</p></div>';
       // Department "Services / Changing / Challenges" badge content, sourced
       // from assets/department-services-data.js (keyed by normalized raw
@@ -19243,7 +20804,7 @@
         const change = currentExcludingCapital - priorExcludingCapital;
         const changePct = priorExcludingCapital ? (change / Math.abs(priorExcludingCapital) * 100) : null;
         const shareOfBoard = totalExcludingCapital ? (currentExcludingCapital / totalExcludingCapital * 100) : 0;
-        const costChangeHtml = '<div class="wc-revenue-comparison"><span>Compared to Prior Year</span><div><strong>' + (change >= 0 ? "+" : "−") + escapeHtml(compactCurrency(Math.abs(change))) + '</strong><em>' + (changePct === null ? "No FY 2026 base" : (changePct >= 0 ? "+" : "") + changePct.toFixed(1) + "%") + '</em></div></div>';
+        const costChangeHtml = '<div class="wc-revenue-comparison"><span>Compared to Prior Year</span><div><strong>' + (change >= 0 ? "+" : "−") + escapeHtml(cardWholeCurrency(Math.abs(change))) + '</strong><em>' + (changePct === null ? "No FY 2026 base" : cardWholePercent(changePct)) + '</em></div></div>';
         const fteChangeHtml = '<div class="wc-revenue-trend"><small>FTE Change</small><b>' + (fteDelta >= 0 ? "+" : "−") + formatNumber(Math.abs(fteDelta)) + ' FTE</b></div>';
         if (window.WCDepartmentServices) {
           // Rolled-up department cards (e.g. "County Administration
@@ -19268,7 +20829,7 @@
           });
         }
         const badgesHtml = window.WCDepartmentServices ? '<div class="wc-department-card-badges"><span class="wc-department-info-badge" data-dept-badge="services" tabindex="0" role="button" aria-label="' + escapeHtml(dept.name) + ' services">Services</span><span class="wc-department-info-badge" data-dept-badge="challenges" tabindex="0" role="button" aria-label="' + escapeHtml(dept.name) + ' challenges">Challenges</span><span class="wc-department-info-badge" data-dept-badge="changing" tabindex="0" role="button" aria-label="What is changing at ' + escapeHtml(dept.name) + '">Changes</span></div>' : "";
-        const cardBodyHtml = '<div class="wc-revenue-card-head"><div class="wc-revenue-card-head-main"><strong>' + escapeHtml(dept.name) + '</strong><b class="wc-revenue-card-amount">' + escapeHtml(compactCurrency(currentExcludingCapital)) + '</b><small class="wc-revenue-card-share">' + shareOfBoard.toFixed(1) + '% of board department budget</small></div><div class="wc-revenue-card-badge-stack">' + badgesHtml + '<span class="wc-personnel-dept-fte-badge">' + escapeHtml(formatNumber(fte)) + ' FTE</span></div></div><div class="wc-revenue-snapshot-change' + (change < 0 ? " is-down" : "") + '">' + costChangeHtml + fteChangeHtml + '</div><span class="wc-mobile-department-action">View department <span aria-hidden="true">&rarr;</span></span>';
+        const cardBodyHtml = '<div class="wc-revenue-card-head"><div class="wc-revenue-card-head-main"><strong>' + escapeHtml(dept.name) + '</strong><b class="wc-revenue-card-amount">' + escapeHtml(cardWholeCurrency(currentExcludingCapital)) + '</b><small class="wc-revenue-card-share">' + (shareOfBoard > 0 && shareOfBoard < 0.5 ? "&lt;1" : Math.round(shareOfBoard)) + '% of board department budget</small></div><div class="wc-revenue-card-badge-stack">' + badgesHtml + '<span class="wc-personnel-dept-fte-badge">' + escapeHtml(formatNumber(fte)) + ' FTE</span></div></div><div class="wc-revenue-snapshot-change' + (change < 0 ? " is-down" : "") + '">' + costChangeHtml + fteChangeHtml + '</div><span class="wc-mobile-department-action">View department <span aria-hidden="true">&rarr;</span></span>';
         // Most departments' offices all land on that department's own page
         // (pageHref), so the card can link straight there. A few roll up
         // offices that keep separate pages of their own (e.g. County
@@ -19530,7 +21091,9 @@
         if (!office) return false;
         if (!office.info) return false;
         const info = Object.assign({}, office.info, { href: office.href, isOffice: true, isProgram: !!office.isProgram, parentKey: key, parentName: parent.name });
-        infoPopupReopen = () => openOfficeInfoPopup(key, index, trigger);
+        // Back from the office's full page returns to the department list,
+        // not to this card.
+        infoPopupReopen = null;
         openInfoDialog({ kicker: office.isProgram ? parent.name + " · Program" : parent.name, title: office.name, html: office.isProgram ? programPopupHtml(office.name, info) : deptInfoPopupHtml(info), trigger, ledgerInHeader: !office.isProgram });
         return true;
       };
@@ -19546,7 +21109,7 @@
           if (office && !office.info) {
             // No budget lines of its own to summarize: open its page.
             closeBudgetDetailModal();
-            if (window.WCHomeExplorer) window.WCHomeExplorer.openDepartmentModal(pageLinkBase + office.href, office.name, null, { href: pageLinkBase + office.href, title: office.name, reopen: () => openDeptOfficePicker(key, null) });
+            if (window.WCHomeExplorer) window.WCHomeExplorer.openDepartmentModal(pageLinkBase + office.href, office.name, null);
             return;
           }
           openOfficeInfoPopup(key, index, activeBudgetDetailToggle);
@@ -19561,7 +21124,9 @@
       const openDeptInfoPopup = (key, trigger) => {
         const info = deptInfoData.get(key);
         if (!info) return false;
-        infoPopupReopen = () => openDeptInfoPopup(key, trigger);
+        // Back from the department's full page returns to the department
+        // list, not to this card.
+        infoPopupReopen = null;
         openInfoDialog({ kicker: "Board Department Budgets", title: info.name, html: deptInfoPopupHtml(info), trigger, ledgerInHeader: true });
         return true;
       };
@@ -19588,7 +21153,7 @@
         const changePercent = priorTotal ? change / Math.abs(priorTotal) * 100 : null;
         const changeLine = document.createElement("small");
         changeLine.className = change < 0 ? "is-decrease" : change > 0 ? "is-increase" : "";
-        changeLine.innerHTML = (change >= 0 ? "+" : "−") + escapeHtml(compactCurrency(Math.abs(change))) + ' (' + (changePercent === null ? "No FY 2026 base" : (changePercent >= 0 ? "+" : "−") + Math.abs(changePercent).toFixed(1) + "%") + ')';
+        changeLine.innerHTML = (change >= 0 ? "+" : "−") + escapeHtml(cardWholeCurrency(Math.abs(change))) + ' (' + (changePercent === null ? "No FY 2026 base" : cardWholePercent(changePercent).replace(/^-/, "−")) + ')';
         // .wc-department-ledger-actions now wraps both ledger buttons (see
         // above) -- insert before that wrapper, not the individual button,
         // which is no longer departmentTotalCallout's direct child.
@@ -19670,10 +21235,22 @@
         office.priorFte = priorStaffing.get(staffingAlias[office.key] || office.key) || 0;
       });
       const total = offices.reduce((sum, office) => sum + office.current, 0);
-      function pct(value, base) { return base ? (value / base * 100).toFixed(1) : "0.0"; }
+      function pct(value, base) { return base ? Math.round(value / base * 100) : 0; }
       function compactCurrency(value) {
         if (Math.abs(value) >= 1000000) return "$" + (value / 1000000).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "M";
         return formatCurrency(value);
+      }
+      // Card amounts: whole millions at $1M+, whole thousands below.
+      function cardWholeCurrency(value) {
+        const amount = Math.abs(value || 0);
+        const sign = value < 0 ? "−" : "";
+        if (amount >= 1000000) return sign + "$" + Math.round(amount / 1000000).toLocaleString("en-US") + "M";
+        if (amount >= 1000) return sign + "$" + Math.round(amount / 1000).toLocaleString("en-US") + "K";
+        return sign + formatCurrency(amount);
+      }
+      function cardWholePercent(value) {
+        const rounded = Math.round(value) || 0;
+        return (rounded > 0 ? "+" : "") + rounded + "%";
       }
       // Statement of Function sheet (cache.departmentNarratives) uses each
       // office's own formal name, which doesn't always match the Dept_Name
@@ -19753,7 +21330,7 @@
         .filter((r) => !CONSOLIDATED_SCHEDULE_EXCLUDED_FUND_CODES.has(fundCodeForRow(r)) && !isOtherFinancingExpenseRow(r))
         .reduce((sum, r) => sum + (Number(r.FY2027_Proposed) || 0), 0);
       const constitutionalShareOfBudgetPct = totalCountywideBudget2027 ? (total / totalCountywideBudget2027 * 100) : 0;
-      const costCategorySplitHtml = '<div class="wc-revenue-support-split"><div><span>Total Personnel</span><div class="wc-revenue-support-amount-row"><b>' + escapeHtml(compactCurrency(totalPersonnel)) + '</b><small>' + pct(totalPersonnel, total) + '%</small></div></div><div><span>Total Operating</span><div class="wc-revenue-support-amount-row"><b>' + escapeHtml(compactCurrency(totalOperating)) + '</b><small>' + pct(totalOperating, total) + '%</small></div></div><div><span>Total Capital</span><div class="wc-revenue-support-amount-row"><b>' + escapeHtml(compactCurrency(totalCapital)) + '</b><small>' + pct(totalCapital, total) + '%</small></div></div></div>';
+      const costCategorySplitHtml = '<div class="wc-revenue-support-split"><div><span>Total Personnel</span><div class="wc-revenue-support-amount-row"><b>' + escapeHtml(cardWholeCurrency(totalPersonnel)) + '</b><small>' + pct(totalPersonnel, total) + '%</small></div></div><div><span>Total Operating</span><div class="wc-revenue-support-amount-row"><b>' + escapeHtml(cardWholeCurrency(totalOperating)) + '</b><small>' + pct(totalOperating, total) + '%</small></div></div><div><span>Total Capital</span><div class="wc-revenue-support-amount-row"><b>' + escapeHtml(cardWholeCurrency(totalCapital)) + '</b><small>' + pct(totalCapital, total) + '%</small></div></div></div>';
       const compositionHtml = '<div class="wc-revenue-card-summary-row wc-explorer-head-share"><p class="wc-revenue-concentration-summary"><strong>' + Math.round(constitutionalShareOfBudgetPct) + '%</strong> of the total expenditure budget is constitutional officer funding.</p></div>';
       const officeCards = offices.map((office) => {
         const change = office.current - office.prior;
@@ -19765,12 +21342,12 @@
         // of "the total budget" when it's really that share of just this
         // small group.
         const shareOfTotal = totalCountywideBudget2027 ? (office.current / totalCountywideBudget2027 * 100) : 0;
-        const costChangeHtml = '<div class="wc-revenue-comparison"><span>Compared to Prior Year</span><div><strong>' + (change >= 0 ? "+" : "−") + escapeHtml(compactCurrency(Math.abs(change))) + '</strong><em>' + (changePct === null ? "No FY 2026 base" : (changePct >= 0 ? "+" : "") + changePct.toFixed(1) + "%") + '</em></div></div>';
+        const costChangeHtml = '<div class="wc-revenue-comparison"><span>Compared to Prior Year</span><div><strong>' + (change >= 0 ? "+" : "−") + escapeHtml(cardWholeCurrency(Math.abs(change))) + '</strong><em>' + (changePct === null ? "No FY 2026 base" : cardWholePercent(changePct)) + '</em></div></div>';
         const fteChangeHtml = '<div class="wc-revenue-trend"><small>FTE Change</small><b>' + (fteDelta >= 0 ? "+" : "−") + formatNumber(Math.abs(fteDelta)) + ' FTE</b></div>';
         const officeHref = officePages[office.key];
         const tag = officeHref ? "a" : "button";
         const openAttr = officeHref ? ' href="' + escapeHtml(officeHref) + '"' : ' type="button" data-constitutional-key="' + office.key + '"';
-        return '<' + tag + openAttr + '><div class="wc-revenue-card-head"><div class="wc-revenue-card-head-main"><strong>' + escapeHtml(office.name) + '</strong><b class="wc-revenue-card-amount">' + escapeHtml(compactCurrency(office.current)) + '</b><small class="wc-revenue-card-share">' + shareOfTotal.toFixed(1) + '% of total expenditure budget</small></div><div class="wc-revenue-card-badge-stack"><span class="wc-personnel-dept-fte-badge">' + escapeHtml(formatNumber(office.fte)) + ' FTE</span></div></div><div class="wc-revenue-snapshot-change' + (change < 0 ? " is-down" : "") + '">' + costChangeHtml + fteChangeHtml + '</div></' + tag + '>';
+        return '<' + tag + openAttr + '><div class="wc-revenue-card-head"><div class="wc-revenue-card-head-main"><strong>' + escapeHtml(office.name) + '</strong><b class="wc-revenue-card-amount">' + escapeHtml(cardWholeCurrency(office.current)) + '</b><small class="wc-revenue-card-share">' + (shareOfTotal > 0 && shareOfTotal < 0.5 ? "&lt;1" : Math.round(shareOfTotal)) + '% of total expenditure budget</small></div><div class="wc-revenue-card-badge-stack"><span class="wc-personnel-dept-fte-badge">' + escapeHtml(formatNumber(office.fte)) + ' FTE</span></div></div><div class="wc-revenue-snapshot-change' + (change < 0 ? " is-down" : "") + '">' + costChangeHtml + fteChangeHtml + '</div></' + tag + '>';
       }).join("");
       explorer.innerHTML = '<section class="wc-department-explorer"><div class="wc-department-explorer-head"><div><h2>Constitutional Officers Budget Explorer</h2><p>Walton County&rsquo;s ' + (offices.length - 1) + ' independently elected offices and the Board of County Commissioners budget a combined ' + escapeHtml(compactCurrency(total)) + ' and employ ' + escapeHtml(formatNumber(totalFte)) + ' FTE. Select an office below to review its FY 2027 budget, staffing, major cost categories, and available supporting information.</p><div class="wc-revenue-card-summary-row wc-explorer-head-split">' + costCategorySplitHtml + '</div>' + compositionHtml + '</div><div class="wc-department-explorer-total"><span>Total Constitutional Budget</span><strong>' + formatCurrency(total) + '</strong><a class="wc-department-ledger-trigger wc-ledger-card-button" href="constitutional-ledger.html" data-explorer-popup-trigger="Constitutional Officers Ledger">View Constitutional Officers Ledger</a></div></div><div class="wc-department-budget-cards">' + officeCards + '</div></section><section class="wc-department-ledger' + (isLedgerOnly ? " wc-ledger-page-flush" : "") + '" data-constitutional-ledger hidden><button type="button" class="wc-department-detail-close" data-constitutional-ledger-close>Close Officers Ledger</button>' + (isLedgerOnly ? "" : '<h2>Constitutional Officers Budget Ledger</h2><p>Compare staffing and FY 2027 spending across the Board of County Commissioners and the five independently elected offices.</p>') + ledger + '</section><section class="wc-department-detail" data-constitutional-detail hidden></section>';
       const constitutionalTotalCallout = explorer.querySelector(".wc-department-explorer-total");
@@ -19781,7 +21358,7 @@
         const changePercent = priorTotal ? change / Math.abs(priorTotal) * 100 : null;
         const changeLine = document.createElement("small");
         changeLine.className = change < 0 ? "is-decrease" : change > 0 ? "is-increase" : "";
-        changeLine.innerHTML = (change >= 0 ? "+" : "−") + escapeHtml(compactCurrency(Math.abs(change))) + ' (' + (changePercent === null ? "No FY 2026 base" : (changePercent >= 0 ? "+" : "−") + Math.abs(changePercent).toFixed(1) + "%") + ')';
+        changeLine.innerHTML = (change >= 0 ? "+" : "−") + escapeHtml(cardWholeCurrency(Math.abs(change))) + ' (' + (changePercent === null ? "No FY 2026 base" : cardWholePercent(changePercent).replace(/^-/, "−")) + ')';
         constitutionalTotalCallout.insertBefore(changeLine, constitutionalLedgerButton || null);
         const primary = document.createElement("div");
         primary.className = "wc-department-explorer-total-primary";
@@ -19919,14 +21496,14 @@
   // and dropped from the schedule/totals below, so "remaining" reflects
   // the balance outstanding as of the start of FY2027.
   const DEBT_OVERVIEW_TOTALS = {
-    principal: 8594721,
+    principal: 8527427,
     interest: 636877,
-    totalDebtService: 9231598,
+    totalDebtService: 9164304,
     // FY 2027's own debt service (see pages/debt-overview.html's own Debt
     // Ledger -- Capital Project Fund table's 2027 row) -- the Budget
     // Ledgers directory's Debt Ledger callout shows just this year, not the
     // full remaining balance through final maturity above.
-    principalFY2027: 2313077,
+    principalFY2027: 2245783,
     interestFY2027: 268920,
     finalMaturityYear: 2030,
     creditRating: "Aa1",

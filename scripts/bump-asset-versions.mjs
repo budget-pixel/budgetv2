@@ -30,7 +30,7 @@ function listFiles(dir, test) {
 
 const listAssets = () => [
   ...listFiles('assets', (name) => /\.(js|css)$/.test(name)),
-  ...listFiles('assets/static-data', (name) => /\.(json|csv)$/.test(name)),
+  ...listFiles('assets/static-data', (name) => /\.(json|csv|xlsx)$/.test(name)),
   // Published PDFs (budget book, budget in brief): pages are swapped into
   // them in place, so their links need content versions too.
   ...listFiles('output/pdf', (name) => name.endsWith('.pdf'))

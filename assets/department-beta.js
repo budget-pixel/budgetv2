@@ -44,22 +44,36 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         title: "2025–2028 Senior Center Interlocal Agreement",
         partner: "City of DeFuniak Springs",
         support: "The City operates the center. County support includes the facility, van and transit support, lawn and janitorial service, building and equipment maintenance, and upkeep of sidewalks, parking, and lighting.",
-        term: "2025–2028; Board approved Mar. 11, 2025.",
+        term: "Board approved Mar. 11, 2025. Term: 2025–2028.",
         documentUrl: ""
       },
       {
         title: "Fair Association MOU — Use and Maintenance of Fair Property and Facilities",
         partner: "Walton County Fair Association",
         support: "The Fair Association provides complimentary booth space and free use of its facilities for County functions, Extension programs, and gardens. The County provides grounds and parking maintenance, garbage service, repair labor, fair preparation labor and equipment, and insurance for official County events.",
-        term: "Agreement No. 26-2095; Board approved Sep. 8, 2026; three years from full execution. Either party may terminate with six months' written notice.",
+        term: "Agreement No. 26-2095. Board approved Sep. 8, 2026. Term: three years from full execution. Either party may terminate with six months' written notice.",
         documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46006/MOU_Fair_Association_26-2095"
       },
       {
         title: "CareerSource Okaloosa Walton Interlocal Agreement",
         partner: "Okaloosa County and CareerSource Okaloosa Walton",
         support: "Walton and Okaloosa Counties share chief elected official responsibilities for the workforce development area and delegate workforce program administration and fiscal agent duties to CareerSource Okaloosa Walton.",
-        term: "Executed in 2024; effective through June 30, 2028, unless replaced by a new interlocal agreement.",
+        term: "Executed in 2024. Term: through June 30, 2028, unless replaced by a new interlocal agreement.",
         documentUrl: "https://careersourceokaloosawalton.com/wp-content/uploads/2024/07/Interlocal-Agreement.pdf"
+      },
+      {
+        title: "MOA with County Clerk of Courts — County Ordinance Citations",
+        partner: "Walton County Clerk of Courts",
+        support: "The County uses the Clerk’s case-management, payment, staff, and collection resources to process citations issued under Chapters 20 and 22 of the Walton County Code of Ordinances. The Clerk handles citation case processing and collections; the County compensates the Clerk under the agreement’s fee terms.",
+        term: "Dated July 1, 2024; amended Aug. 20, 2026. Term: ongoing.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46005/MOA_with_County_Clerk_of_Courts_re_County_Ordinance_Citations"
+      },
+      {
+        title: "Amendment No. 1 to MOA with County Clerk of Courts — County Ordinance Citations",
+        partner: "Walton County Clerk of Courts",
+        support: "Adds citations issued under Chapter 24 of the Walton County Code to the Clerk’s existing case-management and processing services for County ordinance citations.",
+        term: "Dated Aug. 20, 2026. Term: same as the July 1, 2024 MOA.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/45997/Amendment_1_MOA_with_WCCC_County_Ordinance_Citations"
       }
     ],
     "building-construction-and-maintenance": [
@@ -67,7 +81,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         title: "Red Bay Community Center Lease",
         partner: "Red Bay Community Center",
         support: "County pays utilities and handles necessary interior and exterior repairs and maintenance while the center serves a public purpose.",
-        term: "Jan. 8, 2008–Jan. 7, 2038.",
+        term: "Term: Jan. 8, 2008–Jan. 7, 2038.",
         documentUrl: ""
       }
     ],
@@ -76,7 +90,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         title: "DeFuniak Springs Building Department Services Interlocal Agreement",
         partner: "City of DeFuniak Springs",
         support: "Walton County provides building inspection services for the City, including plan review, permits, and inspections.",
-        term: "Approved Sep. 25, 2012; the City currently identifies Walton County as its building inspection department.",
+        term: "Board approved Sep. 25, 2012. Term: ongoing.",
         documentUrl: ""
       }
     ],
@@ -85,88 +99,58 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         title: "School Board Emergency Resources Interlocal MOU",
         partner: "Walton County School District",
         support: "The County and School District coordinate use of school facilities, equipment, transportation, staff, shelters, and staging areas during emergencies and disasters.",
-        term: "Executed Sep. 17, 2018; continues indefinitely and is reviewed at least every 10 years.",
+        term: "Executed Sep. 17, 2018. Term: ongoing, reviewed at least every 10 years.",
         documentUrl: ""
       },
       {
         title: "Fair Association Emergency Use MOU",
         partner: "Walton County Fair Association",
         support: "The Fair Association makes its property and facilities available for County emergency and disaster operations, including staging and points of distribution. The County coordinates access through Emergency Management and covers insurance, repairs arising from County use, and cleanup.",
-        term: "Board approved Sep. 8, 2026; three years from full execution. Either party may terminate with 30 days' written notice.",
+        term: "Board approved Sep. 8, 2026. Term: three years from full execution. Either party may terminate with 30 days' written notice.",
         documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/45996/26-1434_MOU_WC_Fair_Association"
       },
       {
         title: "Franklin County Emergency Operations MOU",
         partner: "Franklin County, Florida",
         support: "Walton County provides mutually agreed County sites where Franklin County may place a mobile command trailer as a temporary Emergency Operations Center, a command support trailer and equipment, and related emergency response resources. The sites support Franklin County disaster operations, points of distribution, staging, and mass care. The command trailer is self-sustaining with a generator, fuel, restroom, and sleeping quarters.",
-        term: "Effective when a fully executed copy was filed with the Clerk; recorded Sep. 4, 2026. Fifteen-year term from execution unless either party terminates on 60 days' advance written notice.",
+        term: "Recorded Sep. 4, 2026. Term: 15 years from execution. Either party may terminate with 60 days' written notice.",
         documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46001/Emergency_Management_211"
       },
       {
         title: "Emergency Operations and Disaster Use MOU — Stronghold SOF Solutions",
         partner: "Stronghold SOF Solutions",
         support: "Stronghold makes its property and facilities at 150 Warfighter Way in DeFuniak Springs available for County emergency and disaster operations, including a point of distribution, staging area, and other response activities for Walton County residents and visitors.",
-        term: "Approved June 30, 2026; executed Aug. 6–7, 2026. Initial three-year term, with two optional one-year renewals; either party may terminate with at least six months' advance written notice.",
+        term: "Board approved June 30, 2026; executed Aug. 6–7, 2026. Term: three years, with two optional one-year renewals. Either party may terminate with six months' written notice.",
         documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46007/MOU_with_Stronghold_SOF_Solutions"
       },
       {
         title: "Freeport POD Interlocal Agreement — Hammock Bay Park",
         partner: "City of Freeport",
         support: "The City allows Walton County to operate a point of distribution at Hammock Bay Park, 665 Hammock Trail East, during a declared state of emergency. The City provides access for County personnel and response partners to deliver emergency relief, supplies, and equipment.",
-        term: "Dated July 14, 2026; approved by the Board June 30, 2026. The agreement applies during a declared state of emergency; no fixed expiration date is stated.",
+        term: "Board approved June 30, 2026; dated July 14, 2026. Term: ongoing; applies during a declared state of emergency.",
         documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46002/Freeport_Interlocal_POD_Hammock_Bay_Park"
       },
       {
         title: "Paxton POD Interlocal Agreement 2026",
         partner: "City of Paxton",
         support: "The City grants Walton County access to the Paxton Agricultural Center, 22036 U.S. Highway 331 North, to operate a point of distribution during a declared emergency and stage emergency relief, supplies, and equipment.",
-        term: "Agreement dated Sep. 10, 2026; approved by the Board June 30, 2026. No fixed expiration date is stated in the agreement.",
+        term: "Board approved June 30, 2026; dated Sep. 10, 2026. Term: ongoing; applies during a declared state of emergency.",
         documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46009/Paxton_POD_Interlocal_Agreement_2026"
       },
       {
         title: "FDEM Vehicle Barrier Trailer MOA 26-1641",
         partner: "Florida Division of Emergency Management",
         support: "FDEM loans Walton County physical possession and operational custody of vehicle-barrier equipment for local and regional emergency preparedness. The equipment includes a Triple LG Meridian trailer, Meridian Archer barriers, and associated rapid-gate and safety components. FDEM retains ownership; the County assumes storage, protection, maintenance, inspections, and operating costs while it holds the equipment.",
-        term: "Effective on the last signature; approved by the Board Oct. 13, 2026. No fixed expiration date is stated.",
+        term: "Board approved Oct. 13, 2026. Term: ongoing from the last signature.",
         documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46010/26-1641_FDEM_Vehicle_Barrier_Trailer_MOA"
-      }
-    ],
-    "clerk-of-courts-and-county-comptroller": [
-      {
-        title: "MOA with County Clerk of Courts — County Ordinance Citations",
-        partner: "Walton County Clerk of Courts",
-        support: "The County uses the Clerk’s case-management, payment, staff, and collection resources to process citations issued under Chapters 20 and 22 of the Walton County Code of Ordinances. The Clerk handles citation case processing and collections; the County compensates the Clerk under the agreement’s fee terms.",
-        term: "Agreement dated July 1, 2024; amended Aug. 20, 2026 to add citations under Chapter 24. The agreement remains in effect as amended; no fixed end date is stated.",
-        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46005/MOA_with_County_Clerk_of_Courts_re_County_Ordinance_Citations"
-      },
-      {
-        title: "Amendment No. 1 to MOA with County Clerk of Courts — County Ordinance Citations",
-        partner: "Walton County Clerk of Courts",
-        support: "Adds citations issued under Chapter 24 of the Walton County Code to the Clerk’s existing case-management and processing services for County ordinance citations.",
-        term: "Amendment dated Aug. 20, 2026 to the July 1, 2024 MOA; continues the underlying agreement with the added Chapter 24 citations.",
-        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/45997/Amendment_1_MOA_with_WCCC_County_Ordinance_Citations"
       }
     ],
     "engineering-department": [
       {
-        title: "DeFuniak Springs Airport Expansion Interlocal Agreement",
-        partner: "City of DeFuniak Springs",
-        support: "The County passes through Coronavirus State and Local Fiscal Recovery Funds to the City for construction services to expand DeFuniak Springs Airport Runway 9/27. The City performs the runway project; the County processes eligible project invoices under the grant-funded arrangement.",
-        term: "Agreement dated May 24, 2022; Amendment No. 1 dated Oct. 14, 2024 extended it through Dec. 31, 2026. Project invoices and reimbursement documentation through Nov. 30, 2026 are due by Dec. 10, 2026.",
-        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46003/Interlocal_City_of_DFS_Airport_Expansion"
-      },
-      {
-        title: "Amendment No. 1 to DeFuniak Springs Airport Expansion Interlocal Agreement",
-        partner: "City of DeFuniak Springs",
-        support: "Extends the County’s grant-funded pass-through arrangement with the City for construction services on the Airport Runway 9/27 expansion and sets the final invoice and reimbursement submission deadlines.",
-        term: "Amendment dated Oct. 14, 2024; extends the May 24, 2022 agreement through Dec. 31, 2026.",
-        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/45998/Amendment_No._1_to_Interlocal_DFS_Airport_Expansion"
-      },
-      {
         title: "FDOT Right-of-Way MOA — SR 30, FPID 450962-1-52-01",
         partner: "Florida Department of Transportation",
         support: "After FDOT completes the SR 30 (U.S. 98) project from west of CR 30A east to the Bay County line and accepts the installation and establishment phases, Walton County maintains the additional landscaping installed in the project area.",
-        term: "Agreement dated Aug. 24, 2026; County Commission action Aug. 11, 2026. Effective on the last signature; no fixed expiration date is stated.",
+        term: "Board approved Aug. 11, 2026; dated Aug. 24, 2026. Term: ongoing from the last signature.",
         documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46004/MOA_FPID_450962-1-52-01_FDOT_ROW_SR30"
       }
     ],
@@ -175,29 +159,36 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         title: "Walton/Okaloosa/Santa Rosa Regional Utility Authority Interlocal Agreement",
         partner: "Okaloosa and Santa Rosa Counties; Cities of Destin, Fort Walton Beach, Freeport, and Gulf Breeze",
         support: "Walton County participates in the regional authority, which coordinates water supply and, as needed, wastewater reclamation and reuse and solid waste facilities for member governments.",
-        term: "Created by interlocal agreement effective Sep. 23, 1986; the Authority remains listed in Florida Administrative Rules and held Board and committee meetings in 2024.",
+        term: "Effective Sep. 23, 1986. Term: ongoing.",
         documentUrl: ""
       },
       {
         title: "Second Amended Interlocal Road Maintenance Agreement",
         partner: "City of Freeport",
         support: "County maintains specified City streets and rights of way, including pavement patching, drainage, sidewalks, mowing, litter removal, and other routine maintenance. The County may also provide resurfacing labor and equipment; the City pays applicable materials costs and quarterly invoices.",
-        term: "Original interlocal dated Jan. 8, 1991; second amended agreement executed Dec. 13, 2022. Either party may terminate with 30 days' written notice.",
+        term: "Original agreement dated Jan. 8, 1991; second amendment executed Dec. 13, 2022. Term: ongoing. Either party may terminate with 30 days' written notice.",
         documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/43961/City-of-Freeport-Amend-2-Interlocal-Road-Maintenance"
       },
       {
         title: "Interlocal Road Maintenance and Materials / Labor Assistance Agreement",
         partner: "Holmes County",
         support: "The counties can request and provide public works labor, materials, and equipment assistance; Walton County has provided road-striping assistance under it.",
-        term: "Executed Mar. 8, 2022; either county may terminate with 30 days' written notice; Board approved Feb. 22, 2022.",
+        term: "Board approved Feb. 22, 2022; executed Mar. 8, 2022. Term: ongoing. Either county may terminate with 30 days' written notice.",
         documentUrl: ""
       },
       {
         title: "DeFuniak Springs Interlocal Road Maintenance — Road and Bridge Ad Valorem Tax ILA, Amendment No. 3",
         partner: "City of DeFuniak Springs",
         support: "Updates payment timing and the road maintenance list, and provides for future annual updates to the list.",
-        term: "Board approved Nov. 13, 2023; current underlying agreement term not identified. Public Works' FY2027 budget lists $50,000 for this interlocal road-maintenance service.",
+        term: "Board approved Nov. 13, 2023. Term: ongoing, with annual updates to the road list.",
         documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/43960/City-of-DFS-Amend-3-Road-and-Bridges"
+      },
+      {
+        title: "Interlocal Road Maintenance Agreement with the City of Paxton",
+        partner: "City of Paxton",
+        support: "County maintains 9.11 miles of streets and rights of way inside Paxton city limits, including patching, signs, drainage, mowing, litter removal, tree trimming, resurfacing, striping, and bridges. The City handles road repairs tied to its utilities and capital improvements.",
+        term: "Board approved Feb. 8, 2022; recorded Feb. 18, 2022. Term: ongoing. Either party may terminate with 30 days' written notice.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/43962/City-of-Paxton-Interlocal-Road-Maintenance-Agreement"
       }
     ],
     "recreation": [
@@ -205,7 +196,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         title: "Padgett Park Community Garden Agreement — 2024–2029 Renewal",
         partner: "Cultivate Community Gardens, Inc.",
         support: "County provides use of the Padgett Park site; Cultivate manages and maintains the community garden.",
-        term: "Mar. 13, 2024–Mar. 12, 2029; Board approved Feb. 27, 2024.",
+        term: "Board approved Feb. 27, 2024. Term: Mar. 13, 2024–Mar. 12, 2029.",
         documentUrl: ""
       }
     ],
@@ -214,7 +205,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         title: "UF/IFAS Extension Services MOU",
         partner: "University of Florida Board of Trustees",
         support: "County and UF/IFAS jointly provide Extension services. The County contributes local program approval, county staff and faculty support, office space, equipment, utilities, supplies, and operational funding; UF/IFAS provides Extension faculty oversight, specialists, training, and educational resources.",
-        term: "MOU dated July 13, 2016; continues unless modified or terminated, with one year's written notice. Its use was reaffirmed on the June 30, 2026 Board agenda.",
+        term: "Dated July 13, 2016. Term: ongoing. Either party may terminate with one year's written notice.",
         documentUrl: ""
       }
     ],
@@ -223,14 +214,14 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         title: "Okaloosa-Walton Transportation Planning Organization Interlocal Agreement",
         partner: "Okaloosa County and participating municipalities in the TPO area",
         support: "Walton County participates in the regional transportation policy board and its continuing transportation planning process, including regional plans and project priorities.",
-        term: "TPO established by interlocal agreement in 1981; current agreement approved Feb. 19, 2015. The TPO continues to publish current plans and work programs.",
+        term: "Current agreement approved Feb. 19, 2015. Term: ongoing.",
         documentUrl: ""
       },
       {
         title: "Public School Facilities Planning Interlocal Agreement",
         partner: "Walton County School District and the Cities of DeFuniak Springs, Freeport, and Paxton",
         support: "The County, School District, and municipalities coordinate school enrollment forecasts, development information, school site planning, and shared facility planning.",
-        term: "Amended and restated in 2021; any party may withdraw after official action and 60 days' written notice. The County's current Comprehensive Plan continues to rely on the agreement.",
+        term: "Amended and restated in 2021. Term: ongoing. Any party may withdraw with 60 days' written notice.",
         documentUrl: ""
       }
     ],
@@ -239,14 +230,21 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         title: "Paxton Solid Waste Disposal Interlocal Agreement",
         partner: "City of Paxton",
         support: "Walton County provides the City a disposal site at the County landfill and waives tipping fees for municipal solid waste generated in Paxton, excluding construction and demolition debris and tires brought by City residents. In return, Paxton turns over sales-tax proceeds it receives under the one-cent tax during the agreement term; remaining funds are distributed at each fiscal year-end under the state sales-tax formula. The County also agreed to remove the City's existing green box.",
-        term: "Dated Jan. 27, 1995; renews automatically for successive 12-month periods unless either party gives 60 days' written notice before the end of a fiscal year.",
+        term: "Dated Jan. 27, 1995. Term: renews each year. Either party may end it with 60 days' written notice before the end of a fiscal year.",
         documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46014/Paxton-Interlocalpdf--Solid-Waste"
+      },
+      {
+        title: "Freeport Solid Waste Interlocal Agreement",
+        partner: "City of Freeport",
+        support: "Residential solid waste in Freeport is collected under the County's franchise agreement and disposed of at the County landfill.",
+        term: "Term: ongoing.",
+        documentUrl: ""
       },
       {
         title: "DeFuniak Springs Solid Waste Disposal Interlocal Agreement",
         partner: "City of DeFuniak Springs",
         support: "The City collects residential solid waste in DeFuniak Springs, excluding construction and demolition debris and tires, and delivers it to the County landfill. The City remits one-third of applicable sales-tax proceeds to the County; the parties reconcile costs annually. The County does not charge the City tipping fees for the covered waste.",
-        term: "Original agreement dated Apr. 9, 2013, with 12-month renewals. Amendment No. 1 sets the termination date at Dec. 31, 2026; recorded Jan. 27, 2026.",
+        term: "Dated Apr. 9, 2013; Amendment No. 1 recorded Jan. 27, 2026. Term: through Dec. 31, 2026.",
         documentLinks: [
           { label: "Original agreement", url: "https://www.mywaltonfl.gov/DocumentCenter/View/45999/City_of_DeFuniak_Springs_023" },
           { label: "Amendment No. 1", url: "https://www.mywaltonfl.gov/DocumentCenter/View/46000/City_of_DeFuniak_Springs_041" }
@@ -258,7 +256,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         title: "Volunteer Beach Ambassador Program MOU",
         partner: "Friends of South Walton Sea Turtles",
         support: "Separate in-kind partnership for volunteer beach ambassadors, sea turtle education, and coastal cleanup. This is distinct from the paid sea turtle monitoring contract with South Walton Turtle Watch Group.",
-        term: "Board approved Oct. 28, 2025; effective upon full execution and continues indefinitely unless terminated, with review every three years.",
+        term: "Board approved Oct. 28, 2025. Term: ongoing, reviewed every three years.",
         documentUrl: ""
       }
     ],
@@ -267,7 +265,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         title: "US 98 / US 331 Roadside Maintenance MOA",
         partner: "Florida Department of Transportation",
         support: "County assists FDOT with routine mowing, edging, sweeping, and litter removal along specified state-road areas; FDOT provides quarterly compensation.",
-        term: "Oct. 1, 2025–Sep. 30, 2028; Board approved May 13, 2025.",
+        term: "Board approved May 13, 2025. Term: Oct. 1, 2025–Sep. 30, 2028.",
         documentUrl: ""
       }
     ]
@@ -275,9 +273,8 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
 
   // Shared with the Contractual Services Ledger's current-agreement register.
   window.WCDepartmentAgreements = DEPARTMENT_AGREEMENTS;
-  // Keep the collected records in source while the register is being
-  // prepared. Set this to true when the MOU/MOA/interlocal content is ready
-  // to appear on department pages and the Contractual Services Ledger.
+  // Shows the MOU/MOA/interlocal register on department pages and the
+  // Contractual Services Ledger. Set to false to hide it.
   window.WC_SHOW_CURRENT_AGREEMENTS = false;
   if (document.currentScript && document.currentScript.hasAttribute("data-agreements-data-only")) return;
 
@@ -1086,6 +1083,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       ["budget-graph", "Budget Graph"],
       ["revenue", "Revenue"],
       ["staffing", "Staffing"],
+      ["org-chart", "Org Chart"],
       ["services", "Services & Performance"]
     ];
     var hasSupportingDocuments = supportingDocuments.length > 0;
@@ -1158,7 +1156,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         /defuniak springs interlocal road maintenance/i.test(String(entry.row.Item_Description || "")) &&
         String(entry.row.Contract_Status || "").trim() === "Interlocal Agreement");
     });
-    if (contractRows.length || (showCurrentAgreements && departmentAgreements.length)) tabs.splice(3, 0, ["contracts", "Contracts & Agreements"]);
+    if (contractRows.length || (showCurrentAgreements && departmentAgreements.length)) tabs.splice(3, 0, ["contracts", showCurrentAgreements ? "Contracts & Agreements" : "Contracted Services"]);
     // Funded programs with no staff of their own (lifeguard services, beach
     // safety) skip the contracts, comparison, and staffing tabs.
     if (PROGRAM_PAGE_RE.test(location.pathname)) {
@@ -1173,6 +1171,74 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       return '<button type="button" role="tab" id="dept-tab-' + tab[0] + '" aria-controls="dept-panel-' + tab[0] + '" data-dept-tab="' + tab[0] + '" aria-selected="false" tabindex="-1">' + tab[1] + "</button>";
     }).join("");
 
+    // Org Chart tab: the FY 2027 budgeted positions drawn as a chart. The
+    // budget data has titles and FTE but no reporting lines, so the
+    // highest-paid position is shown at the top and every other title sits
+    // under it (by office when the page combines several), highest-paid
+    // titles first. Incumbent names and pay are not shown.
+    function buildOrgChartTab(target) {
+      var api = window.WCBudgetData;
+      if (!api || typeof api.getDepartmentPositionCosts !== "function") return;
+      var officeNames = typeof api.getDepartmentStaffing === "function"
+        ? Array.from(new Set((api.getDepartmentStaffing(departmentName) || []).map(function (row) { return String(row.Dept_Name || "").trim(); }).filter(Boolean)))
+        : [];
+      var offices = [];
+      var seen = {};
+      function addOffice(name, costs) {
+        var list = ((costs && costs.positions) || []).filter(function (position) {
+          if (!position.fte || seen[position.positionId]) return false;
+          seen[position.positionId] = true;
+          return true;
+        });
+        if (list.length) offices.push({ name: name, positions: list });
+      }
+      if (officeNames.length > 1) officeNames.forEach(function (office) { addOffice(office, api.getDepartmentPositionCosts(office)); });
+      if (!offices.length) addOffice(departmentName, api.getDepartmentPositionCosts(departmentName) ||
+        (officeNames.length === 1 ? api.getDepartmentPositionCosts(officeNames[0]) : null));
+      if (!offices.length) return;
+      var all = [];
+      offices.forEach(function (office) { all = all.concat(office.positions); });
+      var head = all.reduce(function (top, position) { return (position.salary || 0) > (top.salary || 0) ? position : top; }, all[0]);
+      var totalFte = all.reduce(function (sum, position) { return sum + (position.fte || 0); }, 0);
+      function fteLabel(fte) {
+        var rounded = Math.round(fte * 100) / 100;
+        return rounded + " FTE";
+      }
+      function titleCards(positions) {
+        var groups = {};
+        var order = [];
+        positions.forEach(function (position) {
+          if (position === head) return;
+          var key = String(position.title || "").trim().toLowerCase();
+          if (!groups[key]) { groups[key] = { title: String(position.title || "").trim(), count: 0, fte: 0, top: 0 }; order.push(key); }
+          groups[key].count += 1;
+          groups[key].fte += position.fte || 0;
+          groups[key].top = Math.max(groups[key].top, position.salary || 0);
+        });
+        return order.map(function (key) { return groups[key]; })
+          .sort(function (a, b) { return b.top - a.top || a.title.localeCompare(b.title); })
+          .map(function (group) {
+            return '<li class="wc-dept-org-card' + (group.count > 1 ? " is-stack" : "") + '"><span class="wc-dept-org-title">' + escapeHtml(group.title) + "</span>" +
+              '<span class="wc-dept-org-meta">' + (group.count > 1 ? '<span class="wc-dept-org-count">×' + group.count + "</span>" +
+                (Math.abs(group.fte - group.count) > 0.001 ? " " + fteLabel(group.fte) : " positions") : fteLabel(group.fte)) + "</span></li>";
+          }).join("");
+      }
+      var branches = offices.length > 1
+        ? offices.map(function (office) {
+            var cards = titleCards(office.positions);
+            if (!cards) return "";
+            var fte = office.positions.reduce(function (sum, position) { return sum + (position === head ? 0 : position.fte || 0); }, 0);
+            return '<section class="wc-dept-org-office"><h3>' + escapeHtml(office.name) + ' <span>' + fteLabel(fte) + '</span></h3><ul class="wc-dept-org-grid">' + cards + "</ul></section>";
+          }).join("")
+        : '<ul class="wc-dept-org-grid">' + titleCards(all) + "</ul>";
+      target.innerHTML = '<section class="wc-dept-beta-ledger wc-dept-org">' +
+        '<h2 class="wc-profile-section-title">Organization Chart</h2>' +
+        '<p class="wc-dept-org-note">' + all.length + " budgeted positions (" + fteLabel(totalFte) + ") in the FY 2027 adopted budget. " +
+        "The highest-paid position is shown at the top, with the department's other positions listed under it.</p>" +
+        '<div class="wc-dept-org-chart"><div class="wc-dept-org-head-wrap"><div class="wc-dept-org-card is-head"><span class="wc-dept-org-title">' + escapeHtml(head.title) + "</span>" +
+        '<span class="wc-dept-org-meta">' + fteLabel(head.fte) + "</span></div></div>" +
+        '<div class="wc-dept-org-branches' + (offices.length > 1 ? " has-offices" : "") + '">' + branches + "</div></div></section>";
+    }
     function panel(key) {
       var el = document.createElement("section");
       el.className = "wc-dept-beta-panel";
@@ -1188,6 +1254,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     var budgetGraph = panel("budget-graph");
     var revenue = panel("revenue");
     var staffing = panel("staffing");
+    var orgChartPanel = panel("org-chart");
     var services = panel("services");
     var contracts = panel("contracts");
     var submitted = panel("submitted");
@@ -1211,8 +1278,9 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         var row = entry.row;
         var item = String(row.Item_Description || "Contracted service").trim();
         if (entry.office) item = entry.office + " · " + item;
-        var vendor = String(row.Vendor || "").trim() || "Not listed";
-        var agreement = String(row.Contract_No || "").trim() || "Not provided";
+        var isNewProcurement = row.Contract_Status === "New Procurement";
+        var vendor = String(row.Vendor || "").trim() || (isNewProcurement ? "New Procurement" : "Not listed");
+        var agreement = String(row.Contract_No || "").trim() || (isNewProcurement ? "New Procurement" : "Not provided");
         var agreementHtml = row.Contract_Link
           ? '<a class="wc-contract-document-link" href="' + escapeHtml(row.Contract_Link) + '" target="_blank" rel="noopener">View document</a>'
           : escapeHtml(agreement);
@@ -1654,19 +1722,23 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       comparison.innerHTML = comparisonHtml(comparisonStats, peers, comparisonData.sources, (comparisonData.notes || {})[comparisonSlug],
         (comparisonData.totalOnly || []).indexOf(comparisonSlug) !== -1);
     }
+    // Drag-and-drop organization chart on the Personnel & Positions step,
+    // on for every department that uses the request form. Constitutional
+    // officers and agencies (OMB Budget Entry) have no Personnel step.
+    var orgChartOn = !ombEntryMode;
     var requestGroups = ombEntryMode ? [
       { key: "accounts", title: "Budget by Account", unit: "account", sheet: true, description: "Every account in the FY 2027 budget. Enter the FY 2028 amount for each account from the office's submitted budget, and add any new accounts.", fields: [] },
       { key: "revenue", title: "Revenue", unit: "source", sheet: true, description: "Every revenue source in the FY 2027 budget. Enter the FY 2028 estimate for each; allocated countywide revenue is set to fund what the expense budget needs.", fields: [] },
       { key: "reductions", title: "Budget Reductions (10%)", unit: "reduction", sheet: true, description: "Required state exercise (s. 129.03(3)(d), F.S.): enter the office's reductions equal to at least 10% of its FY 2028 budget, with the service impact of each.", fields: [] }
     ] : [
-      { key: "narrative", title: "Department Overview", unit: "section", form: true, description: "Function, goals, challenges, accomplishments, a summary of budget changes, and other information.", fields: [] },
       { key: "services", title: "Services & Performance Measures", unit: "service", sheet: true, description: "Your services and measures as published for FY 2027. Update descriptions, report FY 2026 results, and set FY 2028 targets.", fields: [] },
-      { key: "personnel", title: "Personnel & Positions", unit: "position", sheet: true, description: "Every budgeted position, starting from its FY 2027 salary and benefits. Update FY 2028 salaries, mark vacancies, and add new positions.", fields: [] },
+      { key: "personnel", title: "Personnel & Positions", unit: "position", sheet: true, description: "Every budgeted position, starting from its FY 2027 salary and benefits. Update FY 2028 salaries, mark vacancies, and add new positions." + (orgChartOn ? " Then update your organization chart." : ""), fields: [] },
       { key: "operations", title: "Operating & Contractual Services", unit: "account", sheet: true, description: "Each operating and contractual account in the FY 2027 budget, with FY 2025 actuals. Add items, with vendors for contracts, to build the FY 2028 request.", fields: [] },
       { key: "capital", title: "Machinery and Equipment", unit: "item", sheet: true, description: "Your vehicles and equipment from Fleet. Set each unit's replacement year and cost; units set to FY 2028 are the request. Add new vehicles or equipment as needed. Capital projects go in the CIP updates.", fields: [["type", "Request type", "select", "", true, ["New Vehicle", "Replacement Vehicle", "Equipment", "Infrastructure"]], ["description", "Description", "text", "Describe the item", true], ["quantity", "Quantity", "number", "1", true], ["unitCost", "Estimated unit cost", "number", "0.00", true], ["justification", "Justification", "textarea", "Explain the need and condition of any replacement", true]] },
       { key: "cip", title: "Capital Improvement Plan Updates", unit: "project", sheet: true, description: "Your projects in the five-year CIP. Update status and funding by year for FY 2028-2032, and add new projects.", fields: [] },
       { key: "revenue", title: "Revenue Estimates", unit: "source", sheet: true, description: "Estimate the revenue the department generates. Allocated revenue (such as sales tax or indirect fees) is set to fund only what the expense request needs.", fields: [] },
-      { key: "reductions", title: "Budget Reductions (10%)", unit: "reduction", sheet: true, description: "Required state exercise (s. 129.03(3)(d), F.S.): identify reductions equal to at least 10% of the FY 2028 request total, with the service impact of each.", fields: [] }
+      { key: "reductions", title: "Budget Reductions (10%)", unit: "reduction", sheet: true, description: "Required state exercise (s. 129.03(3)(d), F.S.): identify reductions equal to at least 10% of the FY 2028 request total, with the service impact of each.", fields: [] },
+      { key: "narrative", title: "Department Overview", unit: "section", form: true, description: "Explain what your department does, what changes in the request, and what choices the Board has.", fields: [] }
     ];
     // Spreadsheet-style categories. Each top-level row is a ".wc-request-line"
     // <tbody>; child rows (itemized purchases, performance measures) live in
@@ -1695,7 +1767,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         sums: { 3: "fte", 6: "amount" },
         // Workforce cost elements ride along hidden; the position editor
         // (click the title) shows and changes them.
-        hidden: ["base", "positionId", "salaryRate", "fixedBenefits", "currentBudget", "fteBefore"].concat(POSITION_DETAIL_FIELDS),
+        hidden: ["base", "positionId", "salaryRate", "fixedBenefits", "currentBudget", "fteBefore", "orgId"].concat(POSITION_DETAIL_FIELDS),
         cells: [
           { f: "positionTitle", req: true, ph: "Position title" },
           { f: "incumbent", ro: true, ph: "Incumbent" },
@@ -2074,6 +2146,520 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       input.value = value == null ? "" : value;
     }
     function positionIsAdded(row) { return !positionRowValue(row, "base"); }
+
+    // ---- Organization chart (Personnel & Positions) ----------------------
+    // Each position row carries a hidden orgId; orgChartLinks maps an orgId
+    // to the orgId it reports to ("top" for the department head).
+    // Positions with no entry are "not yet placed". Cards are dragged onto
+    // the position they report to; every card also has a "Reports to"
+    // menu, which works by keyboard and on touch screens.
+    // Large departments: positions with the same title and no staff of
+    // their own stack into one card ("Heavy Equipment Operator ×12") with
+    // a count, so a crew moves in one step; branches can be collapsed.
+    var orgChartLinks = {};
+    var orgDragIds = [];
+    var orgCollapsed = {};
+    // Chart stacks the department chose to show card by card ("parent|title").
+    var orgUnstacked = {};
+    var orgSearch = "";
+    var orgZoom = 1;
+    var ORG_ZOOM_MIN = 0.3;
+    var ORG_ZOOM_MAX = 1.6;
+    // Who the department head reports to, outside the department.
+    var ORG_HEAD_REPORTS_TO = ["Board of County Commissioners", "County Administrator", "Deputy County Administrator", "Director of Administrative Services", "Chief Financial Officer", "County Attorney",
+      "Director of Parks and Recreation", "Director of Environmental Services", "Director of Building Construction & Maintenance", "Other"];
+    var orgHeadReportsTo = "";
+    var orgHeadReportsToOther = "";
+    function orgChartHtml() {
+      return '<dialog class="wc-request-dialog wc-request-dialog--sheet wc-org-editor" aria-labelledby="wc-org-editor-title">' +
+        '<div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + ' · FY 2028 Request</span><h2 id="wc-org-editor-title">Organization Chart</h2>' +
+          '<p class="wc-org-sub">Drag each position onto the position it reports to, or choose from its <strong>Reports to</strong> menu. Place one department head at the top and choose who that head reports to. Positions with the same title are stacked: set how many to move, then pick where they report. Positions come from Personnel &amp; Positions; add, rename, or eliminate positions there.</p></div>' +
+          '<div class="wc-org-head-actions"><button type="button" class="wc-org-open" data-org-fullscreen aria-pressed="false">Full screen</button>' +
+          '<button type="button" class="wc-request-dialog-close" data-org-close aria-label="Close">×</button></div></div>' +
+        '<div class="wc-org-layout">' +
+          '<section class="wc-org-tray wc-org-drop" data-org-drop="unplaced" aria-labelledby="wc-org-tray-title"><h3 id="wc-org-tray-title">Not yet placed <span data-org-unplaced-count></span></h3>' +
+            '<input type="search" class="wc-org-search" data-org-search placeholder="Find a position" aria-label="Find a position not yet placed">' +
+            '<div class="wc-org-tray-list" data-org-tray></div></section>' +
+          '<section class="wc-org-canvas" aria-labelledby="wc-org-canvas-title"><h3 id="wc-org-canvas-title" class="wc-visually-hidden">Chart</h3>' +
+            '<div class="wc-org-above"><label class="wc-org-above-field"><span>Department head reports to</span><select data-org-head-reports><option value="">Select…</option>' +
+              ORG_HEAD_REPORTS_TO.map(function (choice) { return '<option value="' + escapeHtml(choice) + '">' + escapeHtml(choice) + '</option>'; }).join("") +
+              '</select></label><label class="wc-org-above-field" data-org-head-other-wrap hidden><span>Title</span><input type="text" maxlength="80" data-org-head-other placeholder="Position title"></label></div>' +
+            '<div class="wc-org-drop wc-org-top" data-org-drop="top"><span>Drop the department head here</span></div>' +
+            '<div class="wc-org-tree" data-org-tree></div></section>' +
+        '</div>' +
+        '<div class="wc-request-dialog-foot"><span class="wc-org-status" data-org-status role="status"></span><span class="wc-org-foot-actions"><span class="wc-org-zoom" role="group" aria-label="Zoom">' +
+          '<button type="button" data-org-zoom="out" aria-label="Zoom out">−</button><output data-org-zoom-level aria-live="polite">100%</output>' +
+          '<button type="button" data-org-zoom="in" aria-label="Zoom in">+</button><button type="button" data-org-zoom="fit">Fit</button><button type="button" data-org-zoom="reset">100%</button></span>' +
+          '<button type="button" class="wc-org-open" data-org-expand-all>Expand all</button><button type="button" class="wc-request-primary" data-org-close>Done</button></span></div>' +
+      '</dialog>';
+    }
+    function orgPositionRows() {
+      return Array.from(requested.querySelectorAll('[data-request-group="personnel"] .wc-request-line')).filter(function (row) {
+        var status = positionRowValue(row, "status");
+        return status !== "Other pay" && !/eliminate/i.test(status);
+      });
+    }
+    function orgPositions() {
+      return orgPositionRows().map(function (row) {
+        var id = positionRowValue(row, "orgId");
+        if (!id) {
+          var positionId = positionRowValue(row, "positionId");
+          id = positionId ? "p" + positionId : "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+          setPositionRowValue(row, "orgId", id);
+        }
+        var status = positionRowValue(row, "status");
+        return {
+          id: id,
+          title: positionRowValue(row, "positionTitle") || "Untitled position",
+          incumbent: positionRowValue(row, "incumbent"),
+          positionNumber: positionRowValue(row, "positionNumber"),
+          status: status,
+          fte: positionRowValue(row, "fte")
+        };
+      });
+    }
+    // Links that still point at a current position (or the top level).
+    function orgCurrentLinks(positions) {
+      var ids = {};
+      positions.forEach(function (position) { ids[position.id] = true; });
+      var links = {};
+      positions.forEach(function (position) {
+        var parent = orgChartLinks[position.id];
+        if (parent === "top" || (parent && ids[parent] && parent !== position.id)) links[position.id] = parent;
+      });
+      // Only one department head: if an older draft has more than one,
+      // the first keeps the spot and the others go back to unplaced.
+      var firstHead = positions.find(function (position) { return links[position.id] === "top"; });
+      positions.forEach(function (position) { if (links[position.id] === "top" && position !== firstHead) delete links[position.id]; });
+      // A position is placed only if its chain reaches the top level.
+      var reaches = {};
+      function reachesTop(id, depth) {
+        if (reaches[id] !== undefined) return reaches[id];
+        var parent = links[id];
+        var result = !parent ? false : parent === "top" ? true : depth > 500 ? false : reachesTop(parent, depth + 1);
+        reaches[id] = result;
+        return result;
+      }
+      var placed = {};
+      positions.forEach(function (position) { if (reachesTop(position.id, 0)) placed[position.id] = links[position.id]; });
+      return placed;
+    }
+    function orgIsDescendant(candidate, ancestor) {
+      var guard = 0;
+      while (candidate && candidate !== "top" && guard++ < 500) {
+        if (candidate === ancestor) return true;
+        candidate = orgChartLinks[candidate];
+      }
+      return false;
+    }
+    // The one position at the top of the department, if any.
+    function orgHeadId(placed) {
+      return Object.keys(placed).find(function (key) { return placed[key] === "top"; }) || "";
+    }
+    function orgIdsOf(element) { return String(element.dataset.orgIds || element.dataset.orgParent || "").split(",").filter(Boolean); }
+    // Full "Reports to" choices for a card (one position or a stack).
+    // Built only when its menu is opened: drawing every choice on every
+    // card grows with the square of the department's size. Positions that
+    // share a title are told apart by position number, or numbered in order.
+    // Employee names are left off the chart.
+    function orgOptionsHtml(ids, positions, placed, full) {
+      var current = placed[ids[0]] || "";
+      var headId = orgHeadId(placed);
+      var own = {};
+      ids.forEach(function (id) { own[id] = true; });
+      var html = '<option value="">Not yet placed</option>' +
+        (ids.length === 1 && (!headId || headId === ids[0]) ? '<option value="top"' + (current === "top" ? " selected" : "") + '>Department head</option>' : "");
+      var choices = positions.filter(function (other) {
+        if (own[other.id] || !placed[other.id]) return false;
+        if (!full) return other.id === current;
+        return !ids.some(function (id) { return orgIsDescendant(other.id, id); });
+      });
+      var titleCount = {};
+      choices.forEach(function (other) { titleCount[other.title] = (titleCount[other.title] || 0) + 1; });
+      var seen = {};
+      choices.forEach(function (other) {
+        seen[other.title] = (seen[other.title] || 0) + 1;
+        var label = other.title + (titleCount[other.title] > 1 ? (other.positionNumber ? " (#" + other.positionNumber + ")" : " (" + seen[other.title] + ")") : "");
+        html += '<option value="' + escapeHtml(other.id) + '"' + (current === other.id ? " selected" : "") + '>' + escapeHtml(label) + '</option>';
+      });
+      return html;
+    }
+    function fillOrgOptions(select) {
+      if (select.dataset.orgFilled) return;
+      var positions = orgPositions();
+      select.innerHTML = orgOptionsHtml(orgIdsOf(select), positions, orgCurrentLinks(positions), true);
+      select.dataset.orgFilled = "1";
+    }
+    function orgStatusSummary(group) {
+      var counts = {};
+      group.forEach(function (position) { var status = position.status || "Status not set"; counts[status] = (counts[status] || 0) + 1; });
+      return Object.keys(counts).map(function (status) { return counts[status] + " " + status.toLowerCase(); }).join(", ");
+    }
+    // One card: a single position, or a stack of same-title positions.
+    function orgCardHtml(group, positions, placed, inChart, belowCount, stackKey) {
+      var first = group[0];
+      var ids = group.map(function (position) { return position.id; }).join(",");
+      var stack = group.length > 1;
+      var vacant = !stack && /vacant/i.test(first.status);
+      var added = !stack && first.status === "New position";
+      var options = orgOptionsHtml(group.map(function (position) { return position.id; }), positions, placed, false);
+      var dropAttr = inChart && !stack ? ' data-org-drop="' + escapeHtml(first.id) + '"' : "";
+      return '<div class="wc-org-card' + (stack ? " wc-org-stack" : "") + (vacant ? " is-vacant" : "") + (added ? " is-new" : "") + '" draggable="true" data-org-card data-org-ids="' + escapeHtml(ids) + '" data-org-title="' + escapeHtml(first.title.toLowerCase()) + '"' + dropAttr + '>' +
+        '<span class="wc-org-grip" aria-hidden="true">⋮⋮</span>' +
+        '<strong class="wc-org-title">' + escapeHtml(first.title) + (stack ? ' <span class="wc-org-count-badge">×' + group.length + '</span>' : '') + '</strong>' +
+        '<span class="wc-org-person">' + escapeHtml(stack ? orgStatusSummary(group) : (first.status || "Status not set")) +
+          (!stack && first.fte && Number(first.fte) !== 1 ? ' · ' + escapeHtml(first.fte) + ' FTE' : '') + '</span>' +
+        (stack ? '<label class="wc-org-move"><span>Move</span><input type="number" min="1" max="' + group.length + '" value="' + group.length + '" data-org-count aria-label="How many ' + escapeHtml(first.title) + ' positions to move"><span>of ' + group.length + '</span></label>' : '') +
+        '<label class="wc-org-reports"><span>Reports to</span><select data-org-parent="' + escapeHtml(ids) + '" aria-label="' + escapeHtml(first.title) + ' reports to">' + options + '</select></label>' +
+        (stack && inChart && stackKey ? '<button type="button" class="wc-org-toggle" data-org-unstack="' + escapeHtml(stackKey) + '">Show each</button>' : '') +
+        (!stack && inChart && stackKey ? '<button type="button" class="wc-org-toggle" data-org-restack="' + escapeHtml(stackKey) + '">Stack ' + escapeHtml(first.title) + '</button>' : '') +
+        (belowCount ? '<button type="button" class="wc-org-toggle" data-org-toggle="' + escapeHtml(first.id) + '" aria-expanded="' + (orgCollapsed[first.id] ? "false" : "true") + '">' + (orgCollapsed[first.id] ? "▸ " : "▾ ") + belowCount + ' below</button>' : '') +
+      '</div>';
+    }
+    // Same-title positions with no staff under them stack into one card.
+    function orgGroups(list, hasChildren, parentId) {
+      var groups = [];
+      var byTitle = {};
+      list.forEach(function (position) {
+        if (hasChildren[position.id]) { groups.push([position]); return; }
+        var key = position.title.toLowerCase();
+        if (parentId && orgUnstacked[parentId + "|" + key]) { groups.push([position]); return; }
+        if (!byTitle[key]) { byTitle[key] = []; groups.push(byTitle[key]); }
+        byTitle[key].push(position);
+      });
+      return groups;
+    }
+    function renderOrgChart() {
+      var editor = requested.querySelector(".wc-org-editor");
+      if (!editor) return;
+      var positions = orgPositions();
+      var placed = orgCurrentLinks(positions);
+      var children = {};
+      positions.forEach(function (position) {
+        var parent = placed[position.id];
+        if (parent) (children[parent] = children[parent] || []).push(position);
+      });
+      var hasChildren = {};
+      Object.keys(children).forEach(function (id) { hasChildren[id] = true; });
+      var belowMemo = {};
+      function below(id) {
+        if (belowMemo[id] !== undefined) return belowMemo[id];
+        var total = 0;
+        (children[id] || []).forEach(function (child) { total += 1 + below(child.id); });
+        belowMemo[id] = total;
+        return total;
+      }
+      function branch(parentId) {
+        var list = children[parentId] || [];
+        if (!list.length) return "";
+        // Titles shown card by card that could stack again get a "Stack" button on the first.
+        var restackShown = {};
+        var leaves = [];
+        var branches = [];
+        orgGroups(list, hasChildren, parentId).forEach(function (group) {
+          var id = group[0].id;
+          var count = group.length === 1 ? below(id) : 0;
+          var key = parentId + "|" + group[0].title.toLowerCase();
+          var stackKey = group.length > 1 ? key : (orgUnstacked[key] && !hasChildren[id] && !restackShown[key] ? key : "");
+          if (group.length === 1 && stackKey) restackShown[key] = true;
+          var card = orgCardHtml(group, positions, placed, true, count, stackKey);
+          if (count) branches.push({ card: card, sub: !orgCollapsed[id] ? branch(id) : "" });
+          else leaves.push(card);
+        });
+        // A supervisor with both staff-less positions and positions with their
+        // own staff: the staff-less ones sit in the same row, right beside the
+        // first and last of the others, instead of at the far end of a wide row.
+        if (leaves.length && branches.length && parentId !== "top") {
+          var leftCount = Math.ceil(leaves.length / 2);
+          var left = leaves.slice(0, leftCount);
+          var right = leaves.slice(leftCount);
+          var side = function (cards, isLeft) {
+            return '<div class="wc-org-side ' + (isLeft ? "is-left" : "is-right") + '">' + cards.map(function (card) { return '<div class="wc-org-side-item">' + card + '</div>'; }).join("") + '</div>';
+          };
+          return '<ul class="wc-org-level">' + branches.map(function (item, index) {
+            var isFirst = index === 0;
+            var isLast = index === branches.length - 1;
+            return '<li><div class="wc-org-head-row">' + side(isFirst ? left : [], true) + item.card + side(isLast ? right : [], false) + '</div>' + item.sub + '</li>';
+          }).join("") + '</ul>';
+        }
+        return '<ul class="wc-org-level">' + leaves.map(function (card) { return '<li>' + card + '</li>'; })
+          .concat(branches.map(function (item) { return '<li>' + item.card + item.sub + '</li>'; })).join("") + '</ul>';
+      }
+      var tree = branch("top");
+      // "Department head reports to" sits right above the head card and moves with it.
+      var above = editor.querySelector(".wc-org-above");
+      var topZone = editor.querySelector(".wc-org-top");
+      topZone.parentNode.insertBefore(above, topZone);
+      editor.querySelector("[data-org-tree]").innerHTML = tree;
+      var headItem = editor.querySelector("[data-org-tree] > .wc-org-level > li");
+      if (headItem) headItem.insertBefore(above, headItem.firstChild);
+      // One department head: the drop zone shows only until it is filled.
+      topZone.hidden = !!tree;
+      var headSelect = editor.querySelector("[data-org-head-reports]");
+      headSelect.value = orgHeadReportsTo;
+      editor.querySelector("[data-org-head-other-wrap]").hidden = orgHeadReportsTo !== "Other";
+      editor.querySelector("[data-org-head-other]").value = orgHeadReportsToOther;
+      var unplaced = positions.filter(function (position) { return !placed[position.id]; });
+      editor.querySelector("[data-org-tray]").innerHTML = unplaced.length
+        ? orgGroups(unplaced, {}).map(function (group) { return orgCardHtml(group, positions, placed, false, 0); }).join("")
+        : '<p class="wc-org-empty">Every position is on the chart.</p>';
+      // The search box shows for long lists, and stays while it holds text so
+      // a search can never hide cards with no way to clear it.
+      editor.querySelector("[data-org-search]").hidden = unplaced.length < 8 && !orgSearch.trim();
+      applyOrgSearch(editor);
+      editor.querySelector("[data-org-unplaced-count]").textContent = unplaced.length ? "(" + unplaced.length + ")" : "";
+      editor.querySelector("[data-org-status]").textContent = positions.length - unplaced.length + " of " + positions.length + " positions placed";
+      editor.querySelector("[data-org-expand-all]").hidden = !Object.keys(orgCollapsed).some(function (id) { return orgCollapsed[id]; });
+      applyOrgZoom(editor);
+    }
+    // Zoom scales the chart (not the Not yet placed panel); drag and drop
+    // keep working at any size.
+    function applyOrgZoom(editor) {
+      orgZoom = Math.min(ORG_ZOOM_MAX, Math.max(ORG_ZOOM_MIN, Math.round(orgZoom * 100) / 100));
+      editor.querySelector("[data-org-tree]").style.zoom = orgZoom === 1 ? "" : String(orgZoom);
+      editor.querySelector("[data-org-zoom-level]").textContent = Math.round(orgZoom * 100) + "%";
+      editor.querySelector('[data-org-zoom="out"]').disabled = orgZoom <= ORG_ZOOM_MIN;
+      editor.querySelector('[data-org-zoom="in"]').disabled = orgZoom >= ORG_ZOOM_MAX;
+    }
+    function zoomOrgChart(editor, action) {
+      var canvas = editor.querySelector(".wc-org-canvas");
+      var tree = editor.querySelector("[data-org-tree]");
+      // Keep the middle of the view in place while zooming.
+      var centerX = (canvas.scrollLeft + canvas.clientWidth / 2) / orgZoom;
+      var centerY = (canvas.scrollTop + canvas.clientHeight / 2) / orgZoom;
+      if (action === "in") orgZoom += 0.1;
+      else if (action === "out") orgZoom -= 0.1;
+      else if (action === "reset") orgZoom = 1;
+      else if (action === "fit") {
+        var cards = tree.querySelectorAll(".wc-org-card, .wc-org-above");
+        if (!cards.length) { orgZoom = 1; }
+        else {
+          var left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+          cards.forEach(function (card) {
+            var box = card.getBoundingClientRect();
+            left = Math.min(left, box.left); right = Math.max(right, box.right);
+            top = Math.min(top, box.top); bottom = Math.max(bottom, box.bottom);
+          });
+          var naturalWidth = (right - left) / orgZoom + 24;
+          var naturalHeight = (bottom - top) / orgZoom + 24;
+          orgZoom = Math.min(1, (canvas.clientWidth - 28) / naturalWidth, Math.max(0.5, (canvas.clientHeight - 28) / naturalHeight));
+        }
+        applyOrgZoom(editor);
+        canvas.scrollLeft = (canvas.scrollWidth - canvas.clientWidth) / 2;
+        canvas.scrollTop = 0;
+        return;
+      }
+      applyOrgZoom(editor);
+      canvas.scrollLeft = centerX * orgZoom - canvas.clientWidth / 2;
+      canvas.scrollTop = centerY * orgZoom - canvas.clientHeight / 2;
+    }
+    function applyOrgSearch(editor) {
+      var query = orgSearch.trim().toLowerCase();
+      var shown = 0;
+      var cards = editor.querySelectorAll(".wc-org-tray [data-org-card]");
+      cards.forEach(function (card) {
+        card.hidden = !!query && card.dataset.orgTitle.indexOf(query) === -1;
+        if (!card.hidden) shown += 1;
+      });
+      var tray = editor.querySelector("[data-org-tray]");
+      var none = tray.querySelector("[data-org-no-match]");
+      if (cards.length && !shown) {
+        if (!none) tray.insertAdjacentHTML("beforeend", '<p class="wc-org-empty" data-org-no-match>No positions match “' + escapeHtml(orgSearch.trim()) + '”. Clear the search to see all ' + cards.length + ".</p>");
+        else none.textContent = "No positions match “" + orgSearch.trim() + "”. Clear the search to see all " + cards.length + ".";
+      } else if (none) none.remove();
+    }
+    function orgStatusMessage(text) {
+      var status = requested.querySelector(".wc-org-editor [data-org-status]");
+      if (status) status.textContent = text;
+    }
+    // Move one or more positions to report to parent ("" = unplaced).
+    function setOrgParents(ids, parent) {
+      ids = ids.filter(function (id) { return id && id !== parent; });
+      if (!ids.length) return;
+      if (parent && parent !== "top" && ids.some(function (id) { return orgIsDescendant(parent, id); })) return;
+      if (parent === "top") {
+        var headId = orgHeadId(orgCurrentLinks(orgPositions()));
+        if (ids.length > 1 || (headId && headId !== ids[0])) {
+          orgStatusMessage("A department has one head. Move the current head off the top first.");
+          return;
+        }
+      }
+      ids.forEach(function (id) { if (parent) orgChartLinks[id] = parent; else delete orgChartLinks[id]; });
+      if (parent && parent !== "top") delete orgCollapsed[parent];
+      renderOrgChart();
+      saveRequestDraft();
+      updateRequestProgress();
+    }
+    // The ids a card moves: a stack moves the count shown in its box.
+    function orgMovingIds(card) {
+      var ids = orgIdsOf(card);
+      var countInput = card.querySelector("[data-org-count]");
+      if (!countInput) return ids;
+      var count = Math.max(1, Math.min(ids.length, Math.round(Number(countInput.value) || ids.length)));
+      return ids.slice(0, count);
+    }
+    function orgChartDraft() {
+      var positions = orgPositions();
+      var placed = orgCurrentLinks(positions);
+      return {
+        links: placed,
+        headReportsTo: orgHeadReportsTo === "Other" ? (orgHeadReportsToOther.trim() || "Other") : orgHeadReportsTo,
+        headReportsToChoice: orgHeadReportsTo,
+        headReportsToOther: orgHeadReportsToOther,
+        positions: positions.map(function (position) {
+          return { id: position.id, title: position.title, status: position.status, fte: position.fte, reportsTo: placed[position.id] || "" };
+        })
+      };
+    }
+    function setOrgChartLinks(draft) {
+      orgChartLinks = Object.assign({}, (draft && draft.links) || {});
+      orgHeadReportsTo = (draft && draft.headReportsToChoice) || "";
+      orgHeadReportsToOther = (draft && draft.headReportsToOther) || "";
+      orgCollapsed = {};
+      orgUnstacked = {};
+    }
+    // What still needs doing on the chart, for Review & Submit.
+    function orgChartOpenItems() {
+      var positions = orgPositions();
+      var placed = orgCurrentLinks(positions);
+      var items = [];
+      var unplaced = positions.filter(function (position) { return !placed[position.id]; }).length;
+      if (positions.length && !orgHeadId(placed)) items.push("place the department head at the top");
+      if (unplaced) items.push("place " + unplaced + (unplaced === 1 ? " position" : " positions"));
+      if (positions.length && (!orgHeadReportsTo || (orgHeadReportsTo === "Other" && !orgHeadReportsToOther.trim()))) items.push("choose who the department head reports to");
+      return items;
+    }
+    if (orgChartOn && requested) {
+      requested.addEventListener("click", function (event) {
+        if (event.target.closest("[data-open-org-chart]")) {
+          var editor = requested.querySelector(".wc-org-editor");
+          renderOrgChart();
+          if (!editor.open) editor.showModal();
+          return;
+        }
+        var toggle = event.target.closest("[data-org-toggle]");
+        if (toggle) {
+          var id = toggle.dataset.orgToggle;
+          if (orgCollapsed[id]) delete orgCollapsed[id]; else orgCollapsed[id] = true;
+          renderOrgChart();
+          return;
+        }
+        if (event.target.closest("[data-org-expand-all]")) { orgCollapsed = {}; renderOrgChart(); return; }
+        var unstack = event.target.closest("[data-org-unstack]");
+        if (unstack) { orgUnstacked[unstack.dataset.orgUnstack] = true; renderOrgChart(); return; }
+        var restack = event.target.closest("[data-org-restack]");
+        if (restack) { delete orgUnstacked[restack.dataset.orgRestack]; renderOrgChart(); return; }
+        var zoomButton = event.target.closest("[data-org-zoom]");
+        if (zoomButton) { zoomOrgChart(requested.querySelector(".wc-org-editor"), zoomButton.dataset.orgZoom); return; }
+        if (event.target.closest("[data-org-fullscreen]")) { setOrgFullScreen(!requested.querySelector(".wc-org-editor").classList.contains("is-full")); return; }
+        if (event.target.closest("[data-org-close]")) requested.querySelector(".wc-org-editor").close();
+      });
+      // Full screen for large charts: the browser's full screen where the page
+      // allows it, otherwise the dialog fills the window.
+      function setOrgFullScreen(on) {
+        var editor = requested.querySelector(".wc-org-editor");
+        if (!editor) return;
+        editor.classList.toggle("is-full", on);
+        var button = editor.querySelector("[data-org-fullscreen]");
+        button.textContent = on ? "Exit full screen" : "Full screen";
+        button.setAttribute("aria-pressed", on ? "true" : "false");
+        if (on && document.fullscreenEnabled && editor.requestFullscreen && document.fullscreenElement !== editor) {
+          editor.requestFullscreen().catch(function () {});
+        } else if (!on && document.fullscreenElement === editor) {
+          document.exitFullscreen().catch(function () {});
+        }
+      }
+      requested.addEventListener("wheel", function (event) {
+        if (!(event.ctrlKey || event.metaKey) || !event.target.closest(".wc-org-canvas")) return;
+        event.preventDefault();
+        zoomOrgChart(requested.querySelector(".wc-org-editor"), event.deltaY < 0 ? "in" : "out");
+      }, { passive: false });
+      document.addEventListener("fullscreenchange", function () {
+        var editor = requested.querySelector(".wc-org-editor");
+        // Esc leaves the browser's full screen; leave the expanded view with it.
+        if (editor && editor.classList.contains("is-full") && document.fullscreenElement !== editor) setOrgFullScreen(false);
+      });
+      requested.addEventListener("close", function (event) {
+        if (event.target.matches && event.target.matches(".wc-org-editor") && event.target.classList.contains("is-full")) setOrgFullScreen(false);
+      }, true);
+      ["focusin", "pointerdown", "keydown"].forEach(function (type) {
+        requested.addEventListener(type, function (event) {
+          var select = event.target.closest && event.target.closest("[data-org-parent]");
+          if (select) fillOrgOptions(select);
+        });
+      });
+      requested.addEventListener("input", function (event) {
+        var search = event.target.closest("[data-org-search]");
+        if (!search) return;
+        orgSearch = search.value;
+        applyOrgSearch(search.closest(".wc-org-editor"));
+      });
+      requested.addEventListener("change", function (event) {
+        var headReports = event.target.closest("[data-org-head-reports]");
+        if (headReports) {
+          orgHeadReportsTo = headReports.value;
+          renderOrgChart();
+          saveRequestDraft();
+          updateRequestProgress();
+          return;
+        }
+        var headOther = event.target.closest("[data-org-head-other]");
+        if (headOther) {
+          orgHeadReportsToOther = headOther.value;
+          saveRequestDraft();
+          updateRequestProgress();
+          return;
+        }
+        var select = event.target.closest("[data-org-parent]");
+        if (select) setOrgParents(orgMovingIds(select.closest("[data-org-card]")), select.value);
+      });
+      requested.addEventListener("dragstart", function (event) {
+        var card = event.target.closest && event.target.closest("[data-org-card]");
+        if (!card) return;
+        // Dragging from inside a box (selecting a number) is not a move.
+        if (event.target.closest("input, select")) { event.preventDefault(); return; }
+        orgDragIds = orgMovingIds(card);
+        event.dataTransfer.effectAllowed = "move";
+        try { event.dataTransfer.setData("text/plain", orgDragIds.join(",")); } catch (error) {}
+        card.classList.add("is-dragging");
+        card.closest(".wc-org-editor").classList.add("is-dragging");
+      });
+      requested.addEventListener("dragend", function () {
+        orgDragIds = [];
+        requested.querySelectorAll(".wc-org-editor.is-dragging").forEach(function (el) { el.classList.remove("is-dragging"); });
+        requested.querySelectorAll(".wc-org-editor .is-dragging, .wc-org-editor .is-over").forEach(function (el) { el.classList.remove("is-dragging", "is-over"); });
+      });
+      function orgDropTarget(event) {
+        if (!orgDragIds.length) return null;
+        var target = event.target.closest && event.target.closest(".wc-org-editor [data-org-drop]");
+        if (!target) return null;
+        var drop = target.dataset.orgDrop;
+        if (orgDragIds.indexOf(drop) !== -1) return null;
+        if (drop !== "top" && drop !== "unplaced" && orgDragIds.some(function (id) { return orgIsDescendant(drop, id); })) return null;
+        if (drop === "top" && (target.hidden || orgDragIds.length > 1)) return null;
+        return target;
+      }
+      requested.addEventListener("dragover", function (event) {
+        var target = orgDropTarget(event);
+        requested.querySelectorAll(".wc-org-editor .is-over").forEach(function (el) { if (el !== target) el.classList.remove("is-over"); });
+        if (!target) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        target.classList.add("is-over");
+      });
+      requested.addEventListener("drop", function (event) {
+        var target = orgDropTarget(event);
+        if (!target) return;
+        event.preventDefault();
+        target.classList.remove("is-over");
+        var drop = target.dataset.orgDrop;
+        var dragged = orgDragIds;
+        orgDragIds = [];
+        // The dragged card is redrawn, so its dragend never reaches here.
+        target.closest(".wc-org-editor").classList.remove("is-dragging");
+        setOrgParents(dragged, drop === "unplaced" ? "" : drop);
+      });
+    }
     // Benefits split the same way the workforce cost formula builds them.
     // Whatever the roster total carries beyond those pieces (overtime
     // spread, reconciliation to the budget) shows as "Other".
@@ -2344,18 +2930,166 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       ["goals", "Goals", true, "The goals the department is working toward"],
       ["challenges", "Challenges, issues, and opportunities", true, "What the department is facing"],
       ["accomplishments", "Accomplishments", false, "Recent accomplishments"],
-      ["changeSummary", "Summary of budget changes", true, "Explain the overall change in expenditures, staffing, and revenue from FY 2027"],
+      ["changeSummary", "Summary of budget changes", true, "Explain the biggest changes from FY 2027 and the dollar amount of each. Say which costs are one-time and which are ongoing, and how each is paid for."],
+      ["servicePriorities", "Service needs and priorities", true, "Identify services required by law or agreement. Rank your main requests and use workload or results to explain who benefits and what will improve."],
+      // Required only when the request changes staffing / buys equipment.
+      ["staffingPlan", "Staffing and organization changes", "staffing", "Explain new positions, eliminations, vacancies to fill or hold, and changes to reporting lines. Compare hiring with using existing staff, sharing staff, or contracting the work. Describe the effect of delaying a hire."],
+      ["fleetPlan", "Vehicle and equipment choices", "fleet", "Explain which purchases cannot wait and why. Use condition, mileage or hours, repair costs, and safety or service needs. Explain what can be shared, repaired, or delayed."],
+      ["fundingOptions", "Options if funding is limited", true, "List what you would delay or reduce first to reach the reduction target, the savings from each, and the effect on residents. Say what happens if a grant or other funding ends."],
       ["otherInfo", "Other pertinent information", false, "Anything else reviewers should know"]
     ];
     var requestAttachments = [];
     var ATTACHMENT_LIMIT = 10 * 1024 * 1024;
+    // Facts behind the call-outs under the narrative questions, from plain
+    // request data so the form and the PDF summary say the same thing.
+    // personnel: position lines; capital: other equipment lines; fleet:
+    // fleet entries; total: FY 2028 request; reductions: { target, identified }.
+    function requestFacts(data) {
+      var personnel = data.personnel || [];
+      var staffing = { added: 0, addedCost: 0, eliminated: 0, eliminatedCost: 0, held: 0, fteBefore: 0, fteAfter: 0, before: 0, after: 0 };
+      personnel.forEach(function (line) {
+        var before = parseRequestMoney(line.currentBudget);
+        var after = parseRequestMoney(line.amount);
+        // FY 2027 FTE is stored only once a position's FTE is changed; blank means unchanged.
+        var fteBefore = !line.base ? 0 : String(line.fteBefore == null ? "" : line.fteBefore).trim() !== "" ? Number(line.fteBefore) || 0 : Number(line.fte) || 0;
+        var fteAfter = line.status === "Vacant - eliminate" ? 0 : Number(line.fte) || 0;
+        staffing.before += before;
+        staffing.after += line.status === "Vacant - eliminate" ? 0 : after;
+        staffing.fteBefore += fteBefore;
+        staffing.fteAfter += fteAfter;
+        if (line.status === "New position" || (!line.base && line.status !== "Other pay")) { staffing.added += 1; staffing.addedCost += after; }
+        else if (line.status === "Vacant - eliminate" && (before > 0 || fteBefore > 0)) { staffing.eliminated += 1; staffing.eliminatedCost += before; }
+        else if (line.status === "Vacant - hold") staffing.held += 1;
+      });
+      staffing.fteBefore = Math.round(staffing.fteBefore * 100) / 100;
+      staffing.fteAfter = Math.round(staffing.fteAfter * 100) / 100;
+      staffing.changed = !!(staffing.added || staffing.eliminated || staffing.held || staffing.fteBefore !== staffing.fteAfter);
+      var fleet = (data.fleet || []).filter(function (entry) { return entry.year === "2028" && !entry.removed; });
+      var otherLines = (data.capital || []).filter(function (line) { return (Number(line.quantity) || 0) * parseRequestMoney(line.unitCost) > 0; });
+      var equipment = {
+        units: fleet.length,
+        newUnits: fleet.filter(function (entry) { return entry.isNew; }).length,
+        unitCost: fleet.reduce(function (sum, entry) { return sum + parseRequestMoney(entry.cost); }, 0),
+        other: otherLines.length,
+        otherCost: otherLines.reduce(function (sum, line) { return sum + (Number(line.quantity) || 0) * parseRequestMoney(line.unitCost); }, 0)
+      };
+      equipment.total = equipment.unitCost + equipment.otherCost;
+      equipment.requested = equipment.units + equipment.other > 0;
+      return { staffing: staffing, equipment: equipment, total: Number(data.total) || 0, base: data.base == null ? null : Number(data.base) || 0, reductions: data.reductions || null };
+    }
+    // Call-outs come as one list of figures, or as rows (a list, or a
+    // labeled { label, items } group); empty rows drop out.
+    function narrativeCalloutRows(callouts) {
+      if (!callouts.length) return [];
+      var rows = typeof callouts[0] === "string" ? [callouts] : callouts;
+      return rows.filter(Boolean).map(function (row) { return Array.isArray(row) ? { label: "", items: row } : row; }).filter(function (row) { return row.items.length; });
+    }
+    function narrativeRequired(field, facts) {
+      if (field[2] === "staffing") return !!(facts && facts.staffing.changed);
+      if (field[2] === "fleet") return !!(facts && facts.equipment.requested);
+      return !!field[2];
+    }
+    function signedMoney(value) { return (value < 0 ? "−" : "+") + requestMoney(Math.abs(value)); }
+    function plainCount(count, word) { return count + " " + word + (count === 1 ? "" : "s"); }
+    // Each figure is its own call-out; the PDF lists them the same way.
+    function narrativeCallouts(key, facts) {
+      if (!facts) return [];
+      if (key === "changeSummary") {
+        var parts = [requestMoney(facts.total) + " total FY 2028 budget request"];
+        if (facts.base) {
+          var diff = Math.round(facts.total - facts.base);
+          var pct = Math.round(Math.abs(diff) / facts.base * 1000) / 10;
+          parts.push(!diff ? "Same as FY 2027 (" + requestMoney(facts.base) + ")"
+            : signedMoney(diff) + " (" + (diff < 0 ? "−" : "+") + pct + "%) " + (diff < 0 ? "under" : "over") + " FY 2027 (" + requestMoney(facts.base) + ")");
+        }
+        return parts;
+      }
+      if (key === "staffingPlan") {
+        var st = facts.staffing;
+        var counts = [];
+        if (st.added) counts.push(plainCount(st.added, "new position"));
+        if (st.eliminated) counts.push(st.eliminated + " eliminated");
+        if (st.held) counts.push(st.held + " vacant on hold");
+        if (!counts.length) counts.push("No new, eliminated, or held positions");
+        counts.push("FTE " + st.fteBefore.toLocaleString("en-US") + " → " + st.fteAfter.toLocaleString("en-US"));
+        counts.push("Personnel " + requestMoney(st.before) + " → " + requestMoney(st.after) + (Math.round(st.after - st.before) ? " (" + signedMoney(Math.round(st.after - st.before)) + ")" : ""));
+        return counts;
+      }
+      if (key === "fleetPlan") {
+        var eq = facts.equipment;
+        if (!eq.requested) return ["No machinery or equipment requested for FY 2028"];
+        var list = [];
+        if (eq.units) list.push(plainCount(eq.units, "unit") + " in FY 2028 (" + requestMoney(eq.unitCost) + "): " +
+          [eq.units - eq.newUnits ? (eq.units - eq.newUnits) + " replacement" + (eq.units - eq.newUnits === 1 ? "" : "s") : "", eq.newUnits ? eq.newUnits + " new" : ""].filter(Boolean).join(", "));
+        if (eq.other) list.push(plainCount(eq.other, "other item") + " (" + requestMoney(eq.otherCost) + ")");
+        list.push(requestMoney(eq.total) + " total");
+        return list;
+      }
+      if (key === "fundingOptions" && facts.reductions) {
+        var r = facts.reductions;
+        return ["Reduction target: " + requestMoney(r.target) + " (10% of the FY 2028 request)", requestMoney(r.identified || 0) + " identified so far"];
+      }
+      return [];
+    }
+    // FY 2027 adopted budget for the request's three categories (personnel,
+    // operating, machinery and equipment), the same basis as the PDF summary.
+    function requestFy2027Base() {
+      var rows = (typeof requestDepartmentRows !== "undefined" && requestDepartmentRows) || [];
+      var total = 0;
+      var found = false;
+      rows.forEach(function (row) {
+        var amount = Number(row.FY2027_Proposed) || 0;
+        if (!amount) return;
+        var type = String(row.Object_Type || "");
+        var code = String(row.Object_Code || "").trim();
+        if (/^personnel/i.test(type) || /^operating/i.test(type) || /^564/.test(code) || row.ME_Type) { total += amount; found = true; }
+      });
+      return found ? total : null;
+    }
+    function liveRequestFacts() {
+      var personnel = Array.from(requested.querySelectorAll('[data-request-group="personnel"] .wc-request-line')).map(function (row) {
+        var line = {};
+        ["status", "currentBudget", "base", "fteBefore", "fte", "amount"].forEach(function (field) { line[field] = positionRowValue(row, field); });
+        return line;
+      });
+      var capital = Array.from(requested.querySelectorAll('[data-request-group="capital"] .wc-request-line')).map(function (row) {
+        return { quantity: row.querySelector('[data-field="quantity"]')?.value, unitCost: row.querySelector('[data-field="unitCost"]')?.value };
+      });
+      var fleet = fleetNextYearUnits().map(function (unit) { return { year: "2028", isNew: !!unit.isNew, cost: String(fleetCost(unit)) }; });
+      var grand = requested.querySelector("[data-request-grand-total]");
+      return requestFacts({ personnel: personnel, capital: capital, fleet: fleet, total: parseRequestMoney(grand ? grand.textContent : 0), base: requestFy2027Base(),
+        reductions: { target: reductionTarget(), identified: reductionIdentified() } });
+    }
+    // Call-outs and which questions are required follow the request as it changes.
+    function updateNarrativeCallouts() {
+      var facts = liveRequestFacts();
+      NARRATIVE_FIELDS.forEach(function (field) {
+        var input = requested.querySelector('[data-narrative="' + field[0] + '"]');
+        if (!input) return;
+        var required = narrativeRequired(field, facts);
+        input.required = required;
+        var tag = input.closest(".wc-narrative-field").querySelector("[data-narrative-required]");
+        if (tag) tag.hidden = !required;
+        var note = requested.querySelector('[data-narrative-callout="' + field[0] + '"]');
+        if (note) note.innerHTML = narrativeCalloutRows(narrativeCallouts(field[0], facts)).map(function (row) {
+          return '<div class="wc-narrative-chiprow">' + row.items.map(function (text) { return '<span class="wc-narrative-chip">' + escapeHtml(text) + '</span>'; }).join("") + '</div>';
+        }).join("");
+      });
+      return facts;
+    }
     function requestNarrativeHtml() {
       return '<div class="wc-request-narrative">' + NARRATIVE_FIELDS.map(function (field) {
         var id = "wc-narrative-" + field[0];
+        var hasCallout = /^(changeSummary|staffingPlan|fleetPlan|fundingOptions)$/.test(field[0]);
+        var descriptionIds = [];
+        if (hasCallout) descriptionIds.push(id + "-callout");
         var listable = ["goals", "challenges", "accomplishments"].indexOf(field[0]) !== -1;
-        return '<div class="wc-request-field wc-narrative-field"><div class="wc-narrative-head"><label for="' + id + '">' + escapeHtml(field[1]) + (field[2] ? ' <em>Required</em>' : "") + '</label>' +
+        return '<div class="wc-request-field wc-narrative-field"><div class="wc-narrative-head"><label for="' + id + '">' + escapeHtml(field[1]) + ' <em data-narrative-required' + (field[2] === true ? "" : " hidden") + '>Required</em></label>' +
           (listable ? '<button type="button" class="wc-bullet-toggle" data-bullet-toggle aria-label="Bulleted list for ' + escapeHtml(field[1]) + '" title="Bulleted list">• List</button>' : "") + '</div>' +
-          '<textarea id="' + id + '" data-narrative="' + field[0] + '"' + (listable ? " data-bullets" : "") + ' rows="' + (field[0] === "changeSummary" ? 4 : 3) + '" maxlength="2000" placeholder="' + escapeHtml(field[3]) + '"' + (field[2] ? " required" : "") + '></textarea></div>';
+          (hasCallout ? '<div class="wc-narrative-callout" id="' + id + '-callout" data-narrative-callout="' + field[0] + '" role="note"></div>' : "") +
+          '<textarea id="' + id + '" data-narrative="' + field[0] + '"' + (listable ? " data-bullets" : "") +
+          (descriptionIds.length ? ' aria-describedby="' + descriptionIds.join(" ") + '"' : "") +
+          ' rows="' + (field[0] === "changeSummary" ? 4 : 3) + '" maxlength="2000" placeholder="' + escapeHtml(field[3]) + '"' + (field[2] === true ? " required" : "") + '></textarea></div>';
       }).join("") +
       '</div>';
     }
@@ -2674,6 +3408,10 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           var unreviewed = units.filter(function (unit) { return !fleetReviewed(unit); }).length;
           if (unreviewed) items.push({ group: group.key, title: group.title, text: "Review " + unreviewed + " of " + units.length + (units.length === 1 ? " unit" : " units") + ": set a replacement year for each." });
           else if (!units.length && !reviewedGroups.capital) items.push({ group: group.key, title: group.title, text: "Open this section, review it, and click Done." });
+        }
+        if (group.key === "personnel" && orgChartOn) {
+          var orgItems = orgChartOpenItems();
+          if (orgItems.length) items.push({ group: group.key, title: group.title, text: "Organization chart: " + orgItems.join("; ") + " (open Organization chart in this section)." });
         }
         if ((group.key === "cip" || group.key === "revenue") && !reviewedGroups[group.key]) {
           items.push({ group: group.key, title: group.title, text: "Open this section, review " + (group.key === "cip" ? "your capital projects" : "each revenue estimate") + ", and click Done." });
@@ -3164,11 +3902,11 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         '<h3 class="wc-request-categories-title">Request Categories</h3>' +
         '<div class="wc-request-categories">' +
         requestGroups.map(function (group, groupIndex) {
-          return '<section class="wc-request-category" data-request-group="' + group.key + '"><div class="wc-request-category-main"><span class="wc-request-category-icon" aria-hidden="true">' + (groupIndex + 1) + '</span><div class="wc-request-category-copy"><h3>' + escapeHtml(group.title) + '</h3><p>' + escapeHtml(group.description) + '</p></div><span class="wc-request-category-status" data-group-status></span></div><div class="wc-request-category-meta"><span><span data-group-count>0 items</span> &middot; <strong data-group-total>$0</strong></span><button type="button" class="wc-request-open-info" data-open-request-group="' + group.key + '" aria-haspopup="dialog" aria-label="Add or edit ' + escapeHtml(group.title) + '">Add &amp; edit</button></div><dialog class="wc-request-dialog' + (group.sheet ? ' wc-request-dialog--sheet' : '') + (group.form ? ' wc-request-dialog--form' : '') + '" aria-labelledby="wc-request-dialog-title-' + group.key + '"><div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + (ombEntryMode ? ' · FY 2028 Budget Entry' : ' · FY 2028 Request') + '</span><h2 id="wc-request-dialog-title-' + group.key + '">' + escapeHtml(group.title) + '</h2></div>' + (group.key === "operations" ? '<div class="wc-request-dialog-tools"><button type="button" class="wc-history-toggle" data-history-toggle aria-pressed="false">Show FY 2020–2024 actuals</button>' : '') + '<button type="button" class="wc-request-dialog-close" data-request-action="close-group" aria-label="Close">×</button>' + (group.key === "operations" ? '</div>' : '') + '</div>' + (group.form ? requestNarrativeHtml() : group.key === "capital" ? fleetReviewShellHtml() : group.sheet ? requestSheetHtml(group.key) : '<div class="wc-request-lines" data-request-lines data-empty="No items yet. Use Add item to start this category."></div>') + '<div class="wc-request-dialog-foot">' + (group.form || group.key === "capital" ? '<span></span>' : ('<button type="button" class="wc-request-add" data-add-request-line="' + group.key + '">') + escapeHtml(group.sheet ? REQUEST_SHEETS[group.key].addLabel : "+ Add item") + '</button>' + (group.key === "cip" ? '<button type="button" class="wc-request-add wc-cip-past-open" data-open-cip-past hidden>Past projects</button>' : '')) + '<button type="button" class="wc-request-primary" data-request-action="close-group">Done</button></div></dialog></section>';
+          return '<section class="wc-request-category" data-request-group="' + group.key + '"><div class="wc-request-category-main"><span class="wc-request-category-icon" aria-hidden="true">' + (groupIndex + 1) + '</span><div class="wc-request-category-copy"><h3>' + escapeHtml(group.title) + '</h3><p>' + escapeHtml(group.description) + '</p></div><span class="wc-request-category-status" data-group-status></span></div><div class="wc-request-category-meta"><span><span data-group-count>0 items</span> &middot; <strong data-group-total>$0</strong></span><button type="button" class="wc-request-open-info" data-open-request-group="' + group.key + '" aria-haspopup="dialog" aria-label="Add or edit ' + escapeHtml(group.title) + '">Add &amp; edit</button></div><dialog class="wc-request-dialog' + (group.sheet ? ' wc-request-dialog--sheet' : '') + (group.form ? ' wc-request-dialog--form' : '') + '" aria-labelledby="wc-request-dialog-title-' + group.key + '"><div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + (ombEntryMode ? ' · FY 2028 Budget Entry' : ' · FY 2028 Request') + '</span><h2 id="wc-request-dialog-title-' + group.key + '">' + escapeHtml(group.title) + '</h2></div>' + (group.key === "operations" ? '<div class="wc-request-dialog-tools"><button type="button" class="wc-history-toggle" data-history-toggle aria-pressed="false">Show FY 2020–2024 actuals</button>' : group.key === "personnel" && orgChartOn ? '<div class="wc-request-dialog-tools"><button type="button" class="wc-org-open" data-open-org-chart>Organization chart</button>' : '') + '<button type="button" class="wc-request-dialog-close" data-request-action="close-group" aria-label="Close">×</button>' + (group.key === "operations" || (group.key === "personnel" && orgChartOn) ? '</div>' : '') + '</div>' + (group.form ? requestNarrativeHtml() : group.key === "capital" ? fleetReviewShellHtml() : group.sheet ? requestSheetHtml(group.key) : '<div class="wc-request-lines" data-request-lines data-empty="No items yet. Use Add item to start this category."></div>') + '<div class="wc-request-dialog-foot">' + (group.form || group.key === "capital" ? '<span></span>' : ('<button type="button" class="wc-request-add" data-add-request-line="' + group.key + '">') + escapeHtml(group.sheet ? REQUEST_SHEETS[group.key].addLabel : "+ Add item") + '</button>' + (group.key === "cip" ? '<button type="button" class="wc-request-add wc-cip-past-open" data-open-cip-past hidden>Past projects</button>' : '')) + '<button type="button" class="wc-request-primary" data-request-action="close-group">Done</button></div></dialog></section>';
         }).join("") +
         '</div>' +
         '<p class="wc-request-save-status" role="status" aria-live="polite"></p>' +
-        cipPastHtml() + cipEditorHtml() + positionEditorHtml() + assetEditorHtml() +
+        cipPastHtml() + cipEditorHtml() + positionEditorHtml() + (orgChartOn ? orgChartHtml() : "") + assetEditorHtml() +
         '<dialog class="wc-request-review wc-request-checklist" aria-labelledby="wc-request-checklist-title"><div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + ' · Review &amp; Submit</span><h2 id="wc-request-checklist-title">Finish these items first</h2><p data-checklist-count></p></div><button type="button" class="wc-request-dialog-close" data-request-action="close-checklist" aria-label="Close">×</button></div><ol class="wc-request-checklist-items" data-checklist-items></ol><div class="wc-request-actions"><button type="button" class="wc-request-primary" data-request-action="close-checklist">Keep editing</button></div></dialog>' +
         '<dialog class="wc-request-review" aria-labelledby="wc-request-review-title"><h2 id="wc-request-review-title">Review budget request</h2><p>Review your totals before sending your request to the Office of Management and Budget.</p><div data-request-review-summary></div>' +
           '<div class="wc-request-signer"><label class="wc-request-field"><span>Prepared by <em>Required</em></span><input type="text" data-signer="name" maxlength="120" autocomplete="name" placeholder="First and last name"></label>' +
@@ -3299,6 +4037,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       if (!requestForm.isConnected) return;
       syncAutoReductions();
       var grand = 0;
+      var equipmentTotal = 0;
       requested.querySelectorAll("[data-request-group]").forEach(function (group) {
         var total = 0;
         group.querySelectorAll(".wc-request-line").forEach(function (row) {
@@ -3307,7 +4046,10 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           if (Number.isFinite(amount)) total += amount;
         });
         var groupKey = group.dataset.requestGroup;
-        if (groupKey === "capital") total += fleetNextYearCost();
+        if (groupKey === "capital") {
+          total += fleetNextYearCost();
+          equipmentTotal = total;
+        }
         if (groupKey === "cip") total = Array.from(group.querySelectorAll('.wc-request-parent [data-field="fy2028"]')).reduce(function (sum, input) { return sum + parseRequestMoney(input.value); }, 0);
         // Revenue, reductions, and CIP funding are reported, not added to
         // the department's expenditure request.
@@ -3327,7 +4069,10 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           var narrative = narrativeValues();
           var filled = NARRATIVE_FIELDS.filter(function (field) { return narrative[field[0]]; }).length;
           group.querySelector("[data-group-count]").textContent = filled + " of " + NARRATIVE_FIELDS.length + " sections";
-          var missing = NARRATIVE_FIELDS.filter(function (field) { return field[2] && !narrative[field[0]]; }).length;
+          var missing = NARRATIVE_FIELDS.filter(function (field) {
+            var input = requested.querySelector('[data-narrative="' + field[0] + '"]');
+            return input && input.required && !narrative[field[0]];
+          }).length;
           group.querySelector("[data-group-total]").textContent = missing ? missing + " required left" : "Complete";
           return;
         }
@@ -3340,6 +4085,17 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       requested.querySelector("[data-request-grand-total]").textContent = requestMoney(grand);
       allocateRequestRevenue(grand);
       updateReductionTarget();
+      updateNarrativeCallouts();
+      // Required questions can change with the request; refresh the narrative count.
+      var narrativeGroup = requested.querySelector('[data-request-group="narrative"] [data-group-total]');
+      if (narrativeGroup) {
+        var narrativeNow = narrativeValues();
+        var stillMissing = NARRATIVE_FIELDS.filter(function (field) {
+          var input = requested.querySelector('[data-narrative="' + field[0] + '"]');
+          return input && input.required && !narrativeNow[field[0]];
+        }).length;
+        narrativeGroup.textContent = stillMissing ? stillMissing + " required left" : "Complete";
+      }
       updateRequestSheetSums();
       applyActualHistory();
       updateRequestProgress();
@@ -4026,6 +4782,8 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         });
       });
       data.narrative = narrativeValues();
+      // Keep the same comparable scope as the department summary.
+      if (!ombEntryMode) data.adopted2027 = requestFy2027Base();
       if (isCraPage) data.cra = craValues();
       data.reviewed = Object.keys(reviewedGroups).filter(function (key) { return reviewedGroups[key]; });
       // Readiness summary for OMB's request status page.
@@ -4038,6 +4796,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       };
       data.reductions = { identified: reductionIdentified(), target: reductionTarget() };
       data.fleet = fleetDraftEntries();
+      if (orgChartOn) data.orgChart = orgChartDraft();
       data.attachments = requestAttachments.map(function (file) { return { name: file.name, type: file.type, size: file.size }; });
       data.totalRequested = requested.querySelector("[data-request-grand-total]").textContent;
       // FY 2028 revenue estimate total, shown on OMB's request status board.
@@ -4207,6 +4966,39 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           '<table class="ledger ledger--fleet"><thead><tr><th scope="col">Year</th><th scope="col">Unit</th><th scope="col">Vehicle / equipment</th><th scope="col">Condition</th><th scope="col" class="num">Meter</th><th scope="col" class="num">Fleet plan</th><th scope="col" class="num">Est. cost</th><th scope="col">Notes</th></tr></thead>' + detailRows + '</table>' + removedNote + '</section>';
       }
       var fleetPlanHtml = fleetPlanSection();
+      // Organization chart as an indented reporting list.
+      function orgChartPrintHtml() {
+        var chart = submission.orgChart;
+        if (!chart || !(chart.positions || []).length) return "";
+        var positions = chart.positions;
+        function label(position) {
+          return '<strong>' + escapeHtml(position.title) + '</strong>' + (position.status ? ' <span class="org-person">' + escapeHtml(position.status) + '</span>' : '');
+        }
+        function branch(parent) {
+          var children = positions.filter(function (position) { return (position.reportsTo || "") === parent; });
+          if (!children.length) return "";
+          // Same-title positions with no staff print as one line with a count.
+          var items = [];
+          var byTitle = {};
+          children.forEach(function (child) {
+            var hasStaff = positions.some(function (position) { return position.reportsTo === child.id; });
+            if (hasStaff) { items.push([child]); return; }
+            if (!byTitle[child.title]) { byTitle[child.title] = []; items.push(byTitle[child.title]); }
+            byTitle[child.title].push(child);
+          });
+          return '<ul class="org-list">' + items.map(function (group) {
+            if (group.length > 1) return '<li><strong>' + escapeHtml(group[0].title) + '</strong> <span class="org-person">×' + group.length + '</span></li>';
+            return '<li>' + label(group[0]) + branch(group[0].id) + '</li>';
+          }).join("") + '</ul>';
+        }
+        var unplaced = positions.filter(function (position) { return !position.reportsTo; });
+        return '<section class="report-section report-section--org"><h2>Organization Chart</h2>' +
+          '<p class="section-summary">' + escapeHtml(plural(positions.length - unplaced.length, "position") + " placed" + (unplaced.length ? " · " + plural(unplaced.length, "position") + " not yet placed" : "")) + '</p>' +
+          '<p class="section-summary">Department head reports to: <strong>' + escapeHtml(chart.headReportsTo || "Not selected") + '</strong></p>' +
+          (branch("top") || '<p class="section-summary">No positions placed yet.</p>') +
+          (unplaced.length ? '<p class="section-summary">Not yet placed: ' + escapeHtml(unplaced.map(function (position) { return position.title; }).join(", ")) + '</p>' : "") +
+          '</section>';
+      }
       var fleetNextYear = (submission.fleet || []).filter(function (entry) { return entry.year === "2028" && !entry.removed; });
       var fleetNextYearTotal = sumOf(fleetNextYear, function (entry) { return parseRequestMoney(entry.cost); });
       function capitalSummary(lines) {
@@ -4225,7 +5017,8 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           : group.key === "services" ? servicesTable(lines) : detailTable(group, lines);
         return '<section class="report-section report-section--' + group.key + '"><h2>' + escapeHtml(groupTitle(group.key)) + '</h2>' +
           (group.key === "capital" ? '<p class="section-summary">' + escapeHtml(capitalSummary(lines)) + '</p>' : summary && lines.length ? '<p class="section-summary">' + escapeHtml(summary) + '</p>' : "") + body + '</section>' +
-          (group.key === "capital" ? fleetPlanHtml : "");
+          (group.key === "capital" ? fleetPlanHtml : "") +
+          (group.key === "personnel" ? orgChartPrintHtml() : "");
       }).join("");
 
       // FY 2027 budget by category, summed from the department's budget
@@ -4248,10 +5041,12 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       // Expenditure request: the three categories that make up the total.
       var expenditureKeys = ["personnel", "operations", "capital"];
       var total = 0;
+      var equipmentTotal = 0;
       var baseline = 0;
       var expenditureRows = expenditureKeys.map(function (key) {
         var lines = linesOf(key);
         var requested = sumOf(lines, function (line) { return lineRequest(key, line); }) + (key === "capital" ? fleetNextYearTotal : 0);
+        if (key === "capital") equipmentTotal = requested;
         var base = useAdopted ? adopted[key] : sumOf(lines, function (line) { return parseRequestMoney(line.currentBudget); });
         var comparable = useAdopted || lines.some(function (line) { return !blank(line.currentBudget); });
         total += requested;
@@ -4265,8 +5060,16 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       }).join("");
       var budgetTotal = baseline + otherBudget;
 
-      var narrativeHtml = NARRATIVE_FIELDS.filter(function (field) { return !blank(narrative[field[0]]); }).map(function (field) {
-        return '<section class="narrative"><h3>' + escapeHtml(field[1]) + '</h3><p>' + escapeHtml(narrative[field[0]]).replace(/\n/g, "<br>") + '</p></section>';
+      var printFacts = requestFacts({ personnel: sections.personnel || [], capital: sections.capital || [], fleet: submission.fleet || [], total: total, base: useAdopted ? baseline : null, reductions: submission.reductions || null });
+      var narrativeHtml = NARRATIVE_FIELDS.filter(function (field) {
+        return !blank(narrative[field[0]]) || narrativeCalloutRows(narrativeCallouts(field[0], printFacts)).length;
+      }).map(function (field) {
+        var rows = narrativeCalloutRows(narrativeCallouts(field[0], printFacts));
+        return '<section class="narrative"><h3>' + escapeHtml(field[1]) + '</h3>' +
+          rows.map(function (row) {
+            return '<p class="callouts">' + row.items.map(function (text) { return '<span class="callout">' + escapeHtml(text) + '</span>'; }).join("") + '</p>';
+          }).join("") +
+          (!blank(narrative[field[0]]) ? '<p>' + escapeHtml(narrative[field[0]]).replace(/\n/g, "<br>") + '</p>' : "") + '</section>';
       }).join("");
       var attachmentHtml = (submission.attachments || []).length ? '<p class="attachments"><b>Supporting files:</b> ' + submission.attachments.map(function (file) { return escapeHtml(file.name); }).join(", ") + '</p>' : "";
       var submittedAt = new Date(receipt.submittedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Chicago" });
@@ -4294,6 +5097,10 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         h2 { margin: 18px 0 6px; padding-left: 8px; border-left: 3px solid #b29a50; color: #172033; font-size: 12pt; line-height: 1.25; break-after: avoid; }
         h2 + .section-summary { margin: -2px 0 6px; }
         .section-summary { font-size: 8.5pt; color: #52677a; break-after: avoid; }
+        .org-list { margin: 2px 0 0 0; padding-left: 14px; list-style: none; font-size: 8.5pt; }
+        .report-section--org > .org-list { padding-left: 0; }
+        .org-list li { margin: 2px 0; padding-left: 8px; border-left: 1.5px solid #c8d4cd; break-inside: avoid; }
+        .org-list .org-person { color: #52677a; }
         table { width: 100%; border-collapse: collapse; }
         thead { display: table-header-group; }
         tfoot { display: table-row-group; }
@@ -4323,6 +5130,8 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         .narrative { margin: 8px 0 12px; }
         .narrative h3 { margin: 0 0 2px; color: #172033; font-size: 10pt; break-after: avoid; }
         .narrative p { margin: 0; orphans: 3; widows: 3; overflow-wrap: break-word; }
+        .narrative p.callouts { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 4px; }
+        .narrative .callout { padding: 2px 7px; border-left: 3px solid #006231; background: #eef6f1; font-weight: 700; font-size: 9pt; }
         .print-action { position: fixed; right: 18px; top: 18px; padding: 10px 16px; border: 0; border-radius: 999px; background: #006231; color: #fff; font-weight: 700; cursor: pointer; }
         @media screen { html { background: #e9eeeb; } body { width: 11in; margin: 24px auto; padding: .5in; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.15); } }
         @media print { .print-action { display: none; } body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
@@ -4649,6 +5458,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         fillMissingOmbSections(savedRequest.sections);
         setCraValues(savedRequest.cra);
         setFleetChoices(savedRequest.fleet);
+        setOrgChartLinks(savedRequest.orgChart);
         (savedRequest.reviewed || []).forEach(function (key) { reviewedGroups[key] = true; });
       }
     } catch (error) {}
@@ -4828,6 +5638,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         requestAttachments = [];
         renderAttachmentList();
         setFleetChoices([]);
+        setOrgChartLinks(null);
         loadBaseRequestLines();
         loadBaseCipLines();
         requestForm.querySelector(".wc-request-save-status").textContent = "Draft cleared. Categories are reset to the FY 2027 budget.";
@@ -4991,6 +5802,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           setCraValues(record.draft.cra);
           applyCraFormula();
           setFleetChoices(record.draft.fleet);
+          setOrgChartLinks(record.draft.orgChart);
           renderAttachmentList();
           updateRequestTotal();
         }
@@ -5106,7 +5918,9 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         frame.outerHTML = '<p class="wc-supporting-document-notice">This document is hosted by Walton County. <a href="' + escapeHtml(county) + '" target="_blank" rel="noopener">Open the supporting PDF</a>.</p>';
       });
     });
-    var panels = { "omb-entry": requested, overview: overview, submitted: submitted, budget: budget, contracts: contracts, "state-aid": stateAidPanel, "budget-graph": budgetGraph, revenue: revenue, staffing: staffing, services: services, comparison: comparison };
+    buildOrgChartTab(orgChartPanel);
+    var staffingKept = false;
+    var panels = { "org-chart": orgChartPanel, "omb-entry": requested, overview: overview, submitted: submitted, budget: budget, contracts: contracts, "state-aid": stateAidPanel, "budget-graph": budgetGraph, revenue: revenue, staffing: staffing, services: services, comparison: comparison };
     tabs = tabs.filter(function ([key]) {
       if (key === "submitted") return officerSubmission ? !!submittedDoc : (hasSupportingDocuments || requestFormOn);
       if (key === "omb-entry") return ombEntryMode && requestFormOn;
@@ -5115,7 +5929,18 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       // No core services or measures (e.g. Tourism Administration): the
       // tab would only hold boilerplate, so leave it out.
       if (key === "services") return !!services.querySelector(".wc-dept-service-block, table");
-      return !independent || panels[key].textContent.trim();
+      // The org chart follows the Staffing tab and needs positions to show.
+      if (key === "org-chart") return staffingKept && !!orgChartPanel.querySelector(".wc-dept-org-card");
+      var keep = !independent || panels[key].textContent.trim();
+      if (key === "staffing") staffingKept = !!keep;
+      return keep;
+    });
+    // Services & Performance is the second tab, right after Overview.
+    var servicesAt = tabs.findIndex(function ([key]) { return key === "services"; });
+    if (servicesAt > 1) tabs.splice(1, 0, tabs.splice(servicesAt, 1)[0]);
+    tabs.forEach(function ([key]) {
+      var button = bar.querySelector('[data-dept-tab="' + key + '"]');
+      if (button) bar.appendChild(button);
     });
     bar.querySelectorAll("[data-dept-tab]").forEach(function (button) {
       if (!tabs.some(function ([key]) { return key === button.dataset.deptTab; })) button.remove();

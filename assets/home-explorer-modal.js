@@ -357,12 +357,22 @@
     return "$" + Math.round(Number(value) || 0).toLocaleString("en-US");
   }
 
+  // Card amounts: whole millions at $1M+, whole thousands below.
+  function cardWholeCurrency(value) {
+    var amount = Number(value) || 0;
+    var absolute = Math.abs(amount);
+    var sign = amount < 0 ? "−" : "";
+    if (absolute >= 1000000) return sign + "$" + Math.round(absolute / 1000000).toLocaleString("en-US") + "M";
+    if (absolute >= 1000) return sign + "$" + Math.round(absolute / 1000).toLocaleString("en-US") + "K";
+    return sign + "$" + Math.round(absolute).toLocaleString("en-US");
+  }
+
   function changeHtml(current, prior) {
     var change = current - prior;
     var percent = prior ? change / Math.abs(prior) * 100 : null;
     return '<div class="wc-revenue-snapshot-change' + (change < 0 ? ' is-down' : '') + '"><div class="wc-revenue-comparison"><span>Compared to Prior Year</span><div><strong>' +
-      (change >= 0 ? "+" : "−") + escapeHtml(compactCurrency(Math.abs(change))) + '</strong><em>' +
-      (percent === null ? "No FY 2026 base" : (percent >= 0 ? "+" : "−") + Math.abs(percent).toFixed(1) + "%") +
+      (change >= 0 ? "+" : "−") + escapeHtml(cardWholeCurrency(Math.abs(change))) + '</strong><em>' +
+      (percent === null ? "No FY 2026 base" : (Math.round(percent) > 0 ? "+" : Math.round(percent) < 0 ? "−" : "") + Math.abs(Math.round(percent)) + "%") +
       '</em></div></div></div>';
   }
 
@@ -487,7 +497,7 @@
             '<div id="wcCapitalSearchDropdown" class="wc-home-search-dropdown" role="listbox" aria-label="Matching capital projects" hidden></div>' +
           '</div>' +
           '<button type="button" class="wc-capital-about-button" data-capital-about-open>About capital projects</button>' +
-          '</div></div><aside class="wc-revenue-total-budget"><div class="wc-revenue-total-primary"><span>County capital outlay</span><strong>' + escapeHtml(formatCurrency(total)) + '</strong><small class="wc-revenue-total-change ' + (total >= prior ? 'is-increase' : 'is-decrease') + '">' + (total >= prior ? "+" : "−") + escapeHtml(compactCurrency(Math.abs(total - prior))) + '</small></div></aside></div>' +
+          '</div></div><aside class="wc-revenue-total-budget"><div class="wc-revenue-total-primary"><span>County capital outlay</span><strong>' + escapeHtml(formatCurrency(total)) + '</strong><small class="wc-revenue-total-change ' + (total >= prior ? 'is-increase' : 'is-decrease') + '">' + (total >= prior ? "+" : "−") + escapeHtml(cardWholeCurrency(Math.abs(total - prior))) + '</small></div></aside></div>' +
         '<div class="wc-department-budget-cards">' + cardHtml + '</div>' +
         '<section class="wc-capital-search-results" data-capital-search-results hidden>' +
           '<div class="wc-capital-search-results-head"><h3 data-capital-search-results-title>Search results</h3><button type="button" class="wc-capital-search-clear" data-capital-search-clear>Clear search</button></div>' +
@@ -710,13 +720,13 @@
       var prior = items.reduce(function (sum, item) { return sum + (item.priorBudget || 0); }, 0);
       var totalFte = items.reduce(function (sum, item) { return sum + (item.fte || 0); }, 0);
       var cards = items.map(function (item) {
-        return '<a href="' + escapeHtml(pageHref(item.href)) + '"><div class="wc-revenue-card-head"><div class="wc-revenue-card-head-main"><strong>' + escapeHtml(item.name) + '</strong><b class="wc-revenue-card-amount">' + escapeHtml(compactCurrency(item.budget)) + '</b><small class="wc-revenue-card-share">' + escapeHtml(item.fund || "") + '</small></div>' +
+        return '<a href="' + escapeHtml(pageHref(item.href)) + '"><div class="wc-revenue-card-head"><div class="wc-revenue-card-head-main"><strong>' + escapeHtml(item.name) + '</strong><b class="wc-revenue-card-amount">' + escapeHtml(cardWholeCurrency(item.budget)) + '</b><small class="wc-revenue-card-share">' + escapeHtml(item.fund || "") + '</small></div>' +
           (item.fte ? '<div class="wc-revenue-card-badge-stack"><span class="wc-personnel-dept-fte-badge">' + escapeHtml(item.fte) + ' FTE</span></div>' : '') +
           '</div>' + changeHtml(item.budget || 0, item.priorBudget || 0) + '</a>';
       }).join("");
       var change = total - prior;
       var pct = prior ? change / Math.abs(prior) * 100 : null;
-      modalBody.innerHTML = '<section class="wc-department-explorer wc-independent-agencies-explorer"><div class="wc-department-explorer-head"><div><h2>Other Agencies and Court-Related Functions Budget</h2><p>Walton County budgets a combined ' + escapeHtml(compactCurrency(total)) + ' across ' + items.length + ' independent and autonomous entities' + (totalFte ? ', employing ' + escapeHtml(totalFte) + ' FTE' : '') + '. Select an entity to review its budget, staffing, and service information.</p><p class="wc-revenue-concentration-summary"><strong>' + (countywide ? Math.round(total / countywide * 100) : 0) + '%</strong> of the total expenditure budget is independent agency funding.</p></div><aside class="wc-revenue-total-budget"><div class="wc-revenue-total-primary"><span>Total Independent Agencies Budget</span><strong>' + escapeHtml(formatCurrency(total)) + '</strong><small class="wc-revenue-total-change ' + (change > 0 ? 'is-increase' : change < 0 ? 'is-decrease' : '') + '">' + (change >= 0 ? "+" : "−") + escapeHtml(compactCurrency(Math.abs(change))) + ' (' + (pct === null ? 'No FY 2026 base' : (pct >= 0 ? "+" : "−") + Math.abs(pct).toFixed(1) + '%') + ')</small><div class="wc-revenue-view-actions"><a class="wc-revenue-ledger-trigger wc-ledger-card-button" href="pages/independent-agencies-ledger.html" data-explorer-popup-trigger="Other Agencies and Court-Related Functions Ledger">View Other Agencies Ledger</a></div></div></aside></div><div class="wc-department-budget-cards">' + cards + '</div></section>';
+      modalBody.innerHTML = '<section class="wc-department-explorer wc-independent-agencies-explorer"><div class="wc-department-explorer-head"><div><h2>Other Agencies and Court-Related Functions Budget</h2><p>Walton County budgets a combined ' + escapeHtml(compactCurrency(total)) + ' across ' + items.length + ' independent and autonomous entities' + (totalFte ? ', employing ' + escapeHtml(totalFte) + ' FTE' : '') + '. Select an entity to review its budget, staffing, and service information.</p><p class="wc-revenue-concentration-summary"><strong>' + (countywide ? Math.round(total / countywide * 100) : 0) + '%</strong> of the total expenditure budget is independent agency funding.</p></div><aside class="wc-revenue-total-budget"><div class="wc-revenue-total-primary"><span>Total Independent Agencies Budget</span><strong>' + escapeHtml(formatCurrency(total)) + '</strong><small class="wc-revenue-total-change ' + (change > 0 ? 'is-increase' : change < 0 ? 'is-decrease' : '') + '">' + (change >= 0 ? "+" : "−") + escapeHtml(cardWholeCurrency(Math.abs(change))) + ' (' + (pct === null ? 'No FY 2026 base' : (Math.round(pct) > 0 ? "+" : Math.round(pct) < 0 ? "−" : "") + Math.abs(Math.round(pct)) + '%') + ')</small><div class="wc-revenue-view-actions"><a class="wc-revenue-ledger-trigger wc-ledger-card-button" href="pages/independent-agencies-ledger.html" data-explorer-popup-trigger="Other Agencies and Court-Related Functions Ledger">View Other Agencies Ledger</a></div></div></aside></div><div class="wc-department-budget-cards">' + cards + '</div></section>';
     }).catch(function () {
       modalBody.innerHTML = '<div class="wc-data-error">Independent agency data could not be loaded.</div>';
     });
@@ -1471,6 +1481,7 @@
       var inOfficePicker = link.closest(".wc-budget-detail-modal .wc-department-office-picker-list");
       var inSearchResults = link.closest(".wc-home-search-result,.wc-nav-search-result,.wc-nav-search-bar-result");
       if(inSearchResults && window.WaltonBudgetGlobalSearch) window.WaltonBudgetGlobalSearch.close();
+      if(inSearchResults && link.target === "_blank") return;
       if(inSearchResults && /\/pages\/[^/]+\.html$/.test(new URL(link.href, window.location.href).pathname)){
         event.preventDefault();
         openDepartmentModal(link.href, (link.querySelector("strong") || link).textContent.trim(), link);

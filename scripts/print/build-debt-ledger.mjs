@@ -3,8 +3,8 @@ import { chromium } from "playwright";
 
 // Builds the FY 2027 Budget Book's "Debt Ledger" -- Walton County's only
 // long-term debt: a $27,000,000 Note Payable (2015) and a $2,500,000
-// Revenue Promissory Note (2020), both used for public improvements
-// (most notably the Broadband project). The debt is
+// Revenue Promissory Note (2020): the 2015 note funded capital projects
+// and the 2020 note financed rural broadband expansion. The debt is
 // fully repaid by FY 2030. Source: an already-complete, internally
 // consistent raw capture (Principal + Interest reconciles to Total for
 // every year and in aggregate) -- no research pass needed.
@@ -17,18 +17,18 @@ const STATS = [
 ];
 
 const NOTES = [
-  ["2015 Note Payable", "$27,000,000", "Broadband and public improvement projects"],
-  ["2020 Revenue Promissory Note", "$2,500,000", "Public improvement projects"]
+  ["2015 Note Payable", "$27,000,000", "Capital projects; 3.25% interest"],
+  ["2020 Revenue Promissory Note", "$2,500,000", "Rural broadband expansion; 2.10% interest"]
 ];
 
 // [Year Ending Sept 30, Principal, Interest, Total]
 const SCHEDULE = [
-  ["2027", "$2,313,077", "$268,920", "$2,581,997"],
+  ["2027", "$2,245,783", "$268,920", "$2,514,703"],
   ["2028", "$2,310,881", "$196,943", "$2,507,824"],
   ["2029", "$2,399,115", "$123,671", "$2,522,786"],
   ["2030", "$1,571,648", "$47,343", "$1,618,991"]
 ];
-const SCHEDULE_TOTAL = ["Total", "$8,594,721", "$636,877", "$9,231,598"];
+const SCHEDULE_TOTAL = ["Total", "$8,527,427", "$636,877", "$9,164,304"];
 
 const row = (cells, cls) => `<div class="lrow${cls ? " " + cls : ""}"><div class="rlabel">${cells[0]}</div><div class="rnum">${cells[1]}</div><div class="rnum">${cells[2]}</div><div class="rnum">${cells[3]}</div></div>`;
 
@@ -178,12 +178,12 @@ const html = `<!doctype html>
     <header><span>Walton County, Florida</span><em>Fiscal Year 2027</em></header>
     <small class="kicker">Financial Overview</small>
     <h1>Debt Ledger</h1>
-    <p class="intro">The County is repaying two long-term loans used for broadband and other public improvements. This ledger shows the original borrowing amounts and scheduled principal and interest payments. Remaining payments total $9.2M, including $2.58M in FY 2027, with final repayment scheduled for FY 2030.</p>
+    <p class="intro">The County is repaying two long-term loans: a 2015 note for capital projects and a 2020 note for rural broadband expansion. This ledger shows the original borrowing amounts and scheduled principal and interest payments. Remaining payments total $9.2M, including $2.51M in FY 2027, with final repayment scheduled for FY 2030.</p>
 
     <div class="stat-strip">${STATS.map(([v, l]) => `<div class="stat-card"><b>${v}</b><span>${l}</span></div>`).join("")}</div>
 
     <h2>Debt Service Declines to Final Payoff</h2>
-    <div class="maturity">${SCHEDULE.map((r)=>{const total=Number(r[3].replace(/[$,]/g,''));return `<div class="maturity-col"><b>${r[3]}</b><div class="bar" style="height:${Math.round(total/2581997*86)}%"></div><span>${r[0]}</span>${r[0]==='2030'?'<small>FINAL PAYMENT</small>':''}</div>`}).join('')}</div>
+    <div class="maturity">${SCHEDULE.map((r)=>{const total=Number(r[3].replace(/[$,]/g,''));return `<div class="maturity-col"><b>${r[3]}</b><div class="bar" style="height:${Math.round(total/2522786*86)}%"></div><span>${r[0]}</span>${r[0]==='2030'?'<small>FINAL PAYMENT</small>':''}</div>`}).join('')}</div>
 
     <h2>Scheduled Principal and Interest &mdash; Capital Projects Fund</h2>
     <div class="ledger">

@@ -1,4 +1,4 @@
-/* FY 2028 budget request status (Budget Process page, Department requests tab).
+/* FY 2028 budget request status (Supporting Budget Documentation page).
    Reads one summary line per department from the budget request Apps
    Script (action "status", OMB status code) and shows who has not started,
    who is working on a draft, and who has submitted. */
@@ -92,10 +92,14 @@
   ];
   var STATUS_ORDER = { "Not started": 0, "Draft": 1, "Submitted": 2 };
 
-  // Set to true to show the FY 2028 request status board on Budget Process.
+  // Set to true to show the FY 2028 request status board on Supporting Budget Documentation.
   // While false the section stays hidden; ?requestForm=1 previews it.
-  var REQUEST_STATUS_ENABLED = false;
+  var REQUEST_STATUS_ENABLED = true;
   var root = document.querySelector("[data-request-status]");
+  // The Board presentation section shares this sheet and code.
+  if (window.startBoardWorkshop && document.querySelector("[data-board-workshop]")) {
+    window.startBoardWorkshop({endpoint: ENDPOINT, codeKey: CODE_KEY, merge: merge});
+  }
   if (!root) return;
   if (!REQUEST_STATUS_ENABLED && new URLSearchParams(location.search).get("requestForm") !== "1") return;
   var statusWrap = root.closest(".bp-request-status");

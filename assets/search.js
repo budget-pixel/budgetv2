@@ -473,6 +473,10 @@
         var resultLink = document.createElement("a");
         resultLink.className = "wc-nav-search-result";
         resultLink.href = item.href;
+        if(/Ordinances & Resolutions$/.test(item.section || "")){
+          resultLink.target = "_blank";
+          resultLink.rel = "noopener noreferrer";
+        }
         var matchedKeyword = findMatchedKeyword(item, normalizedQuery);
         resultLink.innerHTML = `<strong>${escapeHtml(item.title)}</strong>` +
           (matchedKeyword ? `<span>${escapeHtml(formatMatchLabel(matchedKeyword))}</span>` : "");

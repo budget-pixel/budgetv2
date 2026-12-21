@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Supporting Budget Documentation — Walton County FY 2027 Budget</title>
-<link rel="stylesheet" href="../assets/style.min.css?v=e695657fe7">
+<link rel="stylesheet" href="../assets/style.min.css?v=c9620625f1">
 <style>
 .wc-doc-section{
   margin-top:28px;
@@ -74,6 +74,13 @@
     grid-template-columns:1fr;
   }
 }
+/* FY 2028 request status and workshop: two code forms side by side. Once a
+   form unlocks, its section spans the full width for the board or agenda. */
+.bp-section-head{margin:0 0 16px}
+.bp-section-head h2{margin:0 0 14px}
+.bp-section-head p{max-width:900px;margin:0;color:var(--muted);font-size:.84rem;line-height:1.6}
+.bp-request-status[hidden]{display:none!important}
+.bp-request-status .wc-rs{margin-top:0}
 </style>
 </head>
 <body>
@@ -94,6 +101,7 @@
     <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/" target="_blank" rel="noopener noreferrer"><strong>County Website</strong><span>Official Walton County Board of County Commissioners website.</span></a></li>
     <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/260/Budget-Publications" target="_blank" rel="noopener noreferrer"><strong>Prior Budgets</strong><span>Adopted budget documents from previous fiscal years.</span></a></li>
     <li><a class="wc-doc-card" href="transaction-search.html"><strong>Transaction Search</strong><span>Search individual check register and disbursement transactions.</span></a></li>
+    <li><a class="wc-doc-card" href="../assets/static-data/walton-county-adopted-budgets-fy2020-2027.xlsx?v=1df26c81a7" download><strong>Adopted Budgets, FY 2020&ndash;2027 (Excel)</strong><span>The budget the Board adopted each year, by fund, department and account, with revenues and expenditures on separate sheets.</span></a></li>
     <li><a class="wc-doc-card" href="#budget-csv-export" data-budget-csv-export><strong>Budget CSV Export</strong><span>FY 2027 final budget import file, one line per account (Org, Object, Project, amount), separated by pipes.</span></a></li>
   </ul>
 </section>
@@ -145,7 +153,7 @@
     <li><a class="wc-doc-card" href="trim-newspaper-advertisements.html"><strong>TRIM Newspaper Advertisements</strong><span>Printable Notice of Budget Hearing and adjacent Budget Summary for Fiscal Year 2026&ndash;2027</span></a></li>
     <li><a class="wc-doc-card" href="statistical-and-supplemental-information.html"><strong>Statistical &amp; Supplemental Information</strong><span>Demographic, economic, statistical, and supplemental information that provides context for Walton County.</span></a></li>
     <li><a class="wc-doc-card" href="https://www.co.walton.fl.us/DocumentCenter/View/40860/Resolution-2022-49---Fee-Schedule" target="_blank" rel="noopener noreferrer"><strong>Planning Fee Schedule</strong><span>Planning Fees</span></a></li>
-    <li><a class="wc-doc-card" href="https://waltonclerk.com/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/1994-16.pdf" target="_blank" rel="noopener noreferrer"><strong>Ordinance 94-16</strong><span>Local Discretionary Sales Surtax</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonclerk.com/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/1994-16.pdf" target="_blank" rel="noopener noreferrer"><strong>Ordinance 1994-16</strong><span>Local Discretionary Sales Surtax</span></a></li>
     <li><a class="wc-doc-card" href="https://waltonclerk.com/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2017-20.pdf" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2017-20</strong><span>Local Option Fuel Tax</span></a></li>
     <li><a class="wc-doc-card" href="https://view.officeapps.live.com/op/view.aspx?src=http%3A%2F%2Fedr.state.fl.us%2FContent%2Flocal-government%2Fdata%2Fdata-a-to-z%2Fadvaltxco.xlsx&amp;wdOrigin=BROWSELINK" target="_blank" rel="noopener noreferrer"><strong>Florida County Ad Valorem Tax Profiles</strong><span>Property Tax</span></a></li>
     <li><a class="wc-doc-card" href="https://view.officeapps.live.com/op/view.aspx?src=http%3A%2F%2Fedr.state.fl.us%2FContent%2Flocal-government%2Fdata%2Fdata-a-to-z%2FLOTTrates.xlsx&amp;wdOrigin=BROWSELINK" target="_blank" rel="noopener noreferrer"><strong>Local Option Tourist Development Tax Rates</strong><span>Tourist Development Tax</span></a></li>
@@ -160,6 +168,85 @@
     <li><a class="wc-doc-card" href="https://floridarevenue.com/property/Documents/trimregwb.pdf" target="_blank" rel="noopener noreferrer"><strong>TRIM Compliance Workbook</strong><span>Budget calendar and Truth in Millage process</span></a></li>
   </ul>
 </section>
+<section class="wc-doc-section" aria-labelledby="revenue-authority-docs">
+  <h2 id="revenue-authority-docs">Revenue Ordinances, Resolutions, and Agreements</h2>
+  <ul class="wc-doc-list">
+    <li><a class="wc-doc-card" href="https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/1986-18.pdf" target="_blank" rel="noopener noreferrer"><strong>Ordinance 1986-18</strong><span>Tourist Development Tax</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/46168/TDT-Clerk-of-Court-Collection-1st-2-pennies-1991-12" target="_blank" rel="noopener noreferrer"><strong>Ordinance 1991-12</strong><span>Tourist Development Tax (Clerk of Court collection)</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2002-12.pdf" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2002-12</strong><span>Discretionary Sales Surtax</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2002-13.pdf" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2002-13</strong><span>Contractor Registration</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2004-05.pdf" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2004-05</strong><span>Tourist Development Tax</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2004-22.pdf" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2004-22</strong><span>Additional Court Costs</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2004-23.pdf" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2004-23</strong><span>Court Facilities Trust Fund Fee</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/231/Addressing-Ordinance" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2006-17</strong><span>E-911 Utility Permits, E-911 Plat Fee</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2009-16.pdf" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2009-16</strong><span>Court Facilities Trust Fund Fee</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/46179/Ordinance-2012-41-Preservation-Buyout-Fees" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2012-41</strong><span>Preservation Buyout Fees (up to 50% of required preservation, valued at assessed value)</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/46167/2017-11-TDT-3rd-Penny-Beach-Nourishment-Ordinance-Capital-Project" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2017-11</strong><span>Tourist Development Tax (third cent, beach renourishment)</span></a></li>
+    <li><a class="wc-doc-card" href="https://walton.civicweb.net/document/17144/Current%20Ordinance%20Copy%202019-05.pdf?handle=CC61E71B48644A1489F0A50F713DC754" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2019-05</strong><span>Beach Vehicle Permits, Beach Vending Permits, Beach Dog Permits</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2019-15.pdf" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2019-15</strong><span>Tourist Development Tax</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2021-01.pdf" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2021-01</strong><span>Tourist Development Tax</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/40879/Walton-County-Animal-Control-Ordinance" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2022-16</strong><span>Animal Shelter Fees, Animal Control Fines</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2023-03.pdf" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2023-03</strong><span>Short-Term Rental Certificate Fee</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2023-09.pdf" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2023-09</strong><span>Tourist Development Tax</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2023-14.pdf" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2023-14</strong><span>Tourist Development Tax</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonclerk.com/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2023-29.pdf" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2023-29</strong><span>Recreation Plat Fees</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2025-19.pdf" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2025-19</strong><span>Handicap Parking Fines, Parking Fines</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/44641/Ordinance-2025-22-Waterways--Beach-Activities-Ordinance" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2025-22</strong><span>Beach Vehicle Permits, Beach Dog Permits, Special Events Permits, Beach Bonfire Permits</span></a></li>
+    <li><a class="wc-doc-card" href="https://okaloosaclerk.com/uploads/2024/11/District-One-Medical-Examiner-Audit-Report-1.pdf" target="_blank" rel="noopener noreferrer"><strong>Resolution 2012-17</strong><span>Cremation Fees</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/46182/2016-88" target="_blank" rel="noopener noreferrer"><strong>Resolution 2016-88</strong><span>Library Rentals (library meeting room fees)</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/46180/Resolution-2020-70" target="_blank" rel="noopener noreferrer"><strong>Resolution 2020-70</strong><span>Cremation Fees (amends Resolution 2012-17)</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/41606/-Walton-County-Resolution-2023-26---Planning-Fees" target="_blank" rel="noopener noreferrer"><strong>Resolution 2023-26</strong><span>White Sands Fee, Code Enforcement Fees, Development Order Inspection, Lien Searches</span></a></li>
+    <li><a class="wc-doc-card" href="https://walton.civicweb.net/document/433769/Request%20to%20approve%20and%20authorize%20the%20Chairman%20t.pdf?handle=A99E46216349463284A89CA2441868EA" target="_blank" rel="noopener noreferrer"><strong>Resolution 2023-78</strong><span>Park Rental Fee</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/44693/Resolution-2025-86-Beach-Vendor-Permit--Violation-Fines" target="_blank" rel="noopener noreferrer"><strong>Resolution 2025-86</strong><span>Beach Activities Fines, Beach Vehicle Permits, Beach Dog Permits, Special Events Permits, Beach Bonfire Permits</span></a></li>
+    <li><a class="wc-doc-card" href="https://walton.civicweb.net/document/511811/Request%20to%20approve%20and%20authorize%20the%20Chairman%20t.pdf?handle=55ED03C87AC547DFA6BDB9B0FF368482" target="_blank" rel="noopener noreferrer"><strong>Resolution 2026-04</strong><span>Membership Fees, Green Fees, Cart Fees, Pool Entry Fees</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/44792/Resolution-2026-09-Landfill-Fees" target="_blank" rel="noopener noreferrer"><strong>Resolution 2026-09</strong><span>Landfill Fees</span></a></li>
+    <li><a class="wc-doc-card" href="https://walton.civicweb.net/document/534069/Request%20to%20approve%20and%20authorize%20the%20Chairman%20t.pdf?handle=AFC996E27AF34064A8A8E84AF03C5B59" target="_blank" rel="noopener noreferrer"><strong>Resolution 2026-52</strong><span>Daughette Canal MSBU</span></a></li>
+    <li><a class="wc-doc-card" href="https://walton.civicweb.net/document/534076/Request%20to%20approve%20and%20authorize%20the%20Chairman%20t.pdf?handle=86E874C29E3E403DAB3641F277CA96C7" target="_blank" rel="noopener noreferrer"><strong>Resolution 2026-53</strong><span>Fire Rescue MSBU</span></a></li>
+    <li><a class="wc-doc-card" href="https://walton.civicweb.net/document/485827/Board%20of%20County%20Commissioners%20-%20Mar%2011%202025.pdf?handle=B30A712039244BB88AD6811D12F90078" target="_blank" rel="noopener noreferrer"><strong>Ambulance Certificate of Public Convenience and Necessity</strong><span>Ambulance Fees</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/46185/Bus-Driver-59-753" target="_blank" rel="noopener noreferrer"><strong>Chapter 59-753, Laws of Florida</strong><span>Racing Tax (school bus driver pay supplements)</span></a></li>
+    <li><a class="wc-doc-card" href="https://walton.civicweb.net/document/540554/Request%20to%20approve%20and%20_del___del_authorize%20the.pdf?handle=D1F3054B3D3D4F9FA5C314D1C6AEE76A" target="_blank" rel="noopener noreferrer"><strong>FDACS Contract 34438</strong><span>Mosquito Control State Aid</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/46166/Walton-County-FL-FY---2025-Full-Cost-Allocation-Plan" target="_blank" rel="noopener noreferrer"><strong>FY 2025 Full Cost Allocation Plan</strong><span>Indirect Administrative Fees</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/Annual_Comprehensive_Financial_Report_Walton_County_Florida_FY2025_ACFR_with_Constitutionals(1).pdf" target="_blank" rel="noopener noreferrer"><strong>FY 2025 Investment Compliance Report</strong><span>Interest and Investment Earnings</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/20260928_BH.pdf" target="_blank" rel="noopener noreferrer"><strong>Final Budget Hearing Minutes (Sept. 28, 2026)</strong><span>Ad Valorem Taxes</span></a></li>
+    <li><a class="wc-doc-card" href="https://cms2.revize.com/revize/freeport/0.%20Agenda%20Packet%2007142026.pdf?t=202607101442410" target="_blank" rel="noopener noreferrer"><strong>Freeport Prisoner Work-Detail Contract (2026)</strong><span>Prisoner Work Detail</span></a></li>
+    <li><a class="wc-doc-card" href="https://mywaltonfl.gov/DocumentCenter/View/9816/Investment-Policy" target="_blank" rel="noopener noreferrer"><strong>Investment Policy</strong><span>Interest and Investment Earnings</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/42553/Chapter-3-Concurrency-Adopted-December-19-2023" target="_blank" rel="noopener noreferrer"><strong>Land Development Code — Section 3.01.02(E)</strong><span>Recreation Plat Fees</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/67/Land-Development-Code" target="_blank" rel="noopener noreferrer"><strong>Land Development Code — Section 5.04.03(H)</strong><span>Sidewalk Fees</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonlibraries.com/wp-content/uploads/2021/11/Fee-Schedule-Updated-2021.pdf" target="_blank" rel="noopener noreferrer"><strong>Library Fee Schedule</strong><span>Library Fines &amp; Fees, Library Rentals</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonlibraries.com/library-policies/" target="_blank" rel="noopener noreferrer"><strong>Library Meeting Room Policy</strong><span>Library Rentals</span></a></li>
+    <li><a class="wc-doc-card" href="https://walton.civicweb.net/document/488373/Board%20of%20County%20Commissioners%20-%20Apr%2008%202025.pdf?handle=F35F0025D47F46AEA46E34DFF9371C86" target="_blank" rel="noopener noreferrer"><strong>Morrison Springs Entry Fee (Board Approval, Apr. 8, 2025)</strong><span>Morrison Springs Entry Fee</span></a></li>
+    <li><a class="wc-doc-card" href="https://walton.civicweb.net/document/545060/" target="_blank" rel="noopener noreferrer"><strong>Paid Parking Fee and Fine Resolution (Dec. 8, 2026)</strong><span>Parking Fines</span></a></li>
+    <li><a class="wc-doc-card" href="https://walton.civicweb.net/document/508191/Request%20to%20approve%20and%20authorize%20the%20Chair%20to%20s.pdf?handle=FF490DC9B0534E56A200E7EA8A3D88A4" target="_blank" rel="noopener noreferrer"><strong>Parking Fine Resolution (Oct. 28, 2025)</strong><span>Parking Fines</span></a></li>
+    <li><a class="wc-doc-card" href="https://walton.civicweb.net/document/323057/" target="_blank" rel="noopener noreferrer"><strong>Sidewalk Buyout Rate (Board Approval, Sept. 11, 2023)</strong><span>Sidewalk Fees</span></a></li>
+  </ul>
+</section>
+
+<section class="wc-doc-section" aria-labelledby="archived-docs">
+  <h2 id="archived-docs">Archived Ordinances, Resolutions, and Agreements</h2>
+  <ul class="wc-doc-list">
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/46173/1987-13-Gas-Tax-Distribution" target="_blank" rel="noopener noreferrer"><strong>Resolution 1987-13</strong><span>Local Option Fuel Tax: 1987 distribution among the County and cities. Replaced by the statutory distribution formula.</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/46172/City-of-Freeport-Interlocal-Road-Maint-Agreement" target="_blank" rel="noopener noreferrer"><strong>City of Freeport Interlocal Road Maintenance Agreement (1991)</strong><span>Public Works: original Freeport road maintenance agreement. Amended by the Second Amended Interlocal Road Maintenance Agreement (2022).</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/46174/City-of-DFS-Interlocal-Agreement-for-Gas-Tax" target="_blank" rel="noopener noreferrer"><strong>City of DeFuniak Springs Gas Tax Interlocal Agreement (2008)</strong><span>Local Option Fuel Tax: 13.45% share for DeFuniak Springs. Replaced by the statutory distribution formula.</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/46171/City-of-Freeport-Interlocal-Agreement-for-Gas-Tax" target="_blank" rel="noopener noreferrer"><strong>City of Freeport Gas Tax Interlocal Agreement (2008)</strong><span>Local Option Fuel Tax: 0.79% share for Freeport. Replaced by the statutory distribution formula.</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/46175/2007-04-Gas-Tax-Ordinance" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2007-04</strong><span>Local Option Fuel Tax: re-levied the five-cent, sixth-cent and ninth-cent fuel taxes for 2008 through 2017. Replaced by Ordinance 2017-20.</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/46176/2002-05-Preservation-Fund-Resolution" target="_blank" rel="noopener noreferrer"><strong>Resolution 2002-05</strong><span>Preservation Fund: created the fund, with buyouts capped at 25%. Buyout rules now set by Ordinance 2012-41.</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/46177/2009-55-Preservation-Fund-Resolution-Amend" target="_blank" rel="noopener noreferrer"><strong>Resolution 2009-55</strong><span>Preservation Fund: added greenway and open space uses. Uses now set by Ordinance 2012-41.</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/46178/Ordinance-2009-07-Preservation-Buyout-Fee" target="_blank" rel="noopener noreferrer"><strong>Ordinance 2009-07</strong><span>Preservation Buyout Fees: land valued by appraisal. Replaced by Ordinance 2012-41.</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/46183/2014-37-Park-Fees-Resolution" target="_blank" rel="noopener noreferrer"><strong>Resolution 2014-37</strong><span>Park Rental Fee: original parks fee schedule. Replaced by Resolutions 2016-88, 2023-78 and 2023-79.</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/46184/Bus-Driver-57-844" target="_blank" rel="noopener noreferrer"><strong>Chapter 57-844, Laws of Florida</strong><span>Racing Tax: race track funds for teacher and school bus driver pay supplements, 1957 to 1959. Followed by Chapter 59-753.</span></a></li>
+    <li><a class="wc-doc-card" href="https://www.mywaltonfl.gov/DocumentCenter/View/46169/TDT-Clerk-of-Court-Collection-1st-2-pennies" target="_blank" rel="noopener noreferrer"><strong>Ordinance 1991-09</strong><span>Tourist Development Tax: Clerk of Court collection. Replaced by Ordinance 1991-12.</span></a></li>
+    <li><a class="wc-doc-card" href="https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/1998-23.pdf" target="_blank" rel="noopener noreferrer"><strong>Ordinance 1998-23</strong><span>Tourist Development Tax: third cent, beach renourishment. Replaced by Ordinance 2017-11.</span></a></li>
+  </ul>
+</section>
+
+<!-- Hidden until the FY 2028 request process opens; remove "hidden" to show it. -->
+<section class="wc-doc-section" aria-labelledby="fy2028-docs" hidden>
+  <h2 id="fy2028-docs">FY 2028 Budget Requests</h2>
+  <ul class="wc-doc-list">
+    <li><a class="wc-doc-card" href="omb-access.html?next=status" data-omb-open="status"><strong>FY 2028 Request Status</strong><span>Where each department's FY 2028 budget request stands: not started, draft in progress, or submitted.</span></a></li>
+    <li><a class="wc-doc-card" href="omb-access.html?next=workshop" data-omb-open="workshop"><strong>FY 2028 Budget Workshop</strong><span>Department budget requests for the Board of County Commissioners: compare each request with the FY 2027 budget, review what changes, and walk through the choices facing the Board.</span></a></li>
+  </ul>
+</section>
 
 </main>
 </div>
@@ -170,8 +257,23 @@ window.wcBudgetPages = [
   {title:"Supporting Budget Documentation",section:"Financials",href:"https://budget-pixel.github.io/budget-fy2027/../pages/supporting-budget-documentation.html"}
 ];
 </script>
-<script src="../assets/search-data.min.js?v=88aa02f4c9"></script>
-<script src="../assets/nav.min.js?v=9d21b61d6a"></script>
+<script src="../assets/search-data.min.js?v=7454abf0dd"></script>
+<script src="../assets/nav.min.js?v=2cce38a2c7"></script>
+<script>
+// FY 2028 cards open the OMB access pop-up at the top of the site (not
+// inside this pop-up); it opens the requests or workshop pop-up next.
+document.addEventListener("click",function(event){
+  var card=event.target.closest("[data-omb-open]");
+  if(!card||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
+  var w=window,host=null;
+  for(var i=0;i<6&&w!==w.parent;i++){
+    try{w=w.parent;if(w.WCBudgetData&&typeof w.WCBudgetData.openInfoPopupPage==="function") host=w.WCBudgetData;}catch(e){break;}
+  }
+  if(!host) return;
+  event.preventDefault();
+  host.openInfoPopupPage(card.href,"OMB Access Code","",null);
+});
+</script>
 <script src="../assets/budget-pdf.min.js?v=b23abf0acb"></script>
 <script>
 (function(){
@@ -187,7 +289,7 @@ window.wcBudgetPages = [
     if(window.WCBudgetData) return Promise.resolve();
     return new Promise(function(resolve,reject){
       var script=document.createElement("script");
-script.src="../assets/budget-data.min.js?v=f4674228fc";
+script.src="../assets/budget-data.min.js?v=ccf9ff2de8";
       script.onload=resolve;
       script.onerror=reject;
       document.head.appendChild(script);

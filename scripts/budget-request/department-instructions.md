@@ -55,15 +55,11 @@ If two people save the same request, the second save is stopped with a message t
 
 ## Section by section
 
-### 1. Department Overview
-
-Update your statement of function, goals, challenges, accomplishments and a short summary of what changes in FY 2028 and why. Last year's published text is filled in to start from.
-
-### 2. Services & Performance Measures
+### 1. Services & Performance Measures
 
 Your services and measures from FY 2027 are listed. For each measure, enter the **FY 2026 actual** and the **FY 2028 target**; both are required. Add services or measures as needed.
 
-### 3. Personnel & Positions
+### 2. Personnel & Positions
 
 Every budgeted position is listed with its FY 2027 salary and benefits.
 
@@ -71,7 +67,7 @@ Every budgeted position is listed with its FY 2027 salary and benefits.
 - Budgeted positions can't be deleted. To give one up, set it to **Vacant – eliminate**.
 - Use **+ Add new position** for new positions, and explain any change in the Justification column.
 
-### 4. Operating & Contractual Services
+### 3. Operating & Contractual Services
 
 Each operating account in your FY 2027 budget is listed with its FY 2025 actual. Every account needs **at least one item**, even if it is $0.
 
@@ -79,25 +75,37 @@ Each operating account in your FY 2027 budget is listed with its FY 2025 actual.
 - Add an item for each purchase or service, with the vendor for contracts.
 - **Show FY 2020–2024 actuals** adds earlier years for comparison. Click an FY 2025 actual to see its transactions.
 
-### 5. Machinery and Equipment
+### 4. Machinery and Equipment
 
-Your vehicles and equipment from Fleet are listed. **Review every unit**: set its replacement year and cost. Units set to FY 2028 make up your request. Add new vehicles or equipment with **+ Add**; new items are requested for FY 2028. Capital projects belong in section 6, not here.
+Your vehicles and equipment from Fleet are listed. **Review every unit**: set its replacement year and cost. Units set to FY 2028 make up your request. Add new vehicles or equipment with **+ Add**; new items are requested for FY 2028. Capital projects belong in section 5, not here.
 
-### 6. Capital Improvement Plan Updates
+### 5. Capital Improvement Plan Updates
 
 Your projects in the five-year plan are listed. Update each project's funding for FY 2028–2032 and open it to confirm the narrative, phase, status, fund, project manager and location, which are all required. Add new projects as needed, then click **Done**.
 
-### 7. Revenue Estimates
+### 6. Revenue Estimates
 
 Enter your best FY 2028 estimate for revenue your department collects, and explain any change from FY 2027. Countywide revenue such as property tax or sales tax is set automatically to fund your expense request. OMB will review each estimate with you. Click **Done** when finished.
 
-### 8. Budget Reductions (10%)
+### 7. Budget Reductions (10%)
 
 State law (s. 129.03(3)(d), F.S.) requires each department to identify reductions equal to at least **10% of its FY 2028 request total**, with the service impact of each.
 
 - Real decreases you made elsewhere load here on their own: positions eliminated or reduced, and operating accounts requested below FY 2027. Only a net decrease counts, so raising one account to cut another doesn't add up to a reduction.
 - Use **+ Add reduction** for anything else the department could cut, with the amount and what it would mean for services.
 - The banner shows how much you have identified against the 10% target.
+
+### 8. Department Overview
+
+Update your statement of function, goals, challenges, accomplishments and a short summary of what changes in FY 2028 and why. Last year's published text is filled in to start from. This section comes last because its figures come from the sections before it.
+
+- **Summary of budget changes.** Give the dollar amounts for the biggest changes, say which costs are one-time or ongoing, and explain how they will be paid for. Use recent spending to explain large increases when available.
+- **Service needs and priorities.** Identify services required by law or agreement. Rank your main requests and use workload or performance results to explain who benefits and what will improve.
+- **Staffing and organization changes.** Explain new positions, eliminations, vacancies to fill or hold, and changes to who reports to whom. Describe other ways to do the work and what happens if hiring is delayed. Required when your request adds, eliminates, or holds a position; otherwise optional.
+- **Vehicle and equipment choices.** Identify purchases that cannot wait and explain why. Use condition, mileage or hours, repair costs, and safety or service needs. Explain what could be shared, repaired, or delayed. Required when your request includes machinery or equipment for FY 2028; otherwise optional.
+- **Options if funding is limited.** Describe what you would delay or reduce first to reach your reduction target, how much each would save, and how that would affect residents. Say what happens when a grant or other temporary funding ends. Use section 7 for the itemized 10% reduction plan.
+
+Each question shows the figures from your request that it is about, such as your position changes, the equipment you requested, and your reduction target. These figures and your answers appear in the PDF submission summary.
 
 ## Review and submit
 

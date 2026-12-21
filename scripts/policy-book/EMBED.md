@@ -37,6 +37,7 @@ These are the policy ids:
 - `whistleblower`
 - `pii`
 - `travel`
+- `public-purpose-expenditures`
 
 ## Option 2: plain iframe
 

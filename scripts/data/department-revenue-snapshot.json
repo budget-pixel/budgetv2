@@ -44,7 +44,7 @@
       {
         "Dept_Code": "001335",
         "Dept_Name": "Building Construction and Maintenance",
-        "Note": "The Florida Revenue Sharing Act of 1972 was a significant legislative effort to ensure a minimum level of revenue parity across local government units. An allocation formula is used to distribute 2.9 percent of net cigarette tax collections and 2.044 percent of sales and use tax collections among qualifying counties. This formula considers each county's total population, unincorporated population, and sales tax collections to determine its share",
+        "Note": "The Florida Revenue Sharing Act of 1972 was a significant legislative effort to ensure a minimum level of revenue parity across local government units. An allocation formula is used to distribute 2.9 percent of net cigarette tax collections and 2.0810 percent of sales and use tax collections among qualifying counties. This formula considers each county's total population, unincorporated population, and sales tax collections to determine its share",
         "Project_Code": "",
         "Project_Name": "",
         "Revenue_Code": "335121",
@@ -443,7 +443,7 @@
       {
         "Dept_Code": "001369",
         "Dept_Name": "Code Compliance",
-        "Note": "Under Florida Statutes §125.0104(5)(c), eligible counties may allocate up to 10% of Tourist Development Tax revenues to reimburse public safety expenses necessitated by increased tourism and visitor impacts.",
+        "Note": "Under Florida Statutes §125.0104(5)(c), eligible counties may use up to 10% of Tourist Development Tax revenue received to reimburse public safety expenses resulting from increased tourism. These funds cannot replace normal public safety operating expenses. Reimbursement requires a recommendation from the Tourist Development Council and approval by a majority of the Board of County Commissioners.",
         "Project_Code": "",
         "Project_Name": "",
         "Revenue_Code": "369903",
@@ -1641,7 +1641,7 @@
       {
         "Dept_Code": "001335",
         "Dept_Name": "Office of the County Attorney",
-        "Note": "The Florida Revenue Sharing Act of 1972 was a significant legislative effort to ensure a minimum level of revenue parity across local government units. An allocation formula is used to distribute 2.9 percent of net cigarette tax collections and 2.044 percent of sales and use tax collections among qualifying counties. This formula considers each county's total population, unincorporated population, and sales tax collections to determine its share",
+        "Note": "The Florida Revenue Sharing Act of 1972 was a significant legislative effort to ensure a minimum level of revenue parity across local government units. An allocation formula is used to distribute 2.9 percent of net cigarette tax collections and 2.0810 percent of sales and use tax collections among qualifying counties. This formula considers each county's total population, unincorporated population, and sales tax collections to determine its share",
         "Project_Code": "",
         "Project_Name": "",
         "Revenue_Code": "335121",
@@ -1972,7 +1972,7 @@
       {
         "Dept_Code": "101335",
         "Dept_Name": "Public Works",
-        "Note": "A state-collected fuel tax of up to 1 cent per gallon authorized under Florida law and distributed to counties to support transportation and road-related projects.",
+        "Note": "Florida charges 1 cent per gallon of gasoline statewide. This is called the County Fuel Tax, or Seventh-Cent Fuel Tax. It is separate from the fuel taxes the County sets locally and does not apply to diesel fuel. The state sends each county its share every month. The state divides the money among counties using a formula based 50% on fuel tax collections, 25% on population and 25% on the size of the county. Walton County can use this money only for transportation needs, such as building and repairing roads, bridges, sidewalks and bike paths, buying land for transportation projects, or paying off qualifying transportation debt.",
         "Project_Code": "",
         "Project_Name": "",
         "Revenue_Code": "335421",
@@ -2010,7 +2010,7 @@
       {
         "Dept_Code": "101335",
         "Dept_Name": "Public Works",
-        "Note": "A state-collected tax on motor fuel used in Florida that is distributed to local governments to support eligible transportation purposes, including the construction, maintenance, and operation of public roads and related transportation infrastructure.",
+        "Note": "A state-collected tax on fuel consumed by qualifying commercial motor vehicles operating on Florida roads, regardless of where the fuel was purchased. A portion of the revenue is distributed to local governments to support eligible transportation expenditures pursuant to Chapter 207, Florida Statutes.",
         "Project_Code": "",
         "Project_Name": "",
         "Revenue_Code": "335490",
@@ -2282,7 +2282,7 @@
       {
         "Dept_Code": "112312",
         "Dept_Name": "Solid Waste",
-        "Note": "A voter-approved 1-cent local sales tax collected by the State of Florida and distributed to Walton County to fund solid waste services, capital improvements, and other eligible infrastructure projects.",
+        "Note": "A state-collected sales tax of 1 cent on each taxable dollar. Walton County uses the money for trash collection and disposal and other eligible capital projects. Local agreements explain how the cities help pay for trash service and how leftover money is shared.",
         "Project_Code": "",
         "Project_Name": "",
         "Revenue_Code": "312600",

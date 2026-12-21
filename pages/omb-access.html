@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OMB Access Code — Walton County FY 2027 Budget</title>
+<link rel="stylesheet" href="../assets/style.min.css?v=c9620625f1">
+<style>
+.wc-omb-intro{margin:0 0 16px;color:var(--muted);font-size:.84rem;line-height:1.6;max-width:900px}
+.wc-rs-unlock{max-width:none;margin:0;padding:0;border:0;box-shadow:none;background:none}
+#omb-code-form{gap:0;padding:4px}
+#omb-code-form .wc-rs-unlock-row{flex-direction:row;align-items:center;gap:10px}
+#omb-code-form input{height:44px;min-height:0;padding:0 14px;border:1px solid var(--border);border-radius:999px;font-size:.95rem;outline:none;transition:border-color .15s,box-shadow .15s}
+#omb-code-form input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(0,98,51,.15)}
+#omb-code-form button{flex:0 0 auto;height:44px;padding:0 22px}
+#omb-code-form .wc-rs-message{margin:10px 2px 0}
+#omb-code-form .wc-rs-message:empty{display:none}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+
+<nav id="nav-menu" class="nav-menu">
+  <div class="logo-container"></div>
+</nav>
+
+<div id="layout">
+<main id="content">
+
+<div class="page-eyebrow">FY 2028 Budget</div>
+<h1 class="page-title">OMB Access Code</h1>
+
+<form class="wc-rs-unlock" id="omb-code-form">
+  <label for="omb-code" class="visually-hidden">OMB access code</label>
+  <div class="wc-rs-unlock-row">
+    <input id="omb-code" type="password" autocomplete="off" required>
+    <button type="submit" class="wc-request-primary">Open</button>
+  </div>
+  <p class="wc-rs-message" id="omb-code-message" role="status"></p>
+</form>
+
+</main>
+</div>
+
+<script src="../assets/nav.min.js?v=2cce38a2c7"></script>
+<script>
+// OMB access: asks for the code every time, checks it with the budget
+// sheet, then opens the FY 2028 request status or workshop in its own
+// pop-up (the request-status and board-workshop pages read the saved code).
+(function(){
+  var ENDPOINT="https://script.google.com/macros/s/AKfycbxdv8syVahi_A5nfC2QLzBxvOcbbf334LkCP8KG22RK7O5K0i7tafX6MHsMrD85Gu-z3w/exec";
+  var CODE_KEY="wc-omb-status-code";
+  var TARGETS={
+    status:{href:"fy2028-request-status.html",title:"FY 2028 Request Status"},
+    workshop:{href:"fy2028-budget-workshop.html",title:"FY 2028 Budget Workshop"}
+  };
+  var target=TARGETS[new URLSearchParams(location.search).get("next")]||TARGETS.workshop;
+  sessionStorage.removeItem(CODE_KEY);
+  var form=document.getElementById("omb-code-form"),input=document.getElementById("omb-code"),message=document.getElementById("omb-code-message"),button=form.querySelector("button");
+  function host(){
+    var w=window,found=null;
+    for(var i=0;i<6&&w!==w.parent;i++){
+      try{w=w.parent;if(w.WCBudgetData&&typeof w.WCBudgetData.openInfoPopupPage==="function") found=w.WCBudgetData;}catch(e){break;}
+    }
+    return found;
+  }
+  form.addEventListener("submit",async function(event){
+    event.preventDefault();
+    var code=input.value.trim();
+    button.disabled=true;message.textContent="Checking code\u2026";
+    try{
+      var response=await fetch(ENDPOINT,{method:"POST",body:JSON.stringify({action:"status",code:code}),signal:AbortSignal.timeout(45000)});
+      if(!response.ok) throw new Error("The budget sheet could not be reached.");
+      var result=await response.json();
+      if(!result.success) throw new Error(result.error||"The code could not be checked.");
+      sessionStorage.setItem(CODE_KEY,code);
+      var url=new URL(target.href,location.href).href,h=host();
+      if(h) h.openInfoPopupPage(url,target.title,"FY 2028 Budget",null);
+      else location.href=url;
+    }catch(error){
+      message.textContent=error.name==="TimeoutError"?"The budget sheet took too long to answer. Try again.":error.message;
+      button.disabled=false;
+    }
+  });
+  input.focus();
+})();
+</script>
+</body>
+</html>

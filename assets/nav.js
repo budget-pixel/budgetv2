@@ -300,11 +300,11 @@
   function loadWaltonBudgetSearchModules(onReady){
     loadWcScriptOnce(
       "wc-budget-search-data-script",
-      wcBudgetAssetBaseUrl + "search-data.js?v=8a88ffa1e9",
+      wcBudgetAssetBaseUrl + "search-data.js?v=adb6a6e8f7",
       function(){
         loadWcScriptOnce(
           "wc-budget-search-script",
-          wcBudgetAssetBaseUrl + "search.js?v=7823af921b",
+          wcBudgetAssetBaseUrl + "search.js?v=bbbdebb586",
           function(){
             var fallbackSlot = document.querySelector(".wc-nav-search-slot-fallback");
             if(fallbackSlot && fallbackSlot.parentNode){
@@ -2084,7 +2084,7 @@
       dropdown.innerHTML = matches.map(function(page){
         var title = String(page.title || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         var section = String(page.section || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        return '<a class="wc-nav-search-bar-result" role="option" aria-selected="false" href="' + resultHref(page) + '">' +
+        return '<a class="wc-nav-search-bar-result" role="option" aria-selected="false" href="' + resultHref(page) + '"' + (/Ordinances & Resolutions$/.test(page.section || "") ? ' target="_blank" rel="noopener noreferrer"' : "") + '>' +
           "<strong>" + title + "</strong>" +
           (section ? "<span>" + section + "</span>" : "") +
           "</a>";
