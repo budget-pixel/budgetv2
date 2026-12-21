@@ -638,7 +638,7 @@
     }else{
       var projectScript = document.createElement("script");
       projectScript.id = "wc-cip-projects-loader";
-      projectScript.src = wcCipAssetBaseUrl + "cip-projects-data.js?v=b14251ae1d";
+      projectScript.src = wcCipAssetBaseUrl + "cip-projects-data.js?v=ac05ecba8a";
       projectScript.onload = loadProjectsWhenReady;
       document.head.appendChild(projectScript);
     }

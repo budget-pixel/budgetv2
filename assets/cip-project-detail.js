@@ -233,9 +233,53 @@ function renderListItem(label, value){
   `;
 }
 
+// "12/2026" -> "December 2026", matching the ledgers' date layout.
+const TIMELINE_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+function formatTimelineDate(value){
+  const match = String(value || "").trim().match(/^(\d{1,2})\/(?:\d{1,2}\/)?(\d{4})$/);
+  const month = match && TIMELINE_MONTHS[parseInt(match[1], 10) - 1];
+  return month ? month + " " + match[2] : value;
+}
+
+// Contracts awarded for the project, each linked to its document when a
+// url is recorded (see PROJECT_CONTRACTS in cip-projects-data.js).
+// "2/26/2026" -> "February 26, 2026".
+function formatContractDate(value){
+  const match = String(value || "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  const month = match && TIMELINE_MONTHS[parseInt(match[1], 10) - 1];
+  return month ? month + " " + parseInt(match[2], 10) + ", " + match[3] : value;
+}
+
+function renderProjectContracts(project){
+  const contracts = Array.isArray(project.contracts) ? project.contracts : [];
+  if(!contracts.length) return "";
+  const items = contracts.map(contract => {
+    const label = escapeHtml(contract.contractNumber || "Contract");
+    const number = contract.url
+      ? `<a href="${escapeHtml(contract.url)}" target="_blank" rel="noopener">${label}</a>`
+      : label;
+    const meta = [escapeHtml(contract.amount || ""), contract.date ? (contract.dateLabel || "Awarded") + " " + escapeHtml(formatContractDate(contract.date)) : ""].filter(Boolean).join(" &middot; ");
+    const phase = contract.phase === "CEI" ? "Construction Engineering & Inspection (CEI)" : (contract.phase || "");
+    const amountLine = contract.contractNumber || contract.url ? `${number}${meta ? " &middot; " + meta : ""}` : meta;
+    return `<li class="wc-project-contract">
+      <span class="wc-project-contract-phase">${escapeHtml(phase)}</span>
+      <strong>${escapeHtml(contract.contractor || "")}</strong>
+      ${amountLine ? `<span>${amountLine}</span>` : ""}
+      ${contract.note ? `<span class="wc-project-contract-note">${escapeHtml(contract.note)}</span>` : ""}
+    </li>`;
+  }).join("");
+  return `
+          <section class="wc-project-panel">
+            <div class="wc-project-panel-heading">
+              <h2>Contracts</h2>
+            </div>
+            <ul class="wc-project-contracts">${items}</ul>
+          </section>`;
+}
+
 function renderUnifiedProjectTimeline(project){
-  const startDate = getProjectValue(project,["start_date","estimated_start_date"],"");
-  const completionDate = getProjectValue(project,["estimated_completion_date","est_completion_date","completion_date"],"");
+  const startDate = formatTimelineDate(getProjectValue(project,["start_date","estimated_start_date"],""));
+  const completionDate = formatTimelineDate(getProjectValue(project,["estimated_completion_date","est_completion_date","completion_date"],""));
   const isComplete = String(project.status_text || project.status || "").trim().toLowerCase() === "complete";
   const parts = [];
 
@@ -244,7 +288,7 @@ function renderUnifiedProjectTimeline(project){
 
   return parts.length
     ? parts.join('<span class="wc-project-timeline-separator" aria-hidden="true">·</span>')
-    : '<span>No project dates are currently listed.</span>';
+    : "";
 }
 
 function getYouTubeEmbedUrl(project){
@@ -567,7 +611,7 @@ function renderProjectPage(){
 
   const category = getProjectValue(project,["category_label","category"]);
   const title = getProjectValue(project,["title"],"Untitled Project");
-  const description = getProjectValue(project,["description","overview","summary"],"No project description is currently available.");
+  const description = getProjectValue(project,["description","overview","summary"],"");
   const statusText = getProjectValue(project,["status_text","status"],"Status not specified");
   const statusClass = escapeHtml(project.status_class || "wc-status-planning");
   const recordedBudget = getProjectValue(project,["budget","project_budget","total_budget","cost"]);
@@ -583,7 +627,12 @@ function renderProjectPage(){
   const budget = fundingBreakdownTotal > 0
     ? Math.max(fundingBreakdownTotal, recordedBudgetAmount === null ? 0 : recordedBudgetAmount)
     : recordedBudget;
-  const funding = getProjectValue(project,["funding","funding_source","source"]);
+  // Design, permitting and study work with no dollar figure was done by
+  // County staff: say In-House instead of $0.
+  const isInHouseWork = fundingBreakdownTotal <= 0 && !(recordedBudgetAmount > 0) &&
+    (normalizeFundingBreakdown(project).some(item => item.amount === "In-House") ||
+      !/construction/i.test(String(project.phase_text || project.phase || "")));
+  const funding = getProjectValue(project,["funding_label","funding","funding_source","source"]);
   const district = getProjectValue(project,["district","commission_district"]);
   const target = getProjectValue(project,["target","target_year","year","fiscal_year"]);
   const department = getProjectValue(project,["department","related_department","dept"]);
@@ -605,10 +654,10 @@ function renderProjectPage(){
 
         <div class="wc-project-stack">
 
-          <section class="wc-project-panel">
+          ${hasDisplayValue(description) ? `<section class="wc-project-panel">
             <h2>Project Overview</h2>
             <p class="wc-project-overview-text">${displayValue(description)}</p>
-          </section>
+          </section>` : ""}
 
           ${renderProjectVideo(project)}
 
@@ -619,7 +668,7 @@ function renderProjectPage(){
 
             <div class="wc-project-budget-highlight">
               <span>Project Budget</span>
-              <strong>${displayBudgetValue(budget)}</strong>
+              <strong>${isInHouseWork ? "In-House" : displayBudgetValue(budget)}</strong>
             </div>
 
             <div class="wc-project-list">
@@ -655,6 +704,7 @@ function renderProjectPage(){
               ${renderUnifiedProjectTimeline(project)}
             </div>
           </section>
+${renderProjectContracts(project)}
 
         </div>
 

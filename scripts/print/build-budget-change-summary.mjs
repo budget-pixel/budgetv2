@@ -81,7 +81,7 @@ const CAPITAL = [
   ["Sheriff Capital Projects", "$2,000,000", "$7,000,000", "+$5,000,000", "+250.0%"],
   ["Sidewalk Fund Capital", "$75,000", "$300,000", "+$225,000", "+300.0%"],
   ["Tourist Development Fund Capital", "$10,065,000", "$11,350,000", "+$1,285,000", "+12.8%"],
-  ["Transportation and Infrastructure Capital", "$21,615,680", "$24,545,734", "+$2,930,054", "+13.6%"],
+  ["Transportation, Infrastructure and Facilities Capital", "$21,615,680", "$24,545,734", "+$2,930,054", "+13.6%"],
   ["Debt Service", "$2,581,997", "$2,581,997", "$0", "0.0%"]
 ];
 const CAPITAL_TOTAL = ["Total Capital", "$43,444,136", "$53,498,031", "+$10,053,895", "+23.1%"];

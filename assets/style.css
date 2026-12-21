@@ -7573,3 +7573,34 @@ html.wc-mobile-pages .wc-revenue-source-dialog.is-page .wc-revenue-source-dialog
 .wc-dept-org-board-col>.wc-dept-org-card+.wc-dept-org-card{position:relative}
 .wc-dept-org-board-col>.wc-dept-org-card+.wc-dept-org-card::before{content:"";position:absolute;top:-15px;left:50%;height:14px;border-left:2px solid #b9c9c1}
 .wc-dept-org-board-staff{margin-top:14px;grid-template-columns:minmax(200px,260px);justify-content:center}
+
+/* CIP ledgers stacked on one page: same column widths so they line up */
+.wc-cip-aligned-table{table-layout:fixed;width:100%}
+.wc-cip-aligned-table .wc-cip-col-project{width:44%}
+.wc-cip-aligned-table .wc-cip-col-fund{width:20%}
+.wc-cip-aligned-table .wc-cip-col-revenue{width:22%}
+.wc-cip-aligned-table .wc-cip-col-amount{width:14%}
+
+/* CIP ledger: Group by Type and Sort by District side by side */
+.wc-cip-toggle-group{display:inline-flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+
+/* Future-year CIP ledgers with Phase/Status/Started/Completed columns */
+.wc-cip-status-table .wc-cip-col-project{width:27%}
+.wc-cip-status-table .wc-cip-col-fund{width:12%}
+.wc-cip-status-table .wc-cip-col-revenue{width:13%}
+.wc-cip-status-table .wc-cip-col-phase{width:10%}
+.wc-cip-status-table .wc-cip-col-status{width:9%}
+.wc-cip-status-table .wc-cip-col-date{width:10%}
+.wc-cip-status-table .wc-cip-col-amount{width:9%}
+
+/* Contracts card on CIP project pages */
+.wc-project-contracts{list-style:none;margin:0;padding:0}
+.wc-project-contract{display:flex;flex-direction:column;gap:3px;padding:12px 0;border-top:1px solid rgba(0,63,40,.1)}
+.wc-project-contract:first-child{border-top:0;padding-top:0}
+/* Same type scale as the Project Details card: 10px uppercase label,
+   13px bold value, 14px body text. */
+.wc-project-contract .wc-project-contract-phase{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5a6e7f}
+.wc-project-contract strong{font-size:13px;font-weight:700;color:#24344d}
+.wc-project-contract span{font-size:14px;line-height:1.5;color:#5a6e7f}
+.wc-project-contract .wc-project-contract-note{font-size:14px;line-height:1.5;color:#5a6e7f}
+.wc-project-contract a{color:#006837;font-weight:700}

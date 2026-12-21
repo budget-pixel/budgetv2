@@ -79,7 +79,7 @@ assert.equal([...statutoryRecipientAmounts.values()].reduce((sum, amount) => sum
 
 const CAPITAL = [
   ["Sheriff Projects", "$7,000,000", ""],
-  ["Transportation and Infrastructure", "$9,988,464", ""]
+  ["Transportation, Infrastructure and Facilities", "$9,988,464", ""]
 ];
 const CAPITAL_TOTAL = ["Total Capital", "$16,988,464", "11.21%"];
 
@@ -106,7 +106,7 @@ const EXAMPLE_TAX = (250000 - 51411) * 3.25 / 1000;
 const EXAMPLE_SHARES = [
   ["Sheriff's Office", 98004256],
   ["Sheriff Projects", 7000000],
-  ["Transportation and Infrastructure", 9988464],
+  ["Transportation, Infrastructure and Facilities", 9988464],
   ["Clerk of Court", 6871175],
   ["Property Appraiser", 4954338],
   ["Board of County Commissioners", 4713594],

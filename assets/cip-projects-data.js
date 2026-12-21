@@ -8,8 +8,143 @@
   const CIP_SCRIPT_SRC = (document.currentScript && document.currentScript.src) || window.location.href;
   const CAPITAL_PROJECTS_LIVE_URL =
     "https://docs.google.com/spreadsheets/d/e/2PACX-1vRc6KHhTwcdREn_SvLONy_cucXH8NxF45hgdyn8IoFGSeTbIVKtDGMMWsbgSFpMizxtxy_fE-pAMmiu/pub?gid=1388930304&single=true&output=csv";
-  const CAPITAL_PROJECTS_CSV_URL = new URL("static-data/cip-projects.csv?v=f346b16cb4", new URL("./", CIP_SCRIPT_SRC)).href;
+  const CAPITAL_PROJECTS_CSV_URL = new URL("static-data/cip-projects.csv?v=03df856f51", new URL("./", CIP_SCRIPT_SRC)).href;
   const FISCAL_YEARS = ["FY2027", "FY2028", "FY2029", "FY2030", "FY2031"];
+  // Current Phase for FY 2027 ledger projects whose sheet "Project Phase"
+  // is still "None". Used only until the sheet is filled in.
+  // Past CIP status updates (December 2026) not yet entered in the sheet.
+  // Each applies only while the sheet's Status still reads whenSheetStatus.
+  // Values the sheet leaves blank or at $0. Each field is filled only
+  // while the sheet cell is still empty or $0, so a sheet edit takes over.
+  const SHEET_FILLS = {
+    // Project 10522: $1,000,000 FY 2026 revised budget (FDOT grant
+    // transferred in), per the County financial system.
+    "Countywide Master Pedestrian Plan": {
+      "Budget Project Code(s)": "10522",
+      "FY2026 Proposed": "$1,000,000"
+    },
+    // Project 10220 (CR 393 N Roadway & Pedestrian Improvements account,
+    // which funds the turn lane under Contract 26-11): $2,494,329.59
+    // FY 2026 revised budget, per the County financial system.
+    "CR 393S Northbound Right Turn Lane": {
+      "Budget Project Code(s)": "10220",
+      "FY2026 Proposed": "$2,494,329.59"
+    }
+  };
+
+  // Sheet rows that repeat another project and are left off the site.
+  // Each one has no dollars or project number of its own; the row named
+  // in the comment carries the project's budget and is the one shown.
+  const DUPLICATE_SHEET_ROWS = new Set([
+    "Walton County Pedestrian Master Plan", // Countywide Master Pedestrian Plan
+    "Choctaw Pier Design", // Choctaw Pier & Park Upgrades (Tri-Village Park)
+    "CR 393 NB Right Turn Lane", // CR 393S Northbound Right Turn Lane
+    "Holiday Shores Drainage and Pedestrian Improvements Phase II", // ...PH II (10225)
+    "South Walton Senior Center", // Senior Center District 5 (10645)
+    "Hewett Bayou Connector Rd", // Hewett Bayou Connector Rd (E Lamb Drive Extension)
+    "Hewett Bayou Connector Rdwy(E. Lamb Drive Extension)", // Grant Hewett Bayou Connector (E. Lamb Drive Extension)
+    "Rock Hill Rd Improvements (Phase I - US 331 to High Lonesome Rd)", // Grant Rock Hill Rd Improvements (Phase I...)
+    "SR 20 & CR 83A W Intersection Signalization", // Grant SR 20 & CR 83A W Intersection Signalization
+    "CR 2 Over Long Creek Bridge" // Grant CR 2 Over Long Creek Bridge
+  ]);
+
+  const STATUS_UPDATES = {
+    // Under construction per the Engineering Q2 2026 quarterly report.
+    "13th Street Roadway & Drainage Improvements": {
+      whenSheetStatus: "Programmed", set: { "Status": "In Progress" }
+    },
+    // The sheet's Phase 1 (Construction) shows Complete, October 2026.
+    "Paxton Senior Center Parking Improvements": {
+      whenSheetStatus: "In Progress", set: { "Status": "Complete", "Estimated Completion Date": "October 2026" }
+    },
+    // Completed December 31, 2026, per the Budget Office.
+    "CR 280 Bob Sikes Roadway Resurfacing Project": {
+      whenSheetStatus: "In Progress", set: { "Status": "Complete", "Estimated Completion Date": "12/2026" }
+    }
+  };
+
+  // Projects budgeted as "Grant Funded" where the grant has been requested
+  // but not awarded. Add a project here (by its sheet name) until its
+  // award is confirmed. (The Sheriff Triumph Radio grant is awarded. Grant
+  // amounts in FY 2028-2031 are always shown as requested on the ledgers --
+  // see cip-fund-schedule.js.)
+  const REQUESTED_GRANTS = {
+    "CR 280 Bob Sikes Roadway Resurfacing Project Phase 1": true,
+    "Mossy Head Fire Station": true,
+    "Grant Rockhill Road Const": true,
+    "Fleet Shop Including EV": true
+  };
+
+  // Contracts shown on a project's page, by sheet project name. Add "url"
+  // to an entry to link the contract document.
+  // Board-approved contracts, from County agenda records
+  // (walton.civicweb.net).
+  const CIVICWEB = "https://walton.civicweb.net/document/";
+  const CR393S_CONTRACTS = [
+    { phase: "Construction", contractor: "C.W. Roberts Contracting, Inc.", contractNumber: "Contract 26-11", url: CIVICWEB + "524980", amount: "Not to exceed $466,656.80", date: "4/28/2026", note: "Change Order No. 1 added 83 days to the contract (approved December 8, 2026)." }
+  ];
+  const HOLIDAY_SHORES_II_CONTRACTS = [
+    { phase: "Design", contractor: "Kimley-Horn and Associates, Inc.", contractNumber: "Task Order 21-24", url: CIVICWEB + "126546", amount: "$200,000", date: "4/12/2022" }
+  ];
+  const PEDESTRIAN_PLAN_CONTRACTS = [
+    { phase: "Design", contractor: "Chipola Engineering Group, Inc.", contractNumber: "Contract 25-13", url: CIVICWEB + "506798", amount: "Not to exceed $1,000,000", date: "10/14/2025", note: "Funded by a $1,000,000 FDOT grant (FPN 454823-1-14-01)." }
+  ];
+  const SENIOR_CENTER_CONTRACTS = [
+    { phase: "Design", contractor: "Chipola Engineering Group, Inc.", contractNumber: "Task Order 26-04", url: CIVICWEB + "521834", amount: "Not to exceed $312,860", date: "4/14/2026", note: "Design criteria package for a design-build South Walton Community Senior Center (about 9,000 square feet)." }
+  ];
+
+  const PROJECT_CONTRACTS = {
+    "OTSR Phase 1- Nellie Drive Connector Road": [
+      { phase: "Design", contractor: "Halff Associates, Inc.", contractNumber: "Contract 22-020", amount: "$1,675,744", date: "11/18/2022" },
+      { phase: "Construction", contractor: "Gulf Coast Utility Contractors, LLC", contractNumber: "Contract 26-03", amount: "$7,577,111.55", date: "2/26/2026" },
+      { phase: "CEI", contractor: "Neel-Schaffer, Inc.", contractNumber: "Contract 26-05", amount: "$654,921.17", date: "3/10/2026" }
+    ],
+    "Driftwood & Ellis Roadway & Drainage Improvements": [
+      { phase: "Construction", contractor: "RBM Contracting Services, LLC", amount: "$3,743,685.62", date: "12/18/2025", note: "Includes a utility-relocation alternate; South Walton Utility Company agreed to reimburse the County $192,910.35 for water and sewer relocation (agreement approved January 13, 2026)." },
+      { phase: "CEI", contractor: "Halff Associates, Inc.", amount: "Up to $447,541.05" }
+    ],
+    "West Bay Parkway": [
+      { phase: "Design", contractor: "Mott MacDonald Florida, LLC", amount: "Not to exceed $4,693,502.38", date: "8/17/2026" }
+    ],
+    "CR 395 Roadway & Pedestrian Improvements (US 98 to Bay)": [
+      { phase: "Construction", contractor: "Roberts & Roberts Inc.", contractNumber: "ITB ENG25-23", amount: "$3,001,789.80", date: "11/24/2025" },
+      { phase: "CEI", contractor: "Chipola Engineering Group, Inc.", contractNumber: "Task Order ENG 25-11", url: CIVICWEB + "504027", amount: "$307,180", date: "11/24/2025" }
+    ],
+    "Mack Bayou/Sandestin Ln Connector Rd": [
+      { phase: "Design", contractor: "Hanson Professional Services, Inc.", contractNumber: "Task Order ENG 25-03", amount: "$368,214.17", date: "3/25/2025" }
+    ],
+    "Helen McCall Park Improvements Phase I Parking & Baseball Fields": [
+      { phase: "Construction", contractor: "Empire Builders Group, Inc.", contractNumber: "Contract 26-01", url: CIVICWEB + "535667", amount: "$7,455,792.85", date: "8/25/2026", note: "Base bid of $6,577,032.16 plus Bid Alternates 1 ($657,651.39) and 4 ($221,109.33)." },
+      { phase: "Sports Lighting", contractor: "MUSCO Sports Lighting", contractNumber: "Sourcewell Contract 041123-MSL", amount: "Not to exceed $970,000", date: "8/25/2026" }
+    ],
+    "CR 393S Northbound Right Turn Lane": CR393S_CONTRACTS,
+    "Northwest Commerce Park Railroad Crossing and Intersection Improvement": [
+      { phase: "Design", contractor: "Gortemoller Engineering, Inc.", contractNumber: "Contract 26-09", url: CIVICWEB + "526448", amount: "Not to exceed $468,469.62", date: "5/12/2026", note: "Design of the Mossy Head Industrial Park Access Road and Intersection Improvement Project at the Northwest Florida Commerce Park (RFQ 26-09)." }
+    ],
+    "CR 280A & 280E Box Culvert / Bridge Replacement": [
+      { phase: "Design", contractor: "HDR, Inc.", contractNumber: "Task Order ENG 25-13", url: CIVICWEB + "509761", amount: "Not to exceed $473,382", date: "11/24/2025", note: "Design of the CR 280A (Bridge No. 600067) and CR 280E (Bridge No. 600017) crossings at Bruce Creek." }
+    ],
+    "13th Street Roadway & Drainage Improvements": [
+      { phase: "Design", contractor: "Atkins Engineering, Inc.", contractNumber: "Task Order 23-05", url: CIVICWEB + "172930", amount: "Not to exceed $162,958", date: "7/11/2023", note: "Survey, engineering design and permitting." }
+    ],
+    "Holiday Shores Drainage & Pedestrian Improvements PH II": HOLIDAY_SHORES_II_CONTRACTS,
+    "Countywide Master Pedestrian Plan": PEDESTRIAN_PLAN_CONTRACTS,
+    "Senior Center District 5": SENIOR_CENTER_CONTRACTS,
+    "Old Ferry Road Turn Lane": [
+      { phase: "Construction", contractor: "Walton County Public Works (in-house crews)", amount: "Not to exceed $35,000 for materials", date: "6/30/2026", dateLabel: "Approved", note: "Southbound right turn lane built by County crews instead of a contractor." }
+    ]
+  };
+
+  const PHASE_FALLBACKS = {
+    "Pavement Management (PCI)": "Study",
+    "Cook Road Reconstruction": "Construction",
+    "Long Road Bridge Replacement #604130": "Construction",
+    "N Orange Street Pedestrian Improvements": "Construction",
+    "Watson Road Paving (Resurfacing)": "Construction",
+    "Seven Oaks Road Paving (Resurfacing)": "Construction",
+    "County Line Road Paving (Resurfacing)": "Construction",
+    "Oakwood Lakes @ Hwy 331 South Turn Lane": "Construction"
+  };
   // Completed/historical years the sheet also carries dollar columns for
   // (see the "Capital Improvement Plan" tab's FY2022-FY2026 Proposed
   // columns) -- these feed the Past CIP ledger the same generic way
@@ -55,12 +190,14 @@
     return [
       // General Fund buildings (562000) and infrastructure (563000) capital
       // that has no row in the CIP project sheet. Listed on the
-      // Transportation and Infrastructure ledger so the County's budgeted
+      // Transportation, Infrastructure and Facilities ledger so the County's budgeted
       // capital is visible in one place. Library materials (566000) and the
       // Clerk/Supervisor of Elections capital outlay budgets are
       // deliberately not included.
       {
         title: "Board-Approved Capital Improvements (Managed Vendor Program Revenue)",
+        // Ledger-only General Fund line (not in the sheet): its Project Type is set here.
+        project_type: "Board-Directed (To Be Determined)",
         slug: "",
         proposal_name: "Board-Approved Capital Improvements (Managed Vendor Program Revenue)",
         dept: "Board of County Commissioners", department: "Board of County Commissioners",
@@ -79,7 +216,7 @@
         image_url: "",
         district: "Not specified",
         target: "FY2027", target_years: ["FY2027"],
-        status_text: "Identification", status_class: "",
+        status_text: "Identification", status_class: "", sheet_status: "",
         budget_org_code: "", budget_account_code: "", budget_account_name: "",
         is_legacy_in_house_engineering_row: false,
         has_in_house_engineering: false,
@@ -90,6 +227,11 @@
       },
       {
         title: "Board-Approved Capital Improvements",
+        // Ledger-only General Fund line (not in the sheet): its Project Type is set here.
+        // ledger_hidden: the row is not listed on the ledger, but its $75,000
+        // still counts in the ledger total ($24,545,734 stays the same).
+        ledger_hidden: true,
+        project_type: "Board-Directed (To Be Determined)",
         slug: "",
         proposal_name: "Board-Approved Capital Improvements",
         dept: "Board of County Commissioners", department: "Board of County Commissioners",
@@ -108,7 +250,7 @@
         image_url: "",
         district: "Not specified",
         target: "FY2027", target_years: ["FY2027"],
-        status_text: "Identification", status_class: "",
+        status_text: "Identification", status_class: "", sheet_status: "",
         budget_org_code: "", budget_account_code: "", budget_account_name: "",
         is_legacy_in_house_engineering_row: false,
         has_in_house_engineering: false,
@@ -119,6 +261,8 @@
       },
       {
         title: "Boating Improvements (Vessel Registration Fees)",
+        // Ledger-only General Fund line (not in the sheet): its Project Type is set here.
+        project_type: "Parks & Recreation",
         slug: "",
         proposal_name: "Boating Improvements (Vessel Registration Fees)",
         dept: "Board of County Commissioners", department: "Board of County Commissioners",
@@ -137,7 +281,7 @@
         image_url: "",
         district: "Not specified",
         target: "FY2027", target_years: ["FY2027"],
-        status_text: "Identification", status_class: "",
+        status_text: "Identification", status_class: "", sheet_status: "", phase_text: "Construction", phase_class: getStatusClass("Construction"),
         budget_org_code: "", budget_account_code: "", budget_account_name: "",
         is_legacy_in_house_engineering_row: false,
         has_in_house_engineering: false,
@@ -148,6 +292,8 @@
       },
       {
         title: "Eagle Springs Golf and Recreation Center Infrastructure",
+        // Ledger-only General Fund line (not in the sheet): its Project Type is set here.
+        project_type: "Parks & Recreation",
         slug: "",
         proposal_name: "Eagle Springs Golf and Recreation Center Infrastructure",
         dept: "Eagle Springs Golf and Recreation Center", department: "Eagle Springs Golf and Recreation Center",
@@ -166,7 +312,7 @@
         image_url: "",
         district: "Not specified",
         target: "FY2027", target_years: ["FY2027"],
-        status_text: "Identification", status_class: "",
+        status_text: "Identification", status_class: "", sheet_status: "", phase_text: "Construction", phase_class: getStatusClass("Construction"),
         budget_org_code: "", budget_account_code: "", budget_account_name: "",
         is_legacy_in_house_engineering_row: false,
         has_in_house_engineering: false,
@@ -177,6 +323,8 @@
       },
       {
         title: "Planning Short-Term Rental Building Improvements",
+        // Ledger-only General Fund line (not in the sheet): its Project Type is set here.
+        project_type: "Facilities",
         slug: "",
         proposal_name: "Planning Short-Term Rental Building Improvements",
         dept: "Planning Short-Term Rental", department: "Planning Short-Term Rental",
@@ -195,7 +343,7 @@
         image_url: "",
         district: "Not specified",
         target: "FY2027", target_years: ["FY2027"],
-        status_text: "Identification", status_class: "",
+        status_text: "Identification", status_class: "", sheet_status: "", phase_text: "Construction", phase_class: getStatusClass("Construction"),
         budget_org_code: "", budget_account_code: "", budget_account_name: "",
         is_legacy_in_house_engineering_row: false,
         has_in_house_engineering: false,
@@ -206,6 +354,8 @@
       },
       {
         title: "Purchasing Building Improvements",
+        // Ledger-only General Fund line (not in the sheet): its Project Type is set here.
+        project_type: "Facilities",
         slug: "",
         proposal_name: "Purchasing Building Improvements",
         dept: "Purchasing", department: "Purchasing",
@@ -224,7 +374,7 @@
         image_url: "",
         district: "Not specified",
         target: "FY2027", target_years: ["FY2027"],
-        status_text: "Identification", status_class: "",
+        status_text: "Identification", status_class: "", sheet_status: "", phase_text: "Construction", phase_class: getStatusClass("Construction"),
         budget_org_code: "", budget_account_code: "", budget_account_name: "",
         is_legacy_in_house_engineering_row: false,
         has_in_house_engineering: false,
@@ -235,6 +385,8 @@
       },
       {
         title: "Recreation Building Improvements",
+        // Ledger-only General Fund line (not in the sheet): its Project Type is set here.
+        project_type: "Facilities",
         slug: "",
         proposal_name: "Recreation Building Improvements",
         dept: "Recreation", department: "Recreation",
@@ -253,7 +405,7 @@
         image_url: "",
         district: "Not specified",
         target: "FY2027", target_years: ["FY2027"],
-        status_text: "Identification", status_class: "",
+        status_text: "Identification", status_class: "", sheet_status: "", phase_text: "Construction", phase_class: getStatusClass("Construction"),
         budget_org_code: "", budget_account_code: "", budget_account_name: "",
         is_legacy_in_house_engineering_row: false,
         has_in_house_engineering: false,
@@ -288,7 +440,7 @@
         image_url: "",
         district: "Not specified",
         target: "FY2027", target_years: ["FY2027"],
-        status_text: "Identification", status_class: "",
+        status_text: "Identification", status_class: "", sheet_status: "",
         budget_org_code: "", budget_account_code: "", budget_account_name: "",
         is_legacy_in_house_engineering_row: false,
         has_in_house_engineering: false,
@@ -316,7 +468,7 @@
         image_url: "",
         district: "Not specified",
         target: "FY2027", target_years: ["FY2027"],
-        status_text: "Identification", status_class: "",
+        status_text: "Identification", status_class: "", sheet_status: "",
         budget_org_code: "", budget_account_code: "", budget_account_name: "",
         is_legacy_in_house_engineering_row: false,
         has_in_house_engineering: false,
@@ -344,7 +496,7 @@
         image_url: "",
         district: "Not specified",
         target: "FY2027", target_years: ["FY2027"],
-        status_text: "Identification", status_class: "",
+        status_text: "Identification", status_class: "", sheet_status: "",
         budget_org_code: "", budget_account_code: "", budget_account_name: "",
         is_legacy_in_house_engineering_row: false,
         has_in_house_engineering: false,
@@ -602,7 +754,7 @@
 
   function compactNarrative(value, fallback) {
     const text = cleanText(value);
-    return text || fallback || "No project narrative is currently available.";
+    return text || fallback || "";
   }
 
   function getStatusClass(phase) {
@@ -711,8 +863,42 @@
   function normalizeCapitalProjects(rows) {
     const slugCounts = {};
 
-    return rows.map((row, index) => {
-      const title = get(row, "Budget Project Name(s)") || buildFallbackTitle(row, index);
+    // Completed construction projects with no dollar amount in any fiscal
+    // year are left off the site rather than shown with no figure. Design
+    // and other non-construction work with no amount stays, labeled
+    // In-House (see the management-record entry below).
+    const hasNoAmountAndIsComplete = (sheetRow) => {
+      const title = get(sheetRow, "Budget Project Name(s)");
+      const update = STATUS_UPDATES[title];
+      const status = update && get(sheetRow, "Status") === update.whenSheetStatus
+        ? (update.set.Status || get(sheetRow, "Status"))
+        : get(sheetRow, "Status");
+      if(status !== "Complete" || !/construction/i.test(get(sheetRow, "Project Phase"))) return false;
+      const fills = SHEET_FILLS[title] || {};
+      return HISTORICAL_FISCAL_YEARS.concat(FISCAL_YEARS)
+        .every((year) => parseMoney(getYearProposed(sheetRow, year) || fills[year + " Proposed"]) === 0);
+    };
+
+    return rows
+      .filter((sheetRow) => !DUPLICATE_SHEET_ROWS.has(get(sheetRow, "Budget Project Name(s)")))
+      .filter((sheetRow) => !hasNoAmountAndIsComplete(sheetRow))
+      .map((sheetRow, index) => {
+      const sheetTitle = get(sheetRow, "Budget Project Name(s)");
+      // Apply a STATUS_UPDATES entry only while the sheet still shows the
+      // old Status, so a later edit in the sheet takes over.
+      const update = STATUS_UPDATES[sheetTitle];
+      const updatedRow = update && get(sheetRow, "Status") === update.whenSheetStatus
+        ? Object.assign({}, sheetRow, update.set)
+        : sheetRow;
+      const fills = SHEET_FILLS[sheetTitle];
+      const row = fills ? Object.assign({}, updatedRow) : updatedRow;
+      if(fills){
+        Object.keys(fills).forEach((key) => {
+          const current = get(row, key);
+          if(!current || /^\$?0(\.00)?$/.test(current)) row[key] = fills[key];
+        });
+      }
+      const title = sheetTitle || buildFallbackTitle(row, index);
       const code = get(row, "Budget Project Code(s)");
       const yearlyFunding = FISCAL_YEARS
         .map((year) => ({
@@ -747,7 +933,9 @@
         historicalFunding.push({
           year: historicalYearMatch ? "FY" + historicalYearMatch[1] : "FY2026",
           amount_value: 0,
-          amount: "No amount recorded"
+          // Design, permitting and study work without a dollar figure was
+          // done by County staff.
+          amount: /construction/i.test(get(row, "Project Phase")) ? "No amount recorded" : "In-House"
         });
       }
       const combinedFunding = historicalFunding.concat(yearlyFunding);
@@ -762,7 +950,12 @@
         (historicalFunding.length && !yearlyFunding.length && /public works|engineering/i.test(get(row, "Dept"))
           ? "Transportation & Public Works"
           : "");
-      const phase = get(row, "Project Phase") || "Identification";
+      // Phase for FY 2027 projects the sheet still lists as "None" (or
+      // blank). The sheet's own value wins as soon as it is filled in.
+      const sheetPhase = get(row, "Project Phase");
+      const phase = (!sheetPhase || /^none$/i.test(sheetPhase.trim())) && PHASE_FALLBACKS[title]
+        ? PHASE_FALLBACKS[title]
+        : sheetPhase || "Identification";
       // The sheet's own Status column (In Progress/Complete/Programmed/...)
       // is a different axis than Project Phase (Design/Construction/...) --
       // falls back to phase when Status is blank, which is the common case
@@ -852,19 +1045,30 @@
         funding_by_year: combinedFunding,
         funding: fund,
         funding_source: fundingSource,
-        revenue_source: revenueSourceForFund(fund, departmentFilterValue(department)),
+        revenue_source: REQUESTED_GRANTS[title] ? "State or Federal Grant (Requested)" : revenueSourceForFund(fund, departmentFilterValue(department)),
+        // A grant the County has applied for but not been awarded: shown as
+        // requested wherever the fund name would otherwise say "Grant Funded".
+        grant_requested: Boolean(REQUESTED_GRANTS[title]),
+        funding_label: REQUESTED_GRANTS[title] ? "Grant Requested (Not Yet Awarded)" : "",
         image_url: imageUrl,
         video_url: videoUrl,
         district: get(row, "Commissioner District") || "Not specified",
+        // "Project Type" column (Roads, Intersections & Bridges; Drainage;
+        // Sidewalks & Multi-use Paths; Parks & Recreation; Facilities). Empty
+        // until the sheet carries it; the ledger hides its Type controls then.
+        project_type: get(row, "Project Type"),
         target: targetYears.join(", ") || getPrimaryYear(combinedFunding),
         target_years: targetYears,
         status_text: status,
         status_class: getStatusClass(status),
+        // The sheet's own Status value only (no Phase fallback), for ledger
+        // columns that show Phase and Status side by side.
+        sheet_status: sheetStatus,
         status_note: statusNote,
         phase_text: phase,
         phase_class: getStatusClass(phase),
         flagged: false,
-        contracts: [],
+        contracts: PROJECT_CONTRACTS[title] || [],
         timeline: [],
         budget_org_code: get(row, "Budget Org Code(s)"),
         budget_account_code: accountCode,

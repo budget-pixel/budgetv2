@@ -107,7 +107,7 @@ ${(() => {
     ["Public safety", 71, "#003f28", 107216260, "Sheriff, fire stations, South Walton Fire, volunteer fire departments, Medical Examiner"],
     ["Property tax collection and elections", 7, "#0b7741", 11067603, "Property Appraiser, Tax Collector, Supervisor of Elections"],
     ["Board departments and Board office", 7, "#2f8f5c", 10879317, "County services such as parks, planning, emergency management, and facilities"],
-    ["Roads and infrastructure", 7, "#55a374", 9988464, "Transportation and infrastructure capital"],
+    ["Roads and infrastructure", 7, "#55a374", 9988464, "Transportation, infrastructure and facilities capital"],
     ["Courts and records", 5, "#a88418", 7640668, "Clerk of Court, State Attorney, Public Defender, courts"],
     ["Health and human services", 2, "#c9a227", 3651472, "Health Department, Medicaid, Health Care Response, Lakeview Center, non-profits"],
     ["Economic and community development", 1, "#9caea4", 1148341, "DeFuniak Springs CRA, Economic Development Alliance"]
@@ -137,7 +137,7 @@ ${(() => {
 <div class="card good"><b class="big">4,500</b><strong>Recreation program participants</strong></div>
 <div class="card good"><b class="big">28,000</b><strong>Building inspections completed</strong></div></div>
 <h2>How to read the value example</h2><p>The $645.41 illustration is only the County operating-property-tax portion for the example home. It excludes the School Board, water management, mosquito control, and other levies, and it is not the household's share of the whole budget. Department pages provide historical measures and FY 2027 targets.</p>
-<p class="note" style="margin-top:.09in">The illustration assumes $198,589 taxable value after the maximum standard 2026 non-school homestead exemption of $51,411 and the 3.2500 operating millage. Individual tax bills vary. Service targets describe planned countywide activity for FY 2027.</p>${footer()}</section>`);
+<p class="note" style="margin-top:.09in">The illustration assumes $198,589 taxable value after the maximum standard 2026 non-school homestead exemption of $51,411 and the 3.2500 operating millage. Individual tax bills vary. Service targets describe planned countywide activity for FY 2027.</p>${footer(70)}</section>`);
 
 pages.push(`<section class="page">${header('Accountability','From Priority to Measurable Result','Each FY 2027 investment should connect a community challenge to a funded response, a service measure, and a time when the result will be reviewed.')}
 <div class="matrix"><div class="mh">Challenge</div><div class="mh">FY 2027 response</div><div class="mh">Funding source</div><div class="mh">How progress is measured</div><div class="mh">Review date</div>

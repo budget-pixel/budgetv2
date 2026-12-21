@@ -1,3 +1,11 @@
+// A project with no dollar figure that was done by County staff: the
+// legacy red/in-house engineering flags, or a design, permitting or study
+// entry the data layer labeled In-House.
+function isInHouseNoAmount(project){
+  return project.eng_color === "red" || Boolean(project.has_in_house_engineering) ||
+    (project.funding_by_year || []).some(item => item.amount === "In-House");
+}
+
 function money(value){
   const amount = Number(value || 0);
 
@@ -54,7 +62,19 @@ const CIP_REVENUE_SOURCE_BY_FUND = {
   "sidewalk fund": "Sidewalk Fees"
 };
 
-function revenueSourceFor(project){
+// Grants in FY 2028-2031 are requested, not yet awarded; so are the
+// projects flagged grant_requested in cip-projects-data.js.
+function isRequestedGrant(project, year){
+  if(project && project.grant_requested) return true;
+  const isGrant = String((project && project.funding) || "").trim().toLowerCase() === "grant funded";
+  const fiscalYear = parseInt(String(year || "").replace(/\D/g, ""), 10);
+  return isGrant && fiscalYear >= 2028;
+}
+
+function revenueSourceFor(project, year){
+  if(isRequestedGrant(project, year)){
+    return "State or Federal Grant (Requested)";
+  }
   // A row can name its own revenue when the fund's default doesn't apply
   // (e.g. General Fund rows paid from vessel registration or short-term
   // rental fees) -- see cip-projects-data.js.
@@ -79,11 +99,11 @@ function revenueSourceFor(project){
   return "Not listed";
 }
 
-function renderRevenueSource(project){
-  return escapeHtml(revenueSourceFor(project));
+function renderRevenueSource(project, year){
+  return escapeHtml(revenueSourceFor(project, year));
 }
 
-// Published FY 2027 split of the Transportation and Infrastructure ledger's
+// Published FY 2027 split of the Transportation, Infrastructure and Facilities ledger's
 // Capital Projects Fund support: projects are tagged Property Taxes, but
 // $8,584,562 of that $18,035,734 is funded from balance brought forward.
 const PUBLISHED_SOURCE_SPLITS = [
@@ -216,14 +236,22 @@ function renderProjectTitle(project, year, disableLink){
   return `<a class="wc-cip-project-link${flaggedClass}" href="${escapeHtml(url)}">${title}</a>`;
 }
 
-function renderYearScheduleTable(year, label, projects, totalLabel, options){
-  const total = projects.reduce((sum, project) => sum + project.year_amount_value, 0);
+function renderYearScheduleTable(year, label, projectList, totalLabel, options){
+  // ledger_hidden rows are left off the list, but their amounts still count
+  // in the ledger total.
+  const total = projectList.reduce((sum, project) => sum + project.year_amount_value, 0);
+  const projects = projectList.filter(project => !project.ledger_hidden);
   // In-House Engineering rows are County staff time absorbed instead of
   // contracted out -- there's no fund or revenue paying an outside cost, so
   // both columns are suppressed on that ledger.
   const hideFundColumns = Boolean(options && options.hideFundColumns);
   const showFundingColumn = Boolean(options && options.showFundingColumn) && !hideFundColumns;
   const showDistrictColumn = Boolean(options && options.showDistrictColumn);
+  // Subtotal groups: by Commissioner District (with its column) or by
+  // Project Type (no extra column; the subtotal rows name the type).
+  const groupByType = Boolean(options && options.groupByType) && !showDistrictColumn;
+  const groupKey = project => groupByType ? (project.project_type || "Other") : (project.district || "Not specified");
+  const showGroups = showDistrictColumn || groupByType;
   const showStatusColumn = Boolean(options && options.showStatusColumn);
   const disableLinks = Boolean(options && options.disableLinks);
   const toggleHtml = (options && options.toggleHtml) || "";
@@ -233,14 +261,16 @@ function renderYearScheduleTable(year, label, projects, totalLabel, options){
   // ledger shows original CIP year(s), delivery Phase, Status, and the
   // combined historical Budget instead of a future-year amount column.
   const isHistoricalYear = year === "PAST_CIP";
-  const showPhaseColumn = isHistoricalYear && showStatusColumn;
+  // Phase, Status, Started and Completed show on every year's ledger where
+  // the page turns them on (Transportation, Infrastructure and Facilities).
+  const showPhaseColumn = showStatusColumn;
   const showBudgetColumn = isHistoricalYear && showStatusColumn;
   const showAmountColumn = !isHistoricalYear;
   const showProjectNumberColumn = false;
   const showPastCipYearsColumn = false;
   // Past CIP projects show start and completion timing independently.
   // Confirmed dates remain plain; estimated dates are labeled "Est.".
-  const showDateColumns = isHistoricalYear && showStatusColumn;
+  const showDateColumns = showStatusColumn;
   // Historical rows carry only a category-derived funding label, so the
   // revenue behind them isn't reliable -- shown for FY2027-2031 only, the
   // same way the Fund column is.
@@ -311,8 +341,8 @@ function renderYearScheduleTable(year, label, projects, totalLabel, options){
   }
 
   projects.forEach((project, projectIndex) => {
-    if(showDistrictColumn){
-      const district = project.district || "Not specified";
+    if(showGroups){
+      const district = groupKey(project);
       if(district !== currentDistrict){
         flushDistrictSubtotal();
         currentDistrict = district;
@@ -337,13 +367,14 @@ function renderYearScheduleTable(year, label, projects, totalLabel, options){
         ${showProjectNumberColumn ? `<td>${escapeHtml(project.project_code || "—")}</td>` : ""}
         ${showPastCipYearsColumn ? `<td>${escapeHtml((project.past_cip_years || []).map(displayYear).join(", ") || "—")}</td>` : ""}
         ${showDistrictColumn ? `<td>${escapeHtml(project.district || "Not specified")}</td>` : ""}
-        ${showFundingColumn ? `<td>${escapeHtml(project.funding || "Not listed")}</td>` : ""}
-        ${showRevenueSourceColumn ? `<td>${renderRevenueSource(project)}</td>` : ""}
-        ${showPhaseColumn ? `<td>${project.phase_text ? `<span class="wc-cip-status-badge ${escapeHtml(project.phase_class || "wc-status-planning")}">${escapeHtml(project.phase_text)}</span>` : "&mdash;"}</td>` : ""}
-        ${showStatusColumn ? `<td><span class="wc-cip-status-badge ${escapeHtml(project.status_class || "wc-status-planning")}"${project.status_note ? ` title="${escapeHtml(project.status_note)}"` : ""}>${escapeHtml(project.status_text || "Not available")}</span></td>` : ""}
+        ${showFundingColumn ? `<td>${escapeHtml(isRequestedGrant(project, year) ? "Grant Requested (Not Yet Awarded)" : (project.funding_label || project.funding || "Not listed"))}</td>` : ""}
+        ${showRevenueSourceColumn ? `<td>${renderRevenueSource(project, year)}</td>` : ""}
+        ${showPhaseColumn ? `<td>${project.phase_text && !/^none$/i.test(String(project.phase_text).trim()) ? `<span class="wc-cip-status-badge ${escapeHtml(project.phase_class || "wc-status-planning")}">${escapeHtml(project.phase_text)}</span>` : "&mdash;"}</td>` : ""}
+        ${showStatusColumn && !isHistoricalYear && "sheet_status" in project && !project.sheet_status ? (year === "FY2027" ? '<td><span class="wc-cip-status-badge wc-status-planning">Programmed</span></td>' : "<td>&mdash;</td>") : ""}
+        ${showStatusColumn && (isHistoricalYear || !("sheet_status" in project) || project.sheet_status) ? `<td><span class="wc-cip-status-badge ${escapeHtml(project.status_class || "wc-status-planning")}"${project.status_note ? ` title="${escapeHtml(project.status_note)}"` : ""}>${escapeHtml(project.status_text || "Not available")}</span></td>` : ""}
         ${showDateColumns ? `<td>${escapeHtml(projectStartedCell(project))}</td><td>${escapeHtml(projectCompletedCell(project))}</td>` : ""}
-        ${showBudgetColumn ? `<td class="wc-num">${project.year_amount_value > 0 ? money(project.year_amount_value) : `<span class="wc-cip-no-amount">${project.eng_color === "red" || project.has_in_house_engineering ? "In-House" : "No amount recorded"}</span>`}</td>` : ""}
-        ${showAmountColumn ? `<td class="wc-num">${project.year_amount_value > 0 ? money(project.year_amount_value) : '<span class="wc-cip-no-amount">No amount recorded</span>'}</td>` : ""}
+        ${showBudgetColumn ? `<td class="wc-num">${project.year_amount_value > 0 ? money(project.year_amount_value) : `<span class="wc-cip-no-amount">${isInHouseNoAmount(project) ? "In-House" : "No amount recorded"}</span>`}</td>` : ""}
+        ${showAmountColumn ? `<td class="wc-num">${project.year_amount_value > 0 ? money(project.year_amount_value) : '<span class="wc-cip-no-amount">' + (isInHouseNoAmount(project) ? "In-House" : "No amount recorded") + '</span>'}</td>` : ""}
       </tr>
     `);
 
@@ -356,9 +387,19 @@ function renderYearScheduleTable(year, label, projects, totalLabel, options){
     }
   });
 
-  if(showDistrictColumn){
+  if(showGroups){
     flushDistrictSubtotal();
   }
+
+  // Project / Fund / Revenue Source / amount ledgers share fixed column
+  // widths so stacked ledgers on one page line up with each other.
+  const alignedColumns = showFundingColumn && showRevenueSourceColumn && showAmountColumn &&
+    !showDistrictColumn && !showProjectNumberColumn && !showPastCipYearsColumn &&
+    !showPhaseColumn && !showStatusColumn && !showDateColumns && !showBudgetColumn;
+  // Same idea for future-year ledgers that also show Phase/Status/dates.
+  const alignedStatusColumns = showFundingColumn && showRevenueSourceColumn && showAmountColumn &&
+    showPhaseColumn && showStatusColumn && showDateColumns &&
+    !showDistrictColumn && !showProjectNumberColumn && !showPastCipYearsColumn && !showBudgetColumn;
 
   return `
     <div class="wc-table-wrap wc-cip-year-table">
@@ -367,7 +408,9 @@ function renderYearScheduleTable(year, label, projects, totalLabel, options){
         ${toggleHtml}
       </div>
       <div class="wc-data-table-scroll">
-        <table class="wc-data-table">
+        <table class="wc-data-table${alignedColumns ? " wc-cip-aligned-table" : alignedStatusColumns ? " wc-cip-aligned-table wc-cip-status-table" : ""}">
+          ${alignedColumns ? '<colgroup><col class="wc-cip-col-project"><col class="wc-cip-col-fund"><col class="wc-cip-col-revenue"><col class="wc-cip-col-amount"></colgroup>' : ""}
+          ${alignedStatusColumns ? '<colgroup><col class="wc-cip-col-project"><col class="wc-cip-col-fund"><col class="wc-cip-col-revenue"><col class="wc-cip-col-phase"><col class="wc-cip-col-status"><col class="wc-cip-col-date"><col class="wc-cip-col-date"><col class="wc-cip-col-amount"></colgroup>' : ""}
           <thead>
             <tr>
               <th>Project</th>
@@ -862,7 +905,7 @@ function renderFundSchedule(config){
     // table is scoped to Capital Projects Fund work only, with Sheriff
     // Fund rows joining Grant Funded ones in the secondary ledger below
     // instead of the main one. Left undefined everywhere else, so every
-    // other splitGrantFunded page (e.g. Transportation and Infrastructure)
+    // other splitGrantFunded page (e.g. Transportation, Infrastructure and Facilities)
     // keeps its original "funding === grant funded" split untouched.
     const isGrantFunded = typeof config.grantLedgerFilter === "function"
       ? config.grantLedgerFilter
@@ -984,7 +1027,11 @@ function renderFundSchedule(config){
     let sortByDistrict = false;
     let selectedFund = "";
     let selectedRevenueSource = "";
+    let selectedType = "";
+    let groupByType = false;
     let filterComboDocumentHandlers = [];
+    // Project Type order for grouping; types not listed sort after these.
+    const TYPE_ORDER = ["Roads, Intersections & Bridges", "Drainage", "Sidewalks & Multi-use Paths", "Parks & Recreation", "Facilities", "Board-Directed (To Be Determined)"];
     // Past CIP only: "status" (default), "" (project name), or "phase".
     let historicalSort = "status";
 
@@ -996,7 +1043,7 @@ function renderFundSchedule(config){
     // Construction rather than alphabetically, and Complete leads a Status
     // sort. Anything unrecognized sorts last.
     const PHASE_ORDER = ["Programmed", "Report/Study", "Preliminary Engineering", "Design", "Design & Permitting", "Permitting", "Construction", "Design & Construction"];
-    const STATUS_ORDER = ["In Progress", "Programmed", "Complete"];
+    const STATUS_ORDER = ["In Progress", "Programmed", "Substantially Complete", "Complete"];
 
     function rankIn(list, value){
       const index = list.indexOf(String(value || "").trim());
@@ -1016,7 +1063,8 @@ function renderFundSchedule(config){
     function sortProjects(list){
       const sorted = list.filter(project =>
         (!selectedFund || String(project.funding || "") === selectedFund) &&
-        (!selectedRevenueSource || String(project.revenue_source || "") === selectedRevenueSource)
+        (!selectedRevenueSource || String(project.revenue_source || "") === selectedRevenueSource) &&
+        (!selectedType || String(project.project_type || "") === selectedType)
       ).slice();
 
       // The Year/Phase/Status sorts belong to the Past CIP tab only --
@@ -1040,6 +1088,13 @@ function renderFundSchedule(config){
         );
       } else if(activeYear === "PAST_CIP"){
         sorted.sort((a, b) => a.title.localeCompare(b.title));
+      } else if(groupByType && !sortByDistrict){
+        sorted.sort((a, b) =>
+          rankIn(TYPE_ORDER, a.project_type) - rankIn(TYPE_ORDER, b.project_type) ||
+          String(a.project_type || "").localeCompare(String(b.project_type || "")) ||
+          b.year_amount_value - a.year_amount_value ||
+          a.title.localeCompare(b.title)
+        );
       } else if(sortByDistrict){
         sorted.sort((a, b) =>
           districtSortRank(a.district) - districtSortRank(b.district) ||
@@ -1113,7 +1168,8 @@ function renderFundSchedule(config){
         // District sorting/subtotals are amount-driven, so they're offered
         // only on the priced FY2027-2031 ledgers.
         showDistrictColumn: sortByDistrict && !isHistoricalYear,
-        showStatusColumn: Boolean(config.showStatusColumn) && isHistoricalYear,
+        groupByType: groupByType && !isHistoricalYear,
+        showStatusColumn: Boolean(config.showStatusColumn),
         showFundingColumn: Boolean(config.showFundingColumn) && !isHistoricalYear,
         // Ledgers whose rows are a single budgeted fund amount rather than
         // named projects (Sidewalk, Recreation Plat Fee) opt out of the
@@ -1121,12 +1177,24 @@ function renderFundSchedule(config){
         // and future phases with matching names now share one project page.
         disableLinks: Boolean(config.disableLinks)
       });
+      // config.hideYearSummary (Sidewalk, Recreation Plat Fee): a single
+      // placeholder line from one fee, so the summary cards and revenue-source
+      // table only repeat the ledger total.
       // config.hideDistrictSort (Tourist Development, Sheriff) drops the
       // "Sort by District" control from the ledger.
       const districtToggleHtml = isHistoricalYear || config.hideDistrictSort ? "" : `
         <button type="button" class="wc-cip-district-toggle${sortByDistrict ? " is-active" : ""}" id="wcCipDistrictToggle" aria-pressed="${sortByDistrict ? "true" : "false"}">
           <span class="wc-cip-district-toggle-indicator" aria-hidden="true">${sortByDistrict ? "✓" : ""}</span>
           <span>${sortByDistrict ? "District Subtotals" : "Sort by District"}</span>
+        </button>
+      `;
+      // Group by Type: shown once the sheet's Project Type column has
+      // values. Turning it on turns Sort by District off (one grouping at a time).
+      const typeToggleHtml = isHistoricalYear || !config.showFundRevenueFilters ||
+        !data.projects.some(project => String(project.project_type || "").trim()) ? "" : `
+        <button type="button" class="wc-cip-district-toggle${groupByType ? " is-active" : ""}" id="wcCipTypeToggle" aria-pressed="${groupByType ? "true" : "false"}">
+          <span class="wc-cip-district-toggle-indicator" aria-hidden="true">${groupByType ? "✓" : ""}</span>
+          <span>${groupByType ? "Type Subtotals" : "Group by Type"}</span>
         </button>
       `;
       // Historical years have no dollar column to sort on, so they get a
@@ -1145,10 +1213,14 @@ function renderFundSchedule(config){
       const filterProjects = data.projects.concat(data.grantProjects, data.budgetedElsewhereProjects, data.inHouseProjects);
       const fundOptions = [...new Set(filterProjects.map(project => String(project.funding || "").trim()).filter(Boolean))].sort();
       const revenueOptions = [...new Set(filterProjects.map(project => String(project.revenue_source || "").trim()).filter(Boolean))].sort();
+      const typeOptions = [...new Set(filterProjects.map(project => String(project.project_type || "").trim()).filter(Boolean))]
+        .sort((a, b) => rankIn(TYPE_ORDER, a) - rankIn(TYPE_ORDER, b) || a.localeCompare(b));
+      const hasTypes = typeOptions.length > 0;
       const fundRevenueFiltersHtml = config.showFundRevenueFilters && !isHistoricalYear ? `
         <div class="wc-filter-bar wc-machinery-picker" aria-label="Filter capital projects">
           ${filterComboFieldHtml("wcCipFundFilter", "Fund", "All Funds")}
           ${filterComboFieldHtml("wcCipRevenueFilter", "Revenue Source", "All Revenue Sources")}
+          ${hasTypes ? filterComboFieldHtml("wcCipTypeFilter", "Project Type", "All Project Types") : ""}
         </div>` : "";
       const inProgressGrantProjects = isHistoricalYear
         ? data.grantProjects.filter(project => String(project.status_text || "").trim().toLowerCase() === "in progress")
@@ -1178,7 +1250,7 @@ function renderFundSchedule(config){
           )
         : [
             fundRevenueFiltersHtml,
-            renderYearScheduleTable(activeYear, config.label + " Ledger", sortProjects(data.projects), config.label, Object.assign({}, tableOptions, { toggleHtml: districtToggleHtml })),
+            renderYearScheduleTable(activeYear, config.label + " Ledger", sortProjects(data.projects), config.label, Object.assign({}, tableOptions, { toggleHtml: '<span class="wc-cip-toggle-group">' + typeToggleHtml + districtToggleHtml + "</span>" })),
             renderYearScheduleTable(activeYear, "Ledger", sortProjects(data.noAmountProjects), "Ledger", tableOptions),
             renderYearScheduleTable(activeYear, config.grantLedgerLabel || "Grant Funded Ledger", sortProjects(data.grantProjects), config.grantLedgerLabel || "Grant Funded", tableOptions),
             renderYearScheduleTable(activeYear, config.budgetedElsewhereLedgerLabel || "Budgeted Elsewhere Ledger", sortProjects(data.budgetedElsewhereProjects), config.budgetedElsewhereLedgerLabel || "Budgeted Elsewhere", Object.assign({}, tableOptions, { omitYearLabel: true })),
@@ -1191,7 +1263,7 @@ function renderFundSchedule(config){
             <div class="wc-cip-schedule-control-top">
               <div>
                 <h2>${isHistoricalYear ? "Past CIP Project List" : escapeHtml(yearLabel) + " Ledger"}</h2>
-                ${isHistoricalYear ? "" : "<p>Use the year controls to review planned future-year capital projects.</p>"}
+                ${isHistoricalYear || availableYears.length < 2 ? "" : "<p>Use the year controls to review planned future-year capital projects.</p>"}
               </div>
               <div class="wc-cip-control-actions">
                 ${isHistoricalYear ? "" : `<div class="wc-cip-active-total">
@@ -1211,7 +1283,7 @@ function renderFundSchedule(config){
           </div>
           <div class="wc-cip-year-body">
             ${isHistoricalYear ? `<p class="wc-cip-historical-notice">This combined list includes projects from the County&rsquo;s FY 2022 through FY 2026 capital work plans. Project information will be reviewed and updated as project statuses change.</p>` : ""}
-            ${isHistoricalYear ? "" : (() => {
+            ${isHistoricalYear || config.hideYearSummary ? "" : (() => {
               const budgetedElsewhereTotal = data.budgetedElsewhereProjects.reduce((sum, project) => sum + project.year_amount_value, 0);
               const statCount = 2 + (data.inHouseTotal > 0 ? 1 : 0) + (budgetedElsewhereTotal > 0 ? 1 : 0);
               return `<div class="wc-cip-year-summary${statCount === 2 ? " is-two-up" : ""}" style="grid-template-columns:repeat(${statCount}, minmax(0,1fr))" aria-label="${escapeHtml(yearLabel)} schedule summary">
@@ -1220,7 +1292,7 @@ function renderFundSchedule(config){
                 <span>${escapeHtml(config.label)}</span>
               </div>
               <div class="wc-cip-year-stat">
-                <strong>${escapeHtml(data.projects.length)}</strong>
+                <strong>${escapeHtml(data.projects.filter(project => !project.ledger_hidden).length)}</strong>
                 <span>Projects Listed</span>
               </div>
               ${data.inHouseTotal > 0 ? `<div class="wc-cip-year-stat">
@@ -1233,7 +1305,7 @@ function renderFundSchedule(config){
               </div>` : ""}
             </div>`;
             })()}
-            ${isHistoricalYear ? "" : renderRevenueSourceSummary(
+            ${isHistoricalYear || config.hideYearSummary ? "" : renderRevenueSourceSummary(
               // Grant-funded work is paid for by the awarding agency rather
               // than a County revenue, and In-House Engineering is staff
               // time saved rather than a funded request -- both are totalled
@@ -1284,6 +1356,7 @@ function renderFundSchedule(config){
       if(districtToggle){
         districtToggle.addEventListener("click", () => {
           sortByDistrict = !sortByDistrict;
+          if(sortByDistrict) groupByType = false;
           renderActiveYear();
         });
       }
@@ -1296,6 +1369,24 @@ function renderFundSchedule(config){
         () => selectedFund,
         value => { selectedFund = value; renderActiveYear(); }
       );
+      const typeToggle = mount.querySelector("#wcCipTypeToggle");
+      if(typeToggle){
+        typeToggle.addEventListener("click", () => {
+          groupByType = !groupByType;
+          if(groupByType) sortByDistrict = false;
+          renderActiveYear();
+        });
+      }
+      if(mount.querySelector("#wcCipTypeFilterInput")){
+        setupFilterCombo(
+          mount.querySelector("#wcCipTypeFilterInput"),
+          mount.querySelector("#wcCipTypeFilterResults"),
+          typeOptions,
+          "All Project Types",
+          () => selectedType,
+          value => { selectedType = value; renderActiveYear(); }
+        );
+      }
       setupFilterCombo(
         mount.querySelector("#wcCipRevenueFilterInput"),
         mount.querySelector("#wcCipRevenueFilterResults"),

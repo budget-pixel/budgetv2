@@ -232,7 +232,7 @@ const page2 = `
       <div class="info-card"><b>What Remains to Be Estimated</b><span>Capital ledgers identify whether operating effects are absorbed, immaterial, ongoing, or pending. Maintenance and operating costs marked pending &mdash; especially for future phases or newly selected projects &mdash; must be estimated before later funding decisions.</span></div>
     </div>
 
-    <p class="warn"><b>Deferred and Contingent Items</b>No project in the $43.8M funded FY 2027 capital program was deferred. Three groups of projects are tracked outside that total: $15.3M that will proceed only if grants are awarded, $2.0M budgeted by the Sheriff's Office, and $10.25M in tourism projects funded in prior years and still under way. A $600,000 recreation allocation and a $300,000 sidewalk allocation will be assigned to specific projects during the year. Future project phases are not funded in this budget.</p>
+    <p class="warn"><b>Deferred and Contingent Items</b>No project in the $43.8M funded FY 2027 capital program was deferred. Three groups of projects are tracked outside that total: $15.3M in grant projects ($10.1M awarded and $5.2M that will proceed only if requested grants are awarded), $2.0M budgeted by the Sheriff's Office, and $10.25M in tourism projects funded in prior years and still under way. A $600,000 recreation allocation and a $300,000 sidewalk allocation will be assigned to specific projects during the year. Future project phases are not funded in this budget.</p>
 
     <h2>Debt Payoff and Future Commitments</h2>
     <p class="body">The County's existing debt is scheduled to be paid off in FY 2030, reducing future debt-service commitments. See the Debt Ledger on page ${newPage(40)} for payment amounts and funding details.</p>

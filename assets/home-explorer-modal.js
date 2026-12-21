@@ -429,7 +429,7 @@
         });
       });
       var activeProjects = activeTransportationProjects.length;
-      // Match the card to the Transportation and Infrastructure ledger's
+      // Match the card to the Transportation, Infrastructure and Facilities ledger's
       // actual FY2027 project schedule. Adding whole accounting funds here
       // pulled unrelated capital rows into the callout and produced $27.2M,
       // even though the linked ledger totals $24,545,734.
@@ -468,7 +468,7 @@
       });
       var sheriffFy2027Count = sheriffProjects.filter(hasFy2027Funding).length;
       var cards = [
-        { title: "Transportation and Infrastructure Capital Ledger", href: "pages/cip-capital-projects.html", amount: transportationInfrastructureTotal, badge: projectBadge(activeProjects) },
+        { title: "Transportation, Infrastructure and Facilities Capital Ledger", href: "pages/cip-capital-projects.html", amount: transportationInfrastructureTotal, badge: projectBadge(activeProjects) },
         { title: "Tourist Development Fund Capital Ledger", href: "pages/cip-tourist-development.html", amount: byFund["111"] || 0, badge: projectBadge(touristProjects.length) },
         { title: "Sheriff Capital Project Ledger", href: "pages/cip-sheriff.html", amount: sheriffProjects.reduce(function (sum, project) {
           return sum + (project.funding_by_year || []).filter(function (year) {

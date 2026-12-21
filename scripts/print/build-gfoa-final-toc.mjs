@@ -58,7 +58,7 @@ const sections = [
   },
   { title: "Workforce Budget", subtitle: "Personnel cost and capacity across Walton County government, including staffing, benefit costs, and the reserve position of the employee health plan.", items: [["Workforce Budget",100],["Personnel Ledger",101],["Self-Insurance Fund",102]] },
   { title: "Capital Budget", subtitle: "The Capital Improvement Plan and fund-specific ledgers for equipment, infrastructure, tourism, public safety, recreation, and sidewalks.", items: [
-    ["Capital Improvement Plan",104],["Transportation and Infrastructure Capital Ledger",107],["Tourist Development Fund Capital Ledger",109],["Sheriff Capital Project Ledger",110],["Recreation Plat Fee Fund Capital Ledger",111],["Sidewalk Fund Capital Ledger",112],["Machinery, Vehicles and Equipment Ledger",113]
+    ["Capital Improvement Plan",104],["Transportation, Infrastructure and Facilities Capital Ledger",107],["Tourist Development Fund Capital Ledger",109],["Sheriff Capital Project Ledger",110],["Recreation Plat Fee Fund Capital Ledger",111],["Sidewalk Fund Capital Ledger",112],["Machinery, Vehicles and Equipment Ledger",113]
   ] },
   { title: "Glossary, Statistical, and Supplemental Information", subtitle: "Statistical context, the county's largest taxpayers, and a glossary of budget terms, acronyms, and frequently asked questions.", items: [
     ["Glossary, Acronyms and Frequently Asked Questions",117],["Statistical and Supplemental Information",126],["Principal Property Taxpayers",127]

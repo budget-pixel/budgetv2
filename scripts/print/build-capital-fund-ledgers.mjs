@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 
 // Rebuilds six capital fund ledgers that had never been touched since
 // the original raw PDF capture -- Machinery/Vehicles/Equipment,
-// Transportation and Infrastructure, Tourist Development Fund, Sheriff
+// Transportation, Infrastructure and Facilities, Tourist Development Fund, Sheriff
 // Capital Project, Recreation Plat Fee Fund, and Sidewalk Fund -- to
 // match the shared design system (header/footer/kicker/h1, dark-green
 // #003f28 stat cards and table headers, gold #d1be78 rules) instead of
@@ -81,6 +81,7 @@ const sharedCss = `
   .profile-table th:nth-child(4){ width:16%; text-align:right; }
   .profile-table td{ padding:1.7px 5px; }
   .profile-table tr.subhead td{ padding:4px 5px; background:#f1eddc !important; color:#795f0c; font-size:5.8pt; font-weight:800; letter-spacing:.03em; text-transform:uppercase; }
+  .profile-table tr.type-head td{ background:#e7efe9 !important; color:#003f28; font-size:6pt; }
   .profile-table .project-name{ display:block; color:#003f28; font-weight:800; font-size:6.55pt; }
   .profile-table .project-funding{ display:block; margin-top:1px; color:#68786f; font-size:5.6pt; }
   .profile-table .project-benefit{ display:block; margin-top:1px; color:#33453c; font-size:5.65pt; line-height:1.2; }
@@ -386,11 +387,69 @@ const TRANS_PROJECTS = [
   ["Procurement Building Improvements", "General Fund &middot; Property Taxes", 50000]
 ];
 
-// Sort before pagination so both project pages form one descending list.
-TRANS_PROJECTS.sort((a, b) => b[2] - a[2]);
+// Project Type for each line, matching the "Project Type" column in the
+// capital projects sheet (General Fund lines not in the sheet are typed in
+// assets/cip-projects-data.js). The ledger is grouped by type, largest
+// project first within each type.
+const TRANS_TYPE_ORDER = ["Roads, Intersections &amp; Bridges", "Drainage", "Sidewalks &amp; Multi-use Paths", "Parks &amp; Recreation", "Facilities", "Board-Directed (To Be Determined)"];
+const TRANS_TYPES = {
+  "Hewett Bayou Connector Rd (E Lamb Drive Extension)": "Roads, Intersections &amp; Bridges",
+  "Holiday Shores Drainage &amp; Pedestrian Improvements Phase IIB": "Drainage",
+  "Holiday Shores Drainage &amp; Pedestrian Improvements Phase IIA": "Drainage",
+  "Recreational Infrastructure": "Parks &amp; Recreation",
+  "Cook Road Reconstruction": "Roads, Intersections &amp; Bridges",
+  "Driftwood &amp; US 98 Intersection Signalization": "Roads, Intersections &amp; Bridges",
+  "Board-Approved Capital Improvements (Managed Vendor Program Revenue)": "Board-Directed (To Be Determined)",
+  "Pavement Management (PCI)": "Roads, Intersections &amp; Bridges",
+  "Poinciana Blvd &amp; Scenic Hwy 98 Intersection Signalization": "Roads, Intersections &amp; Bridges",
+  "Roof Replacement, Fire Station 4 DeFuniak Springs": "Facilities",
+  "Madge Lane &amp; Sally Lane Roadway &amp; Drainage Improvements": "Roads, Intersections &amp; Bridges",
+  "Sugar Drive Connector Rd": "Roads, Intersections &amp; Bridges",
+  "E Bay Loop (CR 83A E) Northbound Right Turn Lane": "Roads, Intersections &amp; Bridges",
+  "Long Road Bridge Replacement #604130": "Roads, Intersections &amp; Bridges",
+  "N Orange Street Pedestrian Improvements": "Sidewalks &amp; Multi-use Paths",
+  "Holiday Rd &amp; CR 2378 (Scenic Gulf Drive) Intersection Improvements": "Roads, Intersections &amp; Bridges",
+  "CR 83 N (Blue Mountain Rd) Extension from US 98 To Chat Holley": "Roads, Intersections &amp; Bridges",
+  "Chat Holley &amp; US 331 Intersection Improvements (Long Term Option)": "Roads, Intersections &amp; Bridges",
+  "South Orange Street Pedestrian Improvements": "Sidewalks &amp; Multi-use Paths",
+  "CR 30A Sidewalk From Ventana Blvd To Blue Gulf Drive": "Sidewalks &amp; Multi-use Paths",
+  "Seven Oaks Road Paving (Resurfacing)": "Roads, Intersections &amp; Bridges",
+  "Board-Approved Capital Improvements": "Board-Directed (To Be Determined)",
+  "Eagle Springs Golf and Recreation Center Infrastructure": "Parks &amp; Recreation",
+  "County Line Road Paving (Resurfacing)": "Roads, Intersections &amp; Bridges",
+  "Boating Improvements (Vessel Registration Fees)": "Parks &amp; Recreation",
+  "Planning Short-Term Rental Building Improvements": "Facilities",
+  "Watson Road Paving (Resurfacing)": "Roads, Intersections &amp; Bridges",
+  "Oakwood Lakes @ Hwy 331 South Turn Lane": "Roads, Intersections &amp; Bridges",
+  "Recreation Building Improvements": "Facilities",
+  "Procurement Building Improvements": "Facilities"
+};
+TRANS_PROJECTS.forEach((r) => { if (!TRANS_TYPES[r[0]]) throw new Error("No Project Type for " + r[0]); });
+TRANS_PROJECTS.sort((a, b) =>
+  TRANS_TYPE_ORDER.indexOf(TRANS_TYPES[a[0]]) - TRANS_TYPE_ORDER.indexOf(TRANS_TYPES[b[0]]) || b[2] - a[2]);
+// One list of type headings (with each type's subtotal) and project rows,
+// split across the three ledger pages. A page that starts partway through
+// a type repeats that type's heading, marked (continued).
+const TRANS_ITEMS = [];
+TRANS_PROJECTS.forEach((r) => {
+  const type = TRANS_TYPES[r[0]];
+  const last = TRANS_ITEMS[TRANS_ITEMS.length - 1];
+  if (!last || (last.head ? last.type : TRANS_TYPES[last[0]]) !== type) {
+    const group = TRANS_PROJECTS.filter((p) => TRANS_TYPES[p[0]] === type);
+    TRANS_ITEMS.push({ head: true, type, total: group.reduce((sum, p) => sum + p[2], 0), count: group.length });
+  }
+  TRANS_ITEMS.push(r);
+});
+function transPageItems(start, end) {
+  const items = TRANS_ITEMS.slice(start, end);
+  if (items.length && !items[0].head) {
+    items.unshift({ head: true, type: TRANS_TYPES[items[0][0]], continued: true });
+  }
+  return items;
+}
 
 const GRANT_LEDGER = [
-  ["CR 280 Bob Sikes Roadway Resurfacing Project Phase 1", "Grant Funded &middot; State or Federal Funding", 4222841]
+  ["CR 280 Bob Sikes Roadway Resurfacing Project Phase 1", "Grant Requested (Not Yet Awarded) &middot; State or Federal Grant (Requested)", 4222841]
 ];
 
 const IN_HOUSE_ENGINEERING = [
@@ -450,10 +509,13 @@ const PROJECT_DETAILS = {
   ,"Pleasant Ridge Fire Station": ["New facility", "Project development", "Future facility and maintenance costs will be addressed through Sheriff operations.", "Improves fire and emergency-response coverage in the service area.", "Funded in FY 2027"]
   ,"Sheriff Triumph Radio Project": ["Public-safety system", "Implementation", "Ongoing system maintenance and technology replacement will continue after completion.", "Improves countywide coverage, reliability, and interoperability for first responders.", "Grant funded"]
   ,"Bruce Fire Station": ["New facility", "Project development", "Future facility and maintenance costs will be addressed through Sheriff operations.", "Improves fire protection and emergency-response coverage.", "Sheriff/Fine and Forfeiture Fund"]
-  ,"Mossy Head Fire Station": ["New facility", "Project development", "Future facility and maintenance costs will be addressed through Sheriff operations.", "Improves fire and emergency-response coverage in Mossy Head.", "Grant funded"]
+  ,"Mossy Head Fire Station": ["New facility", "Project development", "Future facility and maintenance costs will be addressed through Sheriff operations.", "Improves fire and emergency-response coverage in Mossy Head.", "Grant requested, not yet awarded"]
 };
 
 function projectProfileRow(r) {
+  if (r.head) {
+    return `<tr class="subhead type-head"><td colspan="3">${r.type}${r.continued ? " (continued)" : ` &middot; ${r.count} project${r.count === 1 ? "" : "s"}`}</td><td class="num">${r.continued ? "" : money(r.total)}</td></tr>`;
+  }
   const d = PROJECT_DETAILS[r[0]] || ["Improvement", "Project development", "Operating impact will be evaluated with the final scope.", "Preserves or improves a County capital asset."];
   return `<tr><td><span class="project-name">${r[0]}</span><span class="project-funding">${r[1]}</span><span class="project-benefit"><b>Benefit:</b> ${d[3]}</span></td><td class="type">${d[0]}</td><td><b>${d[1]}</b><br>${d[2]}</td><td class="num">${money(r[2])}</td></tr>`;
 }
@@ -464,7 +526,7 @@ function projectProfileTable(rows, total, separate) {
   return `<table class="profile-table"><thead><tr><th>Project, funding &amp; public benefit</th><th>Investment</th><th>FY 2027 delivery &amp; operating impact</th><th>Amount</th></tr></thead><tbody>
     ${rows.map(projectProfileRow).join("")}
     ${total == null ? "" : `<tr class="grand"><td colspan="3">Total</td><td class="num">${money(total)}</td></tr>`}
-    ${separate ? `<tr class="subhead"><td colspan="4">Grant-Funded Project &mdash; shown separately from the total above</td></tr>${separate.map(projectProfileRow).join("")}` : ""}
+    ${separate ? `<tr class="subhead"><td colspan="4">Requested Grant Project (Not Yet Awarded) &mdash; shown separately from the total above</td></tr>${separate.map(projectProfileRow).join("")}` : ""}
   </tbody></table>`;
 }
 
@@ -485,23 +547,25 @@ function projTable(rows, total, cols) {
   </tbody></table>`;
 }
 
+// Page breaks, counted in TRANS_ITEMS (type headings + projects).
+const TRANS_P1 = 7, TRANS_P2 = 20;
 const transPage1 = `
   <section class="transport-page">
     <header><span>Walton County, Florida</span><em>Fiscal Year 2027</em></header>
     <small class="kicker">Capital Improvement Plan</small>
-    <h1>Transportation and Infrastructure Capital Ledger</h1>
-    <p class="intro">Walton County has budgeted $24.5 million for 30 transportation and infrastructure projects in FY 2027. The ledger shows how much each project will receive and which revenues will pay for it.</p>
+    <h1>Transportation, Infrastructure and Facilities Capital Ledger</h1>
+    <p class="intro">Walton County has budgeted $24.5 million for 30 transportation, infrastructure, and facility projects in FY 2027, including roads, drainage, paths, and building improvements. The ledger shows how much each project will receive and which revenues will pay for it.</p>
     <div class="stat-strip">
       <div class="stat-card"><b>${money(TRANS_TOTAL)}</b><span>FY 2027 Final Total</span></div>
       <div class="stat-card"><b>30</b><span>Projects</span></div>
-      <div class="stat-card"><b>${money(GRANT_LEDGER[0][2])}</b><span>Grant Project Shown Separately</span></div>
+      <div class="stat-card"><b>${money(GRANT_LEDGER[0][2])}</b><span>Requested Grant Shown Separately</span></div>
       <div class="stat-card"><b>Nonrecurring</b><span>FY 2027 Project Appropriations</span></div>
     </div>
     <h2>Funding by Revenue Source</h2>
     ${fundTable(TRANS_FUNDING, TRANS_TOTAL)}
     <h2>FY 2027 Funded Projects</h2>
-    <p class="intro">Listed from largest to smallest, each line identifies what FY 2027 buys, the project's current delivery stage, its public benefit, and the expected operating effect. A funded FY 2027 phase does not by itself mean every future phase of a multi-year project is fully funded.</p>
-    ${projectProfileTable(TRANS_PROJECTS.slice(0, 6))}
+    <p class="intro">Grouped by project type and listed from largest to smallest within each type, each line identifies what FY 2027 buys, the project's current delivery stage, its public benefit, and the expected operating effect. A funded FY 2027 phase does not by itself mean every future phase of a multi-year project is fully funded.</p>
+    ${projectProfileTable(transPageItems(0, TRANS_P1))}
     <footer><span>FY 2027 Final Budget</span><b>${"{{PAGE1}}"}</b></footer>
   </section>
 `;
@@ -509,18 +573,18 @@ const transPage1 = `
 const transPage2 = `
   <section class="transport-page">
     <header><span>Walton County, Florida</span><em>Fiscal Year 2027</em></header>
-    <h1 class="continued">Transportation and Infrastructure Capital Ledger <span class="sub">(continued)</span></h1>
+    <h1 class="continued">Transportation, Infrastructure and Facilities Capital Ledger <span class="sub">(continued)</span></h1>
     <h2 style="margin-top:.1in;">FY 2027 Funded Projects <span style="font-weight:400;color:#68786f;">(continued)</span></h2>
-    ${projectProfileTable(TRANS_PROJECTS.slice(6, 19))}
+    ${projectProfileTable(transPageItems(TRANS_P1, TRANS_P2))}
     <footer><span>FY 2027 Final Budget</span><b>${"{{PAGE2}}"}</b></footer>
   </section>
 `;
 
 const transPage3 = `<section class="transport-page">
 <header><span>Walton County, Florida</span><em>Fiscal Year 2027</em></header>
-<h1 class="continued">Transportation and Infrastructure Capital Ledger <span class="sub">(continued)</span></h1>
+<h1 class="continued">Transportation, Infrastructure and Facilities Capital Ledger <span class="sub">(continued)</span></h1>
 <h2>FY 2027 Funded Projects (continued)</h2>
-${projectProfileTable(TRANS_PROJECTS.slice(19), TRANS_TOTAL, GRANT_LEDGER)}
+${projectProfileTable(transPageItems(TRANS_P2), TRANS_TOTAL, GRANT_LEDGER)}
 <footer><span>FY 2027 Final Budget</span><b>{{PAGE3}}</b></footer></section>`;
 
 // ============================== PAGE SET 3: TOURIST DEVELOPMENT FUND CAPITAL ==============================
@@ -574,7 +638,7 @@ const SHERIFF_ADOPTED_TOTAL = 7000000;
 const SHERIFF_GRANT = [
   ["Sheriff Triumph Radio Project", "Grant Funded &middot; State or Federal Funding", 10076335],
   ["Bruce Fire Station", "Sheriff/Fine and Forfeiture Fund &middot; Property Taxes", 2000000],
-  ["Mossy Head Fire Station", "Grant Funded &middot; State or Federal Funding", 1000000]
+  ["Mossy Head Fire Station", "Grant Requested (Not Yet Awarded) &middot; State or Federal Grant (Requested)", 1000000]
 ];
 const SHERIFF_GRANT_TOTAL = 13076335;
 
@@ -583,21 +647,21 @@ const sheriffPage = `
     <header><span>Walton County, Florida</span><em>Fiscal Year 2027</em></header>
     <small class="kicker">Capital Improvement Plan</small>
     <h1>Sheriff Capital Project Ledger</h1>
-    <p class="intro">The two fire stations funded through the Capital Projects Fund make up the FY 2027 Sheriff capital program and are part of the County&rsquo;s $43.8 million funded capital program. Grant-funded projects and one Sheriff/Fine and Forfeiture Fund project are shown separately below.</p>
+    <p class="intro">The two fire stations funded through the Capital Projects Fund make up the FY 2027 Sheriff capital program and are part of the County&rsquo;s $43.8 million funded capital program. Grant projects and one Sheriff/Fine and Forfeiture Fund project are shown separately below.</p>
     <div class="stat-strip">
       <div class="stat-card"><b>${money(SHERIFF_ADOPTED_TOTAL)}</b><span>FY 2027 Funded</span></div>
       <div class="stat-card"><b>2</b><span>Funded Fire Stations</span></div>
-      <div class="stat-card"><b>${money(SHERIFF_GRANT_TOTAL - 2000000)}</b><span>Grant-Funded Projects</span></div>
+      <div class="stat-card"><b>${money(SHERIFF_GRANT_TOTAL - 2000000)}</b><span>Grant Projects ($1.0M Requested)</span></div>
       <div class="stat-card"><b>${money(2000000)}</b><span>Sheriff/Fine &amp; Forfeiture Fund Project</span></div>
     </div>
     <h2>Funding by Revenue Source</h2>
     ${fundTable([["Capital Projects Fund", "Property Taxes", "100.0%", SHERIFF_ADOPTED_TOTAL]], SHERIFF_ADOPTED_TOTAL)}
     <h2>FY 2027 Funded Projects</h2>
     ${decisionProfileTable(SHERIFF_ADOPTED, SHERIFF_ADOPTED_TOTAL)}
-    <h2>Grant-Funded and Other Projects</h2>
-    <p class="intro">Additional public safety projects supported by grants or the Sheriff/Fine and Forfeiture Fund. They are shown here for transparency and are separate from the funded FY 2027 capital program.</p>
+    <h2>Grant and Other Projects</h2>
+    <p class="intro">Additional public safety projects supported by an awarded grant, a requested grant, or the Sheriff/Fine and Forfeiture Fund. They are shown here for transparency and are separate from the funded FY 2027 capital program.</p>
     ${decisionProfileTable(SHERIFF_GRANT, SHERIFF_GRANT_TOTAL)}
-    <p class="note">The projects in this section total $13,076,335: $11,076,335 in grant-funded projects and $2,000,000 in the Sheriff/Fine and Forfeiture Fund. They are not part of the County&rsquo;s $43.8 million funded FY 2027 capital program.</p>
+    <p class="note">The projects in this section total $13,076,335: $10,076,335 in an awarded grant, $1,000,000 in a requested grant not yet awarded, and $2,000,000 in the Sheriff/Fine and Forfeiture Fund. They are not part of the County&rsquo;s $43.8 million funded FY 2027 capital program.</p>
     <footer><span>FY 2027 Final Budget</span><b>${"{{PAGE1}}"}</b></footer>
   </section>
 `;

@@ -220,7 +220,7 @@ export const GUIDES = [
       ["Start with the plan", [
         ["Capital Improvement Plan", [109, 111], "The funded program, why projects are needed, their benefit, and the fund reconciliation"]]],
       ["Then each fund&rsquo;s ledger", [
-        ["Transportation and Infrastructure Capital Ledger", [113, 115], "Roads, bridges, drainage, and paths"],
+        ["Transportation, Infrastructure and Facilities Capital Ledger", [113, 115], "Roads, bridges, drainage, and paths"],
         ["Tourist Development Fund Capital Ledger", 116, "Beach and visitor facilities"],
         ["Sheriff Capital Project Ledger", 117, "Public-safety facility projects"],
         ["Recreation Plat Fee Fund Capital Ledger", 118, "Recreation projects funded by developer assessments"],

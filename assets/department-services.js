@@ -626,6 +626,13 @@
     var rounded=Math.round(pct);
     return (rounded>0?'+':rounded<0?'\u2212':'')+Math.abs(rounded).toLocaleString('en-US')+'%';
   }
+  // Other Uses (reserves and contingency) is budgeted but never spent from
+  // directly: when the Board needs it, the money is transferred to the
+  // expense line that uses it. With no actuals in the base year, the line
+  // isn't "New" -- it just has no change to report.
+  function budgetOnlySeries(dataset,first){
+    return dataset&&dataset.label==='Other Uses'&&!first;
+  }
   function signedMoney(value){
     value=Math.round(value);
     return (value>0?'+':value<0?'\u2212':'')+money(Math.abs(value));
@@ -693,8 +700,12 @@
     canvas.setAttribute('aria-label','Spending by fiscal year in dollars. The data table below provides the same values.');
     var table=document.createElement('details');
     table.className='wc-snapshot-chart-data';
-    table.innerHTML='<summary>View chart data table</summary><div class="wc-data-table-scroll" tabindex="0" role="region" aria-label="Spending chart data"><table class="wc-data-table wc-snapshot-data-table"><caption>Spending in dollars &middot; FY 2020&ndash;2025 actuals, FY 2026 adopted, FY 2027 final</caption><thead><tr><th scope="col">Fiscal year</th>'+datasets.map(function(d){return '<th scope="col" class="wc-num">'+escapeHtml(d.label)+'</th>';}).join('')+'</tr></thead><tbody>'+trimmedYears.map(function(y,i){return '<tr'+(i===trimmedYears.length-1?' class="is-current-year"':'')+'><th scope="row">'+y.label+'</th>'+datasets.map(function(d){return '<td class="wc-num">'+money(d.data[i])+'</td>';}).join('')+'</tr>';}).join('')+(showGrowth?'<tr class="wc-snapshot-growth-row"><th scope="row">Change since FY '+baseYear+'</th>'+datasets.map(function(d){var first=d.data[baseIndex],last=d.data[d.data.length-1];var pct=growthLabel(first,last);return '<td class="wc-num">'+(pct?signedMoney(last-first)+' <span>('+pct+')</span>':'&mdash;')+'</td>';}).join('')+'</tr>':'')+'</tbody></table></div>';
+    table.innerHTML='<summary>View chart data table</summary><div class="wc-data-table-scroll" tabindex="0" role="region" aria-label="Spending chart data"><table class="wc-data-table wc-snapshot-data-table"><caption>Spending in dollars &middot; FY 2020&ndash;2025 actuals, FY 2026 adopted, FY 2027 final</caption><thead><tr><th scope="col">Fiscal year</th>'+datasets.map(function(d){return '<th scope="col" class="wc-num">'+escapeHtml(d.label)+'</th>';}).join('')+'</tr></thead><tbody>'+trimmedYears.map(function(y,i){return '<tr'+(i===trimmedYears.length-1?' class="is-current-year"':'')+'><th scope="row">'+y.label+'</th>'+datasets.map(function(d){return '<td class="wc-num">'+money(d.data[i])+'</td>';}).join('')+'</tr>';}).join('')+(showGrowth?'<tr class="wc-snapshot-growth-row"><th scope="row">Change since FY '+baseYear+'</th>'+datasets.map(function(d){var first=d.data[baseIndex],last=d.data[d.data.length-1];var pct=budgetOnlySeries(d,first)?'':growthLabel(first,last);return '<td class="wc-num">'+(pct?signedMoney(last-first)+' <span>('+pct+')</span>':'&mdash;')+'</td>';}).join('')+'</tr>':'')+'</tbody></table></div>';
     if(wrap)wrap.insertAdjacentElement('afterend',table);
+    if(datasets.some(function(d){return d.label==='Other Uses'&&d.data.some(function(v){return v;});})){
+      var chartNote=wrap&&wrap.parentElement&&wrap.parentElement.querySelector('.wc-snapshot-chart-note');
+      if(chartNote&&!chartNote.querySelector('.wc-snapshot-other-uses-note')) chartNote.insertAdjacentHTML('beforeend',' <span class="wc-snapshot-other-uses-note">Other Uses (reserves and contingency) shows budgeted amounts only: when the Board uses these funds, they are transferred to the expense line where the money is spent, so actual spending appears there.</span>');
+    }
     var chart=new window.Chart(canvas,{
       type:'line',
       data:{labels:trimmedYears.map(function(y){return y.label;}),datasets:datasets},
@@ -758,7 +769,7 @@
         var meta=chart.getDatasetMeta(index);
         if(meta.hidden||!meta.data.length) return;
         var point=meta.data[meta.data.length-1];
-        var text=growthLabel(dataset.data[baseIndex],dataset.data[dataset.data.length-1]);
+        var text=budgetOnlySeries(dataset,dataset.data[baseIndex])?'':growthLabel(dataset.data[baseIndex],dataset.data[dataset.data.length-1]);
         if(!text) return;
         labels.push({x:point.x+10,y:point.y,text:text,color:dataset.borderColor});
       });

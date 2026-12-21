@@ -10946,7 +10946,7 @@
     // Station ($3.5M). FY2026 also carried $2M for Sheriff projects in this
     // combined line. Split both years here so this change summary reconciles
     // with the Sheriff Capital Project Ledger and does not overstate
-    // Transportation and Infrastructure Capital in either year.
+    // Transportation, Infrastructure and Facilities Capital in either year.
     const SHERIFF_FUND_300_PROJECTS_FY2027 = 7000000;
     const SHERIFF_FUND_300_PROJECTS_FY2026 = 2000000;
     function splitSheriffFund300Projects(sourceRows) {
@@ -11028,7 +11028,7 @@
     // Equipment) wins over fund even on Transportation/Tourist Development
     // Fund rows, matching the Machinery Ledger's own countywide, cross-fund
     // scope. Everything else -- including General Fund-financed capital
-    // outlay -- falls under Transportation and Infrastructure Capital too;
+    // outlay -- falls under Transportation, Infrastructure and Facilities Capital too;
     // cip-capital-projects.html's own scope is already "Transportation
     // Fund, Capital Projects Fund, and grant-funded infrastructure", i.e.
     // the general infrastructure/capital catch-all, not just fund 101.
@@ -11036,7 +11036,7 @@
     function boardDepartmentCapitalLine(r) {
       const objectCode = String(r.Object_Code || "").trim();
       if (objectCode === "564000") return "Machinery, Vehicles, & Equipment";
-      return CAPITAL_LINE_BY_FUND[fundCodeForRow(r)] || "Transportation and Infrastructure Capital";
+      return CAPITAL_LINE_BY_FUND[fundCodeForRow(r)] || "Transportation, Infrastructure and Facilities Capital";
     }
     // Recreation Plat Fee, Sidewalk, and the Capital Projects Fund are
     // already their own whole pseudo-departments (fund-dedicated, no
@@ -11044,18 +11044,18 @@
     // just need renaming to match their ledger's title (dropping the word
     // "Ledger", same as boardDepartmentCapitalLine's names above) instead
     // of showing the sheet's own short Dept_Name. The Capital Projects Fund
-    // is folded into the same "Transportation and Infrastructure Capital"
+    // is folded into the same "Transportation, Infrastructure and Facilities Capital"
     // line as fund 101 -- cip-capital-projects.html's own ledger already
     // covers both funds together.
     const CAPITAL_FUND_DEPT_RENAMES = {
       "recreation plat fee": "Recreation Plat Fee Fund Capital",
       "sidewalk": "Sidewalk Fund Capital",
-      "capital projects": "Transportation and Infrastructure Capital"
+      "capital projects": "Transportation, Infrastructure and Facilities Capital"
     };
     function groupedDeptName(r) {
       if (r.Budget_Change_Group) return r.Budget_Change_Group;
       if (fundCodeForRow(r) === "300" && /^(571000|572000)$/.test(String(r.Object_Code || "").trim())) return "Debt Service";
-      // The Transportation and Infrastructure Capital Ledger includes all
+      // The Transportation, Infrastructure and Facilities Capital Ledger includes all
       // General Fund and Transportation Fund building/infrastructure
       // capital (562000/563000), including Board-approved General Fund
       // placeholders whose Dept_Name does not resolve through the regular
@@ -11094,7 +11094,7 @@
         categoryForRow(r) === "Capital" &&
         (fundCode === "001" || fundCode === "101") &&
         (objectCode === "562000" || objectCode === "563000")
-      ) return "Transportation and Infrastructure Capital";
+      ) return "Transportation, Infrastructure and Facilities Capital";
       const rollup = boardDepartmentRollupName(r.Dept_Name);
       // Books, publications, and library materials are a departmental
       // capital classification in the expenditure schedule, but they are
@@ -11383,7 +11383,7 @@
         "debt service": "debt-overview.html",
         "machinery vehicles and equipment": "summary-of-machinery-vehicles-and-equipment.html",
         "sheriff capital projects": "cip-sheriff.html",
-        "transportation and infrastructure capital": "cip-capital-projects.html",
+        "transportation, infrastructure and facilities capital": "cip-capital-projects.html",
         "tourist development fund capital": "cip-tourist-development.html",
         "recreation plat fee fund capital": "recreation-plat-fee-fund.html",
         "sidewalk fund capital": "sidewalk-fund.html"

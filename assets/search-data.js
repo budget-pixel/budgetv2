@@ -163,7 +163,7 @@ var wcCoreBudgetPages = [
   { title:"Capital Budget", section:"Capital Budget", href:"../index.html?explorer=capital" },
   { title:"Capital Improvement Plan Overview", section:"Capital Improvement Plan", href:"capital-improvement-plan.html" },
   { title:"CIP Project Search", section:"Capital Improvement Plan", href:"../index.html?explorer=capital" },
-  { title:"Transportation and Infrastructure Capital Ledger", section:"Capital Budget", href:"cip-capital-projects.html" },
+  { title:"Transportation, Infrastructure and Facilities Capital Ledger", section:"Capital Budget", href:"cip-capital-projects.html" },
   { title:"Sheriff Capital Project Ledger", section:"Capital Improvement Plan", href:"cip-sheriff.html" },
   { title:"Tourist Development Fund Capital Ledger", section:"Capital Improvement Plan", href:"cip-tourist-development.html" },
   { title:"Debt Ledger", section:"Financial Overview", href:"debt-overview.html" },
@@ -514,7 +514,7 @@ var wcHiddenBudgetPageTitles = new Set([
       "project search", "cip search", "capital project search", "project lookup", "search projects", "capital projects"
     ],
 
-    "Transportation and Infrastructure Capital Ledger": [
+    "Transportation, Infrastructure and Facilities Capital Ledger": [
       "transportation fund", "capital projects fund", "infrastructure schedule", "infrastructure ledger", "capital schedule", "capital ledger", "road projects", "project appropriations", "in-house engineering", "grant funded", "grants", "grant schedule", "federal grants", "state grants", "grant projects"
     ],
 
@@ -645,7 +645,7 @@ var wcHiddenBudgetPageTitles = new Set([
     "Capital Projects": "../index.html?explorer=capital",
     "Capital Improvement Plan Overview": "capital-improvement-plan.html",
     "CIP Project Search": "../index.html?explorer=capital",
-    "Transportation and Infrastructure Capital Ledger": "cip-capital-projects.html",
+    "Transportation, Infrastructure and Facilities Capital Ledger": "cip-capital-projects.html",
     "Capital Projects Fund Schedule": "cip-capital-projects.html",
     "Sheriff Capital Project Ledger": "cip-sheriff.html",
     "Sheriff Fund Schedule": "cip-sheriff.html",

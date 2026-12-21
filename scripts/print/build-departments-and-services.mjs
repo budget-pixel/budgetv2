@@ -573,7 +573,7 @@ const DEPARTMENTS = [
       { item: "Remaining vehicles and equipment", amount: 1274000 }
     ],
     // Old-numbering pages converted with newPage() so they follow the book.
-    capitalNote: `For individual equipment requests, see the Machinery, Vehicles, and Equipment Ledger (pp. ${newPage(120)}&ndash;${newPage(122)}). For roadway projects and funding, see the Transportation and Infrastructure Capital Ledger (pp. ${newPage(113)}&ndash;${newPage(115)}).`,
+    capitalNote: `For individual equipment requests, see the Machinery, Vehicles, and Equipment Ledger (pp. ${newPage(120)}&ndash;${newPage(122)}). For roadway projects and funding, see the Transportation, Infrastructure and Facilities Capital Ledger (pp. ${newPage(113)}&ndash;${newPage(115)}).`,
     pms: [
       { q: "Number of capital improvement projects completed per fiscal year", obj: "Plan and complete capital improvement projects that enhance infrastructure sustainability", y: ["11", "10", "18", "17"], target: "23", svc: 2 },
       { q: "Number of miles of road maintained or improved per fiscal year (unpaved and paved roads)", obj: "Maintain and improve paved and unpaved roadways to enhance mobility and safety", y: ["1,046", "1,046", "1,046", "1,049"], target: "1,049", svc: 0 }

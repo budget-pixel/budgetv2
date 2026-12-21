@@ -300,11 +300,11 @@
   function loadWaltonBudgetSearchModules(onReady){
     loadWcScriptOnce(
       "wc-budget-search-data-script",
-      wcBudgetAssetBaseUrl + "search-data.js?v=6451831c46",
+      wcBudgetAssetBaseUrl + "search-data.js?v=bac1e62f15",
       function(){
         loadWcScriptOnce(
           "wc-budget-search-script",
-          wcBudgetAssetBaseUrl + "search.js?v=bbbdebb586",
+          wcBudgetAssetBaseUrl + "search.js?v=50e95867e6",
           function(){
             var fallbackSlot = document.querySelector(".wc-nav-search-slot-fallback");
             if(fallbackSlot && fallbackSlot.parentNode){
@@ -690,7 +690,7 @@
     }
     loadWcScriptOnce(
       "wc-budget-pdf-script",
-      wcBudgetAssetBaseUrl + "budget-pdf.js?v=87c5a2c589"
+      wcBudgetAssetBaseUrl + "budget-pdf.js?v=381bbcd959"
     );
   }
   var css = `
@@ -2114,7 +2114,7 @@
       if(document.getElementById("wc-cip-projects-loader")) return;
       var script = document.createElement("script");
       script.id = "wc-cip-projects-loader";
-      script.src = wcBudgetAssetBaseUrl + "cip-projects-data.js?v=b14251ae1d";
+      script.src = wcBudgetAssetBaseUrl + "cip-projects-data.js?v=ac05ecba8a";
       script.onload = function(){
         Promise.resolve(window.wcCipProjectsReady).then(function(){ if(input.value) renderDropdown(input.value); });
       };

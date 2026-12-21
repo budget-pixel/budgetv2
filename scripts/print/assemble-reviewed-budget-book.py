@@ -65,7 +65,7 @@ def collect(items):
         if any(item.title==title for _,title in chapters):continue
         details.add((number,item.title))
 collect(source.outline)
-for number,title in [(18,'Financial Overview Roadmap'),(114,'Transportation and Infrastructure Capital Ledger'),(117,'Tourist Development Fund Capital Ledger'),(118,'Sheriff Capital Project Ledger'),(119,'Recreation Plat Fee Fund Capital Ledger'),(120,'Sidewalk Fund Capital Ledger'),(121,'Machinery, Vehicles, and Equipment Ledger')]:details.add((number,title))
+for number,title in [(18,'Financial Overview Roadmap'),(114,'Transportation, Infrastructure and Facilities Capital Ledger'),(117,'Tourist Development Fund Capital Ledger'),(118,'Sheriff Capital Project Ledger'),(119,'Recreation Plat Fee Fund Capital Ledger'),(120,'Sidewalk Fund Capital Ledger'),(121,'Machinery, Vehicles, and Equipment Ledger')]:details.add((number,title))
 profile_html=(SCRATCH/'departments-value-revised.html').read_text()
 profile_titles=re.findall(r'<h1\b[^>]*>(.*?)</h1>',profile_html,re.S)[1:]
 for number,title in enumerate(profile_titles,71):

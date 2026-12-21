@@ -10,7 +10,7 @@ import QRCode from "qrcode";
 // five-year spending trend, the largest FY 2027 commitments, and how a
 // project moves into the adopted plan. It intentionally does not
 // duplicate the six capital ledgers that already exist later in this
-// book (Machinery/Vehicles/Equipment, Transportation and Infrastructure,
+// book (Machinery/Vehicles/Equipment, Transportation, Infrastructure and Facilities,
 // Tourist Development Fund, Sheriff, Recreation Plat Fee, Sidewalk Fund)
 // -- this page sits as their chapter introduction, in the same TOC
 // position the live site places it (immediately before those ledgers).
@@ -372,7 +372,7 @@ const page3 = `
         ["Funded FY 2027 Capital Program", "$43,795,734"]
       ].map(([name, amount], i, rows) => `<div class="prow${i === rows.length - 1 ? " total" : ""}"><div class="plabel">${name}</div><div class="pnum">${amount}</div></div>`).join("")}
     </div>
-    <p class="footnote"><b>Presented separately and excluded from the funded FY 2027 program:</b> $15,299,176 of grant-funded projects; $2,000,000 in the Sheriff/Fine and Forfeiture Fund; and $10,250,000 of tourism projects funded in prior years. Including those items produces a broader identified project inventory of $71,344,910.</p>
+    <p class="footnote"><b>Presented separately and excluded from the funded FY 2027 program:</b> $15,299,176 of grant projects ($10,076,335 awarded and $5,222,841 requested but not yet awarded); $2,000,000 in the Sheriff/Fine and Forfeiture Fund; and $10,250,000 of tourism projects funded in prior years. Including those items produces a broader identified project inventory of $71,344,910.</p>
 
     <h2>The Largest Commitments in FY 2027</h2>
     <p class="body">The largest funded FY 2027 commitments are shown first. Grant-funded projects, the Sheriff/Fine and Forfeiture project, and tourism projects funded in prior years are excluded from this ranking.</p>

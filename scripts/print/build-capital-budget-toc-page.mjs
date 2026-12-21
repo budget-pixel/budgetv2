@@ -10,7 +10,7 @@ const ITEMS = [
   ["Capital Improvement Plan", 109],
   ["Capital Funding and Delivery Dashboard", 112],
   { category: "Fund-Specific Capital Ledgers" },
-  ["Transportation and Infrastructure Capital Ledger", 113],
+  ["Transportation, Infrastructure and Facilities Capital Ledger", 113],
   ["Tourist Development Fund Capital Ledger", 116],
   ["Sheriff Capital Project Ledger", 117],
   ["Recreation Plat Fee Fund Capital Ledger", 118],
