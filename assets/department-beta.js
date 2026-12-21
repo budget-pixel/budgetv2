@@ -17,7 +17,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
 (function () {
   "use strict";
   // Org Chart tabs stay hidden until the charts are ready to publish.
-  var ORG_CHARTS_READY = true;
+  var ORG_CHARTS_READY = false;
 
   // FY 2028 department budget request form (the Submitted Budget tab on
   // Board department pages). Set to false to hide it until it is ready for
