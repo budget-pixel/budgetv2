@@ -59,7 +59,7 @@ const STATS = [
   ["$149.1M", "Total FY 2027 Budget"],
   ["+$1.7M", "Net Change from FY 2026"],
   ["+1.2%", "Net Percent Change"],
-  ["847", "Total FTE, 6 Offices"]
+  ["846", "Total FTE, 6 Offices"]
 ];
 const SPLIT = [
   ["Personnel", "$104.30M", "70.0%"],
@@ -73,10 +73,10 @@ const SUMMARY_ROWS = [
   ["Board of County Commissioners", 11, 12889938, 12976930, 2951830, 7915100, 2110000],
   ["Tax Collector", 40, 7900000, 8500000, 7512920, 987080, 0],
   ["Clerk of Courts & County Comptroller", 80, 5984728, 6871175, 4905230, 1845945, 120000],
-  ["Property Appraiser", 37, 4829596, 4954338, 4123584, 697382, 133372],
+  ["Property Appraiser", 36, 4829596, 4954338, 4123584, 697382, 133372],
   ["Supervisor of Elections", 10, 1615107, 1663865, 1198763, 348682, 116420]
 ];
-const SUMMARY_TOTAL = ["Total Constitutional Officers and Board Office", 847, 147335597, 149082536, 104299369, 33143053, 11640114];
+const SUMMARY_TOTAL = ["Total Constitutional Officers and Board Office", 846, 147335597, 149082536, 104299369, 33143053, 11640114];
 
 const OFFICES = [
   {
@@ -85,7 +85,7 @@ const OFFICES = [
     docUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/45225/Sheriff-Budget-Certification",
     fte: 669, ftePrior: 668, fteDelta: 1, fy26: 114116228, fy27: 114116228,
     personnel: 83607042, operating: 21348864, capital: 9160322,
-    sof: "The Sheriff is a separately elected Constitutional Officer of the County. Functions under the Sheriff include Corrections, Court Services, Law Enforcement, Animal Services, and Fire Rescue. The Corrections division operates the County detention facility, involving inmate housing, medical services, food services, and prisoner transportation. Court Services provides bailiffs, courtroom security, and general jury and judicial protective services. Law Enforcement includes uniformed road patrol, criminal investigations, crime scene investigations, K-9 units, and the E911 Communications Center. The Sheriff's Office has also taken on operation of the animal control facility and Walton County Fire Rescue Services.",
+    sof: "The Sheriff is a separately elected Constitutional Officer of the County. The Sheriff's Office provides law enforcement, jail, fire rescue, and animal services. Law enforcement includes patrol, criminal investigations, crime scene and evidence work, school resource deputies, and specialized units such as K-9, SWAT, aviation, dive rescue, and Beach Patrol, along with courthouse security at the Walton County Courthouse and the South Walton Courthouse Annex. The Walton County Jail provides inmate medical care, mental health services, programs, and food services. The Communications Center answers 911 and non-emergency calls around the clock. Since April 2017 the Sheriff's Office has operated Walton County Fire Rescue north of the Choctawhatchee Bay, and it runs the County animal shelter and Animal Control.",
     revenue: "Other Sources $102.6M &middot; Charges for Services $8.0M &middot; Miscellaneous Revenue $2.1M &middot; Intergovernmental Revenues $1.4M",
     newPositions: [{ title: "School Resource Officer", n: 1 }]
   },
@@ -100,7 +100,7 @@ const OFFICES = [
     ],
     fte: 11, ftePrior: 11, fteDelta: 0, fy26: 12889938, fy27: 12976930,
     personnel: 2951830, contractual: 2473100, operating: 5442000, capital: 2110000,
-    sof: "The Board of County Commissioners (BCC) is the legislative and policy-making body of County government. Representatives from five Walton County districts are elected countywide and serve four-year terms. The BCC establishes policies through ordinances and resolutions, appoints the County Administrator, Chief Financial Officer, and County Attorney, and adopts the budget, making all decisions on appropriating funds to County departments, divisions, and Constitutional offices, in accordance with Florida State statutes.",
+    sof: "The Board of County Commissioners (BCC) is the legislative and policy-making body of County government. Its five commissioners each live in one of the County's five districts but are elected countywide, and they serve staggered four-year terms. The BCC sets policy through ordinances and resolutions and appoints the County Administrator, Chief Financial Officer, and County Attorney. Each year it sets the property tax rates and adopts the County budget, deciding appropriations to County departments and the County's funding for the Constitutional offices; the Property Appraiser's and Tax Collector's budgets are approved by the Florida Department of Revenue.",
     revenue: "General Government Taxes $4.7M &middot; Miscellaneous Revenue $4.3M &middot; Intergovernmental Revenues $2.4M &middot; Permits, Fees &amp; Special Assessments $1.5M",
     contracts: [
       { service: "Board ERP Finance, HR, Planning &amp; Permit Software", provider: "Tyler Technologies", amount: 420000 },
@@ -127,7 +127,7 @@ const OFFICES = [
     docUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/45479/FY27-Budget-DOR-Submission",
     fte: 40, ftePrior: 40, fteDelta: 0, fy26: 7900000, fy27: 8500000,
     personnel: 7512920, operating: 987080, capital: 0,
-    sof: "The Tax Collector is a separately elected Constitutional Officer of the County, with a budget approved by the State Department of Revenue. The office primarily serves as an agent of state government: administering titling and registration for vehicles and vessels as an agent of Highway Safety and Motor Vehicles, issuing hunting and fishing licenses for the Game and Fish Commission, collecting sales tax on vehicle and vessel sales as an agent of the Department of Revenue, and collecting, investing, and distributing real and tangible property taxes and occupational license tax.",
+    sof: "The Tax Collector is a separately elected Constitutional Officer of the County, with a budget approved by the Florida Department of Revenue. State law sets the commissions the office charges each taxing authority as a percentage of the taxes it collects. The office collects real estate and tangible personal property taxes, including delinquent taxes, and distributes them to the County, the School District, and the other taxing authorities. As an agent of the state, it handles vehicle and vessel titles, registrations, and driver licenses; collects sales tax on vehicle and vessel sales; and sells hunting and fishing licenses for the Fish and Wildlife Conservation Commission. Walton County does not levy a local business tax.",
     revenue: "General Government Taxes $4.4M &mdash; the remainder of the office's budget is funded by statutory fee commissions the office collects directly from the other taxing authorities it serves as an agent for, not shown as County revenue.",
     newPositions: []
   },
@@ -135,9 +135,9 @@ const OFFICES = [
     name: "Clerk of Courts & County Comptroller", fund: "General Fund",
     official: "Crystal Sconiers", title: "Clerk of Courts & County Comptroller", photo: "clerk-crystal-sconiers.jpg", photoPosition: "50% 28%",
     docUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/45227/Clerk-of-Court-and-Comptroller-Budget",
-    fte: 80, ftePrior: 77, fteDelta: 3, fy26: 5984728, fy27: 6871175,
+    fte: 80, ftePrior: 77, fteDelta: 3, fy26: 5984728, fy27: 6871175, totalLabel: "FY 2027 Board-Funded", priorLabel: "FY 2026 Board-Funded",
     personnel: 4905230, operating: 1845945, capital: 120000,
-    sof: "The Clerk of Courts & County Comptroller is a separately elected Constitutional Officer who also serves as Clerk to the Board of County Commissioners. As Clerk of the Court, areas of support for judicial functions include the Civil, Family Services, Felony, Jury Administration, and Recording Divisions. As Clerk to the Board, functions include Finance, Information Systems, and BCC recording &mdash; accounting and auditing services, contract and purchase disbursements, investment of Board funds, information systems support, and maintaining the County's official records.",
+    sof: "The Clerk of Courts &amp; County Comptroller is a separately elected Constitutional Officer of the County. As Clerk of the Circuit and County Courts, the office keeps court records, handles filings for civil, criminal, traffic, family, probate, and child support cases, and runs jury duty. As County Comptroller and Clerk to the Board, it keeps the Board's minutes and records and serves as the County's accountant, auditor, and custodian of County funds. It also keeps the Official Records, issues marriage licenses, processes passports, holds tax deed sales, and collects the Tourist Development Tax. Court work is funded through court fees and the state; the County funds the office's work for the Board, the budget shown here.",
     revenue: "General Government Taxes $6.9M",
     newPositions: [{ title: "IT Tech III", n: 1 }, { title: "IT Systems Administrator", n: 1 }, { title: "Network Administrator", n: 1 }]
   },
@@ -145,9 +145,9 @@ const OFFICES = [
     name: "Property Appraiser", fund: "General Fund (State Approved)",
     official: "Gary J. Gregor", title: "Property Appraiser", photo: "property-appraiser-gary-gregor.png",
     docUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/45269/Property-Appraiser-Submission",
-    fte: 37, ftePrior: 38, fteDelta: -1, fy26: 4829596, fy27: 4954338,
+    fte: 36, ftePrior: 36, fteDelta: 0, fy26: 4829596, fy27: 4954338,
     personnel: 4123584, operating: 697382, capital: 133372,
-    sof: "The Property Appraiser is a separately elected Constitutional Officer of the County, with a budget approved by the State Department of Revenue. Florida law requires the Board of County Commissioners to pay the municipalities' and school board's share of the Property Appraiser's budget. This office is responsible for determining the value of all property within the County, maintaining the records connected with that responsibility, determining the tax on taxable property after taxes have been levied, and distributing the Truth-in-Millage (TRIM) notices.",
+    sof: "The Property Appraiser is a separately elected Constitutional Officer of the County, with a budget approved by the Florida Department of Revenue. The office sets the value of all real estate and tangible personal property in the County each year, keeps the related ownership and parcel records, and administers homestead and other exemptions. It prepares the annual tax roll and mails the Truth-in-Millage (TRIM) notices each August at the County's expense. Each taxing authority pays a share of the office's budget based on the taxes it levied the prior year; state law counts city and school district taxes as County taxes, so the County pays those shares along with its own.",
     revenue: "General Government Taxes $5.0M, which under Florida law includes the municipalities' and school board's proportional share of this office's budget.",
     newPositions: []
   },
@@ -157,7 +157,7 @@ const OFFICES = [
     docUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/45234/Supervisor-of-Elections-Budget",
     fte: 10, ftePrior: 10, fteDelta: 0, fy26: 1615107, fy27: 1663865,
     personnel: 1198763, operating: 348682, capital: 116420,
-    sof: "The Supervisor of Elections is a separately elected Constitutional Officer of the County, with a budget included in the General Fund. This office administers elections and maintains voter registration records and statistics, ensuring compliance with the federally mandated National Voter Registration Act. Administering elections includes coordinating and training poll workers, setting up precinct polling places, ballot printing, and providing voting booths that comply with minimum standards under Florida statutes.",
+    sof: "The Supervisor of Elections is a separately elected Constitutional Officer of the County, with a budget submitted to the Board and included in the General Fund. The office keeps Walton County's voter registration records, entering new registrations and updates into the statewide voter registration system in line with the federal National Voter Registration Act. It runs the county, state, and federal elections held in the County, including vote-by-mail, early voting, and Election Day voting at precinct polling places, which includes recruiting and training poll workers, setting up polling places, printing ballots in English and Spanish, and providing voting equipment that meets Florida standards.",
     revenue: "General Government Taxes $1.7M",
     newPositions: []
   }
@@ -492,8 +492,8 @@ async function buildOfficerPage(o, pageNumber) {
       <div class="side-card">
         <div class="side-fund">${o.fund}</div>
         <div class="side-stats">
-          <div class="primary"><b>${money(o.fy27)}</b><span>FY 2027 Total</span></div>
-          <div class="prior"><b>${money(o.fy26)}</b><span>FY 2026 Total</span></div>
+          <div class="primary"><b>${money(o.fy27)}</b><span>${o.totalLabel || "FY 2027 Total"}</span></div>
+          <div class="prior"><b>${money(o.fy26)}</b><span>${o.priorLabel || "FY 2026 Total"}</span></div>
         </div>
           <div class="side-change ${isDown ? "down" : "up"}">
           <span class="side-change-label">Budget Change</span>
@@ -534,7 +534,7 @@ const overviewPage = `
     <header><span>Walton County, Florida</span><em>Fiscal Year 2027</em></header>
     <small class="kicker">Constitutional Officer Budget</small>
     <h1>Constitutional Officers and Board Office Ledger</h1>
-    <p class="intro">Walton County's five independently elected offices and the Board of County Commissioners Office budget a combined $149.1M and employ 847 FTE for FY 2027. Totals include the Board Office's capital and contingency. The Personnel Ledger's broader group totals 848 FTE because it also counts one County-funded Circuit Court position. Each office's own page follows.</p>
+    <p class="intro">Walton County's five independently elected offices and the Board of County Commissioners Office budget a combined $149.1M and employ 846 FTE for FY 2027. Totals include the Board Office's capital and contingency. The Personnel Ledger's broader group totals 847 FTE because it also counts one County-funded Circuit Court position. Each office's own page follows.</p>
     <div class="stat-strip">${STATS.map(([v, l]) => `<div class="stat-card"><b>${v}</b><span>${l}</span></div>`).join("")}</div>
     <div class="split-row">${SPLIT.map(([l, v, p]) => `<div class="split-card"><b>${v}</b><span>${l}</span><em>${p} of the total</em></div>`).join("")}</div>
     <h2>Office Summary</h2>

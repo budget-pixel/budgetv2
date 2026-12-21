@@ -16,6 +16,8 @@
 var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tourism-beach-safety)\.html$/i;
 (function () {
   "use strict";
+  // Org Chart tabs stay hidden until the charts are ready to publish.
+  var ORG_CHARTS_READY = true;
 
   // FY 2028 department budget request form (the Submitted Budget tab on
   // Board department pages). Set to false to hide it until it is ready for
@@ -419,6 +421,14 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     var fteDelta = stats.fte - stats.priorFte;
     var budgetLabel = independent ? "FY 2027 expenditure budget" : "FY 2027 operating budget";
     var budgetScope = independent ? "Includes capital where budgeted" : "Personnel and operating; capital shown separately";
+    if (document.getElementById("tax-collector-funding-note")) {
+      budgetLabel = "FY 2027 county commission payments";
+      budgetScope = "Before the return of excess fees";
+    }
+    if (/(?:^|\/)clerk-of-courts-and-county-comptroller\.html$/i.test(location.pathname)) {
+      budgetLabel = "FY 2027 Board-funded budget";
+      budgetScope = "Net of the Clerk's own revenues";
+    }
     return '<div class="wc-personnel-dept-summary wc-dept-beta-figures">' +
       '<div><span>' + budgetLabel + '</span><b>' + money(stats.current) + '</b><small>' + budgetScope + '</small></div>' +
       '<div><span>Change from FY 2026</span><b class="' + (stats.change < 0 ? "is-decrease" : "is-increase") + '">' + signed(stats.change, money(stats.change)) + '</b><small>' + (stats.pct === null ? "No FY 2026 base" : signed(stats.pct, Math.abs(stats.pct).toFixed(1) + "%") + " from " + money(stats.prior)) + '</small></div>' +
@@ -989,10 +999,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       "county-court": { title: "County Court Budget", file: "county-court-submitted-budget.pdf", source: "https://www.mywaltonfl.gov/DocumentCenter/View/45228/County-Court-Budget" },
       "medical-examiner": { title: "Medical Examiner Budget", file: "medical-examiner-submitted-budget.pdf", source: "https://www.mywaltonfl.gov/DocumentCenter/View/45253/D1MEO-2026-2027-Budget-Proposal-6-1-26" },
       "public-defender": { title: "Public Defender Court Technology Request", file: "public-defender-submitted-budget.pdf", source: "https://www.mywaltonfl.gov/DocumentCenter/View/45229/Public-Defender" },
-      "south-walton-fire-and-state-control": [
-        { title: "South Walton Fire & State Control Budget", file: "south-walton-fire-submitted-budget.pdf", source: "https://www.mywaltonfl.gov/DocumentCenter/View/45232/South-Walton-Fire--State-Control-Budget" },
-        { title: "South Walton Lifeguard Agreement", file: "../program-requests/south-walton-lifeguard-agreement.pdf", source: "https://www.mywaltonfl.gov/DocumentCenter/View/45233/South-Walton-Lifeguard-Agreement" }
-      ],
+      "south-walton-fire-and-state-control": { title: "South Walton Fire & State Control Budget", file: "south-walton-fire-submitted-budget.pdf", source: "https://www.mywaltonfl.gov/DocumentCenter/View/45232/South-Walton-Fire--State-Control-Budget" },
       "state-attorney": { title: "State Attorney Court Technology Request", file: "state-attorney-submitted-budget.pdf", source: "https://www.mywaltonfl.gov/DocumentCenter/View/45231/State-Attorney-Technology-Budget" },
       "walton-county-health-department": { title: "Walton County Health Department Budget", file: "health-department-submitted-budget.pdf", source: "https://www.mywaltonfl.gov/DocumentCenter/View/45235/Walton-County-Health-Department-Budget" }
     };
@@ -1013,6 +1020,218 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       link.remove();
       if (paragraph && !paragraph.textContent.trim() && !paragraph.querySelector("img,iframe,object")) paragraph.remove();
     });
+    // Autonomous entities: the state law or agreement that requires the
+    // County to fund them, listed under the Statement of Function.
+    var STATUTE = "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=";
+    var ART_V = ["Florida Constitution, Article V, Section 14", "https://www.leg.state.fl.us/statutes/index.cfm?submenu=3#A5S14"];
+    var S29008 = ["Section 29.008, Florida Statutes (county funding of court-related functions)", STATUTE + "0000-0099/0029/Sections/0029.008.html"];
+    var fundingAuthority = {
+      "circuit-court": [ART_V, S29008],
+      "county-court": [ART_V, S29008],
+      "court-technology-and-innovations": [S29008, ["Section 28.24(12)(e), Florida Statutes ($2 recording fee for court technology)", STATUTE + "0000-0099/0028/Sections/0028.24.html"]],
+      "guardian-ad-litem": [ART_V, S29008],
+      "medical-examiner": [
+        ["Section 406.08, Florida Statutes (county pays medical examiner fees, salaries and expenses)", STATUTE + "0400-0499/0406/Sections/0406.08.html"],
+        ["Amended and Restated Interlocal Agreement for District One Medical Examiner Services (Oct. 10, 2023; sets up the DOMES board and cost shares)", "https://walton.civicweb.net/document/260292/"]
+      ],
+      "public-defender": [["Section 27.54, Florida Statutes", STATUTE + "0000-0099/0027/Sections/0027.54.html"], S29008],
+      "state-attorney": [["Section 27.34, Florida Statutes", STATUTE + "0000-0099/0027/Sections/0027.34.html"], S29008],
+      "walton-county-health-department": [["Section 154.01, Florida Statutes (county health department delivery system)", STATUTE + "0100-0199/0154/Sections/0154.01.html"]],
+      "south-walton-fire-and-state-control": [
+        ["South Walton Fire District EMS interlocal agreement", "https://www.mywaltonfl.gov/DocumentCenter/View/45232/South-Walton-Fire--State-Control-Budget"],
+        ["Section 125.27, Florida Statutes (county fire control assessment for the Florida Forest Service)", STATUTE + "0100-0199/0125/Sections/0125.27.html"]
+      ],
+      "clerk-of-courts-and-county-comptroller": [
+        ["Florida Constitution, Article V, Section 16 (clerk of the circuit court) and Article VIII, Section 1(d) (elected county officers)", "https://www.leg.state.fl.us/statutes/index.cfm?submenu=3#A5S16"],
+        ["Section 28.12, Florida Statutes (Clerk is clerk and accountant of the Board)", STATUTE + "0000-0099/0028/Sections/0028.12.html"],
+        ["Section 218.35, Florida Statutes (two-part budget; County-related part submitted to the Board)", STATUTE + "0200-0299/0218/Sections/0218.35.html"],
+        ["Section 28.36, Florida Statutes (court-related budget through the Florida Clerks of Court Operations Corporation)", STATUTE + "0000-0099/0028/Sections/0028.36.html"],
+        ["Section 218.36, Florida Statutes (unspent funds returned to the County at year end)", STATUTE + "0200-0299/0218/Sections/0218.36.html"]
+      ],
+      "property-appraiser": [
+        ["Florida Constitution, Article VIII, Section 1(d) (elected county officers, including the property appraiser)", "https://www.leg.state.fl.us/statutes/index.cfm?submenu=3#A8S01"],
+        ["Section 195.087, Florida Statutes (budget submitted to and approved by the Department of Revenue)", STATUTE + "0100-0199/0195/Sections/0195.087.html"],
+        ["Section 192.091(1), Florida Statutes (taxing authorities billed in proportion to taxes levied; city and school taxes count as County taxes)", STATUTE + "0100-0199/0192/Sections/0192.091.html"],
+        ["Section 200.069, Florida Statutes (TRIM notices mailed at the County\u2019s expense)", STATUTE + "0200-0299/0200/Sections/0200.069.html"],
+        ["Section 218.36, Florida Statutes (unspent funds returned to the County at year end)", STATUTE + "0200-0299/0218/Sections/0218.36.html"]
+      ],
+      "supervisor-of-elections": [
+        ["Florida Constitution, Article VIII, Section 1(d) (elected county officers, including the supervisor of elections)", "https://www.leg.state.fl.us/statutes/index.cfm?submenu=3#A8S01"],
+        ["Section 98.015, Florida Statutes (supervisor duties; compensation paid by the Board)", STATUTE + "0000-0099/0098/Sections/0098.015.html"],
+        ["Section 129.201, Florida Statutes (budget submitted to the Board, which may amend it)", STATUTE + "0100-0199/0129/Sections/0129.201.html"],
+        ["Section 100.011(3), Florida Statutes (county pays the cost of county and state elections)", STATUTE + "0100-0199/0100/Sections/0100.011.html"],
+        ["Section 218.36, Florida Statutes (unspent funds returned to the County at year end)", STATUTE + "0200-0299/0218/Sections/0218.36.html"]
+      ],
+      "board-of-county-commissioners": [
+        ["Florida Constitution, Article VIII, Section 1(e) (five commissioners, staggered four-year terms, one living in each district)", "https://www.leg.state.fl.us/statutes/index.cfm?submenu=3#A8S01"],
+        ["Chapter 129, Florida Statutes (county annual budget)", STATUTE + "0100-0199/0129/0129ContentsIndex.html"],
+        ["Section 200.065, Florida Statutes (setting the millage rate and adopting the budget)", STATUTE + "0200-0299/0200/Sections/0200.065.html"],
+        ["Ordinances 2025-10 and 2025-14 (County Administrator position)", "https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2025-14.pdf"],
+        ["Ordinance 2025-15 (Chief Financial Officer and County Attorney positions)", "https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2025-15.pdf"]
+      ],
+      "sheriffs-office": [
+        ["Florida Constitution, Article VIII, Section 1(d) (elected county officers, including the sheriff)", "https://www.leg.state.fl.us/statutes/index.cfm?submenu=3#A8S01"],
+        ["Section 30.49, Florida Statutes (Sheriff submits budget to the Board; appeal to the Administration Commission)", STATUTE + "0000-0099/0030/Sections/0030.49.html"],
+        ["Section 218.36, Florida Statutes (unspent funds returned to the County at year end)", STATUTE + "0200-0299/0218/Sections/0218.36.html"]
+      ],
+      "defuniak-springs-cra": [["Section 163.387, Florida Statutes (county tax increment payments to the redevelopment trust fund)", STATUTE + "0100-0199/0163/Sections/0163.387.html"]],
+      "e911-fund": [["Section 365.172, Florida Statutes (911 fee)", STATUTE + "0300-0399/0365/Sections/0365.172.html"], ["Section 365.173, Florida Statutes (Emergency Communications Trust Fund)", STATUTE + "0300-0399/0365/Sections/0365.173.html"]],
+      "statutory-and-other-agency-funding": [
+        ["Section 409.915, Florida Statutes (county Medicaid contribution)", STATUTE + "0400-0499/0409/Sections/0409.915.html"],
+        ["Section 154.306, Florida Statutes (Health Care Responsibility Act)", STATUTE + "0100-0199/0154/Sections/0154.306.html"],
+        ["Section 394.76, Florida Statutes (local match for mental health and Baker Act services)", STATUTE + "0300-0399/0394/Sections/0394.76.html"]
+      ]
+    };
+    // One source per line, so long statute and agreement names don't run together.
+    function authorityLink(item) {
+      return '<a href="' + item[1] + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(item[0]) + '</a>';
+    }
+    function authorityBlock(items) {
+      return '<div class="wc-dept-funding-authority"><h3 class="wc-profile-section-title">Funding Authority</h3><ul>' +
+        items.map(function (item) { return '<li>' + item + '</li>'; }).join("") + '</ul></div>';
+    }
+    function insertAuthority(host, html) {
+      // Officer pages put the statement beside a portrait; keep the list in
+      // the text column so it doesn't drop below the photo.
+      host = host.querySelector(".wc-constitutional-officer-copy") || host;
+      var last = Array.prototype.filter.call(host.children, function (el) { return el.tagName === "P"; }).pop();
+      if (last) last.insertAdjacentHTML("afterend", html);
+      else host.insertAdjacentHTML("beforeend", html);
+    }
+    var innovationsSection = pageSlug === "court-technology-and-innovations" && content.querySelector(".court-innovations-supplemental-tables");
+    if (innovationsSection && !innovationsSection.querySelector(".wc-dept-funding-authority")) {
+      insertAuthority(innovationsSection, authorityBlock([
+        authorityLink(["Walton County Ordinance 2004-22 ($65 additional court cost)", "https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2004-22.pdf"]),
+        authorityLink(["Section 939.185, Florida Statutes (assessment of additional court costs)", STATUTE + "0900-0999/0939/Sections/0939.185.html"])
+      ]));
+    }
+    var discretionaryFunding = { "non-profit-funding-program": true, "other-agency-funding": true };
+    var authorityHost = functionSection || content.querySelector(".statement-of-function");
+    if (authorityHost && discretionaryFunding[pageSlug]) {
+      var discretionaryItems = ["Board discretionary. No state law requires this funding; the Board of County Commissioners decides each year whether to fund these agencies and how much."];
+      if (pageSlug === "non-profit-funding-program") discretionaryItems.push(authorityLink(["Nonprofit Agency Funding Policy (revised March 12, 2024)", "https://www.mywaltonfl.gov/DocumentCenter/View/42943/Nonprofit-Agency-Funding-Policy-31224-2"]));
+      insertAuthority(authorityHost, authorityBlock(discretionaryItems));
+    }
+    if (authorityHost && fundingAuthority[pageSlug]) {
+      insertAuthority(authorityHost, authorityBlock(fundingAuthority[pageSlug].map(authorityLink)));
+    }
+    // Agency-funding pages: each agency's funding request sits next to its
+    // signed agreement instead of a loose list of request links.
+    // Row: [label, [DocumentCenter ids of its request links], agreement or null,
+    //       optional direct request link when the narrative has no link of its own,
+    //       optional note under the name, e.g. where a request was made]
+    var agencyDocPages = {
+      "statutory-and-other-agency-funding": [
+        ["Medicaid (County share)", [], ["FY 2026-27 Medicaid County Share Remittance Letter (effective July 1, 2026)", "https://www.mywaltonfl.gov/DocumentCenter/View/46200/FY26-27-Medicaid-Remittance-of-County-Share-of-Matching-Funds---Effective-July-1-2026"]],
+        ["Gulf Coast Kids House", ["45237"], null],
+        ["Lakeview Center (Baker Act)", ["45238"], ["FY 2026-27 Baker Act Services Agreement ($50,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46197/Lifeview-Funding-Agreement-FY26-27-"]],
+        ["Lakeview Center (Mental Health)", ["45239"], ["FY 2026-27 Mental Health and Substance Abuse Services Agreement ($50,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46199/Lifeview-Funding-Agreement--FY26-27_Uni"]],
+        ["Lakeview Center (Women & Children)", ["45240"], ["FY 2026-27 Women's Residential Treatment Agreement ($75,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46198/Lifeview-Funding-Agreement--FY26-27_WCC"]]
+      ],
+      "non-profit-funding-program": [
+        ["Point Washington Medical Clinic", [], ["FY 2026-27 Point Washington Medical Clinic Funding Agreement ($20,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46272/FY_27_Funding-Agreement-PWMC"], "https://www.mywaltonfl.gov/DocumentCenter/View/46282/Point-Washington-Medical-Clinic---Application-2"],
+        ["Children in Crisis", [], ["FY 2026-27 Children in Crisis Funding Agreement ($17,500)", "https://www.mywaltonfl.gov/DocumentCenter/View/46265/FY-27-Chidren-in-Crisis-Funding-Agreement"], "https://www.mywaltonfl.gov/DocumentCenter/View/46292/Children-in-Crisis-Inc----Application-2"],
+        ["Coastal Seniors of South Walton", [], ["FY 2026-27 Coastal Seniors of South Walton Funding Agreement ($35,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46263/Funding-Agreement-Coastal-Seniors--D1-Discretionary"], "https://www.mywaltonfl.gov/DocumentCenter/View/46291/Coastal-Seniors-of-South-Walton-Inc---Application-2"],
+        ["Judge Ben Gordon Jr. Family Visitation Center (Safe Connections)", [], ["FY 2026-27 Safe Connections Funding Agreement ($15,500)", "https://www.mywaltonfl.gov/DocumentCenter/View/46274/FY_27_Funding_Agreement-Judge-Ben-Gordon-Jr-Safe-Connections"], "https://www.mywaltonfl.gov/DocumentCenter/View/46285/JUDGE-BEN-GORDON-JR-FAMILY-VISITATION-CENTER---Application-2"],
+        ["A Bed 4 Me Foundation", [], ["FY 2026-27 A Bed 4 Me Foundation Funding Agreement ($15,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46262/27_FY_Funding_Agreement-AB4M"], "https://www.mywaltonfl.gov/DocumentCenter/View/46296/A-Bed-4-Me-Foundation---Application-2"],
+        ["Cultural Arts Alliance of Walton County", [], ["FY 2026-27 Cultural Arts Alliance of Walton County Funding Agreement ($15,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46261/26-1501-FY-27-Funding-Agreement-CAA"], "https://www.mywaltonfl.gov/DocumentCenter/View/46290/Cultural-Arts-Alliance-of-Walton-County-Inc---Application-2"],
+        ["Main Street DeFuniak Springs", [], null, "https://www.mywaltonfl.gov/DocumentCenter/View/46284/Main-Street-DeFuniak-Springs---Application-2"],
+        ["Emerald & Forgotten Coast Adventures", [], ["FY 2026-27 Emerald & Forgotten Coast Adventures Funding Agreement ($15,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46275/forgot-coast"], "https://www.mywaltonfl.gov/DocumentCenter/View/46294/Application-8"],
+        ["WHOLE OUTDOORS", [], ["FY 2026-27 Whole Outdoors Funding Agreement ($12,500)", "https://www.mywaltonfl.gov/DocumentCenter/View/46264/FY-2027-Funding-Agreement-Whole-Outdoors"], "https://www.mywaltonfl.gov/DocumentCenter/View/46277/WHOLE-OUTDOORS---Application-2"],
+        ["Panhandle Wildlife Rescue", [], ["FY 2026-27 Panhandle Wildlife Rescue Funding Agreement ($12,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46267/FY-27-Funding-Agreement-Panhandle-Wildlife-Rescue"], "https://www.mywaltonfl.gov/DocumentCenter/View/46283/Panhandle-Wildlife-Rescue-Inc---Application-2"],
+        ["Caring & Sharing of South Walton", [], ["FY 2026-27 Caring & Sharing of South Walton Funding Agreement ($10,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46276/caring-sharing-sw"], "https://www.mywaltonfl.gov/DocumentCenter/View/46295/Application-7"],
+        ["United Way Emerald Coast", [], ["FY 2026-27 United Way Emerald Coast Funding Agreement ($10,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46270/FY-27-Funding-Agreement-United-Way"], "https://www.mywaltonfl.gov/DocumentCenter/View/46279/United-Way-Emerald-Coast-Inc---Application-2"],
+        ["Children's Volunteer Health Network", [], ["FY 2026-27 Children’s Volunteer Health Network Funding Agreement ($9,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46266/FY-27-Funding-Agreement-CVHN"], "https://www.mywaltonfl.gov/DocumentCenter/View/46298/Children-Volunteer-app"],
+        ["Tri-County Community Council", [], ["FY 2026-27 Tri-County Community Council Funding Agreement ($8,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46269/FY-27-Funding-Agreement-Tri-County"], "https://www.mywaltonfl.gov/DocumentCenter/View/46280/Tri-County-Community-Council-Inc----Application-2"],
+        ["Walton County Chamber of Commerce Foundation", [], ["FY 2026-27 Walton County Chamber of Commerce Funding Agreement ($6,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46271/FY-27-Funding-Agreement-WC-Chamber-of-Commerce-Inc"], "https://www.mywaltonfl.gov/DocumentCenter/View/46278/Walton-County-Chamber-of-Commerce-Foundation----Application-2"],
+        ["Early Learning Coalition of the Emerald Coast", [], null, "https://www.mywaltonfl.gov/DocumentCenter/View/46289/Early-Learning-Coalition-of-the-Emerald-Coast---Application-2"],
+        ["Tivoli Historical Society", [], ["FY 2026-27 Tivoli Historical Society Funding Agreement ($5,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46268/FY-27-Funding-Agreement-Tivoli"], "https://www.mywaltonfl.gov/DocumentCenter/View/46281/Tivoli-Historical-Society---Application-3"],
+        ["Freeport Christmas Angels", [], ["FY 2026-27 Freeport Christmas Angels Funding Agreement ($4,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46273/FY97-Funding-Agreement-Freeport-Christmas-Angels"], "https://www.mywaltonfl.gov/DocumentCenter/View/46288/Freeport-Christmas-Angels--Inc----Application-2"],
+        ["Gulf Coast Council of Boy Scouts of America", [], null, "https://www.mywaltonfl.gov/DocumentCenter/View/46286/Gulf-Coast-Council-of-Boy-Scouts-of-America-Inc-DBA_-Gulf-Coast-Council-Scouting-America---Application-1"],
+        ["Walton County Citizens Advisory Council on Aging", [], null, null,
+          ["$35,000 allocated (Sept. 8, 2026 minutes, item 39)", "https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/20260908_RM.pdf"]]
+      ],
+      "other-agency-funding": [
+        ["Argyle Volunteer Fire Department", ["45236"], null],
+        ["Economic Development Alliance", ["45243"], null],
+        ["DeFuniak Springs Interlocal (Life Enrichment Center)", ["45244"], ["Life Enrichment Center 2025–2028 interlocal agreement (signed PDF)", "../assets/documents/program-requests/life-enrichment-center-interlocal-agreement.pdf"]],
+        ["Liberty Volunteer Fire Department", ["45241", "45242"], null]
+      ]
+    };
+    var agencyDocs = authorityHost && agencyDocPages[pageSlug];
+    if (agencyDocs && !authorityHost.querySelector(".wc-dept-agency-docs")) {
+      var requestParas = [];
+      var requestLinks = {};
+      Array.prototype.forEach.call(authorityHost.querySelectorAll("p > a[href*='DocumentCenter/View/']"), function (a) {
+        var id = (a.getAttribute("href").match(/View\/(\d+)/) || [])[1];
+        if (!agencyDocs.some(function (d) { return d[1].indexOf(id) !== -1; })) return;
+        requestLinks[id] = [a.textContent.trim(), a.getAttribute("href")];
+        if (a.parentNode.textContent.trim() === a.textContent.trim()) requestParas.push(a.parentNode);
+      });
+      var existingAuthority = authorityHost.querySelector(".wc-dept-funding-authority");
+      if (requestParas.length || existingAuthority) {
+        var docsHtml = '<div class="wc-dept-agency-docs"><div class="wc-dept-agency-docs-head">Funding Request</div><div class="wc-dept-agency-docs-head">Signed Agreement</div>' +
+          agencyDocs.map(function (d) {
+            var found = d[1].filter(function (id) { return requestLinks[id]; });
+            // One request link shows the agency name; extra ones (a letter) keep their own text.
+            var req = found.length ? found.map(function (id, i) {
+              return authorityLink([i === 0 ? d[0] : requestLinks[id][0].replace(/ Request$/, ""), requestLinks[id][1]]);
+            }).join("<br>") : (d[3] ? authorityLink([d[0], d[3]]) : escapeHtml(d[0]));
+            if (d[4]) req += '<span class="wc-dept-agency-docs-note">' + authorityLink(d[4]) + '</span>';
+            return '<div>' + req + '</div><div>' + (d[2] ? authorityLink(d[2]) : '—') + '</div>';
+          }).join("") + '</div>';
+        // Pages whose narrative has no per-agency links (Non-Profit) get the
+        // table just above Funding Authority.
+        if (requestParas.length) requestParas[0].insertAdjacentHTML("beforebegin", docsHtml);
+        else existingAuthority.insertAdjacentHTML("beforebegin", docsHtml);
+        requestParas.forEach(function (para) { para.remove(); });
+      }
+    }
+    // MSBU Fund: no balance builds up -- each year's Daughette Canal
+    // assessments are spent in the same year (FY 2025 ACFR, page 127).
+    if (authorityHost && pageSlug === "municipal-service-benefit-unit-fund" && !authorityHost.querySelector(".wc-dept-msbu-balance")) {
+      insertAuthority(authorityHost,
+        '<div class="wc-dept-agency-programs wc-dept-msbu-balance">' +
+          '<h3 class="wc-profile-section-title">Fund Balance</h3>' +
+          '<p>The MSBU Fund does not build up a fund balance. Each year it collects the special assessments billed to property owners in the MSBU and spends the same amount, so it ends every year with a fund balance of $0. Its fund balance at the end of FY 2025 (September 30, 2025) was $0, according to the County’s audited financial report.</p>' +
+          '<ul>' +
+            '<li>FY 2025: $17,829 collected and spent (budget $43,225)</li>' +
+            '<li>FY 2024: $6,600 collected and spent</li>' +
+            '<li>FY 2023: $6,106 collected and spent</li>' +
+            '<li>FY 2022: $13,071 collected and spent</li>' +
+            '<li>FY 2021: $13,469 collected and spent</li>' +
+            '<li>FY 2020: $64,371 collected and spent</li>' +
+            '<li>' + authorityLink(["FY 2025 Annual Comprehensive Financial Report, MSBU Various Special Revenue Fund schedule (page 127)", "https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/Annual_Comprehensive_Financial_Report_Walton_County_Florida_FY2025_ACFR_with_Constitutionals(1).pdf#page=155"]) + '</li>' +
+          '</ul>' +
+        '</div>');
+    }
+    // State-Required Health & Human Services also pays for two County
+    // programs that have no funding request: indigent cremation and opioid
+    // settlement grants.
+    var agencyDocsGrid = authorityHost && pageSlug === "statutory-and-other-agency-funding" && authorityHost.querySelector(".wc-dept-agency-docs");
+    if (agencyDocsGrid && !authorityHost.querySelector(".wc-dept-agency-programs")) {
+      // After the agencies' Funding Authority, which covers the agencies
+      // above, not these two programs.
+      var agencyAuthority = agencyDocsGrid.nextElementSibling;
+      var programsAnchor = agencyAuthority && agencyAuthority.classList.contains("wc-dept-funding-authority") ? agencyAuthority : agencyDocsGrid;
+      programsAnchor.insertAdjacentHTML("afterend",
+        '<div class="wc-dept-agency-programs">' +
+          '<h3 class="wc-profile-section-title">Indigent Cremation Program</h3>' +
+          '<p>When someone dies in Walton County and no family member or estate can pay for final arrangements, or the remains go unclaimed, the County pays for a basic cremation. Florida law lets the Board of County Commissioners set the policies for cremating or burying the unclaimed remains of indigent people who die in the county. The FY 2027 budget includes $50,000 for this program, the same as FY 2026.</p>' +
+          '<ul>' +
+            '<li>' + authorityLink(["Section 406.52, Florida Statutes (county policies for unclaimed remains of indigent persons)", STATUTE + "0400-0499/0406/Sections/0406.52.html"]) + '</li>' +
+            '<li>' + authorityLink(["Section 406.50, Florida Statutes (unclaimed remains; disposition)", STATUTE + "0400-0499/0406/Sections/0406.50.html"]) + '</li>' +
+          '</ul>' +
+          '<h3 class="wc-profile-section-title">Opioid Settlement Program</h3>' +
+          '<p>Walton County receives yearly payments from national legal settlements with opioid makers, distributors and pharmacies, shared with Florida counties under the statewide opioid settlement agreement. The money can only be used for approved purposes, such as overdose prevention, addiction treatment and recovery support. The FY 2027 budget includes $254,887 from these payments: $186,119 (Opioid Settlement Year 4) and $68,768 (15% Opioid Settlement Year 4).</p>' +
+          '<p>The County awards the money through its Opioid Settlement Grant Program. An advisory committee, the Opioid and Substance Use Disorder Grants Committee, reviews and scores applications and recommends awards to the Board, which makes the final decision. The Florida Department of Health in Walton County helps run the application process.</p>' +
+          '<ul>' +
+            '<li>' + authorityLink(["Opioid Settlement Grant Program", "https://www.mywaltonfl.gov/1533/Opioid-Settlement-Grant-Program"]) + '</li>' +
+            '<li>' + authorityLink(["Walton County Opioid Settlement Grant Program Policy", "https://www.mywaltonfl.gov/DocumentCenter/View/43926/Opioid-Settlement-Grant-Program-22525"]) + '</li>' +
+            '<li>' + authorityLink(["Opioid Settlement Funding: Strategies and Allowable Uses", "https://www.mywaltonfl.gov/DocumentCenter/View/43950"]) + '</li>' +
+          '</ul>' +
+        '</div>');
+    }
     var statementText = Array.prototype.filter.call(functionSection ? functionSection.children : [], function (el) { return el.tagName === "P"; });
     var goalChain = content.querySelector(".wc-dept-goal-chain");
     var goalLabel = goalChain && goalChain.querySelector(".wc-dept-services-label");
@@ -1196,6 +1415,31 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       if (!offices.length) addOffice(departmentName, api.getDepartmentPositionCosts(departmentName) ||
         (officeNames.length === 1 ? api.getDepartmentPositionCosts(officeNames[0]) : null));
       if (!offices.length) return;
+      // Board: each commissioner with their own aide under them, and the
+      // Chairperson's Aide reporting to the Board as a whole.
+      if (pageSlug === "board-of-county-commissioners") {
+        var commissioners = Array.prototype.map.call(document.querySelectorAll(".wc-commissioner-card"), function (card) {
+          var district = card.querySelector(".wc-commissioner-card-district");
+          var name = card.querySelector(".wc-commissioner-card-name");
+          return { district: district ? district.textContent.trim() : "", name: name ? name.textContent.trim() : "" };
+        });
+        if (commissioners.length) {
+          function boardCard(title, meta, extra) {
+            return '<div class="wc-dept-org-card' + (extra || "") + '"><span class="wc-dept-org-title">' + escapeHtml(title) + '</span><span class="wc-dept-org-meta">' + escapeHtml(meta) + "</span></div>";
+          }
+          target.innerHTML = '<section class="wc-dept-beta-ledger wc-dept-org">' +
+            '<h2 class="wc-profile-section-title">Organization Chart</h2>' +
+            '<p class="wc-dept-org-note">Each commissioner is elected countywide from one of five districts and is supported by a Commissioner\u2019s Aide. The Chairperson\u2019s Aide supports the Board chair.</p>' +
+            '<div class="wc-dept-org-chart"><div class="wc-dept-org-head-wrap">' + boardCard("Board of County Commissioners", commissioners.length + " commissioners", " is-head") + "</div>" +
+            '<div class="wc-dept-org-branches"><ul class="wc-dept-org-grid wc-dept-org-board">' +
+            commissioners.map(function (c) {
+              return '<li class="wc-dept-org-board-col">' + boardCard(c.name || "County Commissioner", (c.district ? c.district.replace(/^district/i, "District") + " \u00b7 " : "") + "County Commissioner") +
+                boardCard("Commissioner\u2019s Aide", "1 FTE") + "</li>";
+            }).join("") +
+            '</ul><ul class="wc-dept-org-grid wc-dept-org-board-staff">' + '<li>' + boardCard("Chairperson\u2019s Aide", "1 FTE \u00b7 Supports the Board chair") + "</li></ul></div></div></section>";
+          return;
+        }
+      }
       var all = [];
       offices.forEach(function (office) { all = all.concat(office.positions); });
       var head = all.reduce(function (top, position) { return (position.salary || 0) > (top.salary || 0) ? position : top; }, all[0]);
@@ -1288,7 +1532,11 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         tr.innerHTML = '<td>' + escapeHtml(item) + '</td><td>' + escapeHtml(vendor) + '</td><td>' + escapeHtml(row.Contract_Status) + '</td><td>' + agreementHtml + '</td><td class="num">' + escapeHtml(window.WCBudgetData.formatCurrency(row.Amount)) + '</td>';
         tableBody.appendChild(tr);
       });
-      tableWrap.appendChild(table);
+      // Same rounded, bordered frame as the other ledgers.
+      var tableScroll = document.createElement("div");
+      tableScroll.className = "wc-data-table-scroll";
+      tableScroll.appendChild(table);
+      tableWrap.appendChild(tableScroll);
       contractsSection.appendChild(tableWrap);
       contracts.appendChild(contractsSection);
     }
@@ -1514,6 +1762,10 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       window.setTimeout(function () { addRevenueLedger(0); }, 0);
     }
 
+
+
+    var taxCollectorFundingNote = document.getElementById("tax-collector-funding-note");
+    if (taxCollectorFundingNote) revenue.prepend(taxCollectorFundingNote.content.cloneNode(true));
 
     var budgetPreparer = content.querySelector("[data-department-budget-preparer]");
     if (budgetPreparer) staffing.appendChild(budgetPreparer);
@@ -5930,7 +6182,8 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       // tab would only hold boilerplate, so leave it out.
       if (key === "services") return !!services.querySelector(".wc-dept-service-block, table");
       // The org chart follows the Staffing tab and needs positions to show.
-      if (key === "org-chart") return staffingKept && !!orgChartPanel.querySelector(".wc-dept-org-card");
+      // Hidden until the org charts are reviewed; flip ORG_CHARTS_READY to show them.
+      if (key === "org-chart") return ORG_CHARTS_READY && staffingKept && !!orgChartPanel.querySelector(".wc-dept-org-card");
       var keep = !independent || panels[key].textContent.trim();
       if (key === "staffing") staffingKept = !!keep;
       return keep;
@@ -5966,10 +6219,17 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     }
     if (serviceNote) services.appendChild(serviceNote);
     if (narrativeBlock !== snapshot) overview.appendChild(narrativeBlock);
+    var taxCollectorSchoolNote = document.getElementById("tax-collector-school-note");
+    if (taxCollectorSchoolNote) overview.appendChild(taxCollectorSchoolNote.content.cloneNode(true));
     if (independent) {
       content.querySelectorAll(":scope > .wc-commissioner-cards, :scope > .wc-constitutional-officer-portrait, :scope > .wc-image-card").forEach(function (detail) {
         overview.appendChild(detail);
       });
+      // Board page: the commissioners' photos come right after the
+      // statement; the Funding Authority list reads better below them.
+      var commissionerCards = overview.querySelector(".wc-commissioner-cards");
+      var boardAuthority = commissionerCards && overview.querySelector(".wc-dept-funding-authority");
+      if (boardAuthority) commissionerCards.insertAdjacentElement("afterend", boardAuthority);
     }
     var publicSafety = snapshot.querySelector(".wc-program-safety-section");
     if (publicSafety) budget.appendChild(publicSafety);
@@ -6031,7 +6291,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         var innovationsOverview = document.createElement("section");
         innovationsOverview.className = "wc-dept-beta-court-innovations " + ((overview.querySelector(".statement-of-function") || {}).className || "statement-of-function");
         innovationsOverview.innerHTML = '<h2 class="wc-profile-section-title">Court Innovations</h2>';
-        innovationsText.querySelectorAll("p").forEach(function (paragraph) { innovationsOverview.appendChild(paragraph); });
+        innovationsText.querySelectorAll("p, .wc-dept-funding-authority").forEach(function (block) { innovationsOverview.appendChild(block); });
         overview.appendChild(innovationsOverview);
       }
       var innovationDetails = courtInnovations.querySelectorAll(".wc-budget-lines-detail");

@@ -270,7 +270,9 @@
   }
 
   function normalize(value){
-    return String(value||"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g," ").trim();
+    var key=String(value||"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g," ").trim();
+    // Renamed page titles keep the keys the tables below were written against.
+    return {"state required health and human services":"statutory agency funding","other agency funding eda volunteer fire defuniak springs life enrichment center":"other agency funding"}[key]||key;
   }
 
   // SERVICES/CHALLENGE_GROUPS above are keyed by the

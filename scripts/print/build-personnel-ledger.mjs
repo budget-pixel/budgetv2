@@ -32,8 +32,8 @@ const PERSONNEL_LEDGER_QR = await QRCode.toDataURL(PERSONNEL_LEDGER_URL, {
 });
 
 const STATS = [
-  ["1,513", "Total FY 2027 Positions"],
-  ["+15", "Net Change in Position Equivalents"],
+  ["1,512", "Total FY 2027 Positions"],
+  ["+16", "Net Change in Position Equivalents"],
   ["$164.4M", "Total FY 2027 Personnel Cost"],
   ["+5.6%", "Net Percent Change"]
 ];
@@ -45,12 +45,12 @@ const CONSTITUTIONAL = [
   ["Circuit Court – Bailiff Services", "General Fund", "0", "0", "0", "$187,097", "$187,097", "$0"],
   ["Clerk of Courts & County Comptroller", "General Fund", "77", "80", "+3", "$4,198,783", "$4,905,230", "+$706,447"],
   ["County Court – Bailiff Services", "General Fund", "0", "0", "0", "$65,856", "$65,856", "$0"],
-  ["Property Appraiser", "General Fund", "38", "37", "−1", "$4,030,096", "$4,123,584", "+$93,488"],
+  ["Property Appraiser", "General Fund", "36", "36", "0", "$4,030,096", "$4,123,584", "+$93,488"],
   ["Supervisor of Elections", "General Fund", "10", "10", "0", "$1,167,077", "$1,198,763", "+$31,686"],
   ["Tax Collector", "General Fund", "40", "40", "0", "$7,725,000", "$7,512,920", "−$212,080"],
   ["Walton County Sheriff's Office", "Sheriff Fund", "668", "669", "+1", "$78,826,289", "$83,607,042", "+$4,780,753"]
 ];
-const CONSTITUTIONAL_TOTAL = ["Total", "", "845", "848", "+3", "$98,788,928", "$104,626,209", "+$5,837,281"];
+const CONSTITUTIONAL_TOTAL = ["Total", "", "843", "847", "+4", "$98,788,928", "$104,626,209", "+$5,837,281"];
 
 const BOARD = [
   ["Beach Operations", "Tourism Fund", "114", "127", "+13", "$7,256,216", "$8,805,004", "+$1,548,788"],
@@ -307,7 +307,7 @@ const html = `<!doctype html>
       ${row(BOARD_TOTAL, "grand")}
     </div>
 
-    <p class="footnote">The 1,513 authorized positions include seven part-time slots. Comparisons use budgeted position equivalents, rather than filled headcount or hours-adjusted FTE. Personnel cost includes salaries, wages, retirement, insurance, and other benefits. Office rollups follow the Department Operating Ledger; “Multiple Funds” identifies departments supported by more than one fund.</p>
+    <p class="footnote">The 1,512 authorized positions include seven part-time slots. Comparisons use budgeted position equivalents, rather than filled headcount or hours-adjusted FTE. Personnel cost includes salaries, wages, retirement, insurance, and other benefits. Office rollups follow the Department Operating Ledger; “Multiple Funds” identifies departments supported by more than one fund.</p>
 
     <footer><span>FY 2027 Final Budget</span><b>${startPage}</b></footer>
   </section>

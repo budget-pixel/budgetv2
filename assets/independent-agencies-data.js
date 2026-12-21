@@ -14,8 +14,8 @@
     ["Public Defender", "public-defender.html"],
     ["South Walton Fire & State Control", "south-walton-fire-and-state-control.html"],
     ["State Attorney", "state-attorney.html"],
-    ["Statutory Agency Funding", "statutory-and-other-agency-funding.html"],
-    ["Other Agency Funding", "other-agency-funding.html"],
+    ["State-Required Health & Human Services", "statutory-and-other-agency-funding.html"],
+    ["Other Agency Funding (EDA, Volunteer Fire, DeFuniak Springs Life Enrichment Center)", "other-agency-funding.html"],
     ["DeFuniak Springs CRA", "defuniak-springs-cra.html"],
     ["E911 Fund", "e911-fund.html"],
     ["Municipal Service Benefit Unit Fund (Daughette Canal)", "municipal-service-benefit-unit-fund.html"],
@@ -43,12 +43,19 @@
     "municipal service benefit unit fund daughette canal": ["municipal service benefit unit fund", "municipal service benefit unit", "msbu", "msbu fund"]
   };
 
+  // Page titles that were renamed for readers still resolve to the keys
+  // these tables were written against.
+  var RENAMED_PAGE_KEYS = {
+    "state required health and human services": "statutory agency funding",
+    "other agency funding eda volunteer fire defuniak springs life enrichment center": "other agency funding"
+  };
   function normalize(value){
-    return String(value || "")
+    var key = String(value || "")
       .toLowerCase()
       .replace(/&/g, " and ")
       .replace(/[^a-z0-9]+/g, " ")
       .trim();
+    return RENAMED_PAGE_KEYS[key] || key;
   }
 
   function aliasesFor(name){
@@ -115,7 +122,7 @@
     return breakdowns;
   }
 
-  // Agency-funding pages (Statutory Agency Funding, Other Agency Funding,
+  // Agency-funding pages (State-Required Health & Human Services, Other Agency Funding,
   // DeFuniak Springs CRA) collect recipients tagged by Note; some rows
   // carry only the matching Dept_Name.
   var AGENCY_FUNDING_TAGS = {

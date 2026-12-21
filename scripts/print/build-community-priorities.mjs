@@ -200,7 +200,7 @@ const PAIRS = [
     challenge: "The County must fill critical positions, coordinate work across departments, and deliver a large capital program without materially expanding core service commitments.",
     action: "Maintain major core services while making targeted staffing changes tied to workload and service need.",
     result: "No major core service expansion or reduction; department targets show whether planned service levels are sustained.",
-    money: "+15 net countywide FTE", review: "Budget monitoring and annual personnel review" },
+    money: "+16 net countywide FTE", review: "Budget monitoring and annual personnel review" },
   { kind: "org", title: "Revenue uncertainty and recurring cost", tag: "Monitor / limit recurring cost",
     challenge: "Potential property-tax changes, grant uncertainty, and continuing personnel and operating costs require conservative assumptions and limits on new recurring obligations.",
     action: "Limit new recurring commitments and update forecasts as facts change.",

@@ -7,6 +7,15 @@ window.wcProjectSearchBaseUrl = window.location.pathname.indexOf("/pages/") !== 
   : "index.html?explorer=capital";
 
 var wcLegalDocumentPages = [
+  { title:"Resolution 2022-37 (GIS Map Fees)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/46195/2022-37-GIS-Fees", description:"GIS map printing and digital data fees", keywords:["2022-37", "22-37", "resolution 22-37", "resolutions", "gis", "map fees", "maps", "digital data", "geographic information systems"] },
+  { title:"Ordinance 2005-23 (NatureWalk CDD)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/46192/Naturewalk-2005-23", description:"Establishes the NatureWalk Community Development District", keywords:["2005-23", "05-23", "ordinance 05-23", "ordinances", "naturewalk", "nature walk", "community development district", "cdd"] },
+  { title:"Resolution 2016-01 (Equipment Lease)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/46194/2016-01", description:"Archived: SunTrust master equipment lease, Equipment Schedule No. 05", keywords:["2016-01", "16-01", "resolution 16-01", "resolutions", "archived", "equipment lease", "suntrust", "lease financing"] },
+  { title:"Freeport Sewer Interlocal Modification (2014)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/46191/Freeport-Modification-to-Sewer-Interlocal-Ageement", description:"Archived: repayment terms for the County sewer loan to the City of Freeport, final installment due December 1, 2019", keywords:["freeport", "sewer", "sewer loan", "interlocal", "interlocal agreement", "agreement", "archived", "city of freeport"] },
+  { title:"Ordinance 2008-24 (Animal Control)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/46188/2008-24-Animal-Control-Ordinance", description:"Archived: animal control ordinance, replaced by Ordinance 2022-16", keywords:["2008-24", "08-24", "ordinance 08-24", "ordinances", "archived", "animal control", "animal shelter", "dogs", "cats"] },
+  { title:"Ordinance 2012-03 (U.S. 331 Bridge Surtax)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/46189/2012-03-Bridge-Surtax", description:"Archived: half-cent transportation surtax for the U.S. 331 bridge bonds, expired December 31, 2015", keywords:["2012-03", "12-03", "ordinance 12-03", "ordinances", "archived", "bridge surtax", "331 bridge", "transportation surtax", "sales tax", "half cent"] },
+  { title:"Ordinance 2012-22 (U.S. 331 Bridge Surtax Amendment)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/46190/2012-22-Bridge-Surtax-Amend-2012-03", description:"Archived: amends Ordinance 2012-03 to end the bridge surtax once the bonds are repaid; expired December 31, 2015", keywords:["2012-22", "12-22", "ordinance 12-22", "ordinances", "archived", "bridge surtax", "331 bridge", "transportation surtax", "sales tax"] },
+  { title:"Resolution 2025-13 (Commercial Boat Ramp Fees)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/46187/2025-13-Code-Boat-Fees", description:"Commercial boat ramp permit fees, violation fines and permit suspension points (Chapter 24)", keywords:["2025-13", "25-13", "resolution 25-13", "resolutions", "boat ramp", "boat ramps", "commercial boat ramp permit", "vessel", "airboat", "chapter 24"] },
+  { title:"Resolution 2025-11 (Parking Fines)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/46186/2025-11-Code-Parking-Fees", description:"Archived: Chapter 20 parking and low-speed vehicle fines, replaced by the October 28, 2025 parking fine resolution", keywords:["2025-11", "25-11", "resolution 25-11", "resolutions", "archived", "parking fines", "parking", "low speed vehicles", "chapter 20"] },
   { title:"Chapter 59-753, Laws of Florida (School Bus Driver Supplements)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/46185/Bus-Driver-59-753", description:"Sets aside $10,250 a year of race track funds for school bus driver pay supplements", keywords:["59-753", "chapter 59-753", "special act", "laws of florida", "racing tax", "race track funds", "pari-mutuel", "school bus drivers", "bus driver", "school board"] },
   { title:"Chapter 57-844, Laws of Florida (School Teacher and Bus Driver Supplements)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/46184/Bus-Driver-57-844", description:"Archived: race track funds for teacher and school bus driver pay supplements, 1957 to 1959", keywords:["57-844", "chapter 57-844", "special act", "laws of florida", "archived", "racing tax", "race track funds", "pari-mutuel", "school bus drivers", "bus driver", "teachers"] },
   { title:"Resolution 2014-37 (Park Fees)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/46183/2014-37-Park-Fees-Resolution", description:"Archived: original parks fee schedule, replaced by Resolutions 2016-88, 2023-78 and 2023-79", keywords:["2014-37", "14-37", "resolution 14-37", "resolutions", "archived", "park fees", "park rental fee", "parks fee schedule"] },
@@ -17,8 +26,8 @@ var wcLegalDocumentPages = [
   { title:"Ordinance 2009-07 (Preservation Buyout Fees)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/46178/Ordinance-2009-07-Preservation-Buyout-Fee", description:"Archived: land valued by appraisal, replaced by Ordinance 2012-41", keywords:["2009-07", "09-07", "ordinance 09-07", "ordinances", "archived", "Preservation Fund", "preservation buyout", "buyout fee"] },
   { title:"Resolution 2002-05 (Preservation Fund)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/46176/2002-05-Preservation-Fund-Resolution", description:"Archived: created the Preservation Fund; buyout rules now set by Ordinance 2012-41", keywords:["archived", "2002-05", "02-05", "resolution 02-05", "resolutions", "Preservation Fund", "fund 113", "native vegetation", "fee in lieu"] },
   { title:"Resolution 2009-55 (Preservation Fund)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/46177/2009-55-Preservation-Fund-Resolution-Amend", description:"Archived: added greenway and open space uses; uses now set by Ordinance 2012-41", keywords:["archived", "2009-55", "09-55", "resolution 09-55", "resolutions", "Preservation Fund", "fund 113", "greenway", "open space"] },
-  { title:"Ordinance 1994-16 (Local Discretionary Sales Surtax)", section:"Ordinances & Resolutions", href:"https://waltonclerk.com/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/1994-16.pdf", description:"Local Discretionary Sales Surtax", keywords:["1994-16", "94-16", "ordinance 94-16", "ordinances", "Local Discretionary Sales Surtax"] },
-  { title:"Ordinance 2017-20 (Local Option Fuel Tax)", section:"Ordinances & Resolutions", href:"https://waltonclerk.com/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2017-20.pdf", description:"Local Option Fuel Tax", keywords:["2017-20", "17-20", "ordinance 17-20", "ordinances", "Local Option Fuel Tax"] },
+  { title:"Ordinance 1994-16 (Local Discretionary Sales Surtax)", section:"Ordinances & Resolutions", href:"https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/1994-16.pdf", description:"Local Discretionary Sales Surtax", keywords:["1994-16", "94-16", "ordinance 94-16", "ordinances", "Local Discretionary Sales Surtax"] },
+  { title:"Ordinance 2017-20 (Local Option Fuel Tax)", section:"Ordinances & Resolutions", href:"https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2017-20.pdf", description:"Local Option Fuel Tax", keywords:["2017-20", "17-20", "ordinance 17-20", "ordinances", "Local Option Fuel Tax"] },
   { title:"Ordinance 1986-18 (Tourist Development Tax)", section:"Ordinances & Resolutions", href:"https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/1986-18.pdf", description:"Tourist Development Tax", keywords:["1986-18", "86-18", "ordinance 86-18", "ordinances", "Tourist Development Tax"] },
   { title:"Ordinance 1991-09 (Tourist Development Tax)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/46169/TDT-Clerk-of-Court-Collection-1st-2-pennies", description:"Tourist Development Tax: Clerk of Court collection", keywords:["1991-09", "91-09", "ordinance 91-09", "emergency ordinance", "ordinances", "Tourist Development Tax", "Clerk of Court collection", "tdt collection", "first two cents"] },
   { title:"Ordinance 1991-12 (Tourist Development Tax)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/46168/TDT-Clerk-of-Court-Collection-1st-2-pennies-1991-12", description:"Tourist Development Tax: Clerk of Court collection", keywords:["1991-12", "91-12", "ordinance 91-12", "emergency ordinance", "ordinances", "Tourist Development Tax", "Clerk of Court collection", "tdt collection", "first two cents"] },
@@ -38,7 +47,7 @@ var wcLegalDocumentPages = [
   { title:"Ordinance 2023-03 (Short-Term Rental Certificate Fee)", section:"Ordinances & Resolutions", href:"https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2023-03.pdf", description:"Short-Term Rental Certificate Fee", keywords:["2023-03", "23-03", "ordinance 23-03", "ordinances", "Short-Term Rental Certificate Fee"] },
   { title:"Ordinance 2023-09 (Tourist Development Tax)", section:"Ordinances & Resolutions", href:"https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2023-09.pdf", description:"Tourist Development Tax", keywords:["2023-09", "23-09", "ordinance 23-09", "ordinances", "Tourist Development Tax"] },
   { title:"Ordinance 2023-14 (Tourist Development Tax)", section:"Ordinances & Resolutions", href:"https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2023-14.pdf", description:"Tourist Development Tax", keywords:["2023-14", "23-14", "ordinance 23-14", "ordinances", "Tourist Development Tax"] },
-  { title:"Ordinance 2023-29 (Recreation Plat Fees)", section:"Ordinances & Resolutions", href:"https://waltonclerk.com/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2023-29.pdf", description:"Recreation Plat Fees", keywords:["2023-29", "23-29", "ordinance 23-29", "ordinances", "Recreation Plat Fees"] },
+  { title:"Ordinance 2023-29 (Recreation Plat Fees)", section:"Ordinances & Resolutions", href:"https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2023-29.pdf", description:"Recreation Plat Fees", keywords:["2023-29", "23-29", "ordinance 23-29", "ordinances", "Recreation Plat Fees"] },
   { title:"Ordinance 2025-19 (Handicap Parking Fines and more)", section:"Ordinances & Resolutions", href:"https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2025-19.pdf", description:"Handicap Parking Fines, Parking Fines", keywords:["2025-19", "25-19", "ordinance 25-19", "ordinances", "Handicap Parking Fines", "Parking Fines"] },
   { title:"Ordinance 2025-22 (Beach Vehicle Permits and more)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/44641/Ordinance-2025-22-Waterways--Beach-Activities-Ordinance", description:"Beach Vehicle Permits, Beach Dog Permits, Special Events Permits, Beach Bonfire Permits", keywords:["2025-22", "25-22", "ordinance 25-22", "ordinances", "Beach Vehicle Permits", "Beach Dog Permits", "Special Events Permits", "Beach Bonfire Permits"] },
   { title:"Resolution 1987-13 (Local Option Fuel Tax)", section:"Ordinances & Resolutions", href:"https://www.mywaltonfl.gov/DocumentCenter/View/46173/1987-13-Gas-Tax-Distribution", description:"Local Option Fuel Tax: 1987 distribution among the County and cities", keywords:["1987-13", "87-13", "resolution 87-13", "resolutions", "Local Option Fuel Tax", "gas tax", "fuel tax distribution", "Freeport", "DeFuniak Springs", "Paxton"] },
@@ -114,8 +123,8 @@ var wcCoreBudgetPages = [
   { title:"Public Defender", section:"Autonomous Entities", href:"https://stories.opengov.com/countyofwaltonfl/cf6eaa7a-a98d-479a-9869-b20398ee38e5/published/re0lJHwus?currentPageId=6989dbbd71fca7e3dc1ad0fa" },
   { title:"South Walton Fire & State Control", section:"Autonomous Entities", href:"https://stories.opengov.com/countyofwaltonfl/cf6eaa7a-a98d-479a-9869-b20398ee38e5/published/re0lJHwus?currentPageId=6989dbbd799cff81b62a9d04" },
   { title:"State Attorney", section:"Autonomous Entities", href:"https://stories.opengov.com/countyofwaltonfl/cf6eaa7a-a98d-479a-9869-b20398ee38e5/published/re0lJHwus?currentPageId=6989dbbdfba867c19eddf0d3" },
-  { title:"Statutory Agency Funding", section:"Autonomous Entities", href:"https://stories.opengov.com/countyofwaltonfl/cf6eaa7a-a98d-479a-9869-b20398ee38e5/published/re0lJHwus?currentPageId=6989dbbdd8b75e8172b9646a" },
-  { title:"Other Agency Funding", section:"Autonomous Entities", href:"other-agency-funding.html" },
+  { title:"State-Required Health & Human Services", section:"Autonomous Entities", href:"https://stories.opengov.com/countyofwaltonfl/cf6eaa7a-a98d-479a-9869-b20398ee38e5/published/re0lJHwus?currentPageId=6989dbbdd8b75e8172b9646a" },
+  { title:"Other Agency Funding (EDA, Volunteer Fire, DeFuniak Springs Life Enrichment Center)", section:"Autonomous Entities", href:"other-agency-funding.html" },
   { title:"DeFuniak Springs CRA", section:"Autonomous Entities", href:"defuniak-springs-cra.html" },
   { title:"E911 Fund", section:"Autonomous Entities", href:"e911-fund.html" },
   { title:"Municipal Service Benefit Unit Fund (Daughette Canal)", section:"Autonomous Entities", href:"municipal-service-benefit-unit-fund.html" },
@@ -336,19 +345,20 @@ var wcHiddenBudgetPageTitles = new Set([
       "state attorney", "prosecutor", "prosecution", "criminal justice", "court", "judicial"
     ],
 
-    "Other Agency Funding": [
-      "other agency funding", "agency funding", "outside agencies", "other agencies", "intergovernmental", "eda", "liberty fire district", "argyle fire", "defuniak springs interlocal", "volunteer fire", "volunteer fire department", "liberty volunteer fire", "argyle volunteer fire", "economic development alliance", "life enrichment center", "indigent cremation", "opioid settlement"
+    "Other Agency Funding (EDA, Volunteer Fire, DeFuniak Springs Life Enrichment Center)": [
+      "other agency funding", "agency funding", "outside agencies", "other agencies", "intergovernmental", "eda", "liberty fire district", "argyle fire", "defuniak springs interlocal", "volunteer fire", "volunteer fire department", "liberty volunteer fire", "argyle volunteer fire", "economic development alliance", "life enrichment center"
     ],
     "DeFuniak Springs CRA": [
       "defuniak springs cra", "community redevelopment agency", "cra", "redevelopment", "tax increment", "downtown defuniak springs"
     ],
-    "Statutory Agency Funding": [
+    "State-Required Health & Human Services": [
       "statutory funding", "statutory agency funding", "mandated funding", "state required",
       "medicaid", "medicaid services", "health care responsibility act", "hcra", "health care response",
       "gulf coast kids house", "child advocacy",
       "lakeview center", "lakeview center baker act", "lakeview center backer act", "baker act",
       "lakeview center mental health",
-      "lakeview center women and children", "lakeview center women & children"
+      "lakeview center women and children", "lakeview center women & children",
+      "indigent cremation", "cremation program", "opioid settlement", "opioid settlement grant program"
     ],
 
     "E911 Fund": [
@@ -593,8 +603,8 @@ var wcHiddenBudgetPageTitles = new Set([
     "Public Defender": "public-defender.html",
     "South Walton Fire & State Control": "south-walton-fire-and-state-control.html",
     "State Attorney": "state-attorney.html",
-    "Statutory Agency Funding": "statutory-and-other-agency-funding.html",
-    "Other Agency Funding": "other-agency-funding.html",
+    "State-Required Health & Human Services": "statutory-and-other-agency-funding.html",
+    "Other Agency Funding (EDA, Volunteer Fire, DeFuniak Springs Life Enrichment Center)": "other-agency-funding.html",
     "DeFuniak Springs CRA": "defuniak-springs-cra.html",
     "E911 Fund": "e911-fund.html",
     "Municipal Service Benefit Unit Fund (Daughette Canal)": "municipal-service-benefit-unit-fund.html",
@@ -663,7 +673,7 @@ var wcHiddenBudgetPageTitles = new Set([
   // Label each ordinance, resolution and agreement as current or archived
   // (replaced or no longer in effect, as listed in the Archived section of
   // Supporting Budget Documentation).
-  var wcArchivedLegalDocumentIds = ["46169", "46171", "46172", "46173", "46174", "46175", "46176", "46177", "46178", "46183", "46184", "/1998-23.pdf"];
+  var wcArchivedLegalDocumentIds = ["46169", "46171", "46172", "46173", "46174", "46175", "46176", "46177", "46178", "46183", "46184", "46186", "46188", "46189", "46190", "46191", "46194", "/1998-23.pdf"];
   wcLegalDocumentPages.forEach(function(page){
     var archived = wcArchivedLegalDocumentIds.some(function(id){
       return page.href.indexOf(id.charAt(0) === "/" ? id : "/View/" + id + "/") !== -1;

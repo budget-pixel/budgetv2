@@ -7542,3 +7542,34 @@ html:fullscreen .wc-bw{padding-top:24px}
 .wc-revenue-source-dialog-head .wc-rev-dialog-accounts span{display:block;margin:0 0 3px;color:#5c6670;font-size:var(--fs-eyebrow,.68rem);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 html.wc-mobile-pages .wc-revenue-source-dialog.is-page .wc-revenue-source-dialog-head .wc-rev-dialog-accounts{margin:0;max-width:none;text-align:left}
 
+
+/* Funding authority: label, then one source per line */
+.wc-dept-funding-authority{margin:24px 0 0}
+.wc-dept-funding-authority ul{margin:0;padding-left:20px}
+.wc-dept-funding-authority li{font-family:Arial,Helvetica,sans-serif;font-size:var(--dp-body,0.9rem);line-height:1.6;margin:0 0 6px;color:var(--text)}
+
+/* State-Required Health & Human Services: request next to its signed agreement */
+.wc-dept-agency-docs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:0 24px;margin:16px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:var(--dp-body,0.9rem);line-height:1.5;max-width:900px}
+.wc-dept-agency-docs>div{padding:8px 0;border-bottom:1px solid #e3e7e4;color:var(--text)}
+.wc-dept-agency-docs>.wc-dept-agency-docs-head{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b6670;padding-top:0}
+@media (max-width:640px){.wc-dept-agency-docs{grid-template-columns:1fr 1fr;gap:0 12px}}
+.wc-dept-agency-programs{margin:24px 0 0}
+.wc-dept-agency-programs h3.wc-profile-section-title{margin-top:24px}
+.wc-dept-agency-programs ul{margin:0;padding-left:20px}
+.wc-dept-agency-programs li{font-family:Arial,Helvetica,sans-serif;font-size:var(--dp-body,0.9rem);line-height:1.6;margin:0 0 6px;color:var(--text)}
+.wc-dept-agency-docs-note{display:block;margin-top:4px;font-size:12px;line-height:1.45;color:#5b6670}
+
+/* Tax Collector funding explainer */
+.wc-tc-funding{margin:0 0 28px}
+.wc-tc-funding .wc-tc-funding-figures{margin:4px 0 18px}
+.wc-tc-funding h4{margin:20px 0 6px;font-size:.95rem;color:var(--navy)}
+.wc-tc-funding p{margin:0 0 10px;font-size:var(--dp-body,0.9rem);line-height:1.6}
+.wc-tc-funding ul{margin:0;padding-left:20px}
+.wc-tc-funding li{font-family:Arial,Helvetica,sans-serif;font-size:var(--dp-body,0.9rem);line-height:1.6;margin:0 0 6px;color:var(--text)}
+
+/* Board org chart: each commissioner with their aide beneath */
+.wc-dept-org-board{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.wc-dept-org-board-col{display:grid;gap:14px;position:relative}
+.wc-dept-org-board-col>.wc-dept-org-card+.wc-dept-org-card{position:relative}
+.wc-dept-org-board-col>.wc-dept-org-card+.wc-dept-org-card::before{content:"";position:absolute;top:-15px;left:50%;height:14px;border-left:2px solid #b9c9c1}
+.wc-dept-org-board-staff{margin-top:14px;grid-template-columns:minmax(200px,260px);justify-content:center}

@@ -194,7 +194,7 @@ const page1 = `
     <div class="chart-wrap">
       <div class="chart">${MILLAGE.map(([y, v]) => `<div class="bar-col"><div class="amt">${v.toFixed(4)}</div><div class="bar" style="height:${(v / 3.6 * 100).toFixed(0)}%"></div><div class="yr">${y}</div></div>`).join("")}</div>
     </div>
-    <p class="trend">The countywide operating millage has fallen from 3.6000 mills in FY 2024 to a final 3.2500 mills in FY 2027 &mdash; a reduction of 9.7% &mdash; while the final budget adds a net 15 FTE and funds $43.8M in capital projects. The tentative-hearing comparison estimated an $8.6M revenue effect from lowering the rate; the final funding schedule budgets $8.0M of General Fund balance brought forward after all revenue updates.</p>
+    <p class="trend">The countywide operating millage has fallen from 3.6000 mills in FY 2024 to a final 3.2500 mills in FY 2027 &mdash; a reduction of 9.7% &mdash; while the final budget adds a net 16 FTE and funds $43.8M in capital projects. The tentative-hearing comparison estimated an $8.6M revenue effect from lowering the rate; the final funding schedule budgets $8.0M of General Fund balance brought forward after all revenue updates.</p>
 
     <h2>The Multi-Year Financial Forecast</h2>
     <p class="body">The site's Forecast Explorer projects six major funds through FY 2031. The table below shows each fund's estimated year-end balance under that scenario. Its coverage and assumptions differ from the countywide Fund Financial Ledger.</p>
@@ -228,7 +228,7 @@ const page2 = `
 
     <h2>Recurring Commitments and Annual Monitoring</h2>
     <div class="two-col">
-      <div class="info-card"><b>What FY 2027 Commits</b><span>Countywide personnel cost rises $8.54M, with a net 15-FTE increase. The change includes staffing, salaries, health insurance, retirement, and other employer costs. Personnel costs, contracts, and operation of new or expanded assets continue unless changed through a later budget.</span></div>
+      <div class="info-card"><b>What FY 2027 Commits</b><span>Countywide personnel cost rises $8.54M, with a net 16-FTE increase. The change includes staffing, salaries, health insurance, retirement, and other employer costs. Personnel costs, contracts, and operation of new or expanded assets continue unless changed through a later budget.</span></div>
       <div class="info-card"><b>What Remains to Be Estimated</b><span>Capital ledgers identify whether operating effects are absorbed, immaterial, ongoing, or pending. Maintenance and operating costs marked pending &mdash; especially for future phases or newly selected projects &mdash; must be estimated before later funding decisions.</span></div>
     </div>
 

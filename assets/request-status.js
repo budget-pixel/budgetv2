@@ -86,7 +86,7 @@
       ["Public Defender", "", "public-defender", "public-defender"],
       ["South Walton Fire & State Control", "", "south-walton-fire-and-state-control", "south-walton-fire-and-state-control"],
       ["State Attorney", "", "state-attorney", "state-attorney"],
-      ["Statutory Agency Funding", "", "statutory-and-other-agency-funding", "statutory-and-other-agency-funding"],
+      ["State-Required Health & Human Services", "", "statutory-and-other-agency-funding", "statutory-and-other-agency-funding"],
       ["Walton County Health Department", "", "walton-county-health-department", "walton-county-health-department"]
     ], "OMB enters these budgets"]
   ];

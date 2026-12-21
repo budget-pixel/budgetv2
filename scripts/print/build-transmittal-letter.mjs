@@ -246,7 +246,7 @@ const html = `<!doctype html>
         <ul>
           <li><strong>Services:</strong> maintain current service levels and fully fund the Sheriff, the other Constitutional Officers, and statutory obligations.</li>
           <li><strong>Capital:</strong> invest $51.1 million in capital, including $43.8 million in funded projects for roads, drainage, facilities, and other public assets, along with vehicles, machinery, and equipment.</li>
-          <li><strong>Staffing:</strong> add a net 15 positions where workload requires it, fund a 3% cost-of-living adjustment, and increase the Self-Insurance Fund balance to meet the required 60-day claims reserve.</li>
+          <li><strong>Staffing:</strong> add a net 16 positions where workload requires it, fund a 3% cost-of-living adjustment, and increase the Self-Insurance Fund balance to meet the required 60-day claims reserve.</li>
           <li><strong>Reserves:</strong> fund $50.3 million of the General Fund&rsquo;s $51.7 million target and fully fund the Tourist Development ($107.7 million), Transportation ($11.8 million), and Solid Waste ($11.2 million) reserve targets.</li>
         </ul>
         <p>The pages that follow detail the revenue assumptions, reserve effects, staffing changes, capital projects, and performance measures behind these commitments.</p>
@@ -318,8 +318,8 @@ const html = `<!doctype html>
             <i class="stat-page">p. ${newPage(105)}</i>
           </div>
           <div class="stat">
-            <b>848</b>
-            <span>Constitutional Officers and Court Position <em>+3</em></span>
+            <b>847</b>
+            <span>Constitutional Officers and Court Position <em>+4</em></span>
             <i class="stat-page">p. ${newPage(105)}</i>
           </div>
         </div>
@@ -344,7 +344,7 @@ const html = `<!doctype html>
     </div>
 
     <h2>Investing in Our Workforce</h2>
-    <p>The budget includes 1,513 positions, a net increase of 15: 665 Board department positions (up 12) and 848 positions assigned to constitutional officers and the County-funded court position (up 3). Countywide, 1,506 positions are full-time and 7 are part-time. The largest Board department change is in Tourism Beach Operations (up 13), supporting continued Beach Operations and Beach Tram service. The added positions support existing services.</p>
+    <p>The budget includes 1,512 positions, a net increase of 16: 665 Board department positions (up 12) and 847 positions assigned to constitutional officers and the County-funded court position (up 4). Countywide, 1,505 positions are full-time and 7 are part-time. The largest Board department change is in Tourism Beach Operations (up 13), supporting continued Beach Operations and Beach Tram service. The added positions support existing services.</p>
 
     <h2>Looking Ahead</h2>
     <p>Florida voters are scheduled to consider Amendment 3 in November 2026, which could change the County's taxable property base. The adopted budget uses current law. The County will continue to monitor revenue, reserves, grant awards, service demand, and long-term commitments throughout FY 2027.</p>

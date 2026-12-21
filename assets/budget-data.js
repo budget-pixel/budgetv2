@@ -14,7 +14,7 @@
   const HISTORICAL_ACTUAL_YEARS = [2020, 2021, 2022, 2023, 2024, 2025];
   const currentScriptSrc = document.currentScript && document.currentScript.src;
   const assetBaseUrl = currentScriptSrc ? currentScriptSrc.replace(/[^/]+$/, "") : "assets/";
-  const STATIC_BUDGET_URL = assetBaseUrl + "static-data/budget.json?v=a3d0308ed2";
+  const STATIC_BUDGET_URL = assetBaseUrl + "static-data/budget.json?v=6844725e9a";
   // Adopted budgets FY 2020-2027, built by scripts/data/build-adopted-budget-workbook.py.
   const ADOPTED_BUDGET_XLSX_URL = assetBaseUrl + "static-data/walton-county-adopted-budgets-fy2020-2027.xlsx?v=1df26c81a7";
   const ADOPTED_BUDGET_XLSX_LINK = '<a class="wc-view-budget-lines-toggle wc-ledger-download" href="' + ADOPTED_BUDGET_XLSX_URL + '" download aria-label="Download adopted budgets, FY 2020 to FY 2027, as an Excel workbook">Download Excel</a>';
@@ -147,11 +147,11 @@
     ["recreation plat fee fund", "Recreation Plat Fee Fund"],
     ["sidewalk", "Sidewalk Fund"],
     ["sidewalk fund", "Sidewalk Fund"],
-    ["statutory and other", "Statutory Agency Funding"],
-    ["culture and recreation senior centers", "Statutory Agency Funding"],
-    ["culture and recreation senior centers and mainstreet", "Statutory Agency Funding"],
-    ["senior centers", "Statutory Agency Funding"],
-    ["senior centers and mainstreet", "Statutory Agency Funding"],
+    ["statutory and other", "State-Required Health & Human Services"],
+    ["culture and recreation senior centers", "State-Required Health & Human Services"],
+    ["culture and recreation senior centers and mainstreet", "State-Required Health & Human Services"],
+    ["senior centers", "State-Required Health & Human Services"],
+    ["senior centers and mainstreet", "State-Required Health & Human Services"],
     ["other agency funding", "Other Agency Funding"],
     ["defuniak springs cra", "DeFuniak Springs CRA"],
     ["walton county sheriff's office", "Sheriff's Office"],
@@ -478,7 +478,7 @@
     ["non profit funding program", "10261"]
   ]);
 
-  // The three agency-funding pages (Statutory Agency Funding, Other Agency
+  // The three agency-funding pages (State-Required Health & Human Services, Other Agency
   // Funding, DeFuniak Springs CRA) each collect several recipients that
   // share one Note tag; each recipient is identified by its Project_Name.
   const AGENCY_FUNDING_NOTE_BY_PAGE = {
@@ -489,7 +489,7 @@
   };
   const AGENCY_FUNDING_NOTES = new Set(Object.values(AGENCY_FUNDING_NOTE_BY_PAGE));
 
-  // Statutory Agency Funding rolls up several small, independent
+  // State-Required Health & Human Services rolls up several small, independent
   // aid/grant line items that are each relabeled onto it from a different
   // original Dept_Name (see STATUTORY_EXPENSE_OVERRIDES) -- unlike the
   // departments above, these are several *different* recipients, each with
@@ -1429,8 +1429,15 @@
       });
   }
 
+  // Page titles renamed for readers still resolve to the keys the lookup
+  // tables in this file were written against.
+  function renamedPageKey(key) {
+    if (key === "state required health and human services") return "statutory agency funding";
+    if (key === "other agency funding eda volunteer fire defuniak springs life enrichment center") return "other agency funding";
+    return key;
+  }
   function normalizeDeptName(name) {
-    return String(name || "")
+    const key = String(name || "")
       .trim()
       .toLowerCase()
       .replace(/&/g, " and ")
@@ -1438,6 +1445,7 @@
       .replace(/[^a-z0-9]+/g, " ")
       .trim()
       .replace(/\s+/g, " ");
+    return renamedPageKey(key);
   }
 
   // Some Dept_Codes are shared by Dept_Names that are NOT the same
@@ -1973,18 +1981,47 @@
     // revenueActualsAreDedicatedToRow suppression is bypassed for shared
     // revenue codes (e.g. Ad Valorem) that normally return null for actuals.
     const gapSet = new Set(gapRows);
+    const taxCollectorRemittance = gapRows.some((row) => row.Revenue_Code === "311000" &&
+      normalizeDeptName(row.Dept_Name) === "tax collector")
+      ? (cache.revenues || []).find((row) => row.Revenue_Code === "386700" &&
+        normalizeDeptName(row.Dept_Name) === "tax collector")
+      : null;
+    const remittanceBudget = taxCollectorRemittance
+      ? revenueDisplayAmount(taxCollectorRemittance.FY2026_Original_Budget || taxCollectorRemittance.FY2026_Budget)
+      : 0;
     let gapIndex = 0;
-    return baseRevenueRows.map((row) => {
+    const filledRows = baseRevenueRows.map((row) => {
       if (!gapSet.has(row)) return row;
       const cloned = Object.assign({}, row);
       cloned._actualsBackfilled = true;
       const weight = weights[gapIndex++];
+      const remittance = row.Revenue_Code === "311000" && normalizeDeptName(row.Dept_Name) === "tax collector"
+        ? taxCollectorRemittance : null;
       HISTORICAL_ACTUAL_YEARS.forEach((y) => {
-        cloned["FY" + y + "_Actual"] = gapTotals[y] * weight;
+        const field = "FY" + y + "_Actual";
+        cloned[field] = gapTotals[y] * weight - (remittance ? revenueDisplayAmount(remittance[field]) : 0);
       });
-      cloned.FY2026_Original_Budget = fy2026GapTotal * weight;
+      cloned.FY2026_Original_Budget = fy2026GapTotal * weight -
+        (remittance ? remittanceBudget : 0);
+      if (remittance) {
+        // The published FY 2027 allocation already reflects the remittance.
+        cloned.Revenue_Name = "Ad Valorem Taxes (Net of Tax Collector Surplus)";
+        cloned._netOfTaxCollectorSurplus = true;
+        cloned._suppressRevenueBudgetFallback = true;
+      }
       return cloned;
     });
+    if (taxCollectorRemittance) {
+      filledRows.push({
+        ...taxCollectorRemittance,
+        Revenue_Name: "Tax Collector Excess Fees Returned to County",
+        Note: "The County’s share of excess fees offsets the property-tax support needed to cover the Tax Collector’s budget.",
+        FY2026_Original_Budget: remittanceBudget,
+        _actualsBackfilled: true,
+        _suppressRevenueBudgetFallback: true
+      });
+    }
+    return filledRows;
   }
   function getDepartmentStaffing(deptName, deptCode) {
     return rowsForDepartment(cache.staffing, deptName, deptCode);
@@ -2303,7 +2340,10 @@
       .filter((row) => !(
         normalizeDeptName(row.Dept_Name) === "planning short term rental" && normalizeDeptName(row.Vendor) === "govos"
       ))
-      .filter((row) => !AGENCY_FUNDING_NOTES.has(String(row.Note || "").trim()))
+      // Agency-funding recipients stay out unless the sheet tags the line with
+      // a signed agreement (the Lakeview agreements, the Life Enrichment
+      // Center interlocal).
+      .filter((row) => !AGENCY_FUNDING_NOTES.has(String(row.Note || "").trim()) || String(row.Vendor || "").trim() !== "")
       .filter((row) => String(row.Project_Code || "").trim() !== ZEHNDER_PROJECT_CODE)
       .filter((row) => normalizeDeptName(row.Dept_Name) !== ENGINEERING_SERVICES_DEPT_NAME)
       .filter((row) => !(
@@ -2318,7 +2358,10 @@
         const fundCode = fundCodeForRow(row);
         const fund = (cache.funds || []).find((f) => String(f.Fund_Code || "").trim() === fundCode);
         const fundName = (fund && fund.Fund_Name) || ("Fund " + fundCode);
-        const itemDescription = row.Note || row.Project_Name || row.Object_Name || "Contractual Services";
+        // An agency-funding row's Note is only the page tag, so its recipient
+        // (Project_Name) names the service instead.
+        const agencyTagged = AGENCY_FUNDING_NOTES.has(String(row.Note || "").trim());
+        const itemDescription = (agencyTagged ? row.Project_Name : row.Note) || row.Project_Name || row.Object_Name || "Contractual Services";
         const budget2026Override = contractualServicesBudget2026Override(row.Dept_Name, itemDescription);
         return {
           Dept_Code: row.Dept_Code || "",
@@ -3462,7 +3505,7 @@
     ]],
     [/^recreation plat fees?$/i, [
       ["Land Development Code, Section 3.01.02(E) — Recreation and Open Space", "https://www.mywaltonfl.gov/DocumentCenter/View/42553/Chapter-3-Concurrency-Adopted-December-19-2023#page=4"],
-      ["Ordinance 2023-29 — Chapter 3 amendment", "https://waltonclerk.com/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2023-29.pdf#page=14"]
+      ["Ordinance 2023-29 — Chapter 3 amendment", "https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2023-29.pdf#page=14"]
     ]],
     [/^(?:(?:membership|green|cart) fees?|pool entry fees?)$/i, [["Resolution 2026-04 — Eagle Springs fee schedule, agenda packet copy", "https://walton.civicweb.net/document/511811/Request%20to%20approve%20and%20authorize%20the%20Chairman%20t.pdf?handle=55ED03C87AC547DFA6BDB9B0FF368482#page=2"]]],
     [/^morrison springs entry fee$/i, [["Board meeting packet, April 8, 2025 ($4-per-vehicle admission fee)", "https://walton.civicweb.net/document/488373/Board%20of%20County%20Commissioners%20-%20Apr%2008%202025.pdf?handle=F35F0025D47F46AEA46E34DFF9371C86"]]],
@@ -3931,7 +3974,7 @@
     // instead. Left off everywhere else on the site (default false) since
     // most budget-lines popups are already scoped to a single office.
     const subtotalByOffice = isExpense && !!(renderOptions && renderOptions.subtotalByOffice);
-    // Opt-in (agency-funding pages: Statutory Agency Funding, Other Agency
+    // Opt-in (agency-funding pages: State-Required Health & Human Services, Other Agency
     // Funding, DeFuniak Springs CRA) -- the Prior Years view shows one line
     // per organization (the row's description, e.g. "Lakeview Center
     // (Baker Act)") with the amounts paid to it each year, instead of one
@@ -4202,6 +4245,9 @@
     }
 
     function budgetLineVisibleColumnAmount(row, column) {
+      if (!isExpense && column.field === "FY2026_Original_Budget" && row._netOfTaxCollectorSurplus) {
+        return row.FY2026_Original_Budget;
+      }
       if (!isExpense && priorYearActualFields.has(column.field) && !revenueActualsAreDedicatedToRow(row)) {
         if (!row._actualsBackfilled) {
           if (isGeneralFundRevenuePlugRow(row)) return null;
@@ -6461,7 +6507,7 @@
     });
   }
 
-  // Statutory Agency Funding rolls up a dozen-plus unrelated
+  // State-Required Health & Human Services rolls up a dozen-plus unrelated
   // outside agencies (Argyle Volunteer Fire, Gulf Coast Kids House,
   // Lakeview Center, etc.) into one or two Object_Type buckets, so the
   // normal top-3-categories card would just show "Operating Expenditures:
@@ -11061,7 +11107,7 @@
       return CAPITAL_FUND_DEPT_RENAMES[normalizeDeptName(rep)] || rep;
     }
     // Groups departments the same way the site's own directory does --
-    // Constitutional Officers first, then Statutory Agency Funding
+    // Constitutional Officers first, then State-Required Health & Human Services
     // (the "Autonomous Entities" section), then regular County Departments,
     // then anything else (special-revenue/other funds not on the
     // Departments directory) -- by reusing the same wcBudgetPages section
@@ -12234,7 +12280,10 @@
     const publishedPrior = {
       "general government": { "Board of County Commissioners": 12339938 },
       "public safety": { "Code Compliance": 4873159 },
-      "human services": { "Statutory & Other": 1640687 },
+      // 1,926,551 = published 1,640,687 plus the Indigent Cremation ($50,000)
+      // and Opioid Settlement Year 3 ($235,864) lines moved here from Other
+      // Agency Funding, so the Human Services area total is unchanged.
+      "human services": { "Statutory & Other": 1926551 },
       "culture and recreation": { "Boating Improvement Program": 0 }
     }[activityNorm] || {};
     Object.keys(publishedPrior).forEach((name) => {
@@ -13437,7 +13486,7 @@
           '<p class="wc-rev-lead">The County renewed both taxes on gasoline in 2017. The local ordinance expires December 31, 2027. If the County allows the gasoline taxes to expire, it will lose the revenue from gasoline but will continue receiving its share of the diesel taxes. Florida requires the full seven cents of diesel taxes in every county.</p>' +
           '<p class="wc-rev-lead"><strong>Additional fuel tax:</strong> The County can also collect up to five more cents per gallon of gasoline, but not diesel. Walton County does not currently collect this tax. It would be shared with eligible cities and could pay for road construction, resurfacing, paving unpaved roads and other qualifying transportation projects, but not routine road maintenance.</p>' +
           '<p>Local Option Fuel Tax and Ninth-Cent Fuel Tax revenues have remained relatively stable, with minor fluctuations in annual collections.</p>' +
-          '<p><a href="https://waltonclerk.com/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2017-20.pdf" target="_blank" rel="noopener noreferrer">Ordinance 2017-20</a><br>' +
+          '<p><a href="https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2017-20.pdf" target="_blank" rel="noopener noreferrer">Ordinance 2017-20</a><br>' +
           '<a href="https://www.edr.state.fl.us/Content/local-government/data/county-municipal/LOFT26-27.pdf#page=9" target="_blank" rel="noopener noreferrer">Florida Department of Revenue: FY 2027 Local Option Fuel Tax distribution percentages</a><br><a href="https://www.flsenate.gov/Laws/Statutes/2026/336.025" target="_blank" rel="noopener noreferrer">Section 336.025, Florida Statutes (sharing the fuel tax)</a><br><a href="https://view.officeapps.live.com/op/view.aspx?src=http%3A%2F%2Fedr.state.fl.us%2FContent%2Flocal-government%2Fdata%2Fdata-a-to-z%2Flocfueltxco.xlsx&amp;wdOrigin=BROWSELINK" target="_blank" rel="noopener noreferrer">Office of Economic &amp; Demographic Research (Local Option Fuel Tax)</a></p>';
       } else if (/^9th cent voted fuel tax$/i.test(topic.title)) {
         narrativeHtml = '<p class="wc-rev-lead">This is a separate one-cent tax on each gallon of gasoline and taxable diesel fuel. It is added to the price at the pump. The State collects the tax and sends the money to Walton County. Unlike the six-cent local option fuel tax, the County keeps 100% of its ninth-cent tax revenue and does not share it with the cities.</p>' +
@@ -15831,7 +15880,7 @@
 
         renderDepartmentNarrative(narrativeEl, deptName, deptCode);
 
-        // Statutory Agency Funding is scattered across many
+        // State-Required Health & Human Services is scattered across many
         // unrelated Dept_Names (Economic Development Alliance, Human
         // Services, Lakeview, Volunteer Fire, etc.), so it's pulled
         // together by its shared Note value instead of by Dept_Name. Each
@@ -16233,7 +16282,7 @@
     // Both helpers below are function declarations further down in this
     // function, so they're available here.
     const allRows = rows.concat(unfundedRows);
-    const MACHINERY_STATUS_OPTIONS = ["Not yet", "Encumbered", "Purchasing", "Purchased", "Reduced by Board"];
+    const MACHINERY_STATUS_OPTIONS = ["Not yet", "Encumbered", "Purchased", "Reduced by Board"];
     const requestTypes = uniqueSorted(allRows.map((r) => machineryRequestType(r)));
     const revenueSources = uniqueSorted(allRows.map((r) => revenueSourceText(r)));
 
@@ -16366,7 +16415,7 @@
     // FY 2027 purchase status, checked against Purchase Order Central.
     // "encumbered" = Central showed the full PO amount open; "actual" =
     // invoiced and liquidated (shown as Purchased); "partial" = part
-    // invoiced, part open (shown as Purchasing). Site
+    // invoiced, part open (also shown as Purchased). Site
     // amounts are budget allocations, not PO totals. Rules apply in data
     // order; a rule with `uses` matches only that many rows.
     const MACHINERY_PURCHASE_STATUS = [
@@ -16449,16 +16498,16 @@
       if (machineryBoardReduction(row)) return "Reduced by Board";
       const rule = machineryPurchaseByRow.get(row);
       if (!rule) return "Not yet";
-      return { actual: "Purchased", partial: "Purchasing", encumbered: "Encumbered" }[rule.status];
+      return { actual: "Purchased", partial: "Purchased", encumbered: "Encumbered" }[rule.status];
     }
 
     function machineryPurchaseStatusHtml(row) {
       if (machineryBoardReduction(row)) return "Reduced by Board";
       const rule = machineryPurchaseByRow.get(row);
-      if (!rule) return '<span class="wc-rs-chip is-not-started">Not yet</span>';
-      const label = { actual: "Purchased", partial: "Purchasing", encumbered: "Encumbered" }[rule.status];
-      const cls = rule.status === "encumbered" ? "is-draft" : "is-submitted";
-      return '<span class="wc-rs-chip ' + cls + '">' + label + '</span><span class="wc-me-vendor">' + escapeHtml(rule.vendor) + "</span>" +
+      if (!rule) return '<span class="wc-me-status-text">Not yet</span>';
+      // Every purchase status shows as plain text, like "Reduced by Board".
+      const statusHtml = '<span class="wc-me-status-text">' + (rule.status === "encumbered" ? "Encumbered" : "Purchased") + "</span>";
+      return statusHtml + '<span class="wc-me-vendor">' + escapeHtml(rule.vendor) + "</span>" +
         (rule.note ? '<span class="wc-me-note' + (rule.shared ? " is-shared" : "") + '">' + escapeHtml(rule.note) + "</span>" : "");
     }
 
@@ -18940,9 +18989,19 @@
           ? '<td class="wc-num">' + personnelSplitAmountHtml(position.Salaries, position.Salaries - cola) + '</td><td class="wc-num wc-personnel-position-optional-col">' + formatCurrency(cola) + '</td><td class="wc-num">' + personnelSplitAmountHtml(benefits, position.Retirement + position.OtherBenefits) + '</td><td class="wc-num wc-personnel-position-optional-col">' + formatCurrency((position.HealthInsurance || 0) - (healthInsuranceIncrease || 0)) + '</td><td class="wc-num wc-personnel-position-optional-col">' + formatCurrency(healthInsuranceIncrease) + '</td><td class="wc-num">' + formatCurrency(position.Total) + '</td>'
           : eliminatedCellHtml + '<td class="wc-num wc-personnel-position-optional-col"><span class="wc-visually-muted">&mdash;</span></td>' + eliminatedCellHtml + '<td class="wc-num wc-personnel-position-optional-col"><span class="wc-visually-muted">&mdash;</span></td>' + '<td class="wc-num wc-personnel-position-optional-col"><span class="wc-visually-muted">&mdash;</span></td>' + totalCellHtml;
         return {
-          html: '<tr><td>' + escapeHtml(position.title) + '</td>' + fteHistoryHtml + '<td class="wc-num">' + formatNumber(priorFte) + '</td><td class="wc-num">' + formatNumber(currentFte) + '</td><td class="wc-num' + tone + '">' + sign + formatNumber(Math.abs(change)) + '</td>' + dollarCellsHtml + '</tr>',
+          html: '<tr><td>' + escapeHtml(position.title) + commissionerSalaryNote(position.title) + '</td>' + fteHistoryHtml + '<td class="wc-num">' + formatNumber(priorFte) + '</td><td class="wc-num">' + formatNumber(currentFte) + '</td><td class="wc-num' + tone + '">' + sign + formatNumber(Math.abs(change)) + '</td>' + dollarCellsHtml + '</tr>',
           totals: { Fte2024: staffing ? staffing.fte2024 : 0, Fte2025: staffing ? staffing.fte2025 : 0, PriorFte: priorFte, CurrentFte: currentFte, Salaries: position.Salaries, Cola: cola, Retirement: position.Retirement, HealthInsurance: position.HealthInsurance, HealthInsuranceIncrease: healthInsuranceIncrease, OtherBenefits: position.OtherBenefits, Total: position.Total }
         };
+      }
+      // County Commissioner pay isn't set locally: state law fixes it by
+      // county population and adjusts it each year. Cite the source on the
+      // Board's own Commissioner row.
+      function commissionerSalaryNote(title) {
+        if (normalizeDeptName(deptName) !== "board of county commissioners" || title !== "County Commissioner") return "";
+        const statute = "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0145/Sections/";
+        return '<span class="wc-personnel-pooled-note">Salary set by state law based on county population: ' +
+          '<a href="' + statute + '0145.031.html" target="_blank" rel="noopener">Section 145.031, Florida Statutes</a>, ' +
+          'adjusted each year under <a href="' + statute + '0145.19.html" target="_blank" rel="noopener">Section 145.19</a>.</span>';
       }
       function addToSubtotal(subtotal, totals) {
         Object.keys(subtotal).forEach((field) => { subtotal[field] += totals[field] || 0; });
@@ -19031,7 +19090,7 @@
         positionsGrand.Total += healthInsurancePortion;
         positionRows.push(
           "<tr><td>Retiree Health Insurance Subsidies" +
-          '<span class="wc-personnel-pooled-note">Health coverage for about 332 County retirees, plus the County&rsquo;s share of the state retirement Health Insurance Subsidy.</span>' +
+          '<span class="wc-personnel-pooled-note">The Board and Constitutional Offices&rsquo; share of health insurance for about 332 retirees and beneficiaries (per the County&rsquo;s OPEB actuarial study), plus funding for the Florida Retirement System Health Insurance Subsidy.</span>' +
           "</td>" +
           '<td class="wc-num wc-personnel-position-fte-optional-col"></td><td class="wc-num wc-personnel-position-fte-optional-col"></td>' +
           '<td class="wc-num"></td><td class="wc-num"></td><td class="wc-num"></td>' +
@@ -19048,7 +19107,7 @@
         positionsGrand.Total += positions.unemploymentTotal;
         positionRows.push(
           "<tr><td>Unemployment Compensation" +
-          '<span class="wc-personnel-pooled-note">Estimated reimbursement to the State for unemployment benefits paid to former County employees.</span>' +
+          '<span class="wc-personnel-pooled-note">The County&rsquo;s share of the State Unemployment Compensation Trust Fund. As a public employer, the County repays the fund for unemployment benefits paid to its former employees under <a href="https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0443/Sections/0443.1313.html" target="_blank" rel="noopener">Section 443.1313, Florida Statutes</a>.</span>' +
           "</td>" +
           '<td class="wc-num wc-personnel-position-fte-optional-col"></td><td class="wc-num wc-personnel-position-fte-optional-col"></td>' +
           '<td class="wc-num"></td><td class="wc-num"></td><td class="wc-num"></td>' +
