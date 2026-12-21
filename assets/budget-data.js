@@ -14,7 +14,7 @@
   const HISTORICAL_ACTUAL_YEARS = [2020, 2021, 2022, 2023, 2024, 2025];
   const currentScriptSrc = document.currentScript && document.currentScript.src;
   const assetBaseUrl = currentScriptSrc ? currentScriptSrc.replace(/[^/]+$/, "") : "assets/";
-  const STATIC_BUDGET_URL = assetBaseUrl + "static-data/budget.json?v=6844725e9a";
+  const STATIC_BUDGET_URL = assetBaseUrl + "static-data/budget.json?v=3c5c50c002";
   // Adopted budgets FY 2020-2027, built by scripts/data/build-adopted-budget-workbook.py.
   const ADOPTED_BUDGET_XLSX_URL = assetBaseUrl + "static-data/walton-county-adopted-budgets-fy2020-2027.xlsx?v=1df26c81a7";
   const ADOPTED_BUDGET_XLSX_LINK = '<a class="wc-view-budget-lines-toggle wc-ledger-download" href="' + ADOPTED_BUDGET_XLSX_URL + '" download aria-label="Download adopted budgets, FY 2020 to FY 2027, as an Excel workbook">Download Excel</a>';
@@ -3687,6 +3687,16 @@
     return "";
   }
 
+  // Short notes shown under an expense line's description in the
+  // Approved Budget table, keyed by department code and Project_Name.
+  const EXPENSE_LINE_NOTES = new Map([
+    ["00102014|unassigned balance", "Includes $12,500 set aside for Tanner Mock Foundation ($10,000) and 30A Cats ($2,500), which were not awarded."]
+  ]);
+
+  function expenseLineNote(row) {
+    return EXPENSE_LINE_NOTES.get(String(row.Dept_Code || "").trim() + "|" + String(row.Project_Name || "").trim().toLowerCase()) || "";
+  }
+
   function itemizedDescriptionForBudgetLine(row, descriptionField, isExpense) {
     if (!descriptionField && isExpense) {
       if (row.Project_Name && row.Note && row.Project_Name !== row.Note) return row.Project_Name + " — " + row.Note;
@@ -4403,7 +4413,8 @@
         // show the code above the name once the Object Code column is
         // hidden -- an attribute, so cell text parsed elsewhere is unchanged.
         "<td" + (isExpense && !showRevenueSource && r[codeField] && !r._organizationLine ? ' data-object-code="' + escapeHtml(r[codeField]) + '"' : "") + ">" + escapeHtml(r[nameField] || "") + sharedRevenueNote + "</td>" +
-        '<td class="wc-itemized-description-column">' + escapeHtml(lineDescription.trim() ? lineDescription : (accountDescription || "")) + "</td>" +
+        '<td class="wc-itemized-description-column">' + escapeHtml(lineDescription.trim() ? lineDescription : (accountDescription || "")) +
+          (isExpense && expenseLineNote(r) ? '<span class="wc-expense-line-note">' + escapeHtml(expenseLineNote(r)) + "</span>" : "") + "</td>" +
         priorYearColumns.map((c) => {
           const href = transactionHrefForBudgetLine(r, c, drilldownFields);
           const amount = budgetLineVisibleColumnAmount(r, c);

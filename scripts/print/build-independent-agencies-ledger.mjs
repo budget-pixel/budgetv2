@@ -83,7 +83,7 @@ const AGENCIES = [
   },
   {
     name: "Non-Profit Funding Program", fy26: 477820, fy27: 268500, fund: "General Fund", personnel: 0, operating: 268500,
-    narrative: "The Board of County Commissioners designates funding to support nonprofit agencies that contribute to the County's vision of being the premier place to live, visit, work, and play. This funding is intended to enhance programs and services that promote the health and social well-being of Walton County residents."
+    narrative: "The Board of County Commissioners designates funding to support 20 nonprofit agencies that contribute to the County's vision of being the premier place to live, visit, work, and play. This funding is intended to enhance programs and services that promote the health and social well-being of Walton County residents."
   },
   {
     name: "State Attorney", fy26: 260633, fy27: 297111, fund: "General Fund", personnel: 0, operating: 297111,
