@@ -7604,3 +7604,5 @@ html.wc-mobile-pages .wc-revenue-source-dialog.is-page .wc-revenue-source-dialog
 .wc-project-contract span{font-size:14px;line-height:1.5;color:#5a6e7f}
 .wc-project-contract .wc-project-contract-note{font-size:14px;line-height:1.5;color:#5a6e7f}
 .wc-project-contract a{color:#006837;font-weight:700}
+/* Personnel explorer split: FTE count under each side's cost. */
+.wc-revenue-support-split .wc-explorer-split-fte{display:block;margin-top:3px;color:var(--text);font-size:.78rem;font-style:normal;font-weight:700}
