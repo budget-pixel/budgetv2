@@ -26,6 +26,11 @@
     // Project 10220 (CR 393 N Roadway & Pedestrian Improvements account,
     // which funds the turn lane under Contract 26-11): $2,494,329.59
     // FY 2026 revised budget, per the County financial system.
+    // The sheet leaves Status blank on this row; its duplicate row (hidden
+    // below) carried "Programmed".
+    "Hewett Bayou Connector Rd (E Lamb Drive Extension)": {
+      "Status": "Programmed"
+    },
     "CR 393S Northbound Right Turn Lane": {
       "Budget Project Code(s)": "10220",
       "FY2026 Proposed": "$2,494,329.59"

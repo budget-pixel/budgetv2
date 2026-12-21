@@ -309,7 +309,7 @@ function renderYearScheduleTable(year, label, projectList, totalLabel, options){
   }
 
   function projectStartedCell(project){
-    if(!project.start_date) return "—";
+    if(!project.start_date || /^tbd$/i.test(String(project.start_date).trim())) return "—";
     const date = formatMonthYear(project.start_date);
     return project.start_date_confirmed ? date : "Est. " + date;
   }
@@ -1034,6 +1034,10 @@ function renderFundSchedule(config){
     const TYPE_ORDER = ["Roads, Intersections & Bridges", "Drainage", "Sidewalks & Multi-use Paths", "Parks & Recreation", "Facilities", "Board-Directed (To Be Determined)"];
     // Past CIP only: "status" (default), "" (project name), or "phase".
     let historicalSort = "status";
+    // Past CIP only: the list shows open projects by default; the toggle
+    // switches it to completed projects only.
+    let showCompletedProjects = false;
+    const isCompletedProject = project => String(project.status_text || "").trim().toLowerCase() === "complete";
 
     function districtSortRank(district){
       return String(district || "").trim().toLowerCase() === "countywide" ? 0 : 1;
@@ -1200,7 +1204,11 @@ function renderFundSchedule(config){
       // Historical years have no dollar column to sort on, so they get a
       // Phase/Status sort instead of the district toggle. Status is the
       // default -- In Progress leads, then Programmed, then Complete.
-      const historicalSortHtml = !isHistoricalYear ? "" : `
+      const historicalSortHtml = !isHistoricalYear ? "" : `<span class="wc-cip-toggle-group">
+        <button type="button" class="wc-cip-district-toggle${showCompletedProjects ? " is-active" : ""}" id="wcCipCompletedToggle" aria-pressed="${showCompletedProjects ? "true" : "false"}">
+          <span class="wc-cip-district-toggle-indicator" aria-hidden="true">${showCompletedProjects ? "✓" : ""}</span>
+          <span>Show Completed Projects</span>
+        </button>
         <label class="wc-cip-sort-field">
           <span>Sort by</span>
           <select id="wcCipHistoricalSort">
@@ -1209,7 +1217,7 @@ function renderFundSchedule(config){
             <option value="phase"${historicalSort === "phase" ? " selected" : ""}>Current Phase</option>
           </select>
         </label>
-      `;
+      </span>`;
       const filterProjects = data.projects.concat(data.grantProjects, data.budgetedElsewhereProjects, data.inHouseProjects);
       const fundOptions = [...new Set(filterProjects.map(project => String(project.funding || "").trim()).filter(Boolean))].sort();
       const revenueOptions = [...new Set(filterProjects.map(project => String(project.revenue_source || "").trim()).filter(Boolean))].sort();
@@ -1235,16 +1243,18 @@ function renderFundSchedule(config){
         ? renderYearScheduleTable(
             activeYear,
             "Project List",
-            sortProjects(inProgressGrantProjects).concat(sortProjects(data.projects.concat(
+            // Default view: open projects only. Show Completed Projects
+            // switches the list to completed projects only.
+            (showCompletedProjects ? [] : sortProjects(inProgressGrantProjects)).concat(sortProjects(data.projects.concat(
               otherGrantProjects,
               data.noAmountProjects,
               data.inHouseProjects,
               data.budgetedElsewhereProjects
-            ))),
+            ).filter(project => isCompletedProject(project) === showCompletedProjects))),
             "Projects",
             Object.assign({}, tableOptions, {
               toggleHtml: historicalSortHtml,
-              grantSubtotal: { count: inProgressGrantProjects.length, amount: inProgressGrantTotal },
+              grantSubtotal: showCompletedProjects ? null : { count: inProgressGrantProjects.length, amount: inProgressGrantTotal },
               divideBeforeCompleted: true
             })
           )
@@ -1282,7 +1292,7 @@ function renderFundSchedule(config){
             </div>`}
           </div>
           <div class="wc-cip-year-body">
-            ${isHistoricalYear ? `<p class="wc-cip-historical-notice">This combined list includes projects from the County&rsquo;s FY 2022 through FY 2026 capital work plans. Project information will be reviewed and updated as project statuses change.</p>` : ""}
+            ${isHistoricalYear ? `<p class="wc-cip-historical-notice">This combined list includes projects from the County&rsquo;s FY 2022 through FY 2026 capital work plans.</p>` : ""}
             ${isHistoricalYear || config.hideYearSummary ? "" : (() => {
               const budgetedElsewhereTotal = data.budgetedElsewhereProjects.reduce((sum, project) => sum + project.year_amount_value, 0);
               const statCount = 2 + (data.inHouseTotal > 0 ? 1 : 0) + (budgetedElsewhereTotal > 0 ? 1 : 0);
@@ -1337,6 +1347,14 @@ function renderFundSchedule(config){
       if(historicalSortSelect){
         historicalSortSelect.addEventListener("change", () => {
           historicalSort = historicalSortSelect.value;
+          renderActiveYear();
+        });
+      }
+
+      const completedToggle = mount.querySelector("#wcCipCompletedToggle");
+      if(completedToggle){
+        completedToggle.addEventListener("click", () => {
+          showCompletedProjects = !showCompletedProjects;
           renderActiveYear();
         });
       }
