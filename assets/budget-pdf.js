@@ -41,6 +41,17 @@ var PRINT_CSS = `
   display:none;
 }
 @media print{
+  body.wc-ledger-print #department-ledger-explorer > :not([data-department-ledger]),
+  body.wc-ledger-print #constitutional-ledger-explorer > :not([data-constitutional-ledger]),
+  body.wc-ledger-print #department-ledger-explorer .wc-filter-bar,
+  body.wc-ledger-print #independentAgenciesFilters{
+    display:none !important;
+    visibility:hidden !important;
+  }
+  body.wc-ledger-print .wc-department-ledger .wc-table-row-link{
+    display:inline !important;
+    visibility:visible !important;
+  }
   @page{
     size:letter landscape;
     /* A touch more on the right than the other sides -- content (e.g. a
@@ -1812,6 +1823,14 @@ var PRINT_CSS = `
   }
 
   window.addEventListener("load", init);
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest("[data-ledger-export-pdf]")) return;
+    document.body.classList.add("wc-ledger-print");
+    window.addEventListener("afterprint", function () {
+      document.body.classList.remove("wc-ledger-print");
+    }, { once: true });
+    window.print();
+  });
   window.addEventListener("beforeprint", function () {
     ensurePrintDocumentHeader();
     ensurePrintBrandPill();

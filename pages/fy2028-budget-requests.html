@@ -9,27 +9,48 @@
 <meta name="wc-standalone" content="true">
 <meta name="robots" content="noindex, nofollow">
 <title>FY 2028 Department Budget Requests — Walton County</title>
-<link rel="stylesheet" href="../assets/style.min.css?v=02a0be99cf">
+<link rel="stylesheet" href="../assets/style.min.css?v=b0e777ca8d">
 <style>
 .wc-fr-section{margin-top:34px}
-.wc-fr-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none;counter-reset:step}
-.wc-fr-steps li{counter-increment:step;padding:18px 20px;border:1px solid var(--border);border-radius:var(--radius-card);background:var(--light);color:var(--muted);font-size:var(--fs-body);line-height:1.55}
-.wc-fr-steps strong{display:block;margin-bottom:4px;color:var(--navy)}
-.wc-fr-steps strong::before{content:counter(step) ". ";color:var(--green)}
-.wc-fr-find{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 16px}
-.wc-fr-find input{flex:0 1 380px;min-width:0;height:44px;padding:0 18px;border:1px solid var(--border);border-radius:var(--radius-pill);background:#fff;color:var(--text);font:400 16px/1.2 Arial,Helvetica,sans-serif}
-.wc-fr-find input:focus{outline:2px solid var(--green);outline-offset:1px}
-.wc-fr-count{margin:0;color:var(--muted);font-size:var(--fs-row)}
 .wc-fr-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
 .wc-fr-list a{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;height:100%;min-height:64px;padding:12px 18px;border:1px solid var(--border);border-radius:var(--radius-card);background:#fff;text-decoration:none}
 .wc-fr-list a:hover{border-color:var(--green);background:var(--light)}
 .wc-fr-list a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .wc-fr-list strong{color:var(--green);font-size:var(--fs-body);line-height:1.35}
-.wc-fr-list span{margin-top:3px;color:var(--muted);font-size:var(--fs-small);line-height:1.35}
-.wc-fr-note{max-width:900px;margin:0;color:var(--text);font-size:var(--fs-body);line-height:1.65}
-.wc-fr-note a{color:var(--green);font-weight:700}
 @media(max-width:980px){.wc-fr-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:680px){.wc-fr-steps,.wc-fr-list{grid-template-columns:minmax(0,1fr)}.wc-fr-find input{flex:1 1 100%}}
+@media(max-width:680px){.wc-fr-list{grid-template-columns:minmax(0,1fr)}}
+/* Access code popup */
+.wc-fr-code{box-sizing:border-box;margin:auto;width:min(460px,calc(100vw - 32px));padding:26px 28px 28px;border:0;border-radius:var(--radius-card);background:#fff;box-shadow:0 24px 70px rgba(0,30,18,.35)}
+.wc-fr-code::backdrop{background:rgba(12,18,26,.34);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html:has(.wc-fr-code[open]),html:has(.wc-fr-code[open]) body{overflow:hidden}
+html:has(.wc-fr-code[open]){scrollbar-gutter:stable}
+.wc-fr-code-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.wc-fr-code h2{margin:4px 0 0;color:var(--navy);font-size:24px;line-height:1.2}
+.wc-fr-code .page-eyebrow{margin:0}
+.wc-fr-code-close{flex:none;width:44px;height:44px;margin:-8px -10px 0 0;border:1px solid var(--border);border-radius:50%;background:#fff;color:var(--navy);font:700 18px/1 Arial,Helvetica,sans-serif;cursor:pointer}
+.wc-fr-code label{display:block;margin-bottom:6px;color:var(--text);font-size:var(--fs-body);font-weight:700}
+.wc-fr-code-row{display:flex;gap:10px}
+.wc-fr-code input{flex:1 1 auto;min-width:0;height:44px;box-sizing:border-box;padding:0 16px;border:1px solid var(--border);border-radius:var(--radius-pill);font:400 16px/1.2 Arial,Helvetica,sans-serif}
+.wc-fr-code input:focus{outline:2px solid var(--green);outline-offset:1px}
+.wc-fr-code-open{flex:none;height:44px;padding:0 24px;border:0;border-radius:var(--radius-pill);background:var(--green);color:#fff;font:800 var(--fs-row)/1 Arial,Helvetica,sans-serif;cursor:pointer}
+.wc-fr-code-open:disabled{opacity:.6;cursor:default}
+.wc-fr-message{margin:12px 0 0;color:var(--text);font-size:var(--fs-row);line-height:1.5}
+.wc-fr-message:empty{display:none}
+/* One department's form: fills the window under the header. */
+.wc-fr-form{display:none}
+.wc-fr-open .wc-fr-start{display:none}
+.wc-fr-open body{display:flex;flex-direction:column;height:100vh;height:100dvh;margin:0;overflow:hidden}
+.wc-fr-open #nav-menu{flex:none}
+.wc-fr-open #layout{flex:1 1 auto;min-height:0;max-width:none;margin:0;padding:0}
+.wc-fr-open #content{box-sizing:border-box;height:100%;max-width:none;margin:0;padding:0}
+.wc-fr-open .wc-fr-form{display:flex;flex-direction:column;height:100%}
+.wc-fr-bar{flex:none;padding:10px 38px;border-bottom:1px solid var(--border);background:var(--light)}
+.wc-fr-bar a{color:var(--green);font-size:var(--fs-row);font-weight:800;text-decoration:none}
+.wc-fr-bar a:hover{text-decoration:underline}
+.wc-fr-loading{margin:0;padding:34px 38px;color:var(--muted);font-size:var(--fs-body)}
+.wc-fr-ready .wc-fr-loading{display:none}
+.wc-fr-form:not(.wc-fr-ready) iframe{visibility:hidden}
+.wc-fr-form iframe{flex:1 1 auto;width:100%;min-height:0;border:0}
 </style>
 </head>
 <body>
@@ -41,74 +62,120 @@
 <div id="layout">
 <main id="content">
 
+<div class="wc-fr-form" id="fr-form">
+  <div class="wc-fr-bar"><a href="fy2028-budget-requests.html">&larr; All departments</a></div>
+  <p class="wc-fr-loading" role="status">Opening the budget request&hellip;</p>
+</div>
+
+<div class="wc-fr-start">
+
 <div class="page-eyebrow">FY 2028 Budget</div>
 <h1 class="page-title">Department Budget Requests</h1>
-<p class="page-intro">Choose your department to enter its FY 2028 budget request. The form lists your adopted FY 2027 positions, accounts and projects, with the FY 2027 amount beside each FY 2028 request.</p>
-
-<section class="wc-fr-section" aria-labelledby="fr-steps">
-  <h2 class="wc-profile-section-title" id="fr-steps">How it works</h2>
-  <ol class="wc-fr-steps">
-    <li><strong>Choose your department</strong>Each office with its own budget is listed separately.</li>
-    <li><strong>Enter your access code</strong>The Office of Management and Budget (OMB) gives each department its own code.</li>
-    <li><strong>Save as you go, then submit</strong>Save a draft at any time. Submit when all eight sections are ready.</li>
-  </ol>
-</section>
 
 <section class="wc-fr-section" aria-labelledby="fr-departments">
   <h2 class="wc-profile-section-title" id="fr-departments">Choose your department</h2>
-  <div class="wc-fr-find">
-    <input id="fr-search" type="search" placeholder="Find your department" aria-label="Find your department" autocomplete="off">
-    <p class="wc-fr-count" id="fr-count" role="status"></p>
-  </div>
   <ul class="wc-fr-list" id="fr-list"></ul>
 </section>
 
-<section class="wc-fr-section" aria-labelledby="fr-help">
-  <h2 class="wc-profile-section-title" id="fr-help">Help</h2>
-  <p class="wc-fr-note">Read the <a href="budget-request-instructions.html" target="_blank" rel="noopener">instructions for departments</a>, or email OMB at <a href="mailto:budget@mywaltonfl.gov">budget@mywaltonfl.gov</a> for an access code, a question, or a change to a request you already submitted.</p>
-  <p class="wc-fr-note">OMB staff: open the <a href="omb-access.html?next=status" target="_blank" rel="noopener">status of all requests</a>.</p>
-</section>
+</div>
+
+<dialog class="wc-fr-code" id="fr-code" aria-labelledby="fr-code-title">
+  <div class="wc-fr-code-head">
+    <div><div class="page-eyebrow">FY 2028 Budget Request</div><h2 id="fr-code-title"></h2></div>
+    <button type="button" class="wc-fr-code-close" id="fr-code-close" aria-label="Close">&times;</button>
+  </div>
+  <form id="fr-code-form">
+    <label for="fr-code-input" id="fr-code-label"></label>
+    <div class="wc-fr-code-row">
+      <input id="fr-code-input" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button type="submit" class="wc-fr-code-open">Open</button>
+    </div>
+    <p class="wc-fr-message" id="fr-code-message" role="status"></p>
+  </form>
+</dialog>
 
 </main>
 </div>
 
-<script src="../assets/nav.min.js?v=310129cfcb"></script>
-<script src="../assets/request-status.min.js?v=1231f11056"></script>
+<script src="../assets/nav.min.js?v=35cdc0fdf7"></script>
+<script src="../assets/request-status.min.js?v=50b87632cd"></script>
 <script>
 // Departments come from the same list as OMB's request status page
 // (assets/request-status.js), so both always show the same requests.
 (function(){
-  var list=document.getElementById("fr-list"),search=document.getElementById("fr-search"),count=document.getElementById("fr-count");
+  var PAGE="fy2028-budget-requests.html",all=window.wcBudgetRequestList();
+  var list=document.getElementById("fr-list"),view=document.getElementById("fr-form"),dialog=document.getElementById("fr-code"),form=document.getElementById("fr-code-form"),input=document.getElementById("fr-code-input"),message=document.getElementById("fr-code-message"),button=form.querySelector("button"),current=null;
   // Constitutional officers and other agencies are entered by OMB.
-  var requests=window.wcBudgetRequestList().filter(function(r){return !r.groupNote;})
-    .sort(function(a,b){return a.department.localeCompare(b.department);});
-  requests.forEach(function(r){
-    var item=document.createElement("li"),link=document.createElement("a"),name=document.createElement("strong");
-    // Opens the form on its own, not inside the public Budget Explorer popup.
-    link.href=r.href.replace("?","?embed=department-popup&");
-    name.textContent=r.department;
-    link.appendChild(name);
-    if(r.groupName&&r.groupName!==r.department){
-      var group=document.createElement("span");
-      group.textContent=r.groupName;
-      link.appendChild(group);
-    }
-    item.appendChild(link);
-    list.appendChild(item);
-    r.item=item;
-    r.text=(r.department+" "+(r.groupName||"")).toLowerCase();
-  });
-  function filter(){
-    var words=search.value.trim().toLowerCase().split(/\s+/).filter(Boolean),shown=0;
-    requests.forEach(function(r){
-      var match=words.every(function(word){return r.text.indexOf(word)!==-1;});
-      r.item.hidden=!match;
-      if(match) shown++;
+  all.filter(function(r){return !r.groupNote;})
+    .sort(function(a,b){return a.department.localeCompare(b.department);})
+    .forEach(function(r){
+      var item=document.createElement("li"),link=document.createElement("a"),name=document.createElement("strong");
+      link.href=r.href;
+      name.textContent=r.department;
+      link.appendChild(name);
+      link.addEventListener("click",function(event){
+        if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
+        event.preventDefault();
+        askCode(r);
+      });
+      item.appendChild(link);
+      list.appendChild(item);
     });
-    count.textContent=shown?shown+(shown===1?" department or office":" departments and offices"):"No department matches. Try a shorter name.";
+  function askCode(r){
+    current=r;
+    document.getElementById("fr-code-title").textContent=r.department;
+    document.getElementById("fr-code-label").textContent=r.groupNote?"OMB access code":"Department access code";
+    input.value="";message.textContent="";button.disabled=false;
+    dialog.showModal();
+    input.focus();
   }
-  search.addEventListener("input",filter);
-  filter();
+  form.addEventListener("submit",async function(event){
+    event.preventDefault();
+    var r=current,code=input.value.trim();
+    if(!code||button.disabled) return;
+    button.disabled=true;message.textContent="Checking code\u2026";
+    try{
+      var response=await fetch(window.wcBudgetRequestEndpoint,{method:"POST",body:JSON.stringify({action:"load",key:r.key,code:code}),signal:AbortSignal.timeout(45000)});
+      if(!response.ok) throw new Error("The budget sheet could not be reached.");
+      var result=await response.json();
+      if(!result.success) throw new Error(result.error||"The code could not be checked.");
+      if(!dialog.open||current!==r) return;
+      openRequest(r,code,result);
+    }catch(error){
+      if(current!==r) return;
+      message.textContent=error.name==="TimeoutError"?"The budget sheet took too long to answer. Try again.":error.name==="TypeError"?"The budget sheet could not be reached. Try again.":error.message;
+      button.disabled=false;
+      input.select();
+    }
+  });
+  document.getElementById("fr-code-close").addEventListener("click",function(){dialog.close();});
+  // The department page supplies the budget data and shows only the form when
+  // framed here. It reads the code from this page, which keeps it in memory
+  // only: never in the address or the browser's storage.
+  function openRequest(r,code,result){
+    window.wcRequestAccess={code:code,result:result};
+    window.wcRequestReady=function(){view.classList.add("wc-fr-ready");};
+    input.value="";
+    dialog.close();
+    var frame=document.createElement("iframe");
+    frame.title=r.department+" FY 2028 budget request";
+    frame.src=r.form+(r.form.indexOf("?")===-1?"?":"&")+"embed=department-popup";
+    view.appendChild(frame);
+    window.setTimeout(window.wcRequestReady,20000);
+    document.documentElement.classList.add("wc-fr-open");
+    document.title=r.department+" FY 2028 Budget Request \u2014 Walton County";
+    history.pushState(null,"",PAGE+"?request="+encodeURIComponent(r.key));
+  }
+  // Back to the list, or forward to a request (which asks for its code again).
+  window.addEventListener("popstate",function(){location.reload();});
+  // ?request=<key> (OMB's status page, a bookmark or a refresh): ask for that
+  // request's code.
+  var key=new URLSearchParams(location.search).get("request");
+  if(key){
+    history.replaceState(null,"",PAGE);
+    var asked=all.find(function(r){return r.key===key;});
+    if(asked) askCode(asked);
+  }
 })();
 </script>
 </body>

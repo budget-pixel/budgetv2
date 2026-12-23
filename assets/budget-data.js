@@ -3892,7 +3892,8 @@
     const yearProject = row._projectByYear ? row._projectByYear[column.field] : undefined;
     if (row._projectByYear && (yearProject === undefined || yearProject === null)) return "";
     if (typeof yearProject === "string") row = Object.assign({}, row, { Project_Code: yearProject });
-    const projectCode = row.Project_Code || "";
+    const projectCode = !isExpense && normalizeDeptName(row.Dept_Name) === "libraries" &&
+      String(objectCode).trim() === "334700" ? LIBRARY_GRANT_PROJECT_CODE : row.Project_Code || "";
     const projectName = row.Project_Name || "";
     const deptCode = row.Dept_Code || "";
     if (!objectCode || !deptCode) return "";
@@ -20966,6 +20967,7 @@
         ? '<div class="wc-filter-bar wc-machinery-picker">' +
           filterComboFieldHtml({ idPrefix: "wcDepartmentLedgerFund", label: "Fund", options: departmentLedgerFunds, initialLabel: departmentLedgerSelectedFund || "All" }) +
           filterComboFieldHtml({ idPrefix: "wcDepartmentLedgerDepartment", label: "Department", options: departmentLedgerDepartments, initialLabel: departmentLedgerSelectedDepartment || "All" }) +
+          '<div class="wc-ledger-export-row wc-ledger-filter-export"><button type="button" class="wc-view-budget-lines-toggle wc-cip-export-pdf" data-ledger-export-pdf aria-label="Export Department Budget Ledger as PDF">Export PDF</button></div>' +
           '</div>'
         : "";
       explorer.innerHTML = '<section class="wc-department-explorer"><div class="wc-department-explorer-head"><div><h2>Department Operating Budget Explorer</h2><p>Walton County&rsquo;s ' + departments.length + ' Board departments budget a combined ' + escapeHtml(compactCurrency(totalExcludingCapital)) + ' in operating and personnel spending and employ ' + escapeHtml(formatNumber(totalFte)) + ' FTE. Capital outlay is shown separately on each department&rsquo;s own Capital Improvement Plan pages. Select any department below to connect its spending plan to services and performance.</p><div class="wc-revenue-card-summary-row wc-explorer-head-split">' + costCategorySplitHtml + '</div>' + compositionHtml + '</div><div class="wc-department-explorer-total"><span>Total Board Department Operating Budget</span><strong>' + formatCurrency(totalExcludingCapital) + '</strong><div class="wc-department-ledger-actions"><a class="wc-department-ledger-trigger wc-ledger-card-button" href="department-ledger.html" data-explorer-popup-trigger="Department Budget Ledger">View Department Budget Ledger</a><a class="wc-department-ledger-trigger wc-ledger-card-button" href="summary-of-contractual-services.html" data-explorer-popup-trigger="Contractual Services Ledger">View Contractual Services Ledger</a></div></div></div><div class="wc-department-budget-cards">' + deptCards + '</div></section><section class="wc-department-ledger' + (isLedgerOnly ? " wc-ledger-page-flush" : "") + '" data-department-ledger hidden>' + (isLedgerOnly ? departmentLedgerSummaryHtml + departmentLedgerFiltersHtml : '<h2>Board Department Budget Ledger</h2><p>Compare final personnel, operating, contractual-services, and capital spending across Board departments. Select a department name to view its own page.</p>') + ledgerTable + '</section>' + ledgerPopupDetails.join("");

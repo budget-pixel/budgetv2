@@ -198,6 +198,11 @@
       kind: param("kind") || "expense",
       selectedActual: parseAmount(param("selectedActual"))
     };
+    if (context.kind === "revenue" && context.objectCode === "334700" &&
+        /^(county )?libraries$/i.test(String(context.departmentName || "").trim()) &&
+        context.projectCode === null) {
+      context.projectCode = "10029";
+    }
 
     initBackLink(context);
 

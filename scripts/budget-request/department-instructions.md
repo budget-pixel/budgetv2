@@ -2,7 +2,7 @@
 
 ## Overview and key dates
 
-Each department submits its FY 2028 budget request online, on its own page of the Walton County budget site. The form opens with your FY 2027 budget, positions, contracts, fleet units and capital projects already filled in, so most of the work is reviewing and updating.
+Each department submits its FY 2028 budget request online, on the FY 2028 Department Budget Requests page. The form opens with your FY 2027 budget, positions, contracts, fleet units and capital projects already filled in, so most of the work is reviewing and updating.
 
 | Date | What happens |
 | --- | --- |
@@ -32,8 +32,8 @@ Use a current version of Chrome, Edge or Safari on a computer. Work in one brows
 Start from the FY 2028 Department Budget Requests page. OMB sends you the link with your access code.
 
 1. Open the link OMB sent you.
-2. Choose your department or office. Its page opens on the **Requested Budget** tab.
-3. Enter your access code and click **Unlock**.
+2. Choose your department or office.
+3. Enter your access code in the popup and click **Open**.
 4. The form opens with your FY 2027 budget loaded. If your team already saved a draft, the latest draft opens instead.
 
 Tourism offices (Tourism Administration, Marketing, Sales and Visitors Center, Communications, North Walton, Beach Operations, Beach Renourishment and Beach Tram) each have their own request and are listed separately. Choose your own office, so the right office's budget loads.
@@ -48,10 +48,10 @@ The request has eight sections, each shown as a card. A section is finished when
 - **Needs attention** or **Ready** on each card shows whether anything in that section still blocks submission.
 - **The progress bar** at the top counts ready sections (for example, "6 of 8 sections ready"). Click it to see exactly what is left.
 - **Save draft** saves your work to the County's budget sheet so others on your team, and OMB, can see it. Your browser also keeps a copy on that computer, but only saved drafts are shared.
-- **The version label** next to Save draft reads "Draft saved" until you submit, then "Version 1", "Version 2" and so on for each submission.
+- **The label** next to Save draft reads "Draft saved" once your draft is saved. After you submit, the PDF summary shows the version number, which goes up each time you submit again.
 - **Required cells** are outlined until filled. Dollar amounts are whole dollars; type them with or without commas.
 
-If two people save the same request, the second save is stopped with a message to reload. Reload, unlock again, and your teammate's changes will be there.
+If two people save the same request, the second save is stopped with a message to reload. Reload, enter your code again, and your teammate's changes will be there.
 
 ## Section by section
 
@@ -89,7 +89,7 @@ Enter your best FY 2028 estimate for revenue your department collects, and expla
 
 ### 7. Budget Reductions (10%)
 
-State law (s. 129.03(3)(d), F.S.) requires each department to identify reductions equal to at least **10% of its FY 2028 request total**, with the service impact of each.
+State law (s. 129.03(3)(d), F.S.) requires the county to hold a workshop on ways to cut next year's budget by 10% compared with the current year. For that exercise, list reductions equal to at least **10% of your FY 2027 budget** for personnel, operating costs and equipment, with the service impact of each.
 
 - Real decreases you made elsewhere load here on their own: positions eliminated or reduced, and operating accounts requested below FY 2027. Only a net decrease counts, so raising one account to cut another doesn't add up to a reduction.
 - Use **+ Add reduction** for anything else the department could cut, with the amount and what it would mean for services.
@@ -125,7 +125,7 @@ A submitted request is locked. If you need to change it, email OMB at <budget@my
 | --- | --- |
 | "The access code does not match this department" | Check that you chose your own department or office and re-enter the code. Codes are long; copy and paste them. |
 | A section still says Needs attention | Click the progress bar to see what is missing. Common causes: a personnel status left blank, an operating account with no item, or a section not yet closed with Done. |
-| "Someone saved a newer draft" | A teammate saved after you opened the page. Reload, unlock again, then make your changes. |
+| "Someone saved a newer draft" | A teammate saved after you opened the page. Reload, enter your code again, then make your changes. |
 | The 10% target says not met | Add reductions with **+ Add reduction** until the identified total reaches the target. Cuts offset by increases elsewhere don't count. |
 | The page asks for the code again | Normal after a refresh or reopening the page; the code is never stored. |
 | A submitted request needs a change | Email <budget@mywaltonfl.gov> to have OMB reopen it. |

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Other Agencies and Court-Related Functions Ledger — Walton County FY 2027 Budget</title>
-<link rel="stylesheet" href="../assets/style.min.css?v=02a0be99cf">
+<link rel="stylesheet" href="../assets/style.min.css?v=b0e777ca8d">
 </head>
 <body>
 <nav id="nav-menu" class="nav-menu"><div class="logo-container"></div></nav>
@@ -21,9 +21,9 @@
 
 </main></div>
 <script src="../assets/search-data.min.js?v=01040ec887"></script>
-<script src="../assets/performance-context.min.js?v=8abc16a486"></script><script src="../assets/budget-data.min.js?v=de2dc2e5a9"></script>
+<script src="../assets/performance-context.min.js?v=8abc16a486"></script><script src="../assets/budget-data.min.js?v=a79b9adebe"></script>
 <script src="../assets/independent-agencies-data.min.js?v=ee6a8f1e6e"></script>
-<script src="../assets/nav.min.js?v=310129cfcb"></script>
+<script src="../assets/nav.min.js?v=35cdc0fdf7"></script>
 <script>
   (function(){
     function escapeHtml(value){
@@ -64,11 +64,15 @@
     }
 
     function loadingRowHtml(item){
-      return '<tr><td>' + escapeHtml(item.name) + '</td><td class="wc-num" colspan="3">' + LOADING_DOTS_HTML + '</td></tr>';
+      return '<tr><td>' + agencyLinkHtml(item) + '</td><td class="wc-num" colspan="3">' + LOADING_DOTS_HTML + '</td></tr>';
+    }
+
+    function agencyLinkHtml(item){
+      return '<a class="wc-table-row-link" href="' + escapeHtml(item.href) + '">' + escapeHtml(item.name) + '</a>';
     }
 
     function readyRowHtml(item){
-      return '<tr><td><a class="wc-table-row-link" href="' + escapeHtml(item.href) + '">' + escapeHtml(item.name) + '</a></td>' +
+      return '<tr><td>' + agencyLinkHtml(item) + '</td>' +
         moneyCellHtml(item.priorBudget) +
         moneyCellHtml(item.budget) +
         changeCellHtml(item.budget, item.priorBudget) +
@@ -168,7 +172,8 @@
       filterHost.className = "wc-filter-bar wc-machinery-picker";
       filterHost.innerHTML =
         window.WCBudgetData.filterComboFieldHtml({ idPrefix:"wcIndependentAgencyFund", label:"Fund", options:funds, initialLabel:"All" }) +
-        window.WCBudgetData.filterComboFieldHtml({ idPrefix:"wcIndependentAgencyDepartment", label:"Department", options:departments, initialLabel:"All" });
+        window.WCBudgetData.filterComboFieldHtml({ idPrefix:"wcIndependentAgencyDepartment", label:"Department", options:departments, initialLabel:"All" }) +
+        '<div class="wc-ledger-export-row wc-ledger-filter-export"><button type="button" class="wc-view-budget-lines-toggle wc-cip-export-pdf" data-ledger-export-pdf aria-label="Export Other Agencies and Court-Related Functions Ledger as PDF">Export PDF</button></div>';
       filterHost.hidden = false;
       window.WCBudgetData.setupFilterCombo({
         input:filterHost.querySelector("#wcIndependentAgencyFundInput"),

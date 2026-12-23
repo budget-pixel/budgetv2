@@ -690,7 +690,7 @@
     }
     loadWcScriptOnce(
       "wc-budget-pdf-script",
-      wcBudgetAssetBaseUrl + "budget-pdf.js?v=381bbcd959"
+      wcBudgetAssetBaseUrl + "budget-pdf.js?v=79aaa29663"
     );
   }
   var css = `

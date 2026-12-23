@@ -19,12 +19,14 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
   // Org Chart tabs stay hidden until the charts are ready to publish.
   var ORG_CHARTS_READY = false;
 
-  // FY 2028 department budget request form (the Submitted Budget tab on
-  // Board department pages). Set to false to hide it until it is ready for
-  // deployment. Adding ?requestForm=1 to a page URL opens it while hidden;
-  // the FY 2028 landing page (pages/fy2028-budget-requests.html) links that way.
-  // Constitutional officers' Supporting Document tab is not affected.
-  var REQUEST_FORM_ENABLED = false;
+  // FY 2028 budget request form. It lives only on the request page
+  // (pages/fy2028-budget-requests.html), which loads a department page in a
+  // frame for its budget data; the page then shows the form and nothing else.
+  // Opened any other way, a department page has no request form.
+  var requestFormOn = (function () {
+    try { return window.parent !== window && /\/fy2028-budget-requests(\.html)?$/.test(window.parent.location.pathname); }
+    catch (error) { return false; }
+  })();
   // When false, the form opens without the department access code so it can
   // be worked on. Drafts then save on this device only: loading from and
   // saving or submitting to the budget sheet still needs the code, which the
@@ -32,13 +34,14 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
   var REQUEST_ACCESS_CODE_REQUIRED = true;
   var BUDGET_REQUEST_ENDPOINT = "https://script.google.com/macros/s/AKfycbxdv8syVahi_A5nfC2QLzBxvOcbbf334LkCP8KG22RK7O5K0i7tafX6MHsMrD85Gu-z3w/exec";
   // Department instructions page (built from scripts/budget-request/department-instructions.md).
+  // Section 129.03, F.S. (budget reduction exercise is paragraph (3)(d)).
+  var REDUCTION_STATUTE_URL = "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&amp;URL=0100-0199/0129/Sections/0129.03.html";
   var REQUEST_INSTRUCTIONS_URL = "budget-request-instructions.html";
   // Capital Improvement Plan workbook (same Apps Script the Operations portal
   // used). Read only here: the published FY 2027 capital pages show this same
   // sheet, so project edits are saved with the department's request instead.
   var CIP_API_URL = "https://script.google.com/macros/s/AKfycbyvOzSp25CNZlW1PUmVhvLkmOV8U1G4NtS15ThijH6b7zCnEr7Xyfx2DTktYDRdk4OP/exec";
   var FLEET_UNITS_URL = "../assets/static-data/fleet-units.json?v=a93c1c337f";
-  var requestFormOn = REQUEST_FORM_ENABLED || new URLSearchParams(location.search).get("requestForm") === "1";
 
   // Agreements with a current term or other current-status evidence. Keep
   // completed, expired, and unverified agreements out of the department tabs.
@@ -1984,7 +1987,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     var requestGroups = ombEntryMode ? [
       { key: "accounts", title: "Budget by Account", unit: "account", sheet: true, description: "Every account in the FY 2027 budget. Enter the FY 2028 amount for each account from the office's submitted budget, and add any new accounts.", fields: [] },
       { key: "revenue", title: "Revenue", unit: "source", sheet: true, description: "Every revenue source in the FY 2027 budget. Enter the FY 2028 estimate for each; allocated countywide revenue is set to fund what the expense budget needs.", fields: [] },
-      { key: "reductions", title: "Budget Reductions (10%)", unit: "reduction", sheet: true, description: "Required state exercise (s. 129.03(3)(d), F.S.): enter the office's reductions equal to at least 10% of its FY 2028 budget, with the service impact of each.", fields: [] }
+      { key: "reductions", title: "Budget Reductions (10%)", unit: "reduction", sheet: true, description: "For the county's state budget reduction exercise (s. 129.03(3)(d), F.S.): enter the office's reductions equal to at least 10% of its FY 2027 budget, with the service impact of each.", fields: [] }
     ] : [
       { key: "services", title: "Services & Performance Measures", unit: "service", sheet: true, description: "Your services and measures as published for FY 2027. Update descriptions, report FY 2026 results, and set FY 2028 targets.", fields: [] },
       { key: "personnel", title: "Personnel & Positions", unit: "position", sheet: true, description: "Every budgeted position, starting from its FY 2027 salary and benefits. Update FY 2028 salaries, mark vacancies, and add new positions." + (orgChartOn ? " Then update your organization chart." : ""), fields: [] },
@@ -1992,7 +1995,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       { key: "capital", title: "Machinery and Equipment", unit: "item", sheet: true, description: "Your vehicles and equipment from Fleet. Set each unit's replacement year and cost; units set to FY 2028 are the request. Add new vehicles or equipment as needed. Capital projects go in the CIP updates.", fields: [["type", "Request type", "select", "", true, ["New Vehicle", "Replacement Vehicle", "Equipment", "Infrastructure"]], ["description", "Description", "text", "Describe the item", true], ["quantity", "Quantity", "number", "1", true], ["unitCost", "Estimated unit cost", "number", "0.00", true], ["justification", "Justification", "textarea", "Explain the need and condition of any replacement", true]] },
       { key: "cip", title: "Capital Improvement Plan Updates", unit: "project", sheet: true, description: "Your projects in the five-year CIP. Update status and funding by year for FY 2028-2032, and add new projects.", fields: [] },
       { key: "revenue", title: "Revenue Estimates", unit: "source", sheet: true, description: "Estimate the revenue the department generates. Allocated revenue (such as sales tax or indirect fees) is set to fund only what the expense request needs.", fields: [] },
-      { key: "reductions", title: "Budget Reductions (10%)", unit: "reduction", sheet: true, description: "Required state exercise (s. 129.03(3)(d), F.S.): identify reductions equal to at least 10% of the FY 2028 request total, with the service impact of each.", fields: [] },
+      { key: "reductions", title: "Budget Reductions (10%)", unit: "reduction", sheet: true, description: "For the county's state budget reduction exercise (s. 129.03(3)(d), F.S.): identify reductions equal to at least 10% of your FY 2027 budget, with the service impact of each.", fields: [] },
       { key: "narrative", title: "Department Overview", unit: "section", form: true, description: "Explain what your department does, what changes in the request, and what choices the Board has.", fields: [] }
     ];
     // Spreadsheet-style categories. Each top-level row is a ".wc-request-line"
@@ -2380,7 +2383,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
             '<section class="wc-cip-panel"><h3>Benefit Codes</h3>' +
               '<div class="wc-cip-pair">' + positionLabeled("Health plan", positionSelect("healthPlan", positionCodeOptions("healthPlan"), "— No plan —")) +
                 positionLabeled("Coverage", positionSelect("coverage", positionCodeOptions("coverage"), "— None —")) + '</div>' +
-              '<div class="wc-cip-pair">' + positionLabeled("Pension plan", positionSelect("pensionPlan", positionCodeOptions("pensionPlan"), "— None —")) +
+              '<div class="wc-cip-pair">' + positionLabeled("FRS Retirement", positionSelect("pensionPlan", positionCodeOptions("pensionPlan"), "— None —")) +
                 positionLabeled("Workers\' comp code", positionSelect("riskCode", positionCodeOptions("riskCode"), "— None —")) + '</div>' +
             '</section>' +
             '<section class="wc-cip-panel"><h3>FY 2028 Cost</h3><dl class="wc-position-cost" data-pos-cost></dl></section>' +
@@ -2923,17 +2926,21 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       if (!f) return null;
       var alloc = allocation === "" || allocation == null || isNaN(Number(allocation)) ? 1 : Number(allocation);
       var health = codes.healthPlan ? (f.healthPlanAnnualCost || {})[codes.healthPlan + "|" + (codes.coverage || "EE")] || 0 : 0;
+      // Each line's third item explains its math (shown on hover or click).
+      var share = alloc === 1 ? "" : " × " + positionPercent(alloc) + " paid by this office";
+      var ofSalary = function (what, rate) { return what + " " + requestMoney(Math.round(salary)) + " salary × " + positionPercent(rate || 0) + " = " + requestMoney(Math.round(salary * (rate || 0))) + "."; };
+      var life = (f.basicLifeAnnualCost || 0) + (f.healthiestYouAnnualCost || 0);
       return {
         rate: (f.ficaRate || 0) + (f.medicareRate || 0) + (f.defaultLtdRate || 0) + ((f.pensionPlanRate || {})[codes.pensionPlan] || 0) + ((f.riskCodeRate || {})[codes.riskCode] || 0),
         fixed: (health + (codes.healthPlan ? (f.basicLifeAnnualCost || 0) + (f.healthiestYouAnnualCost || 0) : 0)) * alloc,
         lines: [
-          ["FICA (" + positionPercent(f.ficaRate || 0) + ")", salary * (f.ficaRate || 0)],
-          ["Medicare (" + positionPercent(f.medicareRate || 0) + ")", salary * (f.medicareRate || 0)],
-          ["Long-term disability (" + positionPercent(f.defaultLtdRate || 0) + ")", salary * (f.defaultLtdRate || 0)],
-          ["Pension" + (codes.pensionPlan ? " " + codes.pensionPlan + " (" + positionPercent((f.pensionPlanRate || {})[codes.pensionPlan] || 0) + ")" : ""), salary * ((f.pensionPlanRate || {})[codes.pensionPlan] || 0)],
-          ["Workers\' comp" + (codes.riskCode ? " " + codes.riskCode + " (" + positionPercent((f.riskCodeRate || {})[codes.riskCode] || 0) + ")" : ""), salary * ((f.riskCodeRate || {})[codes.riskCode] || 0)],
-          ["Health insurance" + (codes.healthPlan ? " " + codes.healthPlan + " " + (codes.coverage || "EE") : ""), health * alloc],
-          ["Life & HealthiestYou", codes.healthPlan ? ((f.basicLifeAnnualCost || 0) + (f.healthiestYouAnnualCost || 0)) * alloc : 0]
+          ["FICA (" + positionPercent(f.ficaRate || 0) + ")", salary * (f.ficaRate || 0), ofSalary("The county's share of Social Security tax.", f.ficaRate)],
+          ["Medicare (" + positionPercent(f.medicareRate || 0) + ")", salary * (f.medicareRate || 0), ofSalary("The county's share of Medicare tax.", f.medicareRate)],
+          ["Long-term disability (" + positionPercent(f.defaultLtdRate || 0) + ")", salary * (f.defaultLtdRate || 0), ofSalary("Insurance that replaces part of an employee's pay during a long disability.", f.defaultLtdRate)],
+          ["FRS Retirement" + (codes.pensionPlan ? " (" + positionPercent((f.pensionPlanRate || {})[codes.pensionPlan] || 0) + ")" : ""), salary * ((f.pensionPlanRate || {})[codes.pensionPlan] || 0), ofSalary("The county's contribution to the Florida Retirement System, at the rate selected above.", (f.pensionPlanRate || {})[codes.pensionPlan])],
+          ["Workers\' comp" + (codes.riskCode ? " (" + positionPercent((f.riskCodeRate || {})[codes.riskCode] || 0) + ")" : ""), salary * ((f.riskCodeRate || {})[codes.riskCode] || 0), ofSalary("Insurance for on-the-job injuries, at the rate for the code selected above.", (f.riskCodeRate || {})[codes.riskCode])],
+          ["Health insurance", health * alloc, "The county's yearly cost for the health plan and coverage selected above. It does not change with salary. " + requestMoney(Math.round(health)) + " a year" + (share ? share + " = " + requestMoney(Math.round(health * alloc)) : "") + "."],
+          ["Life & HealthiestYou", codes.healthPlan ? life * alloc : 0, "Yearly cost for each employee with a health plan. " + requestMoney(f.basicLifeAnnualCost || 0) + " basic life insurance + " + requestMoney(f.healthiestYouAnnualCost || 0) + " HealthiestYou = " + requestMoney(life) + (share ? "." + share.replace(" × ", " This office pays ").replace(" paid by this office", "") + ", or " + requestMoney(Math.round(life * alloc)) : "") + "."]
         ]
       };
     }
@@ -2991,10 +2998,18 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       var eliminated = /eliminate/i.test(editor.querySelector('[data-pos-field="status"]').value);
       var parts = positionBenefitParts(codes, salary, positionRowValue(row, "allocation"));
       var listed = parts ? parts.lines.reduce(function (sum, line) { return sum + line[1]; }, 0) : 0;
-      var lines = (parts ? parts.lines.filter(function (line) { return Math.round(line[1]); }) : []).map(function (line) { return [line[0], Math.round(line[1])]; });
+      var lines = (parts ? parts.lines.filter(function (line) { return Math.round(line[1]); }) : []).map(function (line) { return [line[0], Math.round(line[1]), line[2]]; });
       var row2 = function (label, value, cls) { return '<div' + (cls ? ' class="' + cls + '"' : "") + '><dt>' + escapeHtml(label) + '</dt><dd>' + requestMoney(value) + '</dd></div>'; };
-      editor.querySelector("[data-pos-cost]").innerHTML = positionColaLine(salary, row2) + row2("Salary", Math.round(salary), "is-sub") + lines.map(function (line) { return row2(line[0], line[1], "is-part"); }).join("") +
-        row2("Benefits", benefits, "is-sub") + row2(eliminated ? "FY 2028 request (eliminated)" : "FY 2028 request", eliminated ? 0 : Math.round(salary) + benefits, "is-total");
+      // Budgeted positions start from their adopted FY 2027 benefits, which
+      // were adjusted to the department's budget, so the lines can differ
+      // from the total. The Benefits line says by how much.
+      var gap = benefits - Math.round(listed);
+      var tipLine = function (line, index, cls) {
+          var id = "wc-cost-tip-" + index;
+          return '<div class="' + cls + ' has-tip"><dt><button type="button" class="wc-cost-explain" aria-describedby="' + id + '">' + escapeHtml(line[0]) + '</button><span class="wc-cost-tip" role="tooltip" id="' + id + '">' + escapeHtml(line[2]) + '</span></dt><dd>' + requestMoney(line[1]) + '</dd></div>';
+      };
+      editor.querySelector("[data-pos-cost]").innerHTML = positionColaLine(salary, row2) + row2("Salary", Math.round(salary), "is-sub") + lines.map(function (line, index) { return tipLine(line, index, "is-part"); }).join("") +
+        (lines.length && Math.abs(gap) > 4 ? tipLine(["Benefits", benefits, "The lines above add up to " + requestMoney(Math.round(listed)) + ". This total is " + requestMoney(Math.abs(gap)) + (gap < 0 ? " lower" : " higher") + " because it starts from the position's benefits in the adopted FY 2027 budget."], "total", "is-sub") : row2("Benefits", benefits, "is-sub")) + row2(eliminated ? "FY 2028 request (eliminated)" : "FY 2028 request", eliminated ? 0 : Math.round(salary) + benefits, "is-total");
       renderPositionHistory(editor, row, Math.round(salary));
     }
     function renderPositionHistory(editor, row, requestSalary) {
@@ -3282,7 +3297,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       }
       if (key === "fundingOptions" && facts.reductions) {
         var r = facts.reductions;
-        return ["Reduction target: " + requestMoney(r.target) + " (10% of the FY 2028 request)", requestMoney(r.identified || 0) + " identified so far"];
+        return ["Reduction target: " + requestMoney(r.target) + " (10% of the FY 2027 budget)", requestMoney(r.identified || 0) + " identified so far"];
       }
       return [];
     }
@@ -3469,11 +3484,15 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     }
     function requestNormalizeName(value) { return String(value || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim(); }
     // Budget reduction exercise (s. 129.03(3)(d), F.S., ch. 2026-161):
-    // departments identify reductions equal to at least 10% of their
-    // FY 2028 request total.
+    // the law compares next year's budget with the current year's, so the
+    // target is 10% of the FY 2027 budget for what the request covers:
+    // personnel, operating and equipment, or every account for the offices
+    // OMB enters. It does not move as the request changes.
     function reductionTarget() {
-      var total = requested.querySelector("[data-request-grand-total]");
-      return Math.round(parseRequestMoney(total ? total.textContent : 0) * 0.1 * 100) / 100;
+      var base = ombEntryMode
+        ? (requestDepartmentRows || []).reduce(function (sum, row) { return sum + (Number(row.FY2027_Proposed) || 0); }, 0)
+        : requestFy2027Base() || 0;
+      return Math.round(base * 0.1 * 100) / 100;
     }
     // Cuts made elsewhere in the request load into the reductions table on
     // their own: positions requested below their FY 2027 cost (eliminated or
@@ -3600,14 +3619,14 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       var banner = requested.querySelector("[data-reduction-target]");
       if (banner) {
         banner.classList.toggle("is-met", met);
-        banner.innerHTML = '<strong>' + (met ? "10% target met" : "10% target not met") + '</strong><span>Identified ' + requestMoney(identified) + ' of the required ' + requestMoney(target) + ' (10% of the FY 2028 request total).' +
+        banner.innerHTML = '<strong>' + (met ? "10% target met" : "10% target not met") + '</strong><span>Identified ' + requestMoney(identified) + ' of the required ' + requestMoney(target) + ' (10% of the FY 2027 budget).' +
           (function (net) {
             if (NON_REDUCIBLE[pageSlug]) return ' ' + NON_REDUCIBLE[pageSlug].note;
             if (net.total > 0.5 && ombEntryMode) return ' The accounts entered are up ' + requestMoney(net.total) + ' from FY 2027 overall, so cuts to individual accounts don\'t count toward the 10% yet.';
             if (net.total > 0.5) return ' Personnel and operating are up ' + requestMoney(net.total) + ' from FY 2027 overall, so cuts to individual accounts or positions don\'t count toward the 10% yet.';
             return '';
           })(requestCategoryNet()) + '</span>' +
-          '<small>Required state budget reduction exercise under section 129.03(3)(d), Florida Statutes.</small>';
+          '<small>Used for the county\'s budget reduction exercise under section 129.03(3)(d), Florida Statutes.</small>';
       }
       var group = requested.querySelector('[data-request-group="reductions"]');
       if (group) {
@@ -3673,8 +3692,8 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         }
         if (group.key === "reductions" && reductionIdentified() < reductionTarget() - 0.5) {
           items.push({ group: group.key, title: group.title, text: reductionIdentified() > 0
-            ? "Identify " + requestMoney(reductionTarget() - reductionIdentified()) + " more in reductions to reach " + requestMoney(reductionTarget()) + " (10% of the FY 2028 request total, s. 129.03(3)(d), F.S.)."
-            : "Identify at least " + requestMoney(reductionTarget()) + " in reductions (10% of the FY 2028 request total, s. 129.03(3)(d), F.S.)." });
+            ? "Identify " + requestMoney(reductionTarget() - reductionIdentified()) + " more in reductions to reach " + requestMoney(reductionTarget()) + " (10% of the FY 2027 budget, s. 129.03(3)(d), F.S.)."
+            : "Identify at least " + requestMoney(reductionTarget()) + " in reductions (10% of the FY 2027 budget, s. 129.03(3)(d), F.S.)." });
         }
       });
       return items;
@@ -4149,11 +4168,11 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     }
     requested.innerHTML =
       '<form class="wc-request-workspace" novalidate>' +
-        '<section class="wc-request-total"><div><span>FY 2028 Request Total</span>' + (ombEntryMode ? "" : '<a class="wc-request-instructions-link" href="' + REQUEST_INSTRUCTIONS_URL + '" target="_blank" rel="noopener">Instructions</a>') + '</div><button type="button" class="wc-request-progress" data-request-progress aria-label="Submission progress"><span class="wc-request-progress-label"><strong data-progress-text>0 of 0 sections ready</strong><span data-progress-percent>0%</span></span><span class="wc-request-progress-track" aria-hidden="true"><span class="wc-request-progress-fill" data-progress-fill></span></span></button><div class="wc-request-total-actions"><span class="wc-request-version" data-request-version>Not saved yet</span><button type="button" class="wc-request-primary" data-request-action="review">Review &amp; Submit</button><button type="button" class="wc-request-secondary" data-request-action="save">Save draft</button></div><strong data-request-grand-total>$0</strong></section>' +
+        '<section class="wc-request-total"><button type="button" class="wc-request-progress" data-request-progress aria-label="Submission progress"><span class="wc-request-progress-label"><strong data-progress-text>0 of 0 sections ready</strong><span data-progress-percent>0%</span></span><span class="wc-request-progress-track" aria-hidden="true"><span class="wc-request-progress-fill" data-progress-fill></span></span></button><div class="wc-request-total-actions"><span class="wc-request-version" data-request-version>Not saved yet</span><button type="button" class="wc-request-primary" data-request-action="review">Review &amp; Submit</button><button type="button" class="wc-request-secondary" data-request-action="save">Save draft</button></div><div class="wc-request-grand"><span>FY 2028 Request Total</span><strong data-request-grand-total>$0</strong></div></section>' +
         '<h3 class="wc-request-categories-title">Request Categories</h3>' +
         '<div class="wc-request-categories">' +
         requestGroups.map(function (group, groupIndex) {
-          return '<section class="wc-request-category" data-request-group="' + group.key + '"><div class="wc-request-category-main"><span class="wc-request-category-icon" aria-hidden="true">' + (groupIndex + 1) + '</span><div class="wc-request-category-copy"><h3>' + escapeHtml(group.title) + '</h3><p>' + escapeHtml(group.description) + '</p></div><span class="wc-request-category-status" data-group-status></span></div><div class="wc-request-category-meta"><span><span data-group-count>0 items</span> &middot; <strong data-group-total>$0</strong></span><button type="button" class="wc-request-open-info" data-open-request-group="' + group.key + '" aria-haspopup="dialog" aria-label="Add or edit ' + escapeHtml(group.title) + '">Add &amp; edit</button></div><dialog class="wc-request-dialog' + (group.sheet ? ' wc-request-dialog--sheet' : '') + (group.form ? ' wc-request-dialog--form' : '') + '" aria-labelledby="wc-request-dialog-title-' + group.key + '"><div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + (ombEntryMode ? ' · FY 2028 Budget Entry' : ' · FY 2028 Request') + '</span><h2 id="wc-request-dialog-title-' + group.key + '">' + escapeHtml(group.title) + '</h2></div>' + (group.key === "operations" ? '<div class="wc-request-dialog-tools"><button type="button" class="wc-history-toggle" data-history-toggle aria-pressed="false">Show FY 2020–2024 actuals</button>' : group.key === "personnel" && orgChartOn ? '<div class="wc-request-dialog-tools"><button type="button" class="wc-org-open" data-open-org-chart>Organization chart</button>' : '') + '<button type="button" class="wc-request-dialog-close" data-request-action="close-group" aria-label="Close">×</button>' + (group.key === "operations" || (group.key === "personnel" && orgChartOn) ? '</div>' : '') + '</div>' + (group.form ? requestNarrativeHtml() : group.key === "capital" ? fleetReviewShellHtml() : group.sheet ? requestSheetHtml(group.key) : '<div class="wc-request-lines" data-request-lines data-empty="No items yet. Use Add item to start this category."></div>') + '<div class="wc-request-dialog-foot">' + (group.form || group.key === "capital" ? '<span></span>' : ('<button type="button" class="wc-request-add" data-add-request-line="' + group.key + '">') + escapeHtml(group.sheet ? REQUEST_SHEETS[group.key].addLabel : "+ Add item") + '</button>' + (group.key === "cip" ? '<button type="button" class="wc-request-add wc-cip-past-open" data-open-cip-past hidden>Past projects</button>' : '')) + '<button type="button" class="wc-request-primary" data-request-action="close-group">Done</button></div></dialog></section>';
+          return '<section class="wc-request-category" data-request-group="' + group.key + '"><div class="wc-request-category-main"><span class="wc-request-category-icon" aria-hidden="true">' + (groupIndex + 1) + '</span><div class="wc-request-category-copy"><h3>' + escapeHtml(group.title) + '</h3><p>' + escapeHtml(group.description) + '</p></div><span class="wc-request-category-status" data-group-status></span></div><div class="wc-request-category-meta"><span><span data-group-count>0 items</span> &middot; <strong data-group-total>$0</strong></span><button type="button" class="wc-request-open-info" data-open-request-group="' + group.key + '" aria-haspopup="dialog" aria-label="Add or edit ' + escapeHtml(group.title) + '">Add &amp; edit</button></div><dialog class="wc-request-dialog' + (group.sheet ? ' wc-request-dialog--sheet' : '') + (group.form ? ' wc-request-dialog--form' : '') + '" aria-labelledby="wc-request-dialog-title-' + group.key + '"><div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + (ombEntryMode ? ' · FY 2028 Budget Entry' : ' · FY 2028 Request') + '</span><h2 id="wc-request-dialog-title-' + group.key + '">' + escapeHtml(group.title) + '</h2></div>' + (group.key === "reductions" ? '<div class="wc-request-dialog-tools"><a class="wc-history-toggle wc-request-statute" href="' + REDUCTION_STATUTE_URL + '" target="_blank" rel="noopener">View state statute</a>' : "") + (group.key === "operations" ? '<div class="wc-request-dialog-tools"><button type="button" class="wc-history-toggle" data-history-toggle aria-pressed="false">Show FY 2020–2024 actuals</button>' : group.key === "personnel" && orgChartOn ? '<div class="wc-request-dialog-tools"><button type="button" class="wc-org-open" data-open-org-chart>Organization chart</button>' : '') + '<button type="button" class="wc-request-dialog-close" data-request-action="close-group" aria-label="Close">×</button>' + (group.key === "operations" || group.key === "reductions" || (group.key === "personnel" && orgChartOn) ? '</div>' : '') + '</div>' + (group.form ? requestNarrativeHtml() : group.key === "capital" ? fleetReviewShellHtml() : group.sheet ? requestSheetHtml(group.key) : '<div class="wc-request-lines" data-request-lines data-empty="No items yet. Use Add item to start this category."></div>') + '<div class="wc-request-dialog-foot">' + (group.form || group.key === "capital" ? '<span></span>' : ('<button type="button" class="wc-request-add" data-add-request-line="' + group.key + '">') + escapeHtml(group.sheet ? REQUEST_SHEETS[group.key].addLabel : "+ Add item") + '</button>' + (group.key === "cip" ? '<button type="button" class="wc-request-add wc-cip-past-open" data-open-cip-past hidden>Past projects</button>' : '')) + '<button type="button" class="wc-request-primary" data-request-action="close-group">Done</button></div></dialog></section>';
         }).join("") +
         '</div>' +
         '<p class="wc-request-save-status" role="status" aria-live="polite"></p>' +
@@ -4168,8 +4187,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     var requestAccess = document.createElement("form");
     requestAccess.className = "wc-request-section wc-request-access";
     requestAccess.innerHTML =
-      '<div class="wc-request-access-head"><h3>' + (ombEntryMode ? "OMB Budget Entry" : "Requested Budget" + (requestOffice ? ": " + escapeHtml(requestOffice) : "")) + '</h3>' +
-      (ombEntryMode ? "" : '<a class="wc-history-toggle wc-request-instructions-button" href="' + REQUEST_INSTRUCTIONS_URL + '" target="_blank" rel="noopener">Instructions</a>') + '</div>' +
+      '<div class="wc-request-access-head"><h3>' + (ombEntryMode ? "OMB Budget Entry" : "Requested Budget" + (requestOffice ? ": " + escapeHtml(requestOffice) : "")) + '</h3></div>' +
       '<p class="wc-request-access-instructions">' + (ombEntryMode ? "This office's FY 2028 budget is entered by the Office of Management and Budget. Enter the OMB access code to open it." : "Enter your department access code to view the budget request.") + '</p>' +
       '<label class="wc-request-field">' +
       '<input type="password" aria-label="Department access code" required autocomplete="off" autocapitalize="none" spellcheck="false"></label>' +
@@ -4455,9 +4473,9 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         var bar = document.createElement("div");
         bar.className = "wc-omb-review";
         bar.setAttribute("data-omb-review", "");
-        bar.innerHTML = '<div><strong>OMB review</strong><span>Recommended amounts are visible only with OMB&rsquo;s code; the department never sees them.</span></div>' +
-          '<div class="wc-omb-review-total"><span>OMB recommended (expenses)</span><b data-omb-total>$0</b></div>' +
-          '<button type="button" class="wc-request-primary" data-omb-save>Save recommendations</button><span class="wc-omb-review-status" role="status"></span>';
+        bar.innerHTML = '<div><strong>OMB review</strong></div>' +
+          '<div class="wc-omb-review-total"><b data-omb-total title="OMB recommended expenses">$0</b></div>' +
+          '<button type="button" class="wc-request-primary" data-omb-save>Save review</button><span class="wc-omb-review-status" role="status"></span>';
         var anchor = requested.querySelector(".wc-request-total");
         (anchor ? anchor.parentElement : requestContent).insertBefore(bar, anchor ? anchor.nextSibling : requestContent.firstChild);
       }
@@ -4484,14 +4502,14 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           departmentCode: requestDepartmentCode, code: departmentAccessCode, omb: { lines: ombLines(), total: updateOmbTotals() } }) });
         if (!response.ok) throw new Error("The budget sheet could not be reached.");
         var result = await response.json();
-        if (!result.success) throw new Error(result.error || "The recommendations could not be saved.");
+        if (!result.success) throw new Error(result.error || "The review could not be saved.");
         ombRecommendations = result.record && result.record.omb;
         note.textContent = "Saved " + new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
       } catch (error) {
-        note.textContent = error.message || "The recommendations could not be saved.";
+        note.textContent = error.message || "The review could not be saved.";
       } finally {
         saveButton.disabled = false;
-        saveButton.textContent = "Save recommendations";
+        saveButton.textContent = "Save review";
       }
     });
     // Allocated revenue funds only the part of the expense request the
@@ -4682,7 +4700,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         '<div class="wc-cip-editor-grid">' +
           '<div class="wc-cip-editor-col">' +
             '<section class="wc-cip-panel"><h3>Asset</h3>' +
-              '<div class="wc-cip-pair">' + field("Asset ID", '<input type="text" data-pos-field="asset" data-asset-field="asset" maxlength="30">') + field("Department", '<input type="text" data-pos-field="department" readonly tabindex="-1">') + '</div>' +
+              '<div class="wc-cip-pair">' + field("Asset ID", '<input type="text" data-pos-field="asset" data-asset-field="asset" maxlength="30">') + '<div class="wc-asset-department">' + field("Department", '<input type="text" data-pos-field="department" readonly aria-describedby="wc-asset-department-note">') + '<p class="wc-asset-department-note" id="wc-asset-department-note" role="note">Please email OMB if this vehicle is not assigned to your department. <a href="mailto:budget@mywaltonfl.gov">budget@mywaltonfl.gov</a></p></div>' + '</div>' +
               field("Vehicle / equipment", '<input type="text" data-pos-field="description" data-asset-field="description" maxlength="120">') +
               '<div class="wc-cip-pair">' + field("Meter reading", '<span class="wc-asset-meter"><input type="text" inputmode="decimal" data-pos-field="meter" data-asset-field="meter" maxlength="12"><select data-pos-field="meterUnit" data-asset-field="meterUnit" aria-label="Meter unit"><option value="">—</option><option value="Miles">Miles</option><option value="Hours">Hours</option></select></span>') + field("Vehicle age", '<input type="text" data-pos-field="age" readonly tabindex="-1">') + '</div>' +
             '</section>' +
@@ -4926,12 +4944,20 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       fleetChoice(field.closest("[data-fleet-unit]").dataset.fleetUnit)[field.dataset.fleetField] = field.value;
       if (field.dataset.fleetField === "cost") { updateFleetSummary(); updateRequestTotal(); }
     }, true);
+    // Department on a vehicle can't be edited here; clicking (or tabbing to)
+    // it says who to email. A click anywhere else puts the note away.
+    ["click", "focusin"].forEach(function (type) {
+      requested.addEventListener(type, function (event) {
+        var box = requested.querySelector(".wc-asset-department");
+        if (box) box.classList.toggle("is-open", !!event.target.closest(".wc-asset-department"));
+      });
+    });
     // Instructions open in a pop-over on top of the request, so closing it
     // returns to the form as it was (still unlocked, unsaved edits intact).
     // Ctrl/Cmd-click still opens the page in a new tab.
     var instructionsDialog = null;
-    requested.addEventListener("click", function (event) {
-      var link = event.target.closest && event.target.closest("a.wc-request-instructions-link, a.wc-request-instructions-button");
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a.wc-request-instructions-button");
       if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       if (!instructionsDialog) {
@@ -5778,6 +5804,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       if (event.target.closest("[data-cip-save]")) { saveCipEditor(); return; }
       var positionCell = event.target.closest('.wc-request-sheet--personnel .wc-request-parent [data-field="positionTitle"], .wc-request-sheet--personnel .wc-request-parent [data-field="incumbent"]');
       if (positionCell) { openPositionEditor(positionCell.closest(".wc-request-line")); return; }
+      if (event.target.closest(".wc-cost-explain")) { event.target.closest(".wc-cost-explain").focus(); return; }
       if (event.target.closest("[data-pos-save]")) { savePositionEditor(); return; }
       var bulletButton = event.target.closest("[data-bullet-toggle]");
       if (bulletButton) { toggleBullets(bulletButton.closest(".wc-narrative-field").querySelector("textarea")); return; }
@@ -5961,17 +5988,16 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     }
     var saveLabelTimer;
     var sharedRevision = 0;
-    // The version shown counts submissions, not saves.
+    // The PDF summary's version counts submissions, not saves.
     var sharedSubmissions = 0;
     var sharedSubmitted = false;
-    // The saved record's revision, shown beside the save buttons and on the
-    // PDF summary. A department with no shared draft yet sees "Not saved yet".
+    // Save state shown beside the save buttons; blank once submitted. A department with no shared draft yet sees "Not saved yet".
     function showRequestVersion() {
       var label = requested.querySelector("[data-request-version]");
-      if (label) label.textContent = sharedSubmissions ? "Version " + sharedSubmissions + (sharedSubmitted ? "" : " · draft changes")
-        : sharedRevision ? "Draft saved" : REQUEST_ACCESS_CODE_REQUIRED ? "Not saved yet" : "Draft on this device";
+      if (label) label.textContent = sharedSubmitted ? "" : sharedRevision ? "Draft saved" : REQUEST_ACCESS_CODE_REQUIRED ? "Not saved yet" : "Draft on this device";
     }
     var departmentAccessCode = "";
+    var handedAccess = requestFormOn ? window.parent.wcRequestAccess : null;
     async function syncSharedRequest(action, button) {
       var unlocking = action === "unlock";
       var saving = action === "save";
@@ -6043,11 +6069,17 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         status.textContent = "Contacting the budget sheet…";
       }
       try {
-        var response = await fetch(BUDGET_REQUEST_ENDPOINT, {
-          method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(45000)
-        });
-        if (!response.ok) throw new Error("The budget sheet could not be reached.");
-        var result = await response.json();
+        // The request page's code popup already loaded the request; use that
+        // reply once instead of asking the budget sheet twice.
+        var result = unlocking && handedAccess ? handedAccess.result : null;
+        if (result) handedAccess.result = null;
+        else {
+          var response = await fetch(BUDGET_REQUEST_ENDPOINT, {
+            method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(45000)
+          });
+          if (!response.ok) throw new Error("The budget sheet could not be reached.");
+          result = await response.json();
+        }
         if (!result.success) throw new Error(result.error || "The budget sheet could not complete the request.");
         departmentAccessCode = body.code;
         var record = result.record;
@@ -6094,7 +6126,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           submittedArchive.innerHTML = '<h3>Submission received</h3>' +
             '<div class="wc-request-archive-actions"><button type="button" class="wc-request-primary" data-download-request-summary>Download PDF Summary</button>' +
             '<button type="button" class="wc-request-add" data-reopen-request>Reopen for changes</button></div>' +
-            '<p class="wc-request-reopen-status" role="status">Only OMB\'s access code can reopen a submitted request.</p>';
+            '<p class="wc-request-reopen-status" role="status"></p>';
           requestForm.querySelectorAll("input:not([type=file]), textarea").forEach(function (input) {
             input.readOnly = true;
           });
@@ -6158,7 +6190,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           if (!response.ok) throw new Error("The budget sheet could not be reached.");
           var result = await response.json();
           if (!result.success) throw new Error(result.error || "The request could not be reopened.");
-          note.textContent = "Reopened. Reloading so you can unlock and edit it…";
+          note.textContent = "Reopened. Reloading so you can edit it…";
           window.setTimeout(function () { window.location.reload(); }, 900);
         } catch (error) {
           note.textContent = error.message || "The request could not be reopened.";
@@ -6199,8 +6231,9 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     var staffingKept = false;
     var panels = { "org-chart": orgChartPanel, "omb-entry": requested, overview: overview, submitted: submitted, budget: budget, contracts: contracts, "state-aid": stateAidPanel, "budget-graph": budgetGraph, revenue: revenue, staffing: staffing, services: services, comparison: comparison };
     tabs = tabs.filter(function ([key]) {
-      if (key === "submitted") return officerSubmission ? !!submittedDoc : (hasSupportingDocuments || requestFormOn);
-      if (key === "omb-entry") return ombEntryMode && requestFormOn;
+      if (requestFormOn) return key === (ombEntryMode ? "omb-entry" : "submitted");
+      if (key === "omb-entry") return false;
+      if (key === "submitted") return officerSubmission ? !!submittedDoc : hasSupportingDocuments;
       if (key === "overview" || key === "budget") return true;
       if (key === "budget-graph") return budgetGraph.hasChildNodes();
       // No core services or measures (e.g. Tourism Administration): the
@@ -6223,12 +6256,26 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     bar.querySelectorAll("[data-dept-tab]").forEach(function (button) {
       if (!tabs.some(function ([key]) { return key === button.dataset.deptTab; })) button.remove();
     });
-    if (stats) {
+    if (stats && !requestFormOn) {
       var figures = document.createElement("div");
       figures.innerHTML = keyFiguresHtml(stats);
       anchor.parentNode.insertBefore(figures.firstChild, anchor);
     }
     anchor.parentNode.insertBefore(bar, anchor);
+    if (requestFormOn) {
+      bar.hidden = true;
+      bar.style.display = "none";
+      var requestEyebrow = content.querySelector(".page-eyebrow");
+      if (requestEyebrow) requestEyebrow.textContent = "FY 2028 Budget Request";
+      if (requestOffice) heading.textContent = requestOffice;
+      if (!ombEntryMode) {
+        var titleRow = document.createElement("div");
+        titleRow.className = "wc-request-title-row";
+        heading.before(titleRow);
+        titleRow.appendChild(heading);
+        titleRow.insertAdjacentHTML("beforeend", '<a class="wc-request-secondary wc-request-instructions-button" href="' + REQUEST_INSTRUCTIONS_URL + '" target="_blank" rel="noopener">Instructions</a>');
+      }
+    }
     bar.after(...tabs.map(function ([key]) { return panels[key]; }));
     // The form is built/restored while detached, when updateRequestTotal
     // intentionally skips it. Calculate once it is mounted so saved drafts
@@ -6330,7 +6377,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
 
     var buttons = Array.prototype.slice.call(bar.querySelectorAll("[data-dept-tab]"));
     function select(key, focus, preserveHash) {
-      if (!tabs.some(function (t) { return t[0] === key; })) key = "overview";
+      if (!tabs.some(function (t) { return t[0] === key; })) key = requestFormOn ? tabs[0][0] : "overview";
       buttons.forEach(function (button) {
         var on = button.getAttribute("data-dept-tab") === key;
         button.setAttribute("aria-selected", String(on));
@@ -6364,6 +6411,15 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     var anchoredPanel = document.getElementById(hash)?.closest("[data-dept-panel]");
     select(anchoredPanel ? anchoredPanel.dataset.deptPanel : hash || "overview", false, !!anchoredPanel);
     if (anchoredPanel) document.getElementById(hash).scrollIntoView();
+    // The code was entered in the request page's popup: open the form with it.
+    // The code box here shows only if that fails (for example, a changed code).
+    if (requestFormOn) {
+      var showRequest = function () { if (window.parent.wcRequestReady) window.parent.wcRequestReady(); };
+      if (handedAccess && handedAccess.code) {
+        requestAccess.querySelector("input").value = handedAccess.code;
+        syncSharedRequest("unlock", requestAccess.querySelector("button")).then(showRequest, showRequest);
+      } else showRequest();
+    }
   }
 
   if (ready()) { build(); return; }
