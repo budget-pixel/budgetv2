@@ -29,14 +29,14 @@ Use a current version of Chrome, Edge or Safari on a computer. Work in one brows
 
 ## Opening your request
 
-Your request lives on the **Requested Budget** tab of your department's page.
+Start from the FY 2028 Department Budget Requests page. OMB sends you the link with your access code.
 
-1. Open the Walton County budget site and choose **Explore Board Departments**, then your department.
-2. Click the **Requested Budget** tab.
+1. Open the link OMB sent you.
+2. Choose your department or office. Its page opens on the **Requested Budget** tab.
 3. Enter your access code and click **Unlock**.
 4. The form opens with your FY 2027 budget loaded. If your team already saved a draft, the latest draft opens instead.
 
-Tourism offices (Tourism Administration, Marketing, Sales and Visitors Center, Communications, North Walton, Beach Operations, Beach Renourishment and Beach Tram) each have their own request. Use the link OMB sends for your office, so the right office's budget loads.
+Tourism offices (Tourism Administration, Marketing, Sales and Visitors Center, Communications, North Walton, Beach Operations, Beach Renourishment and Beach Tram) each have their own request and are listed separately. Choose your own office, so the right office's budget loads.
 
 The site does not remember your code. You will enter it again each time you open the page or refresh it.
 
@@ -81,7 +81,7 @@ Your vehicles and equipment from Fleet are listed. **Review every unit**: set it
 
 ### 5. Capital Improvement Plan Updates
 
-Your projects in the five-year plan are listed. Update each project's funding for FY 2028–2032 and open it to confirm the narrative, phase, status, fund, project manager and location, which are all required. Add new projects as needed, then click **Done**.
+Your projects in the five-year plan are listed. Update each project's funding for FY 2028–2032 and open it to confirm the narrative, phase, status, fund, project manager and location, which are all required. Add new projects as needed, then click **Done**. Your changes are saved with your request; OMB enters approved changes in the Capital Improvement Plan.
 
 ### 6. Revenue Estimates
 
@@ -123,7 +123,7 @@ A submitted request is locked. If you need to change it, email OMB at <budget@my
 
 | Problem | What to do |
 | --- | --- |
-| "The access code does not match this department" | Check you are on your own department's page (or your office's link) and re-enter the code. Codes are long; copy and paste them. |
+| "The access code does not match this department" | Check that you chose your own department or office and re-enter the code. Codes are long; copy and paste them. |
 | A section still says Needs attention | Click the progress bar to see what is missing. Common causes: a personnel status left blank, an operating account with no item, or a section not yet closed with Done. |
 | "Someone saved a newer draft" | A teammate saved after you opened the page. Reload, unlock again, then make your changes. |
 | The 10% target says not met | Add reductions with **+ Add reduction** until the identified total reaches the target. Cuts offset by increases elsewhere don't count. |

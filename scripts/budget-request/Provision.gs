@@ -1,6 +1,7 @@
 // Run from the Apps Script editor as the sheet owner.
 function provisionDepartmentCodes() {
   const departments = [
+    'board-of-county-commissioners',
     'building-construction-and-maintenance',
     'building-department',
     'code-compliance',
@@ -42,6 +43,7 @@ function provisionDepartmentCodes() {
     'tourism-beach-operations-beach-renourishment',
     'tourism-beach-operations-beach-tram',
     'tourism-beach-operations-tourism-beach-tram',
+    'tourism-beach-safety',
     'tourism-lifeguard-services-and-beach-safety',
     'veteran-services',
   ];

@@ -21,7 +21,8 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
 
   // FY 2028 department budget request form (the Submitted Budget tab on
   // Board department pages). Set to false to hide it until it is ready for
-  // deployment. Adding ?requestForm=1 to a page URL previews it while hidden.
+  // deployment. Adding ?requestForm=1 to a page URL opens it while hidden;
+  // the FY 2028 landing page (pages/fy2028-budget-requests.html) links that way.
   // Constitutional officers' Supporting Document tab is not affected.
   var REQUEST_FORM_ENABLED = false;
   // When false, the form opens without the department access code so it can
@@ -33,7 +34,8 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
   // Department instructions page (built from scripts/budget-request/department-instructions.md).
   var REQUEST_INSTRUCTIONS_URL = "budget-request-instructions.html";
   // Capital Improvement Plan workbook (same Apps Script the Operations portal
-  // used). Project edits in the request form are written here directly.
+  // used). Read only here: the published FY 2027 capital pages show this same
+  // sheet, so project edits are saved with the department's request instead.
   var CIP_API_URL = "https://script.google.com/macros/s/AKfycbyvOzSp25CNZlW1PUmVhvLkmOV8U1G4NtS15ThijH6b7zCnEr7Xyfx2DTktYDRdk4OP/exec";
   var FLEET_UNITS_URL = "../assets/static-data/fleet-units.json?v=a93c1c337f";
   var requestFormOn = REQUEST_FORM_ENABLED || new URLSearchParams(location.search).get("requestForm") === "1";
@@ -3408,8 +3410,8 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         return record;
       });
     }
-    // Projects come from the live Capital Improvement Plan sheet (so edits
-    // already saved there show up); the site's static copy is the fallback.
+    // Projects come from the live Capital Improvement Plan sheet; the site's
+    // static copy is the fallback.
     function loadCipRecords() {
       var live = fetch(CIP_API_URL, { cache: "no-cache" }).then(function (response) {
         if (!response.ok) throw new Error("CIP sheet unavailable");
@@ -3450,7 +3452,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         // are edited from the Past projects list instead of the table.
         cipPastRecords = ownRecords.filter(function (record) { return !(parseRequestMoney(record["Total FY2027-FY2031"]) > 0) && record["Budget Project Name(s)"]; })
           .sort(function (a, b) { return String(a["Budget Project Name(s)"]).localeCompare(String(b["Budget Project Name(s)"])); });
-        renderCipPast();
+        applyCipPast();
         if (pastOnly || sharedRevision) return;
         ownRecords.filter(function (record) {
           return parseRequestMoney(record["Total FY2027-FY2031"]) > 0;
@@ -3781,7 +3783,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       return value;
     }
     function cipField(key) { return CIP_DETAIL_FIELDS.find(function (field) { return field[0] === key; }); }
-    // Fields every project must have before it can be saved to the CIP sheet.
+    // Fields every project must have before its details can be saved.
     var CIP_REQUIRED = ["projectNarrative", "phase", "status", "fund", "projectManager", "locationName"];
     function cipControl(key, placeholder) {
       var field = cipField(key);
@@ -3795,6 +3797,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       return '<label class="wc-request-field"><span>' + escapeHtml(cipField(key)[1]) + (CIP_REQUIRED.indexOf(key) !== -1 ? ' <em>Required</em>' : "") + '</span>' + cipControl(key, placeholder) + '</label>';
     }
     var cipPastRecords = [];
+    var savedCipPast = [];
     function cipPastHtml() {
       return '<dialog class="wc-request-dialog wc-request-dialog--sheet wc-cip-past" aria-labelledby="wc-cip-past-title">' +
         '<div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + ' · Capital Improvement Plan</span><h2 id="wc-cip-past-title">Past Capital Projects</h2>' +
@@ -3859,7 +3862,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       });
       list.innerHTML = shown.map(function (row) {
         var record = row.record, index = row.index, details = row.values, cost = row.values.cost;
-        return '<tr><td class="' + (record.cipRow && record.cipRow.dataset.cipSaved === "1" ? 'is-cip-saved" title="Saved to the Capital Improvement Plan sheet' : "") + '"><button type="button" class="wc-cip-past-name" data-cip-past-open="' + index + '">' + escapeHtml(record["Budget Project Name(s)"]) + '</button></td>' +
+        return '<tr><td class="' + (record.cipRow && cipRowEdited(record.cipRow) ? 'is-cip-saved" title="Updated in this request' : "") + '"><button type="button" class="wc-cip-past-name" data-cip-past-open="' + index + '">' + escapeHtml(record["Budget Project Name(s)"]) + '</button></td>' +
           '<td>' + escapeHtml(record["Budget Project Code(s)"] || "") + '</td><td>' + escapeHtml(details.status || "") + '</td><td>' + escapeHtml(details.phase || "") + '</td>' +
           '<td class="is-num">' + (cost ? requestMoney(cost) : "") + '</td></tr>';
       }).join("") || '<tr><td colspan="5" class="wc-cip-past-empty">' + (cipPastRecords.length ? "No past projects match these filters." : "No past projects on the Capital Improvement Plan for this department.") + '</td></tr>';
@@ -3961,12 +3964,54 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       input.value = JSON.stringify(details);
       markCipRowEdited(row);
     }
-    function markCipRowEdited(row, saved) {
-      if (saved) row.dataset.cipSaved = "1";
+    // Details that differ from the CIP sheet: [label, before, after]. A new
+    // project (no "base") lists everything entered.
+    function cipDetailChanges(details, original) {
+      return CIP_DETAIL_FIELDS.filter(function (field) {
+        return String(details[field[0]] || "") !== String(original[field[0]] || "");
+      }).map(function (field) {
+        var show = function (value) { return value && field[2] === "money" ? requestMoney(parseRequestMoney(value)) : String(value || ""); };
+        return [field[1], show(original[field[0]]), show(details[field[0]])];
+      });
+    }
+    function cipRowEdited(row) {
+      return cipDetailChanges(cipRowDetails(row, "details"), cipRowDetails(row, "originalDetails")).length > 0;
+    }
+    function markCipRowEdited(row) {
       var cell = row.querySelector('.wc-request-parent [data-field="project"]');
       if (!cell) return;
-      cell.closest("td").classList.toggle("is-cip-saved", row.dataset.cipSaved === "1");
-      if (row.dataset.cipSaved === "1") cell.title = "Saved to the Capital Improvement Plan sheet. Click to edit again.";
+      var edited = cipRowEdited(row);
+      cell.closest("td").classList.toggle("is-cip-saved", edited);
+      cell.title = edited ? "Project details updated in this request. Click to edit again." : "Open project details";
+    }
+    // Past projects are not rows in the CIP table, so their edits are saved
+    // in the draft as "cipPast" and put back once the project list loads.
+    function cipPastKey(name, code) { return String(name || "").trim() + "|" + String(code || "").trim(); }
+    function applyCipPast() {
+      cipPastRecords.forEach(function (record) {
+        delete record.cipRow;
+        var key = cipPastKey(record["Budget Project Name(s)"], record["Budget Project Code(s)"]);
+        var saved = savedCipPast.find(function (item) { return cipPastKey(item.project, item.projectCode) === key; });
+        if (!saved) return;
+        var row = cipPastRow(record);
+        cipRowInput(row, "details").value = JSON.stringify(saved.details || {});
+        cipRowInput(row, "originalDetails").value = JSON.stringify(saved.originalDetails || {});
+      });
+      renderCipPast();
+    }
+    function setCipPast(list) { savedCipPast = list || []; applyCipPast(); }
+    function cipPastDraft() {
+      var known = {};
+      var edited = [];
+      cipPastRecords.forEach(function (record) {
+        var name = record["Budget Project Name(s)"], code = record["Budget Project Code(s)"] || "";
+        known[cipPastKey(name, code)] = true;
+        if (record.cipRow && cipRowEdited(record.cipRow)) {
+          edited.push({ project: name, projectCode: code, details: cipRowDetails(record.cipRow, "details"), originalDetails: cipRowDetails(record.cipRow, "originalDetails") });
+        }
+      });
+      // Keep saved edits whose project hasn't loaded (sheet slow or offline).
+      return edited.concat(savedCipPast.filter(function (item) { return !known[cipPastKey(item.project, item.projectCode)]; }));
     }
     function openCipEditor(row) {
       cipEditorRow = row;
@@ -4001,21 +4046,6 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       var first = isNewProject ? editor.querySelector("[data-cip-name]") : editor.querySelector("[data-cip-field]");
       if (first) first.focus();
     }
-    function postCip(payload) {
-      // text/plain body: Apps Script web apps accept it without a CORS preflight.
-      return fetch(CIP_API_URL, { method: "POST", body: JSON.stringify(payload) }).then(function (response) {
-        if (!response.ok) throw new Error("The Capital Improvement Plan sheet did not respond (HTTP " + response.status + ").");
-        return response.json();
-      }).then(function (result) {
-        if (!result || !result.success) throw new Error((result && result.error) || "The Capital Improvement Plan sheet did not save the change.");
-        return result;
-      });
-    }
-    function cipSheetDepartment() {
-      var own = requestNormalizeName(requestOffice || departmentName);
-      var match = Object.keys(CIP_DEPARTMENT_NAMES).find(function (key) { return CIP_DEPARTMENT_NAMES[key] === own; });
-      return match ? match.replace(/\b([a-z])/g, function (letter) { return letter.toUpperCase(); }).replace(/ And /g, " & ") : (requestOffice || departmentName);
-    }
     function saveCipEditor() {
       var editor = requested.querySelector(".wc-cip-editor");
       var status = editor.querySelector("[data-cip-status]");
@@ -4044,47 +4074,15 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         firstMissing.scrollIntoView({ block: "center" });
         return;
       }
-      if (!isNew && !Object.keys(changes).length) { editor.close(); cipEditorRow = null; return; }
-      var updatedBy = (requestOffice || departmentName) + " (FY 2028 budget request)";
-      var buttons = editor.querySelectorAll("[data-cip-save], [data-cip-cancel]");
-      buttons.forEach(function (button) { button.disabled = true; });
-      status.textContent = "Saving to the Capital Improvement Plan sheet…";
-      var create = isNew
-        ? postCip({ requestType: "capitalProjectCreate", projectName: projectName, dept: cipSheetDepartment(), fund: after.fund || "", phase: after.phase || "Identification", updatedBy: updatedBy })
-        : Promise.resolve();
-      create.then(function () {
-        var update = Object.assign({}, isNew ? after : changes);
-        delete update.phase; // set at create, or below when changed
-        if (!isNew && changes.phase !== undefined) update.phase = changes.phase;
-        Object.keys(update).forEach(function (key) { if (isNew && !update[key]) delete update[key]; });
-        CIP_AMOUNT_KEYS.forEach(function (key) { if (key in update) update[key] = Number(update[key]) || 0; });
-        if (!Object.keys(update).length) return null;
-        return postCip(Object.assign({ requestType: "capitalProjectUpdate", projectName: projectName, updatedBy: updatedBy }, update));
-      }).then(function () {
+      // Saved with the request only. "originalDetails" keeps the CIP sheet's
+      // values, so OMB can see what changed; a new project has none.
+      if (isNew || Object.keys(changes).length) {
         setCipRowDetails(row, after);
-        // The sheet now holds these values, so they are the new baseline.
-        var originalInput = row.querySelector('.wc-request-parent [data-field="originalDetails"]');
-        if (!originalInput) {
-          originalInput = document.createElement("input"); originalInput.type = "hidden"; originalInput.dataset.field = "originalDetails";
-          row.querySelector(".wc-request-parent .wc-request-sheet-actions").appendChild(originalInput);
-        }
-        originalInput.value = JSON.stringify(after);
-        if (isNew) {
-          var baseInput = document.createElement("input"); baseInput.type = "hidden"; baseInput.dataset.field = "base"; baseInput.value = "1";
-          row.querySelector(".wc-request-parent .wc-request-sheet-actions").appendChild(baseInput);
-          nameInput.readOnly = true;
-        }
-        markCipRowEdited(row, true);
         if (!row.isConnected) renderCipPast();
-        status.textContent = "";
-        editor.close();
-        cipEditorRow = null;
-        saveRequestDraft(true);
-      }).catch(function (error) {
-        status.textContent = error.message + " Your changes are still here; try Save project again.";
-      }).then(function () {
-        buttons.forEach(function (button) { button.disabled = false; });
-      });
+      }
+      editor.close();
+      cipEditorRow = null;
+      saveRequestDraft();
     }
     function requestField(field, groupKey) {
       var id = "request-" + groupKey + "-" + field[0];
@@ -4170,7 +4168,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     var requestAccess = document.createElement("form");
     requestAccess.className = "wc-request-section wc-request-access";
     requestAccess.innerHTML =
-      '<div class="wc-request-access-head"><h3>' + (ombEntryMode ? "OMB Budget Entry" : "Requested Budget") + '</h3>' +
+      '<div class="wc-request-access-head"><h3>' + (ombEntryMode ? "OMB Budget Entry" : "Requested Budget" + (requestOffice ? ": " + escapeHtml(requestOffice) : "")) + '</h3>' +
       (ombEntryMode ? "" : '<a class="wc-history-toggle wc-request-instructions-button" href="' + REQUEST_INSTRUCTIONS_URL + '" target="_blank" rel="noopener">Instructions</a>') + '</div>' +
       '<p class="wc-request-access-instructions">' + (ombEntryMode ? "This office's FY 2028 budget is entered by the Office of Management and Budget. Enter the OMB access code to open it." : "Enter your department access code to view the budget request.") + '</p>' +
       '<label class="wc-request-field">' +
@@ -5049,6 +5047,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       };
       data.reductions = { identified: reductionIdentified(), target: reductionTarget() };
       data.fleet = fleetDraftEntries();
+      if (!ombEntryMode) data.cipPast = cipPastDraft();
       if (orgChartOn) data.orgChart = orgChartDraft();
       data.attachments = requestAttachments.map(function (file) { return { name: file.name, type: file.type, size: file.size }; });
       data.totalRequested = requested.querySelector("[data-request-grand-total]").textContent;
@@ -5177,8 +5176,8 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           return plural(lines.length, "account") + (zero ? " · " + plural(zero, "account") + " budgeted in FY 2027 with no FY 2028 request" : "");
         }
         if (key === "cip") {
-          var changed = lines.filter(function (line) { return line.notes || !line.base; }).length;
-          return plural(lines.length, "project") + " · " + (changed ? plural(changed, "project") + " with updates" : "no funding changes");
+          var changed = lines.filter(function (line) { return line.notes || !line.base || cipLineChanges(line).length; }).length;
+          return plural(lines.length, "project") + " · " + (changed ? plural(changed, "project") + " with updates" : "no changes");
         }
         if (key === "revenue") return plural(lines.length, "revenue source");
         if (key === "capital") return plural(lines.length, "item");
@@ -5219,6 +5218,27 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           '<table class="ledger ledger--fleet"><thead><tr><th scope="col">Year</th><th scope="col">Unit</th><th scope="col">Vehicle / equipment</th><th scope="col">Condition</th><th scope="col" class="num">Meter</th><th scope="col" class="num">Fleet plan</th><th scope="col" class="num">Est. cost</th><th scope="col">Notes</th></tr></thead>' + detailRows + '</table>' + removedNote + '</section>';
       }
       var fleetPlanHtml = fleetPlanSection();
+      // Project details that differ from the CIP sheet. OMB enters approved
+      // changes there, so this is its list of what to update.
+      function cipLineChanges(line) {
+        var read = function (value) { if (value && typeof value === "object") return value; try { return JSON.parse(value) || {}; } catch (error) { return {}; } };
+        return cipDetailChanges(read(line.details), read(line.originalDetails));
+      }
+      function cipChangesSection() {
+        var projects = linesOf("cip").concat(submission.cipPast || []);
+        var rows = projects.map(function (line) {
+          return cipLineChanges(line).map(function (item, index) {
+            return '<tr>' + (index ? '<td></td>' : '<th scope="row" class="text">' + escapeHtml(line.project || "New project") + '</th>') +
+              '<td class="text">' + escapeHtml(item[0]) + '</td><td class="text">' + escapeHtml(item[1] || "—") + '</td><td class="text">' + escapeHtml(item[2] || "—") + '</td></tr>';
+          }).join("");
+        }).filter(Boolean);
+        if (!rows.length) return "";
+        return '<section class="report-section report-section--cip-changes"><h2>Capital Project Detail Changes</h2>' +
+          '<p class="section-summary">Requested changes to the Capital Improvement Plan. These are not in the plan until OMB enters them.</p>' +
+          '<table class="ledger ledger--cip"><thead><tr><th scope="col">Project</th><th scope="col">Field</th><th scope="col">Current plan</th><th scope="col">Requested</th></tr></thead>' +
+          rows.map(function (html) { return '<tbody>' + html + '</tbody>'; }).join("") + '</table></section>';
+      }
+      var cipChangesHtml = cipChangesSection();
       // Organization chart as an indented reporting list.
       function orgChartPrintHtml() {
         var chart = submission.orgChart;
@@ -5261,7 +5281,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         return parts.length ? parts.join(" · ") : "No new or replacement items requested for FY 2028.";
       }
       var detailSections = requestGroups.filter(function (group) {
-        return REQUEST_SHEETS[group.key] && (linesOf(group.key).length || (group.key === "capital" && fleetPlanHtml));
+        return REQUEST_SHEETS[group.key] && (linesOf(group.key).length || (group.key === "capital" && fleetPlanHtml) || (group.key === "cip" && cipChangesHtml));
       }).map(function (group) {
         var lines = linesOf(group.key);
         var summary = sectionSummary(group.key, lines);
@@ -5271,6 +5291,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         return '<section class="report-section report-section--' + group.key + '"><h2>' + escapeHtml(groupTitle(group.key)) + '</h2>' +
           (group.key === "capital" ? '<p class="section-summary">' + escapeHtml(capitalSummary(lines)) + '</p>' : summary && lines.length ? '<p class="section-summary">' + escapeHtml(summary) + '</p>' : "") + body + '</section>' +
           (group.key === "capital" ? fleetPlanHtml : "") +
+          (group.key === "cip" ? cipChangesHtml : "") +
           (group.key === "personnel" ? orgChartPrintHtml() : "");
       }).join("");
 
@@ -5712,6 +5733,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         setCraValues(savedRequest.cra);
         setFleetChoices(savedRequest.fleet);
         setOrgChartLinks(savedRequest.orgChart);
+        savedCipPast = savedRequest.cipPast || [];
         (savedRequest.reviewed || []).forEach(function (key) { reviewedGroups[key] = true; });
       }
     } catch (error) {}
@@ -5892,6 +5914,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         renderAttachmentList();
         setFleetChoices([]);
         setOrgChartLinks(null);
+        setCipPast([]);
         loadBaseRequestLines();
         loadBaseCipLines();
         requestForm.querySelector(".wc-request-save-status").textContent = "Draft cleared. Categories are reset to the FY 2027 budget.";
@@ -6056,6 +6079,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           applyCraFormula();
           setFleetChoices(record.draft.fleet);
           setOrgChartLinks(record.draft.orgChart);
+          setCipPast(record.draft.cipPast);
           renderAttachmentList();
           updateRequestTotal();
         }

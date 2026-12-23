@@ -95,6 +95,8 @@
   // Set to true to show the FY 2028 request status board on Supporting Budget Documentation.
   // While false the section stays hidden; ?requestForm=1 previews it.
   var REQUEST_STATUS_ENABLED = true;
+  // The FY 2028 landing page lists the same requests, without their status.
+  window.wcBudgetRequestList = function () { return merge([]); };
   var root = document.querySelector("[data-request-status]");
   // The Board presentation section shares this sheet and code.
   if (window.startBoardWorkshop && document.querySelector("[data-board-workshop]")) {
@@ -129,6 +131,11 @@
   function officeSlug(name) { return String(name || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   function num(value) { return Number(String(value || "").replace(/[^0-9.-]/g, "")) || 0; }
 
+  // The form is off on the public department pages; requestForm=1 opens it.
+  function formHref(page, query, tab) {
+    return page + ".html?requestForm=1" + (query ? "&" + query : "") + "#" + (tab || "submitted");
+  }
+
   // One entry per request (each office counts as its own request). Offices
   // carry the page they belong to in "group".
   function merge(requests) {
@@ -143,20 +150,20 @@
       return r;
     };
     DEPARTMENTS.forEach(function (d) {
-      if (!d[2]) { list.push(make(d[0], d[1], { href: d[0] + ".html#submitted" })); return; }
+      if (!d[2]) { list.push(make(d[0], d[1], { href: formHref(d[0]) })); return; }
       d[2].forEach(function (office, index) {
         // Offices of a page, or (with their own key) whole offices OMB enters.
         var key = office[2] || d[0] + "-" + officeSlug(office[0]);
-        var href = office[3] ? office[3] + ".html#" + (office[4] || "omb-entry")
-          : d[0] + ".html?" + (office[1] ? "office=" + office[1] + "&" : "") + "requestOffice=" + officeSlug(office[0]) + "#submitted";
-        list.push(make(key, office[0], { group: d[0], groupName: d[1], groupNote: d[3] || "", groupUnit: "offices", groupHref: office[3] ? "" : d[0] + ".html#submitted", order: index, href: href }));
+        var href = office[3] ? formHref(office[3], "", office[4] || "omb-entry")
+          : formHref(d[0], (office[1] ? "office=" + office[1] + "&" : "") + "requestOffice=" + officeSlug(office[0]));
+        list.push(make(key, office[0], { group: d[0], groupName: d[1], groupNote: d[3] || "", groupUnit: "offices", groupHref: office[3] ? "" : formHref(d[0]), order: index, href: href }));
       });
     });
     // Requests saved under a key this list doesn't know still show.
     requests.forEach(function (r) {
       if (used[r.key]) return;
       var parent = DEPARTMENTS.find(function (d) { return r.key.indexOf(d[0] + "-") === 0 || r.key === d[0]; });
-      list.push(make(r.key, r.department || r.key, parent && parent[2] ? { group: parent[0], groupName: parent[1], groupHref: parent[0] + ".html#submitted", order: 99, href: parent[0] + ".html#submitted" } : { href: parent ? parent[0] + ".html#submitted" : "" }));
+      list.push(make(r.key, r.department || r.key, parent && parent[2] ? { group: parent[0], groupName: parent[1], groupHref: formHref(parent[0]), order: 99, href: formHref(parent[0]) } : { href: parent ? formHref(parent[0]) : "" }));
     });
     return list;
   }

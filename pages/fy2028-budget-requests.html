@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- FY 2028 budget request landing page for County departments. Unlisted: keep
+     it out of menus, site search and the instructions page. OMB sends the link.
+     Opens on its own instead of inside the Budget Explorer. -->
+<meta name="wc-standalone" content="true">
+<meta name="robots" content="noindex, nofollow">
+<title>FY 2028 Department Budget Requests — Walton County</title>
+<link rel="stylesheet" href="../assets/style.min.css?v=02a0be99cf">
+<style>
+.wc-fr-section{margin-top:34px}
+.wc-fr-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none;counter-reset:step}
+.wc-fr-steps li{counter-increment:step;padding:18px 20px;border:1px solid var(--border);border-radius:var(--radius-card);background:var(--light);color:var(--muted);font-size:var(--fs-body);line-height:1.55}
+.wc-fr-steps strong{display:block;margin-bottom:4px;color:var(--navy)}
+.wc-fr-steps strong::before{content:counter(step) ". ";color:var(--green)}
+.wc-fr-find{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 16px}
+.wc-fr-find input{flex:0 1 380px;min-width:0;height:44px;padding:0 18px;border:1px solid var(--border);border-radius:var(--radius-pill);background:#fff;color:var(--text);font:400 16px/1.2 Arial,Helvetica,sans-serif}
+.wc-fr-find input:focus{outline:2px solid var(--green);outline-offset:1px}
+.wc-fr-count{margin:0;color:var(--muted);font-size:var(--fs-row)}
+.wc-fr-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.wc-fr-list a{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;height:100%;min-height:64px;padding:12px 18px;border:1px solid var(--border);border-radius:var(--radius-card);background:#fff;text-decoration:none}
+.wc-fr-list a:hover{border-color:var(--green);background:var(--light)}
+.wc-fr-list a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.wc-fr-list strong{color:var(--green);font-size:var(--fs-body);line-height:1.35}
+.wc-fr-list span{margin-top:3px;color:var(--muted);font-size:var(--fs-small);line-height:1.35}
+.wc-fr-note{max-width:900px;margin:0;color:var(--text);font-size:var(--fs-body);line-height:1.65}
+.wc-fr-note a{color:var(--green);font-weight:700}
+@media(max-width:980px){.wc-fr-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.wc-fr-steps,.wc-fr-list{grid-template-columns:minmax(0,1fr)}.wc-fr-find input{flex:1 1 100%}}
+</style>
+</head>
+<body>
+
+<nav id="nav-menu" class="nav-menu">
+  <div class="logo-container"></div>
+</nav>
+
+<div id="layout">
+<main id="content">
+
+<div class="page-eyebrow">FY 2028 Budget</div>
+<h1 class="page-title">Department Budget Requests</h1>
+<p class="page-intro">Choose your department to enter its FY 2028 budget request. The form lists your adopted FY 2027 positions, accounts and projects, with the FY 2027 amount beside each FY 2028 request.</p>
+
+<section class="wc-fr-section" aria-labelledby="fr-steps">
+  <h2 class="wc-profile-section-title" id="fr-steps">How it works</h2>
+  <ol class="wc-fr-steps">
+    <li><strong>Choose your department</strong>Each office with its own budget is listed separately.</li>
+    <li><strong>Enter your access code</strong>The Office of Management and Budget (OMB) gives each department its own code.</li>
+    <li><strong>Save as you go, then submit</strong>Save a draft at any time. Submit when all eight sections are ready.</li>
+  </ol>
+</section>
+
+<section class="wc-fr-section" aria-labelledby="fr-departments">
+  <h2 class="wc-profile-section-title" id="fr-departments">Choose your department</h2>
+  <div class="wc-fr-find">
+    <input id="fr-search" type="search" placeholder="Find your department" aria-label="Find your department" autocomplete="off">
+    <p class="wc-fr-count" id="fr-count" role="status"></p>
+  </div>
+  <ul class="wc-fr-list" id="fr-list"></ul>
+</section>
+
+<section class="wc-fr-section" aria-labelledby="fr-help">
+  <h2 class="wc-profile-section-title" id="fr-help">Help</h2>
+  <p class="wc-fr-note">Read the <a href="budget-request-instructions.html" target="_blank" rel="noopener">instructions for departments</a>, or email OMB at <a href="mailto:budget@mywaltonfl.gov">budget@mywaltonfl.gov</a> for an access code, a question, or a change to a request you already submitted.</p>
+  <p class="wc-fr-note">OMB staff: open the <a href="omb-access.html?next=status" target="_blank" rel="noopener">status of all requests</a>.</p>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/nav.min.js?v=310129cfcb"></script>
+<script src="../assets/request-status.min.js?v=1231f11056"></script>
+<script>
+// Departments come from the same list as OMB's request status page
+// (assets/request-status.js), so both always show the same requests.
+(function(){
+  var list=document.getElementById("fr-list"),search=document.getElementById("fr-search"),count=document.getElementById("fr-count");
+  // Constitutional officers and other agencies are entered by OMB.
+  var requests=window.wcBudgetRequestList().filter(function(r){return !r.groupNote;})
+    .sort(function(a,b){return a.department.localeCompare(b.department);});
+  requests.forEach(function(r){
+    var item=document.createElement("li"),link=document.createElement("a"),name=document.createElement("strong");
+    // Opens the form on its own, not inside the public Budget Explorer popup.
+    link.href=r.href.replace("?","?embed=department-popup&");
+    name.textContent=r.department;
+    link.appendChild(name);
+    if(r.groupName&&r.groupName!==r.department){
+      var group=document.createElement("span");
+      group.textContent=r.groupName;
+      link.appendChild(group);
+    }
+    item.appendChild(link);
+    list.appendChild(item);
+    r.item=item;
+    r.text=(r.department+" "+(r.groupName||"")).toLowerCase();
+  });
+  function filter(){
+    var words=search.value.trim().toLowerCase().split(/\s+/).filter(Boolean),shown=0;
+    requests.forEach(function(r){
+      var match=words.every(function(word){return r.text.indexOf(word)!==-1;});
+      r.item.hidden=!match;
+      if(match) shown++;
+    });
+    count.textContent=shown?shown+(shown===1?" department or office":" departments and offices"):"No department matches. Try a shorter name.";
+  }
+  search.addEventListener("input",filter);
+  filter();
+})();
+</script>
+</body>
+</html>
