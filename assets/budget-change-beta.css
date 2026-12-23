@@ -32,3 +32,9 @@
 }
 /* Print already has its own ledger table with the FY 2026 and FY 2027 columns. */
 @media print{.wc-change-has-print .wc-change-table,.wc-change-has-print .wc-mobile-budget-lines,.wc-change-has-print .wc-mobile-budget-history-hint,.wc-change-help,.wc-change-col,.wc-change-operating-row,.wc-change-account-row{display:none!important}}
+
+/* Staffing tables: positions linked to the County's job descriptions list. */
+.wc-staffing-table .wc-job-link{color:#00582f;text-decoration:underline dotted;text-underline-offset:3px}
+.wc-staffing-table .wc-job-link:hover,.wc-staffing-table .wc-job-link:focus-visible{text-decoration-style:solid}
+.wc-job-help{margin:0 0 10px;color:var(--muted);font-size:.85rem;line-height:1.45}
+@media print{.wc-job-help{display:none}.wc-staffing-table .wc-job-link{color:inherit;text-decoration:none}}

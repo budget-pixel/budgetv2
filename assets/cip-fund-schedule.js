@@ -1270,6 +1270,11 @@ function renderFundSchedule(config){
       const inProgressGrantTotal = inProgressGrantProjects.reduce(
         (sum, project) => sum + Number(project.year_amount_value || 0), 0
       );
+      // config.projectDetailsNote: how to open a project page, above the
+      // project list (after the filters, when there are any).
+      const projectDetailsNoteHtml = config.projectDetailsNote
+        ? '<p class="wc-cip-project-note"><strong>View project details:</strong> Select a linked project name in the list below to open its project page and review additional budget, funding, schedule, and project information.</p>'
+        : "";
       const tables = isHistoricalYear && pastCommitments.length
         ? renderCommitmentsTable(pastCommitments)
         : isHistoricalYear && pastLedgerProjects.length
@@ -1300,6 +1305,7 @@ function renderFundSchedule(config){
           )
         : [
             fundRevenueFiltersHtml,
+            projectDetailsNoteHtml,
             renderYearScheduleTable(activeYear, config.label + " Ledger", sortProjects(data.projects), config.label, Object.assign({}, tableOptions, { toggleHtml: '<span class="wc-cip-toggle-group">' + typeToggleHtml + districtToggleHtml + "</span>" })),
             renderYearScheduleTable(activeYear, "Ledger", sortProjects(data.noAmountProjects), "Ledger", tableOptions),
             renderYearScheduleTable(activeYear, config.grantLedgerLabel || "Grant Funded Ledger", sortProjects(data.grantProjects), config.grantLedgerLabel || "Grant Funded", tableOptions),
@@ -1363,6 +1369,7 @@ function renderFundSchedule(config){
               data.projects,
               yearLabel
             )}
+            ${isHistoricalYear && /cip-project\.html/.test(tables) ? projectDetailsNoteHtml : ""}
             ${tables || `<p class="wc-data-empty">No ${escapeHtml(config.label)} projects are listed for ${escapeHtml(yearLabel)}.</p>`}
           </div>
         </section>
