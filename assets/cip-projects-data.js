@@ -37,6 +37,13 @@
     }
   };
 
+  // Total budget of a past project whose sheet row carries no dollars in any
+  // year. Shown on its project page and the Sheriff Past CIP ledger.
+  const PAST_PROJECT_BUDGETS = {
+    // Project 10074, Capital Projects Fund: $3,000,000 per the Budget Office.
+    "Glendale Fire Department": 3000000
+  };
+
   // Sheet rows that repeat another project and are left off the site.
   // Each one has no dollars or project number of its own; the row named
   // in the comment carries the project's budget and is the one shown.
@@ -61,6 +68,11 @@
     // The sheet's Phase 1 (Construction) shows Complete, October 2026.
     "Paxton Senior Center Parking Improvements": {
       whenSheetStatus: "In Progress", set: { "Status": "Complete", "Estimated Completion Date": "October 2026" }
+    },
+    // In design per the Budget Office; the sheet still shows Construction with
+    // a blank Status. Applies until the sheet's Status is filled in.
+    "Bruce Fire Station": {
+      whenSheetStatus: "", set: { "Project Phase": "Design" }
     },
     // Completed December 31, 2026, per the Budget Office.
     "CR 280 Bob Sikes Roadway Resurfacing Project": {
@@ -1048,6 +1060,7 @@
         budget: formatMoney(totalValue),
         budget_value: totalValue,
         funding_by_year: combinedFunding,
+        past_budget_value: combinedFunding.length ? 0 : (PAST_PROJECT_BUDGETS[title] || 0),
         funding: fund,
         funding_source: fundingSource,
         revenue_source: REQUESTED_GRANTS[title] ? "State or Federal Grant (Requested)" : revenueSourceForFund(fund, departmentFilterValue(department)),

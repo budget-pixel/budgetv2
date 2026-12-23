@@ -76,7 +76,7 @@
   }
 
   function displayAmount(value, context) {
-    const amount = isRevenueContext(context) ? Math.abs(Number(value || 0)) : Number(value || 0);
+    const amount = isRevenueContext(context) ? -Number(value || 0) : Number(value || 0);
     return amount;
   }
 
@@ -189,6 +189,8 @@
       departmentName: param("departmentName"),
       fundCode: param("fundCode"),
       projectCode: param("projectCode"),
+      projectCodes: param("projectCodes"),
+      excludeProjects: param("excludeProjects"),
       program: param("program"),
       // payee: "|"-separated payee names. Some budget lines' prior-year
       // actuals were paid from an older shared account alongside other
@@ -263,6 +265,18 @@
     if (context.projectCode !== null) {
       queryFilters.project = context.projectCode;
     }
+
+    if (context.projectCodes !== null) {
+      try {
+        const codes = JSON.parse(context.projectCodes);
+        if (!Array.isArray(codes) || !codes.every((code) => typeof code === "string")) throw new Error("Invalid projects");
+        queryFilters.projectCodes = codes;
+      } catch (_) {
+        if (status) status.textContent = "The transaction link contains an invalid project filter.";
+        return;
+      }
+    }
+    if (context.excludeProjects) queryFilters.excludeProjects = context.excludeProjects.split(",").filter(Boolean);
 
     let rows;
     try { rows = await window.WCSupabaseData.loadTransactions(queryFilters); }

@@ -2918,6 +2918,7 @@
         if (!data || !data.expenditures?.length || !data.revenues?.length || Object.keys(data.errors || {}).length) {
           throw new Error("The final budget publication is incomplete.");
         }
+        normalizeBccSuppliesHistory(data);
         renameProcurementToPurchasing(data);
         data.expenditures = combineOpioidSettlementRows(data.expenditures, "Project_Name");
         data.revenues = combineOpioidSettlementRows(data.revenues, "Note");
@@ -2925,6 +2926,24 @@
         return cache;
       });
     return loadPromise;
+  }
+
+  // The frozen presentation splits this account's history equally among
+  // five district budget lines. Transactions are not recorded that way.
+  // Show account history once on the general supplies line; keep every
+  // current-year project budget intact and preserve each year's total.
+  function normalizeBccSuppliesHistory(data) {
+    const rows = (data.expenditures || []).filter((row) =>
+      row.Dept_Code === "00101000" && row.Object_Code === "552000");
+    const accountRow = rows.find((row) => !row.Project_Code);
+    if (!accountRow) return;
+    HISTORICAL_ACTUAL_YEARS.forEach((year) => {
+      const field = "FY" + year + "_Actual";
+      const total = rows.reduce((sum, row) => sum + (Number(row[field]) || 0), 0);
+      rows.forEach((row) => { row[field] = 0; });
+      accountRow[field] = Math.round(total * 100) / 100;
+    });
+    accountRow._actualsDeduped = false;
   }
 
   // The source data names the department "Procurement"; the County's
@@ -2965,11 +2984,18 @@
       let combined = merged.get(key);
       if (!combined) {
         combined = Object.assign({}, row, { [labelField]: OPIOID_SETTLEMENT_LABEL });
-        if (labelField === "Project_Name") combined.Project_Code = "";
+        if (labelField === "Project_Name") {
+          combined._projectCodes = [String(row.Project_Code || "").trim()];
+          combined.Project_Code = "";
+        }
         else combined.Project_Name = "";
         merged.set(key, combined);
         result.push(combined);
         return;
+      }
+      if (labelField === "Project_Name") {
+        const project = String(row.Project_Code || "").trim();
+        if (!combined._projectCodes.includes(project)) combined._projectCodes.push(project);
       }
       Object.keys(row).forEach((field) => {
         if (/^FY\d{4}_/.test(field) && typeof row[field] === "number") {
@@ -3105,17 +3131,8 @@
   function revenueActualAmountForCodes(codes, year, fundCode) {
     const codeSet = new Set((codes || []).filter(Boolean));
     if (!codeSet.size || !(cache.revenueActualRows || []).length) return 0;
-    // Grouped by code (not summed as one flat total) so each account's own
-    // raw ledger subtotal gets its own Math.abs() below -- some revenue
-    // codes (Interest, Interest (Beach Management), etc.) are booked as
-    // credits/negative amounts, a per-account display convention, while
-    // others under the same combined name (e.g. Constitutional Officer
-    // Interest) are already positive. Summing every code's raw, unflipped
-    // amount together first and taking Math.abs() once would let
-    // oppositely-signed accounts partially cancel each other out instead
-    // of each contributing its own correctly-flipped positive value (see
-    // the same fix in rawRevenueActualSummarySum for the category-level
-    // version of this bug).
+    // Public revenue actuals already use receipt-positive, refund-negative
+    // signs. Preserve losses and reversals when combining accounts.
     const totalsByCode = new Map();
     (cache.revenueActualRows || []).forEach((row) => {
       if (Number(row.year) !== Number(year)) return;
@@ -3134,7 +3151,7 @@
 
     let total = 0;
     totalsByCode.forEach((codeTotal) => {
-      total += revenueDisplayAmount(codeTotal);
+      total += Number(codeTotal) || 0;
     });
     return total;
   }
@@ -3205,9 +3222,9 @@
       // Rows backfilled by fillRevenueActualsFromExpenses already carry the
       // correct actual in row[column.field]; skip the Supabase lookup so that
       // value is used directly.
-      if (row._actualsBackfilled) return revenueDisplayAmount(row[column.field] || 0);
-      if (row._actualsSuppressed) return revenueDisplayAmount(row[column.field] || 0);
-      if (row._actualsDeduped) return revenueDisplayAmount(row[column.field] || 0);
+      if (row._actualsBackfilled) return Number(row[column.field]) || 0;
+      if (row._actualsSuppressed) return Number(row[column.field]) || 0;
+      if (row._actualsDeduped) return Number(row[column.field]) || 0;
       // Many revenue codes (Ad Valorem Taxes, Interfund Group Transfer In,
       // etc.) are reused across many different departments/funds, each with
       // its own distinct historical amount -- they aren't one pooled,
@@ -3222,10 +3239,8 @@
         column.year,
         projectScopeForRow(row)
       );
-      if (scoped.matched) return revenueDisplayAmount(scoped.total);
-      return revenueDisplayAmount(
-        revenueActualAmountForCodes(splitBudgetLineCodes(row.Revenue_Code), column.year, fundCodeForRow(row))
-      );
+      if (scoped.matched) return Number(scoped.total) || 0;
+      return revenueActualAmountForCodes(splitBudgetLineCodes(row.Revenue_Code), column.year, fundCodeForRow(row));
     }
     if (!isExpense && column.field === "FY2026_Original_Budget") {
       const rowOverride = departmentRevenueFy2026PlugOverrideForRow(row);
@@ -3288,7 +3303,7 @@
           if (!codes.includes(code)) codes.push(code);
         });
       });
-      return backfilledTotal + revenueDisplayAmount(revenueActualAmountForCodes(codes, column.year, fundCode) + scopedTotal);
+      return backfilledTotal + revenueActualAmountForCodes(codes, column.year, fundCode) + scopedTotal;
     }
     if (!isExpense && column.field === "FY2026_Original_Budget") {
       // A zero rowAmount is ambiguous: it can mean "no data for this row,
@@ -3892,8 +3907,15 @@
     const yearProject = row._projectByYear ? row._projectByYear[column.field] : undefined;
     if (row._projectByYear && (yearProject === undefined || yearProject === null)) return "";
     if (typeof yearProject === "string") row = Object.assign({}, row, { Project_Code: yearProject });
+    // Budget project labels can describe next year's spending while actuals
+    // cover the entire historical account. Use the actuals lookup scope,
+    // rather than accidentally filtering history to the budget's project.
+    const lookups = supabaseLookupsForRow(row, row.Dept_Code, objectCode);
+    const lookupScope = lookups.length === 1 ? lookups[0].projectScope : undefined;
+    const projectScope = typeof yearProject === "string" ? yearProject :
+      lookupScope !== undefined ? lookupScope : projectScopeForRow(row);
     const projectCode = !isExpense && normalizeDeptName(row.Dept_Name) === "libraries" &&
-      String(objectCode).trim() === "334700" ? LIBRARY_GRANT_PROJECT_CODE : row.Project_Code || "";
+      String(objectCode).trim() === "334700" ? LIBRARY_GRANT_PROJECT_CODE : projectScope;
     const projectName = row.Project_Name || "";
     const deptCode = row.Dept_Code || "";
     if (!objectCode || !deptCode) return "";
@@ -3913,7 +3935,7 @@
     params.set("categoryLabel", category);
     params.set("kind", fields.kind || "expense");
     if (allocatedRevenue) params.set("allocatedRevenue", "1");
-    if (!fundRevenue) params.set("selectedActual", String((fields.kind || "expense") === "revenue" ? Math.abs(amount) : amount));
+    if (!fundRevenue) params.set("selectedActual", String(amount));
     params.set("objectCode", objectCode);
     params.set("objectName", objectName);
     if (!fundRevenue) {
@@ -3929,8 +3951,17 @@
     // Recipients recorded with no project code of their own (e.g. Indigent
     // Cremation) scope to the blank project explicitly, so the list doesn't
     // pull in other programs booked under the same account.
-    if (!fundRevenue && !projectCode && projectScopeForRow(row) === "") params.set("projectCode", "");
-    const sourceOverride = !fundRevenue && isExpense ? transactionSourceOverride(row, column.year) : null;
+    if (!fundRevenue && projectCode === "") params.set("projectCode", "");
+    const excludedProjects = Array.from(new Set(lookups.flatMap((lookup) => lookup.excludedProjects || [])));
+    if (!fundRevenue && excludedProjects.length) params.set("excludeProjects", excludedProjects.join(","));
+    const mergedProjects = Array.isArray(row._projectCodes) ? row._projectCodes : [];
+    if (!fundRevenue && mergedProjects.length) {
+      params.delete("projectCode");
+      params.set("projectCodes", JSON.stringify(mergedProjects));
+    }
+    // Merged program rows retain their component projects and must not
+    // inherit a blank-project recipient's legacy payee override.
+    const sourceOverride = !fundRevenue && isExpense && !mergedProjects.length ? transactionSourceOverride(row, column.year) : null;
     if (sourceOverride) {
       params.set("projectCode", sourceOverride.projectCode);
       if (sourceOverride.payee) params.set("payee", sourceOverride.payee);
@@ -4337,6 +4368,7 @@
             _actualsSuppressed: r._actualsSuppressed || false,
             _actualsDeduped: r._actualsDeduped || false,
             _suppressRevenueBudgetFallback: r._suppressRevenueBudgetFallback || false,
+            _projectCodes: r._projectCodes ? r._projectCodes.slice() : undefined,
             _groupedBudgetLineSummary: true
           };
           sumFields.forEach((f) => {
@@ -4349,6 +4381,7 @@
         }
         const rowDeptCode = String(r.Dept_Code || "").trim();
         if (rowDeptCode && existing._deptCodes && existing._deptCodes.indexOf(rowDeptCode) === -1) existing._deptCodes.push(rowDeptCode);
+        if (r._projectCodes) existing._projectCodes = Array.from(new Set((existing._projectCodes || []).concat(r._projectCodes)));
         if (r._actualsBackfilled) existing._actualsBackfilled = true;
         if (r._actualsSuppressed) existing._actualsSuppressed = true;
         if (r._actualsDeduped) existing._actualsDeduped = true;
@@ -16590,8 +16623,13 @@
       }
 
       if (!unfundedTableEl) return;
+      // Shown only with the full list; any filter hides the heading and table.
+      const isFiltered = !!(deptName || typeName || selectedRequestType || selectedSource || selectedStatus);
+      [container.querySelector(".wc-machinery-unfunded-label"), unfundedTableEl].forEach((el) => {
+        el.style.display = isFiltered ? "none" : "";
+      });
+      if (isFiltered) return;
       const unfundedItems = unfundedRows
-        .filter((r) => !selectedStatus && matchesMachineryFilters(r, deptName, typeName))
         .slice()
         .sort((a, b) => String(a.Dept_Name || "").localeCompare(String(b.Dept_Name || "")));
       const unfundedTotal = unfundedItems.reduce((s, r) => s + (r.Amount || 0), 0);
@@ -16605,20 +16643,16 @@
         "<td>" + revenueSourceHtml(r) + "</td>" +
         '<td class="wc-num">' + formatCurrency(r.Amount || 0) + "</td></tr>"
       );
-      if (unfundedBodyRows.length) {
-        unfundedBodyRows.push(
-          '<tr class="wc-table-total-row"><td' + (showDeptColumn ? ' colspan="6"' : ' colspan="5"') + ">Total</td><td class=\"wc-num\">" + formatCurrency(unfundedTotal) + "</td></tr>"
-        );
-        mountOrHide(
-          unfundedTableEl,
-          renderTable({
-            columns: unfundedColumns,
-            bodyRows: unfundedBodyRows
-          })
-        );
-      } else {
-        mountOrHide(unfundedTableEl, '<div class="wc-data-empty">No unfunded requests match the current filters.</div>');
-      }
+      unfundedBodyRows.push(
+        '<tr class="wc-table-total-row"><td' + (showDeptColumn ? ' colspan="6"' : ' colspan="5"') + ">Total</td><td class=\"wc-num\">" + formatCurrency(unfundedTotal) + "</td></tr>"
+      );
+      mountOrHide(
+        unfundedTableEl,
+        renderTable({
+          columns: unfundedColumns,
+          bodyRows: unfundedBodyRows
+        })
+      );
     }
 
     setupFilterCombo({
@@ -20448,8 +20482,19 @@
     loadBudgetData().then((data) => {
       const boardDepartmentNames = BOARD_DEPARTMENT_ROLLUP_NAMES;
       const rollupSourceKey = boardDepartmentRollupKey;
+      // Code Compliance and Code Compliance Beach each carry the full FY 2026
+      // amount for the accounts they share, while FY 2027 is actually split
+      // between them. Count FY 2026 once, on the Beach row, so totals and the
+      // "Changes" text match the department's own ledger and the printed book.
+      const beachAccounts = new Set((data.expenditures || [])
+        .filter((row) => normalizeDeptName(row.Dept_Name) === "code compliance beach")
+        .map((row) => String(row.Object_Code || "").trim()));
       const departmentLedgerSourceRows = (data.expenditures || []).filter((row) =>
         Boolean(boardDepartmentNames.get(rollupSourceKey(row.Dept_Name)))
+      ).map((row) =>
+        normalizeDeptName(row.Dept_Name) === "code compliance" && beachAccounts.has(String(row.Object_Code || "").trim())
+          ? Object.assign({}, row, { FY2026_Original_Budget: 0, FY2026_Budget: 0 })
+          : row
       );
       const departmentLedgerOperatingRows = departmentLedgerSourceRows.filter((row) =>
         String(row.Object_Type || "").toLowerCase().indexOf("capital") < 0
@@ -20484,20 +20529,6 @@
         else if (type.indexOf("capital") >= 0 && !isLibraryMaterialsRow(row)) { group.capital += amount; group.priorCapital += priorAmount; }
         else { group.operating += amount; group.priorOperating += priorAmount; }
       });
-      // Code Compliance's source schedule carries the full FY 2026 account
-      // baseline on both its Beach and Street labels, while FY 2027 is
-      // actually split between them. Use each account's single prior-year
-      // baseline so the comparison does not double-count FY 2026.
-      const codeComplianceGroup = groups.get("code compliance");
-      if (codeComplianceGroup) {
-        const priorByAccount = new Map();
-        codeComplianceGroup.rows.forEach((row) => {
-          const accountKey = String(row.Object_Code || row.Object_Name || "").trim();
-          const prior = Number(row.FY2026_Original_Budget || row.FY2026_Budget) || 0;
-          priorByAccount.set(accountKey, Math.max(priorByAccount.get(accountKey) || 0, prior));
-        });
-        codeComplianceGroup.prior = Array.from(priorByAccount.values()).reduce((sum, amount) => sum + amount, 0);
-      }
       const departments = Array.from(groups.values()).filter((group) => group.current > 0).sort((a, b) => b.current - a.current);
       const staffingByDept = new Map();
       const priorStaffingByDept = new Map();

@@ -41,7 +41,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
   // used). Read only here: the published FY 2027 capital pages show this same
   // sheet, so project edits are saved with the department's request instead.
   var CIP_API_URL = "https://script.google.com/macros/s/AKfycbyvOzSp25CNZlW1PUmVhvLkmOV8U1G4NtS15ThijH6b7zCnEr7Xyfx2DTktYDRdk4OP/exec";
-  var FLEET_UNITS_URL = "../assets/static-data/fleet-units.json?v=a93c1c337f";
+  var FLEET_UNITS_URL = "../assets/static-data/fleet-units.json?v=ac13911e69";
 
   // Agreements with a current term or other current-status evidence. Keep
   // completed, expired, and unverified agreements out of the department tabs.
@@ -318,12 +318,22 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       rows = rows.concat(api.getBccOtherUsesContingencyExpenses() || []);
     }
     if (!rows.length) return null;
+    // Code Compliance and Code Compliance Beach share one FY 2026 budget, and
+    // each carries the full amount for the accounts they split. Count it once,
+    // on the Beach row, as the budget ledger and printed book do.
+    var beachCodes = {};
+    rows.forEach(function (row) {
+      if (/^code compliance beach$/i.test(String(row.Dept_Name || "").trim())) beachCodes[String(row.Object_Code || "").trim()] = true;
+    });
+    function sharedPriorCounted(row) {
+      return /^code compliance$/i.test(String(row.Dept_Name || "").trim()) && beachCodes[String(row.Object_Code || "").trim()];
+    }
     var stats = { current: 0, prior: 0, personnel: 0, operating: 0, priorPersonnel: 0, lines: {} };
     rows.forEach(function (row) {
       var type = String(row.Object_Type || "").toLowerCase();
       var now = Number(row.FY2027_Proposed) || 0;
       if (!independent && type.indexOf("capital") >= 0) return;
-      var before = Number(row.FY2026_Original_Budget || row.FY2026_Budget) || 0;
+      var before = sharedPriorCounted(row) ? 0 : Number(row.FY2026_Original_Budget || row.FY2026_Budget) || 0;
       stats.current += now;
       stats.prior += before;
       if (type.indexOf("personnel") >= 0) { stats.personnel += now; stats.priorPersonnel += before; return; }

@@ -59,6 +59,11 @@ ASSET_PAGES = {
     "10426": ("purchasing", "Central Purchasing Department"),
 }
 
+# OMB moved every vehicle's and piece of equipment's planned replacement out two
+# years from the year in Fleet's workbook (December 2026). Set this to 0 if a
+# newer workbook already has the later years.
+PLANNING_YEAR_SHIFT = 2
+
 HEADERS = ["Review number", "Munis asset number", "Department", "Vehicle / equipment", "Class",
            "Acquired date", "Planning year", "Fleet status", "Current meter", "Meter unit",
            "Condition", "Recommended replacement year", "Est. replacement cost", "Fleet notes / corrections"]
@@ -120,6 +125,8 @@ def main(path):
             "fleetNotes": text(row[13]),
             "office": DEPARTMENT_OFFICES.get(name, ""),
         }
+        if unit["planningYear"]:
+            unit["planningYear"] += PLANNING_YEAR_SHIFT
         departments.setdefault(slug, []).append({key: value for key, value in unit.items() if value not in ("", None)})
     if unmapped:
         raise SystemExit("Add these Fleet departments to DEPARTMENT_PAGES:\n  " +

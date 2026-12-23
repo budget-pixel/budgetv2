@@ -32,3 +32,6 @@ output/**
 
 # Local draft resolutions and legal-review working files; never publish.
 /output/legal-review/
+
+# Transaction audit reports and exports stay local; never commit.
+/output/audits/

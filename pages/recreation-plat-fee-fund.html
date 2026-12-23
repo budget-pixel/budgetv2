@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recreation Plat Fee Fund Capital Ledger — Walton County FY 2027 Budget</title>
-<link rel="stylesheet" href="../assets/style.min.css?v=b0e777ca8d">
+<link rel="stylesheet" href="../assets/style.min.css?v=87ca8aa4c6">
 </head>
 <body>
 
@@ -20,21 +20,38 @@
 
 <section class="statement-of-function content-section">
   <p>The Recreation Plat Fee Fund is a component of Walton County&rsquo;s Capital Improvement Plan (CIP), providing dedicated resources for recreational facility capital projects. The fund is supported by developer assessments collected in lieu of dedicating on-site recreational space as part of new residential development, which the County directs toward parks and recreation capital improvements.</p>
-  <p>The fund does not yet carry a Board-identified project list &mdash; the ledger below shows the budgeted amount as a placeholder capital project pending Board direction on where the assessments will be spent.</p>
+  <p>The FY 2027 ledger shows the budgeted amount as a placeholder capital project pending Board direction on where the assessments will be spent. Projects the fund has already committed to are listed under Past CIP.</p>
 </section>
 
 <div id="recreationPlatFeeTables"></div>
 
-<script src="../assets/cip-projects-data.min.js?v=2f4f3f09a0"></script>
-<script src="../assets/cip-fund-schedule.min.js?v=13b0eb09cb"></script>
+<script src="../assets/cip-projects-data.min.js?v=934716a0e1"></script>
+<script src="../assets/cip-fund-schedule.min.js?v=8fb3822dda"></script>
 <script>
-  renderFundSchedule({pdfExport:true,hideYearSummary:true,hideDistrictSort:true,funding:"recreation plat fee fund", mountId:"recreationPlatFeeTables", label:"Recreation Plat Fee Fund", showFundingColumn:true, disableLinks:true, hideSingleYearPicker:true});
+  renderFundSchedule({pdfExport:true,hideYearSummary:true,hideDistrictSort:true,funding:"recreation plat fee fund", mountId:"recreationPlatFeeTables", label:"Recreation Plat Fee Fund", showFundingColumn:true, disableLinks:true, hideSingleYearPicker:true,
+    // Past CIP tab: project budgets per the Budget Office (December 2026).
+    // Paradise Park is $350,000 plus $200,000.
+    pastLedger:{commitments:[
+      {title:"South Walton Community/Senior Center",code:"10645",amount:1000000},
+      {title:"Padgett Park",code:"10705",amount:375000},
+      {title:"Helen McCall Park",code:"10194",amount:750000},
+      {title:"South Walton Dog Park",code:"10153",amount:150000},
+      {title:"Driftwood Park",code:"10024",amount:15000},
+      {title:"Paradise Park",code:"10316",amount:550000},
+      {title:"Pitts Bayshore",code:"10700",amount:50000},
+      {title:"Choctaw Beach Park",code:"10155",amount:35000},
+      {title:"Portland Community Center",code:"10160",amount:30000},
+      {title:"Choctaw Beach Community Center (Old Fire Department)",code:"10676",amount:54000},
+      {title:"South Walton Sports Complex",amount:100000},
+      {title:"Mossy Head Community Center",code:"10504",amount:15500}
+    ]}
+  });
 </script>
 </main>
 </div>
 
 <script src="../assets/search-data.min.js?v=01040ec887"></script>
 <script src="../assets/cip-project-popup.min.js?v=3a6676755d"></script>
-<script src="../assets/nav.min.js?v=35cdc0fdf7"></script>
+<script src="../assets/nav.min.js?v=795b2c25fd"></script>
 </body>
 </html>

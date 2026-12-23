@@ -311,7 +311,7 @@
     "geographic info systems":{name:"Harold Bigham",title:"GIS Director"},
     "housing and urban development":{name:"Tom Baker",title:"Housing Director"},
     "human resources":{name:"Tarey Franxman",title:"Director of Human Resources"},
-    "office of management and budget":{name:"Devon Peyton",title:"Budget Director"},
+    "office of management and budget":{name:"Melissa Thomason",title:"Chief Financial Officer"},
     "probation":{name:"Nicole Echele",title:"Probation Manager"},
     "purchasing":{name:"Jason Cutshaw",title:"Purchasing Director"},
     "planning":{name:"Stephen Schoen",title:"Planning Director"},
@@ -641,6 +641,13 @@
     if(!canvas||typeof window.Chart==='undefined') return;
     var existingChart=window.Chart.getChart(canvas);
     if(existingChart) existingChart.destroy();
+    // Code Compliance and Code Compliance Beach each carry the full FY 2026
+    // amount for the accounts they share; count it once, on the Beach row.
+    var beachCodes=expenses.filter(function(row){return normalize(row.Dept_Name||'')==='code compliance beach';}).map(function(row){return String(row.Object_Code||'').trim();});
+    if(beachCodes.length) expenses=expenses.map(function(row){
+      return normalize(row.Dept_Name||'')==='code compliance'&&beachCodes.indexOf(String(row.Object_Code||'').trim())>=0
+        ? Object.assign({},row,{FY2026_Original_Budget:0}) : row;
+    });
     // Departments that didn't exist before a given year (matches
     // DEPARTMENT_FIRST_ACTUAL_YEAR in budget-data.js) start their chart there.
     var firstYears=expenses.map(function(row){return SNAPSHOT_FIRST_YEAR[normalize(row.Dept_Name||'')];});

@@ -443,6 +443,38 @@ function renderYearScheduleTable(year, label, projectList, totalLabel, options){
   `;
 }
 
+// Past CIP rows supplied by the page itself (config.pastLedger.projects, see
+// cip-sheriff.html). Phase, status, dates and the project page link come from
+// the current project record; the page supplies the past amount and any field
+// the record leaves blank.
+function buildPastLedgerRows(pastLedger, projectList){
+  return pastLedger.projects.map(row => {
+    const recordTitle = String(row.recordTitle || row.title).trim().toLowerCase();
+    const record = projectList.find(project => String(project.title || "").trim().toLowerCase() === recordTitle);
+    return Object.assign({}, record, row, { year_amount_value: row.amount });
+  }).sort((x, y) => y.year_amount_value - x.year_amount_value);
+}
+
+// Past CIP list of project commitments (config.pastLedger.commitments, see
+// recreation-plat-fee-fund.html): project, status and budget, with a total.
+function renderCommitmentsTable(commitments){
+  const rows = commitments.slice().sort((a, b) => b.amount - a.amount || a.title.localeCompare(b.title));
+  return `
+    <div class="wc-table-wrap wc-cip-year-table">
+      <p class="wc-table-label">Past CIP Project List</p>
+      <div class="wc-data-table-scroll">
+        <table class="wc-data-table">
+          <thead><tr><th>Project</th><th>Current Status</th><th class="wc-num">Budget</th></tr></thead>
+          <tbody>
+            ${rows.map(row => `<tr><td><span class="wc-cip-project-title">${escapeHtml(row.title)}</span></td><td><span class="wc-cip-status-badge wc-status-planning">${escapeHtml(row.status || "In Progress")}</span></td><td class="wc-num">${money(row.amount)}</td></tr>`).join("")}
+            <tr class="wc-table-total-row"><td colspan="2">Total</td><td class="wc-num">${money(rows.reduce((sum, row) => sum + row.amount, 0))}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
 function renderFundSchedule(config){
   // FY2022-FY2026 historical records are presented through one Past CIP
   // tab. Pages that do not load the historical supplement simply have no
@@ -663,16 +695,6 @@ function renderFundSchedule(config){
         vertical-align:middle;
       }
 
-      .wc-cip-historical-notice{
-        margin:0 0 16px;
-        padding:12px 16px;
-        border:1px solid rgba(209,190,120,.4);
-        border-radius:12px;
-        background:rgba(209,190,120,.12);
-        color:#6b5710;
-        font-size:13px;
-        line-height:1.5;
-      }
 
       .wc-cip-table-label-row{
         display:flex;
@@ -900,6 +922,14 @@ function renderFundSchedule(config){
     const projects = (Array.isArray(projectList) ? projectList : window.wcCipProjects || [])
       .filter(projectFilter);
 
+    // config.pastLedger gives a page its own Past CIP tab: either a list of
+    // projects with past-year amounts (projects), or the page's budgeted-
+    // elsewhere projects moved off the FY 2027 tab (usePreviouslyFunded).
+    const pastLedger = config.pastLedger || null;
+    const pastLedgerProjects = pastLedger && pastLedger.projects || [];
+    const pastCommitments = pastLedger && pastLedger.commitments || [];
+    const movePreviouslyFunded = Boolean(pastLedger && pastLedger.usePreviouslyFunded);
+
     const splitGrantFunded = Boolean(config.splitGrantFunded);
     // Opt-in override (see cip-sheriff.html) -- the Sheriff ledger's main
     // table is scoped to Capital Projects Fund work only, with Sheriff
@@ -989,7 +1019,7 @@ function renderFundSchedule(config){
       const yearInHouseProjects = isPastCip ? getPastCipProjects(inHouseProjects) : getYearInHouseProjects(inHouseProjects, year);
       const yearGrantProjects = isPastCip ? getPastCipProjects(grantProjects) : getYearProjects(grantProjects, year);
       const yearNoAmountProjects = isPastCip ? getPastCipProjects(noAmountProjects) : getYearProjects(noAmountProjects, year);
-      const yearBudgetedElsewhereProjects = year === "FY2027" ? getYearProjects(budgetedElsewhereProjects, year) : [];
+      const yearBudgetedElsewhereProjects = year === (movePreviouslyFunded ? "PAST_CIP" : "FY2027") ? getYearProjects(budgetedElsewhereProjects, "FY2027") : [];
       const total = yearProjects.reduce((sum, project) => sum + project.year_amount_value, 0);
       const inHouseTotal = yearInHouseProjects.reduce((sum, project) => sum + project.year_amount_value, 0);
       const grantTotal = yearGrantProjects.reduce((sum, project) => sum + project.year_amount_value, 0);
@@ -1012,6 +1042,7 @@ function renderFundSchedule(config){
       yearData[year].projects.length || yearData[year].inHouseProjects.length || yearData[year].grantProjects.length || yearData[year].noAmountProjects.length || yearData[year].budgetedElsewhereProjects.length
     );
     const availableYears = years.filter(year =>
+      (year === "PAST_CIP" && (pastLedgerProjects.length || pastCommitments.length)) ||
       yearData[year].projects.length || yearData[year].inHouseProjects.length || yearData[year].grantProjects.length || yearData[year].noAmountProjects.length || yearData[year].budgetedElsewhereProjects.length
     );
 
@@ -1239,7 +1270,16 @@ function renderFundSchedule(config){
       const inProgressGrantTotal = inProgressGrantProjects.reduce(
         (sum, project) => sum + Number(project.year_amount_value || 0), 0
       );
-      const tables = isHistoricalYear
+      const tables = isHistoricalYear && pastCommitments.length
+        ? renderCommitmentsTable(pastCommitments)
+        : isHistoricalYear && pastLedgerProjects.length
+        ? renderYearScheduleTable("PAST_CIP", "Project List", buildPastLedgerRows(pastLedger, Array.isArray(projectList) ? projectList : window.wcCipProjects || []), "Projects", Object.assign({}, tableOptions, { showStatusColumn: true }))
+        : isHistoricalYear && movePreviouslyFunded
+        ? renderYearScheduleTable("PAST_CIP", "Project List", data.budgetedElsewhereProjects
+            // A blank sheet status reads Programmed, as on the FY 2027 ledgers.
+            .map(project => project.sheet_status ? project : Object.assign({}, project, { status_text: "Programmed", status_class: "wc-status-planning" }))
+            .sort((a, b) => b.year_amount_value - a.year_amount_value || a.title.localeCompare(b.title)), "Projects", Object.assign({}, tableOptions, { showStatusColumn: true }))
+        : isHistoricalYear
         ? renderYearScheduleTable(
             activeYear,
             "Project List",
@@ -1292,7 +1332,6 @@ function renderFundSchedule(config){
             </div>`}
           </div>
           <div class="wc-cip-year-body">
-            ${isHistoricalYear ? `<p class="wc-cip-historical-notice">This combined list includes projects from the County&rsquo;s FY 2022 through FY 2026 capital work plans.</p>` : ""}
             ${isHistoricalYear || config.hideYearSummary ? "" : (() => {
               const budgetedElsewhereTotal = data.budgetedElsewhereProjects.reduce((sum, project) => sum + project.year_amount_value, 0);
               const statCount = 2 + (data.inHouseTotal > 0 ? 1 : 0) + (budgetedElsewhereTotal > 0 ? 1 : 0);

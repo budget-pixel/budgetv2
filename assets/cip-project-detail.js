@@ -668,7 +668,7 @@ function renderProjectPage(){
 
             <div class="wc-project-budget-highlight">
               <span>Project Budget</span>
-              <strong>${isInHouseWork ? "In-House" : displayBudgetValue(budget)}</strong>
+              <strong>${isInHouseWork ? "In-House" : displayBudgetValue(project.past_budget_value ? "$" + project.past_budget_value.toLocaleString("en-US") : budget)}</strong>
             </div>
 
             <div class="wc-project-list">

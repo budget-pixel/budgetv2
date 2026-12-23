@@ -226,6 +226,15 @@
       query = project ? query.eq("program_code", project) : query.or("program_code.is.null,program_code.eq.");
     }
 
+    if (Array.isArray(options.projectCodes) && options.projectCodes.length) {
+      query = applyProjectFilter(query, options.projectCodes);
+    }
+    if (Array.isArray(options.excludeProjects) && options.excludeProjects.length) {
+      const excluded = options.excludeProjects.map((code) => '"' + String(code).replace(/"/g, "") + '"');
+      // Keep blank-project transactions; SQL NOT IN alone drops NULLs.
+      query = query.or("program_code.is.null,program_code.not.in.(" + excluded.join(",") + ")");
+    }
+
     // Fetch every page before computing the ledger reconciliation total.
     query = query.order('department_code').order('object_code').order('amount').order('document_number_public');
     const rows = [];

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tourist Development Fund Capital Ledger — Walton County FY 2027 Budget</title>
-<link rel="stylesheet" href="../assets/style.min.css?v=b0e777ca8d">
+<link rel="stylesheet" href="../assets/style.min.css?v=87ca8aa4c6">
 </head>
 <body>
 
@@ -25,8 +25,8 @@
 
 <div id="touristTables"></div>
 
-<script src="../assets/cip-projects-data.min.js?v=2f4f3f09a0"></script>
-<script src="../assets/cip-fund-schedule.min.js?v=13b0eb09cb"></script>
+<script src="../assets/cip-projects-data.min.js?v=934716a0e1"></script>
+<script src="../assets/cip-fund-schedule.min.js?v=8fb3822dda"></script>
 <script>
   renderFundSchedule({pdfExport:true,
     hideDistrictSort:true,
@@ -39,8 +39,8 @@
     // Fund revenue for FY2027. US 331 Bridge Lighting was already funded
     // elsewhere in the County budget, and the rest of the projects listed
     // against this fund are existing/prior commitments, not new spending --
-    // all of them are broken out below in their own sub-ledger so they
-    // aren't counted twice in the Tourist Development Fund total.
+    // all of them are listed on the Past CIP tab so they aren't counted
+    // twice in the Tourist Development Fund total.
     budgetedElsewhereTitles:[
       "US 331 Bridge Lighting",
       "Boardwalk Dune Walkover Repair/Replacement",
@@ -53,7 +53,9 @@
       "Transit Program Gulfview & Blue Mountain",
       "Walton Dunes Beach Access"
     ],
-    budgetedElsewhereLedgerLabel:"Tourist Development Fund Ledger"
+    pastLedger:{
+      usePreviouslyFunded:true
+    }
   });
 </script>
 </main>
@@ -63,6 +65,6 @@
 
 <script src="../assets/budget-pages.min.js?v=b69cc52c99"></script>
 <script src="../assets/cip-project-popup.min.js?v=3a6676755d"></script>
-<script src="../assets/nav.min.js?v=35cdc0fdf7"></script>
+<script src="../assets/nav.min.js?v=795b2c25fd"></script>
 </body>
 </html>

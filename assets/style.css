@@ -966,13 +966,13 @@ button.wc-revenue-profile-card:focus-visible { outline: 3px solid rgba(121,185,1
 #consolidated-revenue-summary-table th.wc-revenue-budget-year { background: linear-gradient(135deg, #003f28 0%, #005236 100%) !important; color: #fff !important; }
 .wc-revenue-projected.wc-fy-2028 { background: #79b99a !important; color: #14253b !important; }
 .wc-revenue-projected.wc-fy-2029 { background: #4f9675 !important; color: #14253b !important; }
-#consolidated-revenue-summary-table tr.wc-table-total-row td.wc-revenue-budget-year { background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 100%) !important; color: var(--navy) !important; }
-#consolidated-revenue-summary-table tr.wc-table-total-row td.wc-revenue-projected { background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 100%) !important; color: var(--navy) !important; }
+#consolidated-revenue-summary-table tr.wc-table-total-row td.wc-revenue-budget-year { background: var(--gold) !important; color: var(--navy) !important; }
+#consolidated-revenue-summary-table tr.wc-table-total-row td.wc-revenue-projected { background: var(--gold) !important; color: var(--navy) !important; }
 .wc-budget-detail-body th.wc-revenue-budget-year,
 .wc-budget-detail-body th.wc-revenue-projected.wc-fy-2028,
 .wc-budget-detail-body th.wc-revenue-projected.wc-fy-2029 { background: linear-gradient(135deg, #003f28 0%, #005236 100%) !important; color: #fff !important; }
 .wc-budget-detail-body tr.wc-table-total-row td.wc-revenue-budget-year,
-.wc-budget-detail-body tr.wc-table-total-row td.wc-revenue-projected { background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 100%) !important; color: var(--navy) !important; }
+.wc-budget-detail-body tr.wc-table-total-row td.wc-revenue-projected { background: var(--gold) !important; color: var(--navy) !important; }
 .wc-budget-detail-body td.wc-revenue-budget-year,
 .wc-budget-detail-body td.wc-revenue-projected { background: transparent !important; color: inherit !important; }
 /* Revenue Ledger: FY2027-2029 shouldn't stand out from the other fiscal
@@ -997,7 +997,7 @@ button.wc-revenue-profile-card:focus-visible { outline: 3px solid rgba(121,185,1
   background: rgba(209,190,120,.18) !important;
 }
 #consolidated-revenue-summary-table tr.wc-table-total-row td.wc-revenue-budget-year,
-#consolidated-revenue-summary-table tr.wc-table-total-row td.wc-revenue-projected { background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 100%) !important; color: var(--navy) !important; }
+#consolidated-revenue-summary-table tr.wc-table-total-row td.wc-revenue-projected { background: var(--gold) !important; color: var(--navy) !important; }
 #consolidated-revenue-summary-table th.wc-revenue-budget-year,
 #consolidated-revenue-summary-table th.wc-revenue-projected { background: linear-gradient(135deg, #003f28 0%, #005236 100%) !important; color: #fff !important; }
 /* Revenue Ledger defaults to the two budget columns plus change. Historical
@@ -3289,7 +3289,7 @@ main#content > .recreation-parks-section {
 .wc-sortable-column-header:hover, .wc-sortable-column-header:focus-visible {
   text-decoration: underline; outline: none;
 }
-.wc-data-table tbody tr.wc-table-total-row:hover td { background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 100%); }
+.wc-data-table tbody tr.wc-table-total-row:hover td { background: var(--gold); }
 .wc-data-table tr.wc-table-group-row td {
   background: var(--light); color: var(--navy); font-weight: 800;
   padding-top: 11px; padding-bottom: 11px; text-transform: uppercase; font-size: var(--fs-eyebrow); letter-spacing: .04em;
@@ -3297,9 +3297,11 @@ main#content > .recreation-parks-section {
 .wc-data-table tr.wc-table-subtotal-row td { padding-top: 11px; padding-bottom: 11px; background: rgba(209,190,120,.18); font-weight: 700; }
 .wc-data-table tr.wc-table-total-row td {
   padding-top: 11px; padding-bottom: 11px;
-  background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 100%);
+  background: var(--gold);
   color: var(--navy); font-weight: 800; border-bottom: 0;
 }
+/* Two totals in a row: a thin line keeps them apart. */
+.wc-data-table tr.wc-table-total-row + tr.wc-table-total-row td { border-top: 1px solid rgba(23,32,51,.2); }
 .wc-department-row-link {
   color: var(--green);
   font-weight: 700;
@@ -5451,7 +5453,7 @@ header.wc-popup-header .wc-home-department-modal-back{font:800 var(--fs-row)/1.2
 /* Fiscal-year cell hover rules must preserve summary-row shading. */
 .wc-budget-detail-body .wc-data-table tbody tr.wc-table-total-row:hover>td,
 .wc-budget-detail-body .wc-data-table tfoot tr.wc-table-total-row:hover>td{
-  background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 100%)!important;
+  background:var(--gold)!important;
   color:var(--navy)!important;
 }
 .wc-budget-detail-body .wc-data-table tbody tr.wc-table-subtotal-row:hover>td{
