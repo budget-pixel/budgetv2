@@ -619,7 +619,7 @@
     }
     if (!changed || changed === "txnType" || changed === "txnYear") {
       const departments = filterCatalog && kind && year ? departmentFilterOptions(filterCatalog, kind, year) : [];
-      setFilterOptions(departmentSelect, departments.length || !kind || !year ? "Select department or program" : "None for this selection", departments, !!filterCatalog && !!kind && !!year);
+      setFilterOptions(departmentSelect, departments.length || !kind || !year ? "Select department" : "None for this selection", departments, !!filterCatalog && !!kind && !!year);
     }
     const codes = departmentSelect.value ? departmentSelect.value.split(",").filter(Boolean) : [];
     if (!changed || ["txnType", "txnYear", "txnDept"].includes(changed)) {

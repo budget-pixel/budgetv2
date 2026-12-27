@@ -41,6 +41,11 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
   // used). Read only here: the published FY 2027 capital pages show this same
   // sheet, so project edits are saved with the department's request instead.
   var CIP_API_URL = "https://script.google.com/macros/s/AKfycbyvOzSp25CNZlW1PUmVhvLkmOV8U1G4NtS15ThijH6b7zCnEr7Xyfx2DTktYDRdk4OP/exec";
+  // Current pay and filled/open status by budgeted position, matched from the
+  // Employee Master File (scripts/budget-request/build-employee-positions.py).
+  // No names or employee numbers: this site and its repository are public.
+  // Those come from the budget sheet once the access code is checked.
+  var EMPLOYEE_POSITIONS_URL = "../assets/static-data/fy2028-positions.json?v=2f57ff38e9";
   var FLEET_UNITS_URL = "../assets/static-data/fleet-units.json?v=ac13911e69";
 
   // Agreements with a current term or other current-status evidence. Keep
@@ -2000,11 +2005,11 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       { key: "reductions", title: "Budget Reductions (10%)", unit: "reduction", sheet: true, description: "For the county's state budget reduction exercise (s. 129.03(3)(d), F.S.): enter the office's reductions equal to at least 10% of its FY 2027 budget, with the service impact of each.", fields: [] }
     ] : [
       { key: "services", title: "Services & Performance Measures", unit: "service", sheet: true, description: "Your services and measures as published for FY 2027. Update descriptions, report FY 2026 results, and set FY 2028 targets.", fields: [] },
-      { key: "personnel", title: "Personnel & Positions", unit: "position", sheet: true, description: "Every budgeted position, starting from its FY 2027 salary and benefits. Update FY 2028 salaries, mark vacancies, and add new positions." + (orgChartOn ? " Then update your organization chart." : ""), fields: [] },
+      { key: "personnel", title: "Personnel & Positions", unit: "position", sheet: true, description: "Every budgeted position, starting from current pay in the county's employee records. Update FY 2028 salaries, mark vacancies, and add new positions." + (orgChartOn ? " Then update your organization chart." : ""), fields: [] },
       { key: "operations", title: "Operating & Contractual Services", unit: "account", sheet: true, description: "Each operating and contractual account in the FY 2027 budget, with FY 2025 actuals. Add items, with vendors for contracts, to build the FY 2028 request.", fields: [] },
       { key: "capital", title: "Machinery and Equipment", unit: "item", sheet: true, description: "Your vehicles and equipment from Fleet. Set each unit's replacement year and cost; units set to FY 2028 are the request. Add new vehicles or equipment as needed. Capital projects go in the CIP updates.", fields: [["type", "Request type", "select", "", true, ["New Vehicle", "Replacement Vehicle", "Equipment", "Infrastructure"]], ["description", "Description", "text", "Describe the item", true], ["quantity", "Quantity", "number", "1", true], ["unitCost", "Estimated unit cost", "number", "0.00", true], ["justification", "Justification", "textarea", "Explain the need and condition of any replacement", true]] },
       { key: "cip", title: "Capital Improvement Plan Updates", unit: "project", sheet: true, description: "Your projects in the five-year CIP. Update status and funding by year for FY 2028-2032, and add new projects.", fields: [] },
-      { key: "revenue", title: "Revenue Estimates", unit: "source", sheet: true, description: "Estimate the revenue the department generates. Allocated revenue (such as sales tax or indirect fees) is set to fund only what the expense request needs.", fields: [] },
+      { key: "revenue", title: "Revenue Estimates", unit: "source", sheet: true, description: "Estimate the revenue the department generates. Allocated revenue (such as sales tax) is set to fund only what the expense request needs. Indirect administrative fees are already filled in.", fields: [] },
       { key: "reductions", title: "Budget Reductions (10%)", unit: "reduction", sheet: true, description: "For the county's state budget reduction exercise (s. 129.03(3)(d), F.S.): identify reductions equal to at least 10% of your FY 2027 budget, with the service impact of each.", fields: [] },
       { key: "narrative", title: "Department Overview", unit: "section", form: true, description: "Explain what your department does, what changes in the request, and what choices the Board has.", fields: [] }
     ];
@@ -2035,7 +2040,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         sums: { 3: "fte", 6: "amount" },
         // Workforce cost elements ride along hidden; the position editor
         // (click the title) shows and changes them.
-        hidden: ["base", "positionId", "salaryRate", "fixedBenefits", "currentBudget", "fteBefore", "orgId"].concat(POSITION_DETAIL_FIELDS),
+        hidden: ["base", "positionId", "salaryRate", "fixedBenefits", "currentBudget", "fteBefore", "orgId", "employeeRecords"].concat(POSITION_DETAIL_FIELDS),
         cells: [
           { f: "positionTitle", req: true, ph: "Position title" },
           { f: "incumbent", ro: true, ph: "Incumbent" },
@@ -2073,7 +2078,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       // cannot be removed or renamed.
       operations: {
         addLabel: "+ Add account",
-        hidden: ["base", "actualHref", "contractsSeeded"],
+        hidden: ["base", "actualHref", "contractsSeeded", "indirect"],
         locked: ["accountCode", "accountName", "projectCode"],
         headers: ["Account", "Account name", "Project / vendor", "FY 2025 actual", "FY 2027 budget", "FY 2028 request", "+/−", "Notes"],
         sums: { 3: "actual2025", 4: "currentBudget", 5: "amount", 6: "diff" },
@@ -2119,7 +2124,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       },
       revenue: {
         addLabel: "+ Add revenue source",
-        hidden: ["base", "allocated", "actualHref"],
+        hidden: ["base", "allocated", "actualHref", "indirect"],
         locked: ["revenueCode", "revenueName"],
         headers: ["Account", "Revenue source", "FY 2025 actual", "FY 2027 budget", "FY 2028 estimate", "Explanation"],
         sums: { 2: "actual2025", 3: "currentBudget", 4: "amount" },
@@ -2304,6 +2309,20 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           input.removeAttribute("placeholder");
           input.closest("td").classList.add("is-readonly");
         });
+      }
+      // Indirect administrative fees come from the cost allocation plan.
+      if (values.indirect) {
+        body.classList.add("is-indirect");
+        body.querySelectorAll("[data-add-request-subline], [data-remove-request-subline]").forEach(function (button) { button.remove(); });
+        body.querySelectorAll('[data-sub-field], .wc-request-parent [data-field="amount"], .wc-request-parent [data-field="justification"]').forEach(function (input) {
+          input.readOnly = true;
+          input.tabIndex = -1;
+          input.removeAttribute("placeholder");
+          input.title = "Set by the " + INDIRECT_FEE_PLAN;
+          input.closest("td").classList.add("is-readonly");
+        });
+        var indirectActual = key === "revenue" && body.querySelector("[data-sheet-link]");
+        if (indirectActual) { indirectActual.textContent = "Countywide"; indirectActual.title = "The FY 2025 actual is for the whole General Fund"; }
       }
       if (key === "revenue" && values.allocated) {
         var allocatedAmount = body.querySelector('.wc-request-parent [data-field="amount"]');
@@ -3055,9 +3074,10 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       // Budgeted positions keep their title and number; added ones are free text.
       editor.querySelector('[data-pos-field="positionTitle"]').readOnly = !added;
       editor.querySelector('[data-pos-field="positionNumber"]').readOnly = !added && !!positionRowValue(row, "positionNumber");
-      editor.querySelector("[data-pos-remove]").hidden = !added;
+      editor.querySelector("[data-pos-remove]").hidden = !added || !!priorReceipt;
       delete editor.querySelector('[data-pos-field="fte"]').dataset.before;
       renderPositionEditor();
+      if (priorReceipt) editor.querySelectorAll("input, textarea").forEach(function (input) { input.readOnly = true; });
       editor.showModal();
       var first = editor.querySelector(added && !title ? '[data-pos-field="positionTitle"]' : '[data-pos-field="incumbent"]');
       if (first) first.focus();
@@ -3712,7 +3732,6 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     // is blocking (the same checks Review & Submit runs).
     function updateRequestProgress() {
       var bar = requested.querySelector("[data-request-progress]");
-      if (!bar) return;
       var items = requestChecklist();
       var blocked = {};
       items.forEach(function (item) { blocked[item.group || "_"] = true; });
@@ -3729,6 +3748,9 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         chip.textContent = open.length ? "Needs attention" : "Ready";
         chip.title = open.length ? open.map(function (item) { return item.text; }).join("\n") : "Nothing left to finish in this section.";
       });
+      // A submitted request has no progress bar, but its cards still update
+      // (the fleet list can finish loading after the form is locked).
+      if (!bar) return;
       var percent = keys.length ? Math.round(ready / keys.length * 100) : 0;
       if (blocked._ && percent === 100) percent = 99;
       var done = !items.length;
@@ -5548,7 +5570,17 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           fund: position.fund || "", positionNumber: position.positionNumber || "", salaryHistory: JSON.stringify(history)
         };
       };
-      var rows = costs.positions.map(function (position) { return Object.assign(positionLine(position), positionDetails(position)); })
+      // Overtime is its own line below, so it comes out of each position.
+      // budgetedSalary keeps the figure drafts used before that.
+      var overtime = { salary: 0, benefits: 0 };
+      var withoutOvertime = function (position) {
+        var share = position.overtimeShare || 0;
+        if (!share) return Object.assign({ budgetedSalary: position.salary }, position);
+        overtime.salary += share;
+        overtime.benefits += share * (position.salaryRate || 0);
+        return Object.assign({}, position, { budgetedSalary: position.salary, salary: position.salary - share, benefits: position.benefits - share * (position.salaryRate || 0) });
+      };
+      var rows = costs.positions.map(withoutOvertime).map(function (position) { return Object.assign(positionLine(position), positionDetails(position), { budgetedSalary: money(position.budgetedSalary) }); })
         .sort(function (a, b) { return a.positionTitle.localeCompare(b.positionTitle); });
       function positionLine(position) {
         // FY 2027 cost is the rounded salary plus benefits, so an untouched row
@@ -5574,6 +5606,10 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         }
       });
       rows.sort(function (a, b) { return a.positionTitle.localeCompare(b.positionTitle); });
+      if (Math.round(overtime.salary)) {
+        rows.push({ positionTitle: "Overtime", status: "Other pay", fte: "", currentBudget: money(Number(money(overtime.salary)) + Number(money(overtime.benefits))), salary: money(overtime.salary), benefits: money(overtime.benefits),
+          salaryRate: (overtime.benefits / overtime.salary).toFixed(6), fixedBenefits: "0" });
+      }
       if (costs.seasonal && (costs.seasonal.salary || costs.seasonal.benefits)) {
         rows.push({ positionTitle: "Seasonal and temporary pay", status: "Other pay", fte: "", currentBudget: money(costs.seasonal.salary + costs.seasonal.benefits), salary: money(costs.seasonal.salary), benefits: money(costs.seasonal.benefits) });
       }
@@ -5630,6 +5666,134 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         line.amount = line.currentBudget;
         return line;
       });
+    }
+    // FY 2028 indirect administrative fees, from Schedule A of the full cost
+    // allocation plan based on FY 2025 actual costs. Departments outside the
+    // General Fund pay the expense (account 549006); the departments that
+    // provide the services get the same total as revenue (account 369901).
+    // Each side adds up to $4,395,813, so update both together.
+    var INDIRECT_FEE_PLAN = "FY 2025 Full Cost Allocation Plan";
+    var INDIRECT_FEE_EXPENSE = {
+      "11141000": 1061834, // Tourism Administration
+      "11141010": 866912,  // Beach Operations
+      "11141090": 277218,  // Beach Tram
+      "11141060": 208628,  // Marketing, with Shoulder Season
+      "11141030": 130785,  // Sales and Visitors Center
+      "11141040": 70639,   // Communications
+      "11141100": 10359,   // North Walton Tourist Development Tax
+      "10326000": 778779,  // Building Department
+      "11242000": 694616,  // Solid Waste
+      "10528000": 296043   // Mosquito Control
+    };
+    var INDIRECT_FEE_REVENUE = {
+      "board-of-county-commissioners": 2129642,
+      "office-of-management-and-budget": 720711,
+      "county-administration": 443617,
+      "human-resources": 323360,
+      "building-construction-and-maintenance": 285532,
+      "purchasing": 234114,
+      "office-of-the-county-attorney": 139265,
+      "geographic-info-systems": 119572
+    };
+    // Starts each position from the employee records: filled positions get
+    // their current pay and position number, and open ones say so. Runs once
+    // per position. Rows a department has already changed keep its entries,
+    // and submitted requests are left as sent.
+    var employeePositions = null, requestEmployees = {};
+    function loadEmployeePositions() {
+      if (ombEntryMode) return;
+      fetch(EMPLOYEE_POSITIONS_URL).then(function (response) { return response.ok ? response.json() : null; }).catch(function () { return null; })
+        .then(function (data) { employeePositions = data; applyEmployeePositions(); });
+    }
+    function applyEmployeePositions() {
+      if (!employeePositions || sharedSubmitted || ombEntryMode) return;
+      var asOf = new Date(employeePositions.asOf + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+      var payNote = "Pay updated from employee records as of " + asOf;
+      var departmentCodes = (requestDepartmentRows || []).map(function (row) { return String(row.Dept_Code || "").trim(); });
+      var rows = function () { return Array.from(requested.querySelectorAll('[data-request-group="personnel"] .wc-request-line')); };
+      if (!rows().length) return;
+      var starting = {};
+      var keyOf = function (id, title) { return id ? "id:" + id : "title:" + title; };
+      basePositionLines().forEach(function (line) { starting[keyOf(line.positionId, line.positionTitle)] = line; });
+      rows().forEach(function (row) {
+        var id = positionRowValue(row, "positionId"), title = positionRowValue(row, "positionTitle");
+        var record = id ? employeePositions.positions[id] || employeePositions.added.find(function (person, index) { return id === "employee-" + person.org + "-" + index; }) : employeePositions.uncosted[title];
+        // The employee's name and number (used as the position number), from
+        // the budget sheet. Earlier drafts saved the job code as the number.
+        var employee = requestEmployees[id || title];
+        var savedNumber = positionRowValue(row, "positionNumber");
+        if (record && record.job && savedNumber === record.job) setPositionRowValue(row, "positionNumber", savedNumber = "");
+        if (employee && !savedNumber) setPositionRowValue(row, "positionNumber", employee.number);
+        nameEmployee(row, employee);
+        if (positionRowValue(row, "employeeRecords")) return;
+        var start = starting[keyOf(id, title)];
+        if (!record || !start) return;
+        setPositionRowValue(row, "employeeRecords", record.filled ? "filled" : "open");
+        // Overtime moved to its own line, so older drafts take the lower
+        // FY 2027 cost and, unless the department entered one, the new salary.
+        var entered = Math.round(parseRequestMoney(positionRowValue(row, "salary")));
+        var salaryUntouched = [start.salary, start.budgetedSalary].some(function (value) { return entered === Math.round(parseRequestMoney(value)); });
+        if (id) {
+          setPositionRowValue(row, "currentBudget", start.currentBudget);
+          setPositionRowValue(row, "fixedBenefits", start.fixedBenefits);
+        }
+        if (record.filled && positionRowValue(row, "status") === (start.status || "")) {
+          setPositionRowValue(row, "status", "Filled");
+          if (record.title) setPositionRowValue(row, "positionTitle", record.title);
+        }
+        var filled = positionRowValue(row, "status") === "Filled";
+        if (salaryUntouched) setPositionRowValue(row, "salary", formatRequestMoney(filled && record.salary || start.salary, true));
+        syncRequestSheetRow(row);
+        nameEmployee(row, employee);
+        var justification = positionRowField(row, "justification");
+        if (filled && salaryUntouched && justification.required && !justification.value) justification.value = payNote;
+      });
+      // Drafts started before overtime had its own line.
+      if (starting["title:Overtime"] && !rows().some(function (row) { return positionRowValue(row, "positionTitle") === "Overtime"; })) addRequestLine("personnel", starting["title:Overtime"], true);
+      // Employees with no FY 2027 budgeted position.
+      employeePositions.added.forEach(function (person, index) {
+        var id = "employee-" + person.org + "-" + index;
+        if (departmentCodes.indexOf(person.org) < 0 || rows().some(function (row) { return positionRowValue(row, "positionId") === id; })) return;
+        addRequestLine("personnel", Object.assign(averagePositionBenefits(), { base: "1", positionId: id, positionTitle: person.title, status: "Filled", fte: "1",
+          positionNumber: (requestEmployees[id] || {}).number || "", incumbent: (requestEmployees[id] || {}).name || "", currentBudget: "0", salary: String(person.salary), employeeRecords: "filled",
+          justification: "On the payroll as of " + asOf + "; not in the FY 2027 budget" }), true);
+      });
+      rows().forEach(markOpenPosition);
+      updateRequestTotal();
+    }
+    // Fills a blank incumbent on a filled position; a name already there stays.
+    function nameEmployee(row, employee) {
+      if (employee && employee.name && positionRowValue(row, "status") === "Filled" && !positionRowValue(row, "incumbent").trim()) setPositionRowValue(row, "incumbent", employee.name);
+    }
+    // An open position still needs the department's choice of vacancy status.
+    function markOpenPosition(row) {
+      var incumbent = positionRowField(row, "incumbent");
+      if (incumbent && positionRowValue(row, "employeeRecords") === "open") incumbent.placeholder = "No current employee";
+    }
+    // Puts the plan's amount on a request's indirect fee line, in a new
+    // request or a draft started earlier. Submitted requests are left as sent.
+    function applyIndirectFees() {
+      var replaceLine = function (groupKey, codeField, code, values) {
+        var rows = Array.from(requested.querySelectorAll('[data-request-group="' + groupKey + '"] .wc-request-line'));
+        var row = rows.find(function (line) { return line.querySelector('.wc-request-parent [data-field="' + codeField + '"]').value.trim() === code; });
+        if (!row) return;
+        var line = {};
+        row.querySelectorAll(".wc-request-parent [data-field]").forEach(function (input) { line[input.dataset.field] = input.value; });
+        var next = row.nextElementSibling;
+        var parent = row.parentNode;
+        row.remove();
+        addRequestLine(groupKey, Object.assign(line, values, { indirect: "1" }), true);
+        var lines = requested.querySelectorAll('[data-request-group="' + groupKey + '"] .wc-request-line');
+        if (next) parent.insertBefore(lines[lines.length - 1], next);
+      };
+      var charged = (requestDepartmentRows || []).find(function (row) { return String(row.Object_Code || "").trim() === "549006" && INDIRECT_FEE_EXPENSE[String(row.Dept_Code || "").trim()]; });
+      if (charged && !ombEntryMode) {
+        var fee = INDIRECT_FEE_EXPENSE[String(charged.Dept_Code).trim()];
+        replaceLine("operations", "accountCode", "549006", { amount: fee.toFixed(2),
+          items: [{ description: "Indirect administrative fees", vendorName: "", amount: fee.toFixed(2), notes: "Set by the " + INDIRECT_FEE_PLAN }] });
+      }
+      var share = INDIRECT_FEE_REVENUE[departmentSlug];
+      if (share) replaceLine("revenue", "revenueCode", "369901", { allocated: "", amount: share.toFixed(2), justification: "Set by the " + INDIRECT_FEE_PLAN + "." });
     }
     // OMB Budget Entry: one line per account in the FY 2027 budget. The
     // FY 2028 amount starts blank so every account is entered on purpose.
@@ -5774,6 +5938,8 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       }
     } catch (error) {}
     if (!restoredDraft) { loadBaseRequestLines(); if (!ombEntryMode) loadBaseCipLines(); } else if (!ombEntryMode) { restoreMissingPositions(); seedContractItems(); loadBaseCipLines(true); fillProgramRevenue(); }
+    applyIndirectFees();
+    loadEmployeePositions();
     applyCraFormula();
     loadFleetUnits();
     // Keep the page behind an open request popup from scrolling.
@@ -6093,7 +6259,9 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         if (!result.success) throw new Error(result.error || "The budget sheet could not complete the request.");
         departmentAccessCode = body.code;
         var record = result.record;
+        if (unlocking) requestEmployees = result.employees || {};
         if (!record && unlocking) {
+          applyEmployeePositions();
           revealRequest();
           requestForm.querySelector('[data-request-action="review"]').focus();
           return;
@@ -6116,12 +6284,18 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           });
           fillMissingOmbSections(record.draft.sections);
           fillProgramRevenue();
+          if (!record.receipt) { applyIndirectFees(); applyEmployeePositions(); }
           requestAttachments = record.draft.attachments || [];
           setCraValues(record.draft.cra);
           applyCraFormula();
           setFleetChoices(record.draft.fleet);
           setOrgChartLinks(record.draft.orgChart);
           setCipPast(record.draft.cipPast);
+          // Sections confirmed with Done. A submitted request passed every
+          // check, so all of its sections count as confirmed.
+          reviewedGroups = {};
+          (record.receipt ? requestGroups.map(function (group) { return group.key; }) : record.draft.reviewed || [])
+            .forEach(function (key) { reviewedGroups[key] = true; });
           renderAttachmentList();
           updateRequestTotal();
         }
@@ -6137,14 +6311,28 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
             '<div class="wc-request-archive-actions"><button type="button" class="wc-request-primary" data-download-request-summary>Download PDF Summary</button>' +
             '<button type="button" class="wc-request-add" data-reopen-request>Reopen for changes</button></div>' +
             '<p class="wc-request-reopen-status" role="status"></p>';
-          requestForm.querySelectorAll("input:not([type=file]), textarea").forEach(function (input) {
+          // The total joins this box; the progress bar's box has nothing left.
+          var totalBox = requestForm.querySelector(".wc-request-total");
+          if (totalBox) {
+            submittedArchive.appendChild(totalBox.querySelector(".wc-request-grand"));
+            totalBox.hidden = true;
+          }
+          requestForm.querySelectorAll("input:not([type=file]):not([type=search]), textarea").forEach(function (input) {
             input.readOnly = true;
           });
-          requestForm.querySelectorAll("select").forEach(function (input) { input.disabled = true; });
+          requestForm.querySelectorAll("select:not([data-cip-past-filter])").forEach(function (input) { input.disabled = true; });
           requestForm.querySelectorAll(".wc-request-file, .wc-request-field em")
             .forEach(function (element) { element.remove(); });
-          requestForm.querySelectorAll('button:not([data-open-request-group]):not([data-request-action="close-group"]):not([data-history-toggle])')
-            .forEach(function (control) { control.remove(); });
+          // The record popups (unit, position, project) still open to read:
+          // keep the buttons that open and close them, and hide the ones
+          // that change the request.
+          var viewControls = '[data-open-request-group], [data-request-action="close-group"], [data-history-toggle], [data-fleet-open], [data-asset-cancel], [data-pos-cancel], [data-cip-cancel], ' +
+            '[data-open-cip-past], [data-cip-past-open], [data-cip-past-close], [data-cip-past-sort]';
+          var editorControls = "[data-asset-save], [data-pos-save], [data-pos-remove], [data-cip-save]";
+          requestForm.querySelectorAll("button").forEach(function (control) {
+            if (control.matches(editorControls)) control.hidden = true;
+            else if (!control.matches(viewControls)) control.remove();
+          });
           requestForm.querySelectorAll("[data-open-request-group]").forEach(function (control) {
             control.textContent = "View";
             control.setAttribute("aria-label", control.getAttribute("aria-label").replace(/^Add or edit /, "View "));

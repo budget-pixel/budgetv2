@@ -7,6 +7,12 @@
   const content = document.getElementById('content');
   if (!FORM_URL || !content) return;
 
+  // FY 2028 request forms are department pages opened in that page's frame;
+  // staff filling one out don't need the public comment button.
+  try {
+    if (window.parent !== window && /\/fy2028-budget-requests(\.html)?$/.test(window.parent.location.pathname)) return;
+  } catch (error) { /* another site's frame: show the button as usual */ }
+
   const styles = document.createElement('link');
   styles.rel = 'stylesheet';
   styles.href = '../assets/budget-comments.min.css?v=bae045cd81';

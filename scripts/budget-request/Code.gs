@@ -3,7 +3,7 @@
 // it opens every department's request and OMB's request status page.
 // OMB_STATUS_CODE, if set, works the same way. Only an OMB code can reopen a
 // submitted request for changes.
-const SCRIPT_VERSION = '2026-12-27 project-add';
+const SCRIPT_VERSION = '2026-12-27 positions';
 const BUDGET_SHEET_ID ='10hlNHerhDutSavozvfIcWiDnxHpL23Ay51YjENYsBQ0';
 const BUDGET_HEADERS = ['Draft ID', 'Department', 'Department Code', 'Fiscal Year',
   'Status', 'Prepared By', 'Requestor Email', 'Created At', 'Updated At', 'Submitted At', 'Payload JSON'];
@@ -37,7 +37,7 @@ function doPost(event) {
     // OMB's recommended amounts are stored with the request ("omb") but are
     // only ever sent back to OMB's code; departments never receive them.
     const isOmb = ombCodes(properties).includes(input.code);
-    const reply = record => budgetReply({ success: true, isOmb, record: isOmb || !record ? record : withoutOmb(record) });
+    const reply = (record, more) => budgetReply(Object.assign({ success: true, isOmb, record: isOmb || !record ? record : withoutOmb(record) }, more));
     lock = LockService.getScriptLock();
     lock.waitLock(10000);
     const sheet = SpreadsheetApp.openById(BUDGET_SHEET_ID).getSheetByName('Sheet1');
@@ -75,9 +75,8 @@ function doPost(event) {
       writeRecord(sheet, row, old, input.key, input.departmentCode, reopened, false, [old[5], old[6]]);
       return reply(reopened);
     }
-    if (input.action === 'load' || old[4] === 'Submitted') {
-      return reply(prior);
-    }
+    if (input.action === 'load') return reply(prior, { employees: employeesFor(input.key) });
+    if (old[4] === 'Submitted') return reply(prior);
     if ((prior ? prior.revision : 0) !== input.revision) {
       throw new Error('Someone saved a newer draft. Reload the page and unlock to open the latest draft before saving again.');
     }
@@ -104,6 +103,21 @@ function doPost(event) {
   } finally {
     if (lock && lock.hasLock()) lock.releaseLock();
   }
+}
+
+// Names and employee numbers for one department's positions, from the
+// "Positions" tab (made by build-employee-positions.py). Only sent after the
+// access code is checked, and only that department's rows.
+function employeesFor(key) {
+  const sheet = SpreadsheetApp.openById(BUDGET_SHEET_ID).getSheetByName('Positions');
+  if (!sheet || sheet.getLastRow() < 2) return {};
+  const rows = sheet.getRange(1, 1, sheet.getLastRow(), 4).getDisplayValues();
+  if (['Request', 'Position', 'Employee Number', 'Employee Name'].some((label, index) => rows[0][index] !== label)) return {};
+  const employees = {};
+  rows.slice(1).forEach(row => {
+    if (row[0] === key && row[1]) employees[row[1]] = { number: row[2], name: row[3] };
+  });
+  return employees;
 }
 
 // Writes a request record to its sheet row, split into 40,000-character cells.

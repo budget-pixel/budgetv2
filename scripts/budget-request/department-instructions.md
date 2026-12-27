@@ -61,9 +61,9 @@ Your services and measures from FY 2027 are listed. For each measure, enter the 
 
 ### 2. Personnel & Positions
 
-Every budgeted position is listed with its FY 2027 salary and benefits.
+Every budgeted position is listed with current pay from the county's employee records. Positions with an employee are marked Filled; choose a status for each open position.
 
-- Choose a **status** for every position: Filled, Vacant – will fill, Vacant – hold, Vacant – eliminate, New position or Other pay. Status starts blank and is required.
+- Choose a **status** for every position: Filled, Vacant – will fill, Vacant – hold, Vacant – eliminate, New position or Other pay. Filled positions are already marked; a status is required for the rest.
 - Budgeted positions can't be deleted. To give one up, set it to **Vacant – eliminate**.
 - Use **+ Add new position** for new positions, and explain any change in the Justification column.
 

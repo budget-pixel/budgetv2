@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Overview of Walton County — Walton County FY 2027 Budget</title>
-<link rel="stylesheet" href="../assets/style.min.css?v=8e204aeefe">
+<link rel="stylesheet" href="../assets/style.min.css?v=2636f406a8">
 </head>
 <body class="wc-overview-page">
 
@@ -51,10 +51,15 @@
     <h2>A county with two connected stories.</h2>
     <p>Walton County includes both inland communities rooted in history, agriculture, public service, and small-town civic life, and coastal communities shaped by tourism, conservation, recreation, and the Gulf economy.</p>
     <p>The annual budget supports this broad service landscape by funding public safety, transportation, parks, libraries, environmental resources, constitutional offices, and countywide operations.</p>
+    <a class="wc-overview-book-link" href="https://www.loc.gov/item/12001450/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2v-13C17 4.500 14 5 12 6.500zM12 6.500v13"/></svg>
+      <span><strong>Read “History of Walton County”</strong><small>By John L. McKinnon, 1911. Free to read at the Library of Congress.</small></span>
+      <b aria-hidden="true">↗</b>
+    </a>
   </div>
   <blockquote class="wc-overview-quote">
     <p class="wc-overview-quote-lead">This balance of rivers, inland communities, and Gulf shoreline has long shaped how Walton County tells its story:</p>
-    <p>Lying here, as it were, in the protecting arms of her bounding rivers, with these loving daughters keeping faithful watch, with her head resting in the lap of Alabama that says, ‘Here let us rest,’ while the great Mexican Gulf, at one time, humbly washes her feet with its gentle waves to make them pure and white like snow.</p>
+    <p>Lying here, as it were, in the protecting arms of her bounding rivers, with these loving daughters keeping faithful watch, with her head lying in the lap of Alabama, that says, ‘Here let us rest,’ while the great Mexican Gulf, at one time, humbly washing her feet with its gentle waves, to make them pure and white like snow…</p>
     <cite>John L. McKinnon, <em>History of Walton County</em></cite>
   </blockquote>
 </section>
@@ -176,12 +181,28 @@
 <section class="wc-overview-links" aria-label="Additional Walton County links">
   <h2>Walton County history and public information</h2>
   <div class="wc-overview-link-grid">
-    <a href="https://www.youtube.com/watch?v=fnHIXvjeif4&amp;list=PL9UIKCDmOMoE_F9wjRwMdUXqn-8RNcdmr" target="_blank" rel="noopener">Reflections of Walton</a>
-    <a href="https://www.mywaltonfl.gov/DocumentCenter/View/41693/Who_was_George_Walton_Jr" target="_blank" rel="noopener">Who Was George Walton Jr?</a>
-    <a href="https://www.mywaltonfl.gov/314/History" target="_blank" rel="noopener">Walton County History</a>
-    <a href="https://waltoncountyheritage.org/" target="_blank" rel="noopener">Walton County Heritage Association</a>
-    <a href="https://walton200.com/" target="_blank" rel="noopener">Walton County Bicentennial</a>
+    <a href="https://www.youtube.com/watch?v=fnHIXvjeif4&amp;list=PL9UIKCDmOMoE_F9wjRwMdUXqn-8RNcdmr" class="is-video" target="_blank" rel="noopener">
+      <span class="wc-overview-link-image"><img src="../assets/images/page-images/overview-link-reflections.webp" alt="" width="600" height="450" loading="lazy"></span>
+      <strong>Reflections of Walton</strong><small>Video series</small>
+    </a>
+    <a href="https://www.mywaltonfl.gov/DocumentCenter/View/41693/Who_was_George_Walton_Jr" target="_blank" rel="noopener">
+      <span class="wc-overview-link-image"><img src="../assets/images/page-images/overview-link-george-walton-jr.webp" alt="" width="600" height="450" loading="lazy"></span>
+      <strong>Who Was George Walton Jr?</strong><small>Article (PDF)</small>
+    </a>
+    <a href="https://www.mywaltonfl.gov/314/History" target="_blank" rel="noopener">
+      <span class="wc-overview-link-image"><img src="../assets/images/page-images/overview-link-history.webp" alt="" width="600" height="450" loading="lazy"></span>
+      <strong>Walton County History</strong><small>County website</small>
+    </a>
+    <a href="https://waltoncountyheritage.org/" target="_blank" rel="noopener">
+      <span class="wc-overview-link-image"><img src="../assets/images/page-images/overview-link-heritage.webp" alt="" width="600" height="450" loading="lazy"></span>
+      <strong>Walton County Heritage Association</strong><small>Website</small>
+    </a>
+    <a href="https://walton200.com/" target="_blank" rel="noopener">
+      <span class="wc-overview-link-image"><img src="../assets/images/page-images/overview-link-bicentennial.webp" alt="" width="600" height="450" loading="lazy"></span>
+      <strong>Walton County Bicentennial</strong><small>Website</small>
+    </a>
   </div>
+  <p class="wc-overview-link-credit">Portrait of George Walton Jr. courtesy of the Historic Mobile Preservation Society, Mobile, Alabama.</p>
 </section>
 
 <style>
@@ -369,7 +390,63 @@
     border-radius:18px;
     background:var(--light);
     box-shadow:var(--shadow-card);
-    transform:translateY(34px);
+  }
+
+  .wc-overview-book-link{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-top:24px;
+    padding:16px 18px;
+    border:1px solid var(--border);
+    border-radius:16px;
+    background:#fff;
+    color:var(--text);
+    text-decoration:none;
+    transition:border-color .2s ease,box-shadow .2s ease;
+  }
+
+  .wc-overview-book-link:hover,
+  .wc-overview-book-link:focus-visible{
+    border-color:var(--green);
+    box-shadow:0 8px 20px rgba(23,32,51,.12);
+  }
+
+  .wc-overview-book-link svg{
+    flex:none;
+    width:44px;
+    height:44px;
+    padding:11px;
+    border-radius:50%;
+    background:var(--light);
+    fill:none;
+    stroke:var(--green);
+    stroke-width:1.8;
+    stroke-linejoin:round;
+  }
+
+  .wc-overview-book-link span{
+    flex:1;
+  }
+
+  .wc-overview-book-link strong,
+  .wc-overview-book-link small{
+    display:block;
+    line-height:1.45;
+  }
+
+  .wc-overview-book-link strong{
+    font-size:var(--fs-body);
+  }
+
+  .wc-overview-book-link small{
+    margin-top:2px;
+    color:var(--muted);
+    font-size:var(--fs-row);
+  }
+
+  .wc-overview-book-link b{
+    color:var(--green);
   }
 
   .wc-overview-quote p{
@@ -647,29 +724,96 @@
   }
 
   .wc-overview-link-grid{
-    display:flex;
-    flex-wrap:wrap;
-    gap:10px;
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:14px;
     margin-top:18px;
   }
 
   .wc-overview-link-grid a{
-    display:inline-flex;
-    align-items:center;
-    min-height:40px;
-    padding:0 16px;
-    border:1px solid rgba(23,32,51,.12);
-    border-radius:999px;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    border:1px solid var(--border);
+    border-radius:16px;
+    background:#fff;
     color:var(--text);
-    font-size:var(--fs-row);
-    font-weight:800;
     text-decoration:none;
+    transition:border-color .2s ease,box-shadow .2s ease;
   }
 
-  .wc-overview-link-grid a:hover{
-    border-color:rgba(0,63,40,.24);
-    color:var(--green);
-    background:var(--light);
+  .wc-overview-link-image{
+    position:relative;
+    display:block;
+    aspect-ratio:4/3;
+    overflow:hidden;
+  }
+
+  .wc-overview-link-image img{
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    transition:transform .3s ease;
+  }
+
+  .wc-overview-link-grid .is-video .wc-overview-link-image::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    margin:auto;
+    width:46px;
+    height:46px;
+    border-radius:50%;
+    background:rgba(0,63,40,.92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E") center/24px no-repeat;
+  }
+
+  .wc-overview-link-grid strong{
+    padding:14px 14px 4px;
+    font-size:var(--fs-row);
+    font-weight:800;
+    line-height:1.35;
+  }
+
+  .wc-overview-link-grid small{
+    margin-top:auto;
+    padding:0 14px 14px;
+    color:var(--muted);
+    font-size:var(--fs-small);
+  }
+
+  .wc-overview-link-grid small::after{
+    content:" \2197";
+  }
+
+  .wc-overview-link-grid a:hover,
+  .wc-overview-link-grid a:focus-visible{
+    border-color:var(--green);
+    box-shadow:0 8px 20px rgba(23,32,51,.12);
+  }
+
+  .wc-overview-link-grid a:hover img{
+    transform:scale(1.04);
+  }
+
+  .wc-overview-link-credit{
+    margin:14px 0 0;
+    color:var(--muted);
+    font-size:var(--fs-small);
+  }
+
+  @media(max-width:760px){
+    .wc-overview-link-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .wc-overview-link-grid a:last-child:nth-child(odd){
+      grid-column:1 / -1;
+    }
+
+    .wc-overview-link-grid a:last-child:nth-child(odd) .wc-overview-link-image{
+      aspect-ratio:2/1;
+    }
   }
 
   @media(max-width:1050px){
@@ -692,7 +836,6 @@
 
     .wc-overview-quote{
       align-self:auto;
-      transform:none;
     }
 
     .wc-overview-hero{
@@ -842,7 +985,7 @@
 
 <!-- nav.js will inject footer[role="contentinfo"] here -->
 
-<script src="../assets/budget-pages.min.js?v=b69cc52c99"></script>
-<script src="../assets/nav.min.js?v=e2af8aa9ec"></script>
+<script src="../assets/budget-pages.min.js?v=be9f2f66ff"></script>
+<script src="../assets/nav.min.js?v=6900d78a5d"></script>
 </body>
 </html>

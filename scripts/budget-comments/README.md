@@ -4,7 +4,7 @@
 https://www.mywaltonfl.gov/FormCenter/OMB-19/Budget-Comment-163
 
 It appears on the 30 Board department pages, the 15 Autonomous Entities pages,
-the capital project pages, and the Budget Ledgers page.
+and the capital project pages.
 
 - **The form** (its questions, notices, and who gets the comments) is managed in
   the County website's Form Center. Submissions are set to go to

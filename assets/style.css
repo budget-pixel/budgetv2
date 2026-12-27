@@ -726,6 +726,10 @@ a.wc-revenue-ledger-trigger { display: inline-block; text-decoration: none; text
    both the homepage Personnel Explorer popup and personnel-ledger.html. */
 .wc-personnel-cost-optional-col { display: none; }
 body.wc-show-personnel-cost-optional-cols .wc-personnel-cost-optional-col { display: table-cell; }
+/* The Personnel Ledger's "Show FY 2022-2025 FTE" toggle works the same way. */
+.wc-personnel-fte-history-col, .wc-personnel-fte-history-note { display: none; }
+body.wc-show-personnel-fte-history .wc-personnel-fte-history-col { display: table-cell; }
+body.wc-show-personnel-fte-history .wc-personnel-fte-history-note { display: block; }
 /* Belt-and-suspenders: keeps the main table's own optional columns out of
    the "Staffing and Cost by Position" popup even if a future change makes
    it reuse this class again. The popup's own COLA/Health Insurance
@@ -1152,12 +1156,10 @@ body[data-revenue-explorer-from-other="true"] .wc-revenue-topic-block:not(#all-o
    closing paragraph with no bar in between, the default gap reads too
    tight now that the row itself lost its old <small> descriptor line. */
 .wc-property-tax-burden-row + p { margin-top: 18px; }
-.wc-property-tax-ledger-link { display: inline-block; margin: 13px 8px 8px 0; padding: 8px 12px; font-size: .72rem; }
 .wc-property-tax-support-open { display: inline-block; margin: 8px 0 16px; padding: 8px 12px; border: 1px solid #003f28; border-radius: 999px; background: linear-gradient(135deg, #003f28 0%, #005236 100%); color: #fff; cursor: pointer; font: inherit; font-size: .72rem; font-weight: 800; }
 /* Sitting right under the "Property Taxes" title now (see budget-data.js),
    the title's own 18px bottom margin plus this link's 13px top margin
    stacked into a much bigger gap than either was designed for alone. */
-.wc-revenue-topic-title + .wc-property-tax-ledger-link { margin-top: 0; }
 .wc-property-tax-support-open:hover { background: linear-gradient(135deg, #00341f 0%, #00432c 100%); color: #fff; }
 .wc-property-tax-support-open:focus-visible, .wc-property-tax-support-close:focus-visible { outline: 3px solid rgba(121,185,154,.5); outline-offset: 2px; }
 .wc-property-tax-support-dialog { position: fixed; inset: 0; width: min(900px,calc(100vw - 28px)); max-width: none; height: min(590px,calc(100vh - 28px)); max-height: none; margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 24px 70px rgba(0,27,17,.28); }
@@ -5900,7 +5902,6 @@ html.wc-embedded-project body.wc-transaction-page,html.wc-embedded-project #cont
 .wc-snapshot-chart-body caption,.wc-snapshot-chart-data caption{font-size:13px}
 .wc-snapshot-chart-body th,.wc-snapshot-chart-data th,.wc-budget-detail-body.wc-snapshot-chart-body .wc-data-table thead th,.wc-budget-detail-body.wc-snapshot-chart-body .wc-data-table th{font-size:12px}
 .wc-budget-detail-body .wc-view-budget-lines-toggle.wc-personnel-position-fte-history-toggle,.wc-budget-detail-body .wc-view-budget-lines-toggle.wc-personnel-position-optional-cols-toggle,.wc-personnel-position-fte-history-toggle,.wc-personnel-position-optional-cols-toggle{font-size:12px}
-#wc-ptax-flow .wc-ptax-agency-detail td:first-child,.wc-ptax-agency-detail td{font-size:12px}
 /* Constitutional officer pages: tighter space between the statement/photo
    and the Department Snapshot. */
 .wc-officer-statement-with-portrait.statement-of-function{margin-bottom:20px}
@@ -5990,6 +5991,15 @@ html.wc-popup-fits,html.wc-popup-fits body{overflow:hidden!important;overscroll-
 .wc-rev-trend-line{margin:0 0 4px!important}
 .wc-rev-trend .wc-revenue-topic-chart-wrap{margin:4px 0 0;padding:8px 0 0}
 .wc-rev-trend .wc-revenue-chart-legend:empty{display:none}
+/* What each kind of year looks like on a revenue trend chart. */
+.wc-rev-trend-key{display:flex;flex-wrap:wrap;gap:6px 20px;margin:10px 0 0;color:var(--muted);font-size:13px;font-weight:700}
+.wc-rev-trend-key span{display:inline-flex;align-items:center;gap:8px}
+.wc-rev-trend-key i{display:block;box-sizing:border-box;width:14px;height:14px;border-radius:4px;background:#003f28}
+.wc-rev-trend-key i.is-budget{opacity:.6}
+.wc-rev-trend-key i.is-projected{opacity:.32}
+.wc-rev-trend-key.is-line i{width:12px;height:12px;border-radius:50%;opacity:1}
+.wc-rev-trend-key.is-line :is(.is-budget,.is-projected){border:2.5px solid #4f9675;background:transparent}
+.wc-rev-trend-key.is-line .is-projected{width:10px;height:10px;margin:1px;border-radius:0;transform:rotate(45deg)}
 .wc-rev-trend .wc-rev-more{margin-top:8px}
 .wc-rev-control .wc-revenue-control-profile:first-of-type{margin-top:14px}
 .wc-rev-links{gap:0}
@@ -6050,7 +6060,8 @@ button.wc-personnel-explainer-link{font-family:inherit;line-height:inherit}
 .wc-personnel-explainer-popup .wc-capital-what-counts-note{margin-top:4px;font-size:var(--fs-row)}
 .wc-personnel-explorer .wc-capital-head-tools{margin-top:12px}
 .wc-personnel-explainer-popup section{margin:0 0 24px}
-.wc-personnel-explainer-popup>section>p{margin-bottom:10px}
+.wc-personnel-explainer-popup section>p{margin-bottom:12px}
+.pq-bar-card>h3+p{margin-bottom:16px}
 .wc-personnel-explainer-fte{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start}
 .wc-personnel-explainer-fte ul{margin:0;padding:0 0 0 18px;color:var(--text);font-size:var(--fs-row);line-height:1.55}
 .wc-personnel-explainer-fte li+li{margin-top:6px}
@@ -6388,7 +6399,14 @@ a.wc-ledger-card-button.wc-ledger-pill:hover,a.wc-ledger-card-button.wc-ledger-p
 
 /* Property-tax estimate popup matches the standard Info Popup: same kicker,
    sans title, header padding, and enough height that it doesn't scroll at once. */
-.wc-property-tax-support-dialog{width:min(1000px,calc(100vw - 32px));height:min(820px,calc(100vh - 48px))}
+.wc-property-tax-support-dialog{width:min(1000px,calc(100vw - 32px));height:fit-content;max-height:min(820px,calc(100vh - 48px))}
+.wc-property-tax-support-dialog>div{display:flex;flex-direction:column;height:auto;max-height:inherit}
+.wc-property-tax-support-dialog header{flex:0 0 auto;justify-content:flex-start;gap:14px}
+.wc-property-tax-support-dialog header>div{flex:1 1 auto;min-width:0}
+.wc-property-tax-support-dialog header>div>span{display:block;line-height:1.35}
+.wc-property-tax-support-dialog header .wc-property-tax-support-seal{display:block;flex:0 0 46px;width:46px;height:46px;background-size:42px 42px;cursor:default}
+.wc-property-tax-support-dialog iframe{flex:0 1 auto;height:300px;min-height:0}
+html.wc-mobile-pages .wc-property-tax-support-dialog.is-inline,html.wc-mobile-pages .wc-property-tax-support-dialog.is-inline>div{max-height:none}
 .wc-property-tax-support-dialog header{padding:24px 24px 12px}
 .wc-property-tax-support-dialog header span{color:#003f28;font-size:.68rem;font-weight:900;letter-spacing:.12em}
 /* Revenue source popup tabs (Overview / Trend / Who Pays). Sections sit on
@@ -6401,6 +6419,9 @@ a.wc-ledger-card-button.wc-ledger-pill:hover,a.wc-ledger-card-button.wc-ledger-p
 .wc-rev-panel>.wc-rev-section>h3{margin:0 0 12px;padding-left:10px;border-left:4px solid var(--gold);color:var(--navy);font-size:.92rem;font-weight:800;letter-spacing:.05em;line-height:1.3}
 .wc-rev-panel>.wc-rev-section p{color:var(--text);font-size:var(--fs-body)}
 .wc-rev-panel>.wc-rev-trend canvas{max-width:100%}
+.wc-rev-allocation>p{margin:0 0 14px}
+.wc-rev-allocation-bar{display:block;height:6px;margin-top:7px;border-radius:999px;background:#e6eee9;overflow:hidden}
+.wc-rev-allocation-bar i{display:block;min-width:3px;height:100%;border-radius:inherit;background:var(--green)}
 .wc-revenue-source-dialog-head h2{font-family:Arial,Helvetica,sans-serif;font-size:var(--fs-card-title);font-weight:800;color:var(--ink)}
 /* No hover tooltips inside popups (revenue source detail, Info Popups and
    the pages they embed): the popup already explains each item. Badges stay,
@@ -6593,7 +6614,11 @@ html.wc-embedded-department #content{transition:none}
 .wc-request-dialog-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:16px;border-top:1px solid var(--border)}
 .wc-request-archive[hidden]{display:none}
 .wc-request-archive{display:grid;gap:10px;margin:26px 0 0;padding:20px;border:1px solid var(--border);border-radius:var(--radius-card);background:#f4f7f5}
-.wc-request-archive.wc-request-archive--confirmation{margin:0 0 12px}
+.wc-request-archive.wc-request-archive--confirmation{position:relative;margin:0 0 12px}
+.wc-request-total[hidden],.wc-cip-editor-actions button[hidden]{display:none}
+.wc-request-archive .wc-request-grand{display:grid;gap:5px;color:var(--muted);font-size:var(--fs-small);font-weight:800}
+.wc-request-archive .wc-request-grand strong{color:var(--green);font-size:clamp(24px,3vw,34px);font-weight:900;line-height:1}
+@media(min-width:701px){.wc-request-archive .wc-request-grand{position:absolute;top:50%;right:22px;transform:translateY(-50%);text-align:right}}
 .wc-request-archive-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .wc-request-reopen-status:empty{display:none}
 .wc-request-reopen-status{margin:8px 0 0;font-size:.85rem;color:var(--wc-muted,#5b6670)}
@@ -6824,8 +6849,6 @@ html body #content :is(
   h2.align-center,
   .wc-cip-schedule-control-top h2,
   .recreation-parks-section h2,
-  .wc-ptax-largest > h2,
-  .wc-ptax-flow-head h2,
   .wc-census-narrative-card h2,
   .wc-public-involvement > h2
 ){
@@ -6850,7 +6873,7 @@ html body #content .wc-gfoa-hero-copy > h1{display:none !important}
 html.wc-board-dept-page:not(.wc-dept-beta) main#content>:not(.page-eyebrow):not(.page-title):not(.wc-page-title-row){display:none!important}
 /* Pages shown inside a popup frame: the skip link (and its shadow) would
    show at the top of the frame; the popup handles keyboard focus itself. */
-html.wc-embedded-department .wc-skip-link,html.wc-embedded-info .wc-skip-link,html.wc-embedded-utility .wc-skip-link{display:none!important}
+html.wc-embedded-department .wc-skip-link,html.wc-embedded-info .wc-skip-link,html.wc-embedded-utility .wc-skip-link,html.wc-property-tax-calculator-embed .wc-skip-link{display:none!important}
 
 /* Assumptions tab: two large choices; nothing shows until one is picked. */
 .wc-forecast-assumption-choice{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:6px 0 26px}
@@ -7560,7 +7583,9 @@ html:fullscreen #nav-menu{display:none}
 /* Revenue source popup: the tab bar sticks while the profile scrolls. A
    white backing fills the gap above it and around its rounded corners so
    scrolled text doesn't show through. */
-.wc-revenue-source-dialog-body .wc-rev-tabs{background:transparent;border-color:transparent;box-shadow:none}
+/* The top gap clears the white cover below, which would hide the bottom of
+   the figures card. */
+.wc-revenue-source-dialog-body .wc-rev-tabs{margin-top:27px;background:transparent;border-color:transparent;box-shadow:none}
 .wc-revenue-source-dialog-body .wc-rev-tabs::before{content:"";position:absolute;inset:-26px -24px -14px;background:#fff;z-index:-1}
 .wc-revenue-source-dialog-body .wc-rev-tabs::after{content:"";position:absolute;inset:0;border:1px solid var(--border);border-radius:var(--radius-card);background:var(--light);box-shadow:0 6px 14px rgba(23,32,51,.06);z-index:-1}
 

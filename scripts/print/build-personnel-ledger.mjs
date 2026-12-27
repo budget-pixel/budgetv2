@@ -42,9 +42,9 @@ const STATS = [
 const CONSTITUTIONAL = [
   ["Board of County Commissioners", "General Fund", "11", "11", "0", "$2,552,616", "$2,951,830", "+$399,214"],
   ["Circuit Court & Court Innovations", "General Fund", "1", "1", "0", "$36,114", "$73,887", "+$37,773"],
-  ["Circuit Court – Bailiff Services", "General Fund", "0", "0", "0", "$187,097", "$187,097", "$0"],
+  ["Circuit Court – Bailiff Services", "General Fund", "N/A", "N/A", "N/A", "$187,097", "$187,097", "$0"],
   ["Clerk of Courts & County Comptroller", "General Fund", "77", "80", "+3", "$4,198,783", "$4,905,230", "+$706,447"],
-  ["County Court – Bailiff Services", "General Fund", "0", "0", "0", "$65,856", "$65,856", "$0"],
+  ["County Court – Bailiff Services", "General Fund", "N/A", "N/A", "N/A", "$65,856", "$65,856", "$0"],
   ["Property Appraiser", "General Fund", "36", "36", "0", "$4,030,096", "$4,123,584", "+$93,488"],
   ["Supervisor of Elections", "General Fund", "10", "10", "0", "$1,167,077", "$1,198,763", "+$31,686"],
   ["Tax Collector", "General Fund", "40", "40", "0", "$7,725,000", "$7,512,920", "−$212,080"],
@@ -307,7 +307,7 @@ const html = `<!doctype html>
       ${row(BOARD_TOTAL, "grand")}
     </div>
 
-    <p class="footnote">The 1,512 authorized positions include seven part-time slots. Comparisons use budgeted position equivalents, rather than filled headcount or hours-adjusted FTE. Personnel cost includes salaries, wages, retirement, insurance, and other benefits. Office rollups follow the Department Operating Ledger; “Multiple Funds” identifies departments supported by more than one fund.</p>
+    <p class="footnote">The 1,512 authorized positions include seven part-time slots. Comparisons use budgeted position equivalents, rather than filled headcount or hours-adjusted FTE. Personnel cost includes salaries, wages, retirement, insurance, and other benefits. Office rollups follow the Department Operating Ledger; “Multiple Funds” identifies departments supported by more than one fund. Bailiff budgets (N/A) pay for court security provided by the Sheriff’s Office.</p>
 
     <footer><span>FY 2027 Final Budget</span><b>${startPage}</b></footer>
   </section>

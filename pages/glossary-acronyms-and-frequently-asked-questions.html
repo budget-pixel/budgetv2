@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glossary, Acronyms, and Frequently Asked Questions — Walton County FY 2027 Budget</title>
-<link rel="stylesheet" href="../assets/style.min.css?v=8e204aeefe">
+<link rel="stylesheet" href="../assets/style.min.css?v=2636f406a8">
 </head>
 <body>
 
@@ -31,7 +31,7 @@
     .wc-glossary-section{
       width:100% !important;
       max-width:100% !important;
-      padding:54px 24px !important;
+      padding:12px 24px 2px !important;
       background:#ffffff !important;
       font-family:Arial, Helvetica, sans-serif !important;
       overflow-x:hidden !important;
@@ -41,43 +41,6 @@
       width:100% !important;
       max-width:1180px !important;
       margin:0 auto !important;
-    }
-
-    .wc-glossary-hero{
-      position:relative !important;
-      overflow:hidden !important;
-      padding:42px 34px !important;
-      margin:0 0 24px 0 !important;
-      border-radius:30px !important;
-      background:#003f28 !important;
-      box-shadow:0 18px 38px rgba(0,63,40,0.16) !important;
-      color:#ffffff !important;
-      text-align:left !important;
-    }
-
-
-
-    .wc-glossary-hero h1{
-      position:relative !important;
-      z-index:1 !important;
-      margin:0 0 12px 0 !important;
-      color:#ffffff !important;
-      font-size:38px !important;
-      line-height:1.12 !important;
-      font-weight:800 !important;
-      letter-spacing:-.02em !important;
-      text-align:left !important;
-    }
-
-    .wc-glossary-hero p{
-      position:relative !important;
-      z-index:1 !important;
-      max-width:760px !important;
-      margin:0 !important;
-      color:rgba(255,255,255,0.88) !important;
-      font-size:16px !important;
-      line-height:1.65 !important;
-      text-align:left !important;
     }
 
     .wc-glossary-search-panel{
@@ -234,33 +197,26 @@
 
     @media(max-width:640px){
       .wc-glossary-section{
-        padding:38px 16px !important;
-      }
-
-      .wc-glossary-hero{
-        padding:32px 22px !important;
-        border-radius:24px !important;
-      }
-
-      .wc-glossary-hero h1{
-        font-size:30px !important;
-      }
-
-      .wc-glossary-hero p{
-        font-size:15px !important;
+        padding:12px 16px 2px !important;
       }
 
       #searchResults p{
         padding:18px 16px !important;
       }
     }
+    .wc-glossary-section #searchResults:not(:empty),
+    .wc-glossary-section #glossaryEmpty{
+      margin-bottom:22px !important;
+    }
+
+    .wc-glossary-section .wc-profile-section-title,
+    .wc-help-faq-section .wc-profile-section-title{
+      margin-top:0 !important;
+    }
   </style>
 
   <div class="wc-glossary-shell">
-    <header class="wc-glossary-hero">
-      <h1>Budget Glossary and Acronyms</h1>
-      <p>Search common financial terms and acronyms used throughout Walton County&rsquo;s budget documents.</p>
-    </header>
+    <h2 class="wc-profile-section-title">Budget Glossary and Acronyms</h2>
 
     <div class="wc-glossary-search-panel">
       <span class="wc-glossary-search-label">Search Terms</span>
@@ -477,7 +433,7 @@
   .wc-help-faq-section{
     width:100% !important;
     max-width:100% !important;
-    padding:54px 24px !important;
+    padding:0 24px 54px !important;
     background:#ffffff !important;
     font-family:Arial, Helvetica, sans-serif !important;
     overflow-x:hidden !important;
@@ -511,15 +467,6 @@
 
   .wc-budget-contact-content{
     padding:30px 28px !important;
-  }
-
-  .wc-budget-contact-content h2{
-    margin:0 0 12px 0 !important;
-    color:#172033 !important;
-    font-size:30px !important;
-    line-height:1.08 !important;
-    font-weight:800 !important;
-    letter-spacing:-.02em !important;
   }
 
   .wc-budget-contact-content p{
@@ -586,37 +533,6 @@
   .wc-faq-panel{
     width:100% !important;
     min-width:0 !important;
-  }
-
-  .wc-faq-hero{
-    position:relative !important;
-    overflow:hidden !important;
-    padding:36px 32px !important;
-    margin:0 0 20px 0 !important;
-    border-radius:30px !important;
-    background:#003f28 !important;
-    box-shadow:0 14px 30px rgba(0,63,40,0.13) !important;
-    color:#ffffff !important;
-    text-align:left !important;
-  }
-
-  .wc-faq-hero h2{
-    margin:0 0 10px 0 !important;
-    color:#ffffff !important;
-    font-size:34px !important;
-    line-height:1.12 !important;
-    font-weight:800 !important;
-    letter-spacing:-.02em !important;
-    text-align:left !important;
-  }
-
-  .wc-faq-hero p{
-    max-width:760px !important;
-    margin:0 !important;
-    color:rgba(255,255,255,0.88) !important;
-    font-size:16px !important;
-    line-height:1.65 !important;
-    text-align:left !important;
   }
 
   .wc-faq-list{
@@ -723,7 +639,7 @@
 
   @media(max-width:640px){
     .wc-help-faq-section{
-      padding:38px 16px !important;
+      padding:0 16px 38px !important;
     }
 
     .wc-budget-contact-content{
@@ -734,24 +650,7 @@
       padding:22px !important;
     }
 
-    .wc-budget-contact-content h2{
-      font-size:28px !important;
-    }
-
     .wc-budget-contact-content p{
-      font-size:15px !important;
-    }
-
-    .wc-faq-hero{
-      padding:32px 22px !important;
-      border-radius:24px !important;
-    }
-
-    .wc-faq-hero h2{
-      font-size:30px !important;
-    }
-
-    .wc-faq-hero p{
       font-size:15px !important;
     }
 
@@ -774,7 +673,7 @@
   <div class="wc-help-faq-shell">
     <aside class="wc-budget-contact-card">
       <div class="wc-budget-contact-content">
-        <h2>Need Help Understanding the Budget?</h2>
+        <h2 class="wc-profile-section-title">Need Help Understanding the Budget?</h2>
         <p>Contact the Walton County Office of Management and Budget for assistance with the annual budget, capital improvement plan, financial reports, or budget terminology.</p>
 
         <div class="wc-budget-contact-details">
@@ -792,10 +691,7 @@
     </aside>
 
     <div class="wc-faq-panel">
-      <header class="wc-faq-hero">
-        <h2>Frequently Asked Questions</h2>
-        <p>Review common questions about Walton County&rsquo;s budget process, revenues, taxes, and capital improvement planning.</p>
-      </header>
+      <h2 class="wc-profile-section-title">Frequently Asked Questions</h2>
 
       <div class="wc-faq-list">
         <details class="wc-faq-card">
@@ -891,7 +787,7 @@
 
 <!-- nav.js will inject footer[role="contentinfo"] here -->
 
-<script src="../assets/budget-pages.min.js?v=b69cc52c99"></script>
-<script src="../assets/nav.min.js?v=e2af8aa9ec"></script>
+<script src="../assets/budget-pages.min.js?v=be9f2f66ff"></script>
+<script src="../assets/nav.min.js?v=6900d78a5d"></script>
 </body>
 </html>

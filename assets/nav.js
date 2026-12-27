@@ -300,7 +300,7 @@
   function loadWaltonBudgetSearchModules(onReady){
     loadWcScriptOnce(
       "wc-budget-search-data-script",
-      wcBudgetAssetBaseUrl + "search-data.js?v=bac1e62f15",
+      wcBudgetAssetBaseUrl + "search-data.js?v=1bddd1470f",
       function(){
         loadWcScriptOnce(
           "wc-budget-search-script",

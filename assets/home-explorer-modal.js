@@ -18,7 +18,7 @@
     "consolidated-financial-schedules.html", "debt-overview.html", "fund-financial-schedules.html",
     "summary-of-interfund-transfers.html", "summary-of-budget-changes-and-adjustments.html",
     "financial-forecast.html", "revenue-ledger.html", "summary-of-expenses.html",
-    "summary-of-property-tax-allocations.html", "department-ledger.html", "constitutional-ledger.html",
+    "department-ledger.html", "constitutional-ledger.html",
     "independent-agencies-ledger.html", "personnel-ledger.html", "summary-of-contractual-services.html",
     "cip-capital-projects.html", "cip-tourist-development.html", "cip-sheriff.html",
     "recreation-plat-fee-fund.html", "sidewalk-fund.html", "summary-of-machinery-vehicles-and-equipment.html"
@@ -983,8 +983,8 @@
             return;
           }
           // A department/officer/agency link clicked from inside an
-          // already-open popup (e.g. a name in the Property Tax Allocation
-          // Ledger's table) would otherwise navigate this same iframe to
+          // already-open popup (e.g. a name in a ledger
+          // table) would otherwise navigate this same iframe to
           // that page directly -- it "works" in the sense of loading, but
           // silently drops the popup chrome/title along the way instead of
           // opening like every other department link on the site does.

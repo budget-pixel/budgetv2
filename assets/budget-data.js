@@ -2920,6 +2920,7 @@
         }
         normalizeBccSuppliesHistory(data);
         renameProcurementToPurchasing(data);
+        data.expenditures = itemizeFundedCapitalProjects(data.expenditures);
         data.expenditures = combineOpioidSettlementRows(data.expenditures, "Project_Name");
         data.revenues = combineOpioidSettlementRows(data.revenues, "Note");
         Object.assign(cache, data);
@@ -2944,6 +2945,34 @@
       accountRow[field] = Math.round(total * 100) / 100;
     });
     accountRow._actualsDeduped = false;
+  }
+
+  // Public Works budgets its Transportation Fund projects as one
+  // Infrastructure amount. List the funded projects instead (from
+  // data/board-capital-projects-fy2027.json, fund 101). The original row
+  // keeps the account's earlier years, which cannot be split by project.
+  // Each entry is name, amount, project number; Phase IIB has no number
+  // in the capital project list.
+  // Left as one line if the projects ever stop matching the budget.
+  const FUNDED_CAPITAL_PROJECTS = [{
+    deptCode: "10116001",
+    objectCode: "563000",
+    projects: [
+      ["Holiday Shores Drainage & Pedestrian Improvements Phase IIB", 4000000, ""],
+      ["Madge Lane & Sally Lane Roadway & Drainage Improvements", 450000, "10584"],
+      ["Oakwood Lakes @ Hwy 331 South Turn Lane", 50000, "10776"]
+    ]
+  }];
+  function itemizeFundedCapitalProjects(rows) {
+    return (rows || []).flatMap((row) => {
+      const entry = FUNDED_CAPITAL_PROJECTS.find((item) => item.deptCode === row.Dept_Code && item.objectCode === row.Object_Code);
+      const total = entry ? entry.projects.reduce((sum, project) => sum + project[1], 0) : 0;
+      if (!entry || total !== Number(row.FY2027_Proposed)) return [row];
+      const noHistory = { FY2026_Original_Budget: 0, FY2026_Budget: 0, FY2026_Plug: 0, _actualsDeduped: true, _originalBudgetDeduped: true };
+      HISTORICAL_ACTUAL_YEARS.forEach((year) => { noHistory["FY" + year + "_Actual"] = 0; });
+      return [Object.assign({}, row, { FY2027_Proposed: 0 })].concat(entry.projects.map((project) =>
+        Object.assign({}, row, noHistory, { Note: "", Project_Name: project[0], Project_Code: project[2], FY2027_Proposed: project[1] })));
+    });
   }
 
   // The source data names the department "Procurement"; the County's
@@ -3525,7 +3554,7 @@
     [/^(?:(?:membership|green|cart) fees?|pool entry fees?)$/i, [["Resolution 2026-04 — Eagle Springs fee schedule, agenda packet copy", "https://walton.civicweb.net/document/511811/Request%20to%20approve%20and%20authorize%20the%20Chairman%20t.pdf?handle=55ED03C87AC547DFA6BDB9B0FF368482#page=2"]]],
     [/^morrison springs entry fee$/i, [["Board meeting packet, April 8, 2025 ($4-per-vehicle admission fee)", "https://walton.civicweb.net/document/488373/Board%20of%20County%20Commissioners%20-%20Apr%2008%202025.pdf?handle=F35F0025D47F46AEA46E34DFF9371C86"]]],
     [/^additional court cost \((?:law library|juvenile justice|legal aid|innovative programs)\)$/i, [["Ordinance 2004-22 ($65 additional court cost under s. 939.185)", "CLERK2004-22.pdf"]]],
-    [/^(?:ad valorem taxes|property taxes)(?: \(mosquito control fund\))?$/i, [["Board minutes, September 28, 2026 final budget hearing (Resolution 2026-67 adopting the FY 2027 millage rates; Resolution 2026-68 adopting the budget)", "CLERK20260928_BH.pdf"]]],
+    [/^(?:ad valorem taxes|(?:mosquito control )?property taxes)(?: \(mosquito control fund\))?$/i, [["Board minutes, September 28, 2026 final budget hearing (Resolution 2026-67 adopting the FY 2027 millage rates; Resolution 2026-68 adopting the budget)", "CLERK20260928_BH.pdf"]]],
     [/^discretionary sales surtax$/i, [
       ["Ordinance 1994-16 (levies the small county surtax)", "https://www.mywaltonfl.gov/DocumentCenter/View/46170/1994-16-Small-County-Surtax-Ordiance"],
       ["Ordinance 2002-12 (amends Ordinance 1994-16 on the use of surtax proceeds)", "CLERK2002-12.pdf"]
@@ -5163,7 +5192,9 @@
     const body = modal.querySelector(".wc-budget-detail-body");
     const label = toggle.dataset.closedLabel || toggle.textContent || "Budget Lines";
     if (card) card.classList.toggle("wc-budget-detail-card--ledger", /ledger|budget lines/i.test(label));
-    if (title) title.textContent = label.replace(/^View\s+/i, "");
+    if (title) title.textContent = detail.dataset.popupTitle || label.replace(/^View\s+/i, "");
+    const kicker = modal.querySelector(".wc-budget-detail-kicker");
+    if (kicker) kicker.textContent = detail.dataset.popupKicker || "Budget Detail";
     if (body) {
       body.className = "wc-budget-detail-body wc-budget-lines-card";
       body.innerHTML = detail.innerHTML;
@@ -5199,7 +5230,25 @@
     if (!toggle) return;
     const detail = document.getElementById(toggle.dataset.target);
     if (!detail) return;
-    openBudgetDetailModal(toggle, detail);
+    if (detail.dataset.officePicker) openPersonnelOfficePicker(toggle, detail);
+    else openBudgetDetailModal(toggle, detail);
+  });
+
+  // Personnel Ledger: a department with several offices opens the same
+  // "Choose an office" popup as the Department Explorer. Its cards, and the link back to them, swap the popup's
+  // contents; closing still returns focus to the department's own row.
+  function openPersonnelOfficePicker(trigger, detail) {
+    openInfoDialog({ kicker: "Choose an office", title: detail.dataset.officePicker, html: detail.innerHTML, trigger });
+  }
+  document.addEventListener("click", (event) => {
+    const choice = event.target.closest && event.target.closest("[data-personnel-office-target]");
+    const detail = choice && document.getElementById(choice.dataset.personnelOfficeTarget);
+    if (!detail) return;
+    event.preventDefault();
+    if (detail.dataset.officePicker) openPersonnelOfficePicker(activeBudgetDetailToggle, detail);
+    else openBudgetDetailModal(activeBudgetDetailToggle || choice, detail);
+    const body = document.querySelector(".wc-budget-detail-modal.is-open .wc-budget-detail-body, .wc-budget-detail-modal:not([hidden]) .wc-budget-detail-body");
+    if (body) body.scrollTop = 0;
   });
 
   // Generic opener for the same modal shell, for callers (e.g.
@@ -6019,13 +6068,43 @@
     }).observe(document.documentElement, { childList: true, subtree: true });
   }
 
+  function propertyTaxCalculatorDialogHtml(id, page) {
+    return '<dialog class="wc-property-tax-support-dialog" id="' + id + '-dialog" aria-labelledby="' + id + '-title"><div><header><span class="wc-property-tax-support-seal wc-seal-mark" aria-hidden="true"></span><div><span>Personalized property-tax estimate</span><h3 id="' + id + '-title">What does your property tax support?</h3></div><button type="button" class="wc-property-tax-support-close" aria-label="Close personalized property-tax estimate">&times;</button></header><iframe title="Walton County personalized property-tax support calculator"' + (page ? ' data-src="' + escapeHtml(page) + '"' : '') + '></iframe></div></dialog>';
+  }
+
+  // Size the calculator's frame to its content, so the popup is only as tall
+  // as what it shows. "How This Is Calculated" opens inside the frame and
+  // needs room too.
+  function fitPropertyTaxCalculator(frame) {
+    if (frame.dataset.fitted) return;
+    frame.dataset.fitted = "1";
+    frame.addEventListener("load", () => {
+      let doc;
+      try { doc = frame.contentDocument; } catch (error) { return; }
+      const main = doc && doc.querySelector("main#content");
+      if (!main) return;
+      const info = doc.getElementById("taxInfoDialog");
+      const inner = info && info.firstElementChild;
+      const resize = () => {
+        const height = Math.max(main.scrollHeight, info && info.open ? inner.scrollHeight + 40 : 0);
+        if (height) frame.style.height = height + "px";
+      };
+      resize();
+      if (typeof ResizeObserver === "function") {
+        const observer = new ResizeObserver(resize);
+        observer.observe(main);
+        if (inner) observer.observe(inner);
+      }
+    });
+  }
+
   // Property Tax Calculator: the personalized "What does your property tax
   // support?" estimate, opened from the Revenue Budget explorer.
   function openPropertyTaxCalculator(trigger) {
     let dialog = document.getElementById("wc-property-tax-calculator-dialog");
     if (!dialog) {
       const wrap = document.createElement("div");
-      wrap.innerHTML = '<dialog class="wc-property-tax-support-dialog" id="wc-property-tax-calculator-dialog" aria-labelledby="wc-property-tax-calculator-title"><div><header><div><span>Personalized property-tax estimate</span><h3 id="wc-property-tax-calculator-title">What does your property tax support?</h3></div><button type="button" class="wc-property-tax-support-close" aria-label="Close personalized property-tax estimate">&times;</button></header><iframe title="Walton County personalized property-tax support calculator"></iframe></div></dialog>';
+      wrap.innerHTML = propertyTaxCalculatorDialogHtml("wc-property-tax-calculator", "");
       dialog = wrap.firstChild;
       document.body.appendChild(dialog);
       dialog.querySelector(".wc-property-tax-support-close").addEventListener("click", () => dialog.close());
@@ -6035,6 +6114,7 @@
       });
     }
     const frame = dialog.querySelector("iframe");
+    fitPropertyTaxCalculator(frame);
     if (!frame.getAttribute("src")) {
       frame.setAttribute("src", new URL((window.location.pathname.includes("/pages/") ? "" : "pages/") + "summary-of-property-tax-allocations.html?embed=calculator", window.location.href).href);
     }
@@ -6047,7 +6127,7 @@
     openPropertyTaxCalculator(button);
   });
 
-  // Revenue source popup: Overview / Trend / Who Pays as site-standard tabs
+  // Revenue source popup: Overview / Trend / Who Pays / Allocation as site-standard tabs
   // (.wc-click-through-tabs). Tabs with no content (Who Pays for most
   // sources) are left out.
   function revenueProfileTabsHtml(slug, tabs) {
@@ -6058,6 +6138,76 @@
         used.map((tab, index) => '<button type="button" role="tab" id="' + id(tab[0]) + '-tab" aria-controls="' + id(tab[0]) + '" data-rev-tab="' + tab[0] + '" aria-selected="' + (index === 0) + '" tabindex="' + (index === 0 ? 0 : -1) + '">' + tab[1] + '</button>').join("") +
       '</div>' +
       used.map((tab, index) => '<div class="wc-rev-panel" role="tabpanel" id="' + id(tab[0]) + '" aria-labelledby="' + id(tab[0]) + '-tab" data-rev-panel="' + tab[0] + '"' + (index === 0 ? "" : " hidden") + '>' + tab[2] + '</div>').join("");
+  }
+  // Allocation tab: where the FY 2027 budget puts this source's money, from
+  // the department recorded on each revenue row.
+  const REVENUE_RECIPIENT_LABELS = new Map([
+    ["walton county sheriff's office", "Sheriff's Office"],
+    ["clerk of court", "Clerk of Courts & County Comptroller"],
+    ["statutory & other", "State-Required Health & Human Services"],
+    ["municipal service benefit unit", "Municipal Service Benefit Unit"],
+    ["north walton tourist development tax", "Tourism North Walton"]
+  ]);
+  function revenueAllocationHtml(title, rows) {
+    const totals = new Map();
+    const add = (name, amount) => {
+      if (!amount) return;
+      const label = REVENUE_RECIPIENT_LABELS.get(name.toLowerCase()) || name;
+      const entry = totals.get(label) || { label, amount: 0 };
+      entry.amount += amount;
+      totals.set(label, entry);
+    };
+    const amountOf = (row) => Number(row.FY2027_Proposed) || 0;
+    const total = rows.reduce((sum, row) => sum + amountOf(row), 0);
+    if (total <= 0) return "";
+
+    // Tourist Development Taxes fund the whole tourism fund, so show what
+    // that fund spends the money on whenever the two totals agree.
+    const tourismRows = /^tourist development taxes$/i.test(title)
+      ? (cache.expenditures || []).filter((row) => fundCodeForRow(row) === "111")
+      : [];
+    const showsTourismUses = tourismRows.length > 0 &&
+      Math.round(tourismRows.reduce((sum, row) => sum + amountOf(row), 0)) === Math.round(total);
+    if (showsTourismUses) {
+      tourismRows.forEach((row) => add(String(row.Dept_Name || "").trim(), amountOf(row)));
+    } else {
+      const transfers = [];
+      rows.forEach((row) => {
+        const name = String(row.Dept_Name || "").trim();
+        if (/^property taxes$/i.test(title) && name === "Interfund Group Transfer Out") transfers.push(amountOf(row));
+        else add(name || "Other", amountOf(row));
+      });
+      // Property taxes sent to the Sheriff and Capital Projects funds share
+      // one generic name. Same split as the property tax calculator:
+      // the larger is the Sheriff's Office; the other is capital projects,
+      // $7,000,000 of it for Sheriff fire stations.
+      transfers.sort((a, b) => b - a).forEach((amount, index) => {
+        if (index === 0) add("Walton County Sheriff's Office", amount);
+        else if (index === 1 && amount > 7000000) {
+          add("Sheriff Capital Projects", 7000000);
+          add("Transportation, Infrastructure and Facilities", amount - 7000000);
+        } else add("Interfund Group Transfer Out", amount);
+      });
+    }
+    const entries = Array.from(totals.values()).sort((a, b) => b.amount - a.amount || a.label.localeCompare(b.label));
+    const intro = showsTourismUses
+      ? "The FY 2027 budget uses all of this money for tourism."
+      : entries.length === 1
+        ? "All of this money goes to one place in the FY 2027 budget: " + entries[0].label + "."
+        : "The FY 2027 budget divides this money among " + entries.length + " departments, offices, and programs.";
+    function shareText(share) {
+      return share < 0.001 ? "<0.1%" : (share * 100).toFixed(1).replace(/\.0$/, "") + "%";
+    }
+    const bodyRows = entries.map((entry) => {
+      const share = entry.amount / total;
+      return "<tr><td>" + escapeHtml(entry.label) + '<span class="wc-rev-allocation-bar" aria-hidden="true"><i style="width:' + (share * 100).toFixed(2) + '%"></i></span></td>' +
+        '<td class="wc-num">' + escapeHtml(formatCurrency(entry.amount)) + '</td><td class="wc-num">' + escapeHtml(shareText(share)) + "</td></tr>";
+    }).join("");
+    return '<section class="wc-rev-section wc-rev-allocation"><h3>What it pays for</h3><p>' + escapeHtml(intro) + "</p>" +
+      '<div class="wc-data-table-scroll" tabindex="0" role="region" aria-label="What this revenue pays for">' +
+      '<table class="wc-data-table wc-expense-area-departments"><thead><tr><th>' + (showsTourismUses ? "Program" : "Department or Program") +
+      '</th><th class="wc-num">FY 2027 Final</th><th class="wc-num">Share</th></tr></thead><tbody>' + bodyRows +
+      '<tr class="wc-table-total-row"><td>Total</td><td class="wc-num">' + escapeHtml(formatCurrency(total)) + '</td><td class="wc-num">100%</td></tr></tbody></table></div></section>';
   }
   function selectRevenueProfileTab(profile, key, focus) {
     profile.querySelectorAll(".wc-rev-tabs [data-rev-tab]").forEach((button) => {
@@ -6812,6 +6962,23 @@
     // overrides previously moved entire offices between functions, causing
     // this site's totals to disagree with the print consolidated ledger.
     return activityForDeptCode(r.Dept_Code) || EXPENSE_ACTIVITY_FALLBACK_BY_FUND.get(fundCodeForRow(r)) || "";
+  }
+
+  // Constitutional offices and Circuit Court have no Dept_Code in the
+  // staffing sheet, so look up the code their spending is budgeted under.
+  // Without it every one of them, the Sheriff included, falls back to
+  // General Government.
+  const STAFFING_DEPT_CODES = {
+    "Board of County Commissioners": "00101000",
+    "Clerk of Circuit Court": "00101030",
+    "Circuit Court": "00101040",
+    "Property Appraiser": "00101080",
+    "Supervisor of Elections": "00101110",
+    "Tax Collector": "00101130",
+    "Sheriff": "10730000"
+  };
+  function staffingActivityForRow(row) {
+    return activityForDeptCode(row.Dept_Code || STAFFING_DEPT_CODES[row.Dept_Name]) || expenseActivityForRow(row) || "General Government";
   }
 
   function isOtherFinancingExpenseRow(r) {
@@ -10077,7 +10244,7 @@
   };
 
   function revenueProjectionRate(type, topic) {
-    if (topic && /^(?:Ad Valorem|Property) Taxes$/.test(topic.title)) return 0;
+    if (topic && /^(?:Ad Valorem|Property|Mosquito Control Property) Taxes$/.test(topic.title)) return 0;
     if (topic && topic.title === "Tourist Development Taxes") return 0.01;
     if (topic && /housing prisoners revenue/i.test(topic.title)) return 0;
     return REVENUE_PROJECTION_RATES[type] || 0;
@@ -10270,8 +10437,7 @@
     // Fees, etc.).
     function revenueLedgerDetailTarget(name) {
       const normalized = normalizeDeptName(name);
-      if (/^ad valorem taxes/.test(normalized)) return "property-taxes";
-      if (/^interest/.test(normalized)) return "interest-and-investment-earnings";
+      if (/^ad valorem taxes/.test(normalized)) return /mosquito/.test(normalized) ? "mosquito-control-property-taxes" : "property-taxes";
       if (normalized === "tourist development tax other") return "tourist-development-tax-other";
       if (/^tourist development tax/.test(normalized)) return "tourist-development-taxes";
       return revenueTopicSlug(name);
@@ -10377,8 +10543,7 @@
       const departments = uniqueSorted(sourceRows.map((row) => row.Dept_Name));
       const revenueLedgerSourceName = (row) => {
         let name = revenueAccountDisplayName(row);
-        if (/interest/i.test(name)) name = "Interest and Investment Earnings";
-        if (/^ad valorem taxes$/i.test(name)) name = "Property Taxes";
+        if (/^ad valorem taxes$/i.test(name)) name = fundCodeForRow(row) === "105" ? "Mosquito Control Property Taxes" : "Property Taxes";
         if (String(row.Revenue_Code || "").trim() === "312140" || normalizeDeptName(name) === "tourist development tax other") return "Tourist Development Tax Other";
         if (/^tourist development tax/i.test(name)) return "Tourist Development Taxes";
         return name;
@@ -10622,8 +10787,11 @@
       const detailBody = container.querySelector("[data-revenue-ledger-detail-body]");
       function ledgerExplorerSourceName(row) {
         let name = revenueAccountDisplayName(row);
-        if (/interest/i.test(name)) name = "Interest and Investment Earnings";
-        if (/^ad valorem taxes$/i.test(name)) name = "Property Taxes";
+        // Interest names are left as they are: the ledger and the Explorer
+        // both list the interest accounts as separate sources.
+        // The mosquito district's separate levy has its own ledger line, so
+        // it opens its own popup, as in the Revenue Budget Explorer.
+        if (/^ad valorem taxes$/i.test(name)) name = fundCodeForRow(row) === "105" ? "Mosquito Control Property Taxes" : "Property Taxes";
         if (String(row.Revenue_Code || "").trim() === "312140" || normalizeDeptName(name) === "tourist development tax other") {
           name = "Tourist Development Tax Other";
         } else if (/^tourist development tax/i.test(name)) {
@@ -12790,6 +12958,76 @@
     "#8A8F98", "#7A9E7E", "#355C7D", "#9BA3AF", "#4B6F52", "#6D8299"
   ];
 
+  // Which kind of figure each trend-chart year is: actual collections, an
+  // adopted budget, or a projection.
+  function trendYearKind(year) {
+    return year.projectedYear ? "projected" : /_Actual$/.test(year.field) ? "actual" : "budget";
+  }
+
+  const TREND_KIND_LABELS = { actual: "Actual", budget: "Budget", projected: "Projected" };
+
+  // Mixes a color with the white chart background. Budgets and projections use a
+  // paler version of the same color, so each source keeps its identity.
+  function paleChartColor(hex, strength) {
+    return "rgb(" + hexToRgb(hex).map((part) => Math.round((part * strength + 1 - strength) * 255)).join(",") + ")";
+  }
+
+  const TREND_KIND_STRENGTH = { actual: 1, budget: 0.6, projected: 0.32 };
+
+  // Writes each year's dollar amount on a revenue trend chart: at the point
+  // on a line, or above the whole stack on a bar.
+  const trendAmountLabelsPlugin = {
+    id: "wcTrendAmountLabels",
+    afterDatasetsDraw(chart) {
+      const ctx = chart.ctx;
+      const area = chart.chartArea;
+      const isLine = chart.config.type === "line";
+      ctx.save();
+      ctx.font = "700 " + (chart.width < 480 ? 11 : 13) + "px Arial, Helvetica, sans-serif";
+      ctx.fillStyle = (getComputedStyle(document.documentElement).getPropertyValue("--text") || "#172033").trim();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      let last = null;
+      const write = (value, x, y, pointY) => {
+        const text = formatAbbreviatedCurrency(value);
+        const half = ctx.measureText(text).width / 2;
+        const center = Math.min(Math.max(x, half + 2), chart.width - half - 2);
+        // On a narrow line chart, move an amount below its point when it
+        // would run into the one before it.
+        if (isLine && last && center - half < last.right + 5 && Math.abs(y - last.y) < 15) y += y < pointY ? 35 : -35;
+        ctx.fillText(text, center, y);
+        last = { right: center + half, y };
+      };
+      chart.data.labels.forEach((_, index) => {
+        if (isLine) {
+          chart.data.datasets.forEach((dataset, di) => {
+            const value = dataset.data[index];
+            const point = chart.getDatasetMeta(di).data[index];
+            if (value === null || value === undefined || !point) return;
+            // A low point is labeled underneath, clear of the line above it.
+            const beside = [dataset.data[index - 1], dataset.data[index + 1]].filter((v) => v !== null && v !== undefined);
+            const isLow = beside.some((v) => v > value) && !beside.some((v) => v < value) && point.y + 26 < area.bottom;
+            write(value, point.x, point.y + (isLow ? 18 : -17), point.y);
+          });
+          return;
+        }
+        let total = 0;
+        let top = Infinity;
+        let x = null;
+        chart.data.datasets.forEach((dataset, di) => {
+          const meta = chart.getDatasetMeta(di);
+          const bar = meta.data[index];
+          if (meta.hidden || !bar) return;
+          total += Number(dataset.data[index]) || 0;
+          top = Math.min(top, bar.y, bar.base);
+          x = bar.x;
+        });
+        if (x !== null) write(total, x, Math.max(top - 11, area.top - 8));
+      });
+      ctx.restore();
+    }
+  };
+
   // Abbreviates large dollar amounts for axis ticks/legends, e.g. $150M, $1.2M, $500K.
   function formatAbbreviatedCurrency(value) {
     const n = Number(value) || 0;
@@ -13011,6 +13249,11 @@
       level: "Low local control",
       className: "is-low",
       text: "The settlement agreements determine how much the County receives and when payments are made. The County decides which eligible programs to support but cannot increase the settlement payments on its own. Its ability to change other miscellaneous revenue varies by source."
+    };
+    if (title === "Mosquito Control Property Taxes") return {
+      level: "Moderate local control",
+      className: "is-moderate",
+      text: "The Board sets the district's millage rate each year through Florida's TRIM process, subject to statutory voting and public-hearing requirements. The County does not control taxable values or exemptions, which are determined under state law and administered by the Property Appraiser."
     };
     if (title === "Property Taxes") return {
       level: "Moderate local control",
@@ -13288,7 +13531,7 @@
   }
 
   function revenueRecurrenceLabel(name) {
-    return /^(?:Interest and Investment Earnings|Surplus Equipment Sales|Refund of Prior Year Expenditures)$/i.test(name) ? "Non-recurring" : "Recurring";
+    return /^(?:Interest(?: \(Sheriff\))?|Constitutional Officer Interest|Surplus Equipment Sales|Refund of Prior Year Expenditures)$/i.test(name) ? "Non-recurring" : "Recurring";
   }
 
   function revenueRestrictionLabel(name) {
@@ -13296,7 +13539,7 @@
     if (/^miscellaneous revenue$/i.test(evidence)) return "Varies by source";
     const explicitlyUnrestricted = /short-term rental certificate|beach vending permit|beach bonfire permit|beach dog permit|beach vehicle permit/i;
     if (explicitlyUnrestricted.test(evidence)) return "Unrestricted";
-    const dedicatedPattern = /(?:fuel tax|federal grant|state grant|tourist development|\btdc\b|\bmsbu\b|e-?911|boating improvement|recreation plat|sidewalk|sewer|wastewater|court|law library|juvenile justice|legal aid|innovative programs|building permits|beach (?:dog|vehicle)|coastal armoring|landfill|resource officer|opioid|miscellaneous revenue|supplemental fire|planning fees|development order inspection|code enforcement fees|\$2 recording fee|housing prisoners|ambulance)/i;
+    const dedicatedPattern = /(?:fuel tax|federal grant|state grant|tourist development|\btdc\b|\bmsbu\b|e-?911|boating improvement|recreation plat|sidewalk|sewer|wastewater|court|law library|juvenile justice|legal aid|innovative programs|building permits|beach (?:dog|vehicle)|coastal armoring|landfill|resource officer|opioid|mosquito control property|miscellaneous revenue|supplemental fire|planning fees|development order inspection|code enforcement fees|\$2 recording fee|housing prisoners|ambulance)/i;
     return dedicatedPattern.test(evidence) ? "Restricted" : "Unrestricted";
   }
 
@@ -13346,8 +13589,10 @@
         rawTotalsByCode.set(code, (rawTotalsByCode.get(code) || 0) + (Number(row.amount) || 0));
       });
       let total = 0;
-      rawTotalsByCode.forEach((codeTotal) => {
-        total += revenueDisplayAmount(codeTotal);
+      rawTotalsByCode.forEach((codeTotal, code) => {
+        // 361105 (Florida Local Government Investment Trust) lost money in
+        // FY 2022; keep the loss negative, as the ledger line does.
+        total += code === "361105" ? codeTotal : revenueDisplayAmount(codeTotal);
       });
       return total;
     }
@@ -13445,7 +13690,6 @@
 
     function explorerSourceName(row) {
       let name = revenueAccountDisplayName(row);
-      if (/interest/i.test(name)) name = "Interest and Investment Earnings";
       if (/^ad valorem taxes$/i.test(name)) name = "Property Taxes";
       if (String(row.Revenue_Code || "").trim() === "312140" || normalizeDeptName(name) === "tourist development tax other") {
         name = "Tourist Development Tax Other";
@@ -13517,6 +13761,9 @@
         narrativeHtml = '<p>Walton County\'s Tourist Development Tax (TDT) were established in accordance with Florida Statute 125.0104. The Walton County Tourism Department and its related divisions are funded by these taxes collected from visitors on short-term lodging rentals within two distinct TDT districts. The South Walton TDT district collects 5% on short-term rental accommodations located south of the Intracoastal Waterway, while the North Walton TDT district collects 3% on short-term rental accommodations located north of the Intracoastal Waterway.</p>' +
           '<p>Tourist Development Tax revenues have seen growth in prior years, resulting from increased tourism. It is projected to remain flat for fiscal year 2026, which is a natural rebalancing as global travel normalizes post-pandemic.</p>' +
           '<p><a href="https://view.officeapps.live.com/op/view.aspx?src=http%3A%2F%2Fedr.state.fl.us%2FContent%2Flocal-government%2Fdata%2Fdata-a-to-z%2FLOTTrates.xlsx&amp;wdOrigin=BROWSELINK" target="_blank" rel="noopener noreferrer">Office of Economic &amp; Demographic Research (Local Option TDT Tax Rates)</a></p>';
+      } else if (/^mosquito control property taxes$/i.test(topic.title)) {
+        narrativeHtml = '<p>This is a separate property tax for the North Walton Mosquito Control District. It pays for mosquito control and is not part of the countywide property tax.</p>' +
+          '<p>The FY 2027 rate is 0.4410 mills, or about 44 cents for each $1,000 of taxable value. The rolled-back rate was 0.4181. The district&rsquo;s total taxable value is $3,405,982,908, and the County budgets 95% of the tax it expects to collect.</p>';
       } else if (/^property taxes?$/i.test(topic.title)) {
         narrativeHtml = '<p>Ad valorem taxes are the largest source of revenue for Walton County and result from the levy of taxes on real property and tangible personal property.</p>' +
           '<p>Preparation of the proposed ad valorem tax budget utilizes the Property Appraiser\'s final taxable values, which are typically finalized on the DR-420 (Certificate of Taxable Value) form on July 1. Millage rates are charged against the taxable value to arrive at the total tax on each parcel. One mill equals a $1 tax for each $1,000 of taxable value.</p>' +
@@ -13800,15 +14047,9 @@
       const propertyTaxSupportPage = window.location.pathname.includes("/pages/")
         ? "summary-of-property-tax-allocations.html?embed=calculator"
         : "pages/summary-of-property-tax-allocations.html?embed=calculator";
-      const propertyTaxAllocationLedgerHref = window.location.pathname.includes("/pages/")
-        ? "summary-of-property-tax-allocations.html"
-        : "pages/summary-of-property-tax-allocations.html";
-      const propertyTaxAllocationLedgerHtml = topic.title === "Property Taxes"
-        ? '<a class="wc-revenue-ledger-trigger wc-property-tax-ledger-link" href="' + escapeHtml(propertyTaxAllocationLedgerHref) + '" data-explorer-popup-trigger="Property Tax Allocation Ledger">Property Tax Allocation Ledger</a>'
-        : '';
       const propertyTaxSupportHtml = topic.title === "Property Taxes"
         ? '<button type="button" class="wc-property-tax-support-open" aria-haspopup="dialog" aria-controls="wc-property-tax-support-dialog">What does my property tax support?</button>' +
-          '<dialog class="wc-property-tax-support-dialog" id="wc-property-tax-support-dialog" aria-labelledby="wc-property-tax-support-title"><div><header><div><span>Personalized property-tax estimate</span><h3 id="wc-property-tax-support-title">What does your property tax support?</h3></div><button type="button" class="wc-property-tax-support-close" aria-label="Close personalized property-tax estimate">&times;</button></header><iframe title="Walton County personalized property-tax support calculator" data-src="' + escapeHtml(propertyTaxSupportPage) + '"></iframe></div></dialog>'
+          propertyTaxCalculatorDialogHtml("wc-property-tax-support", propertyTaxSupportPage)
         : '';
       const homesteadForegoneHtml = topic.title === "Property Taxes"
         ? '<div class="wc-revenue-control-profile wc-homestead-foregone" data-homestead-foregone aria-live="polite"><div><strong>Homestead-related revenue forgone</strong></div><p>Calculating from the County parcel roll and FY 2027 final millage rate.</p></div>'
@@ -13837,7 +14078,7 @@
       const accessBadgeHtml = topic.accessLabel
         ? (topic.accessLabel === "Varies by source"
           ? '<div class="wc-revenue-snapshot-access is-mixed" data-revenue-tooltip="Some receipts have required uses; other receipts depend on their source.">Varies by source</div>'
-          : /interest and investment earnings/i.test(topic.title) && new Set(topicRows.map((row) => revenueRestrictionLabel(row.Revenue_Name))).size > 1
+          : /^interest$/i.test(topic.title)
           ? '<div class="wc-revenue-snapshot-access is-restricted" data-revenue-tooltip="Restricted funds may be used only for the legally or locally designated purpose.">Restricted</div><span class="wc-revenue-badge-separator">&amp;</span><div class="wc-revenue-snapshot-access is-unrestricted" data-revenue-tooltip="Unrestricted revenue may support general County priorities through the adopted budget.">Unrestricted</div>'
           : '<div class="wc-revenue-snapshot-access ' + (/restricted/i.test(topic.accessLabel) && !/^unrestricted$/i.test(topic.accessLabel) ? 'is-restricted' : 'is-unrestricted') + '" data-revenue-tooltip="' + (/restricted/i.test(topic.accessLabel) && !/^unrestricted$/i.test(topic.accessLabel) ? 'Restricted funds may be used only for the legally or locally designated purpose.' : 'Unrestricted revenue may support general County priorities through the adopted budget.') + '">' + escapeHtml(topic.accessLabel) + '</div>')
         : '';
@@ -13887,7 +14128,7 @@
         ? " The FY 2026 comparison is normalized to the FY 2027 rolled-back-rate planning basis because the separate 95% presentation changed between years; the Revenue Ledger retains the reported accounting amounts."
         : "";
       const adValoremStatusHtml = topic.title === "Property Taxes"
-        ? '<div class="wc-revenue-control-profile wc-revenue-policy-context"><div><strong>Current policy context</strong><span class="is-varied">Policy update</span></div><p>Walton County adopted a 3.2500 countywide millage rate for FY 2027; 3.4347 was the rolled-back rate used during the proposal stage. Florida voters are scheduled to consider a property-tax constitutional amendment in November 2026. If approved, it would increase the non-school homestead exemption to $150,000 in 2027 and $250,000 in 2028. Because voter approval and the local revenue effect remain uncertain, the two planning years are held flat. <a href="https://www.flsenate.gov/Session/Bill/2026F/2F/BillText/c1/HTML" target="_blank" rel="noopener noreferrer">Review the proposed amendment</a>.</p></div>'
+        ? '<div class="wc-revenue-control-profile wc-revenue-policy-context"><div><strong>Current policy context</strong><span class="is-varied">Policy update</span></div><p>Walton County adopted a 3.2500 countywide millage rate for FY 2027; 3.4347 was the rolled-back rate used during the proposal stage. The most the Board could adopt with a two-thirds vote was 3.7782. Florida voters are scheduled to consider a property-tax constitutional amendment in November 2026. If approved, it would increase the non-school homestead exemption to $150,000 in 2027 and $250,000 in 2028. Because voter approval and the local revenue effect remain uncertain, the two planning years are held flat. <a href="https://www.flsenate.gov/Session/Bill/2026F/2F/BillText/c1/HTML" target="_blank" rel="noopener noreferrer">Review the proposed amendment</a>.</p></div>'
         : "";
       const assumptionBadgeLabel = projectionRate ? "Growing" : "Flat";
       // Same wc-revenue-control-profile look as "County ability to increase
@@ -13988,6 +14229,7 @@
         '<section class="wc-rev-section wc-rev-trend"><h3>Trend</h3>' +
           '<p class="wc-rev-trend-line">' + escapeHtml(trendLine.charAt(0).toUpperCase() + trendLine.slice(1)) + '</p>' +
           '<div class="wc-revenue-topic-chart-wrap"><canvas id="' + idPrefix + "-" + topicIndex + '"></canvas></div>' +
+          '<div class="wc-rev-trend-key" id="' + idPrefix + "-" + topicIndex + '-key"></div>' +
           '<div class="wc-revenue-chart-legend" id="' + idPrefix + "-" + topicIndex + '-legend"></div>' +
           '<details class="wc-rev-more wc-rev-assumption"><summary>How the projection works</summary><p>' +
             escapeHtml(projectionNote + historicalNote + comparisonNote) + ' These estimates are for planning and will be updated as economic and state guidance changes.</p></details>' +
@@ -14049,7 +14291,8 @@
         revenueProfileTabsHtml(revenueTopicSlug(topic.title), [
           ["overview", "Overview", whatHtml + authorityHtml + controlHtml + learnMoreHtml],
           ["trend", "Trend", trendHtml],
-          ["who-pays", "Who Pays", whoPaysHtml]
+          ["who-pays", "Who Pays", whoPaysHtml],
+          ["allocation", "Allocation", revenueAllocationHtml(topic.title, topicRows)]
         ]) +
         "</div>"
       );
@@ -14089,6 +14332,7 @@
     if (propertyTaxSupportOpen && propertyTaxSupportDialog) {
       propertyTaxSupportOpen.addEventListener("click", () => {
         const frame = propertyTaxSupportDialog.querySelector("iframe[data-src]");
+        if (frame) fitPropertyTaxCalculator(frame);
         if (frame && !frame.getAttribute("src")) frame.setAttribute("src", frame.dataset.src);
         showDialogForDevice(propertyTaxSupportDialog, propertyTaxSupportOpen);
       });
@@ -14141,50 +14385,84 @@
             ? projectedRevenueAmount(revenueProjectionBase(rowsForName, topic), rowsForName[0] && rowsForName[0].Revenue_Type, y.projectedYear, topic)
             : sumRevenueRowsForField(rowsForName, y.field, topic);
         }),
-        // Scriptable so it re-resolves (via registerWcThemedChart's
-        // chart.update() on theme change) to a dark-mode-legible variant
-        // instead of staying fixed at the light-mode hex forever -- see
-        // chartColorForTheme.
-        backgroundColor: (context) => {
-          if (context.dataIndex === 5) return "#9ed9a8";
-          if (context.dataIndex === 6) return "#79b99a";
-          if (context.dataIndex === 7) return "#4f9675";
-          return chartColorForTheme(baseColors[i]);
-        }
+        backgroundColor: (context) => paleChartColor(baseColors[i], TREND_KIND_STRENGTH[trendYearKind(REVENUE_TOPIC_CHART_YEARS[context.dataIndex] || {field:"_Actual"})])
       }));
 
       const canvas = document.getElementById(idPrefix + "-" + topicIndex);
       if (!canvas || !datasets.length) return;
 
+      // One source reads best as a line: actual collections, then budgets and
+      // projections as their own dashed line, so a cautious budget does not
+      // look like a drop in collections. Several sources stay stacked bars.
+      const isLine = datasets.length === 1;
+      const kinds = REVENUE_TOPIC_CHART_YEARS.map(trendYearKind);
+      const lineColor = "#003f28";
+      const outlookColor = "#4f9675";
+      const chartDatasets = !isLine ? datasets : [
+        {
+          label: datasets[0].label,
+          data: datasets[0].data.map((value, index) => kinds[index] === "actual" ? value : null),
+          borderColor: lineColor, borderWidth: 3,
+          pointBackgroundColor: lineColor, pointBorderColor: lineColor, pointRadius: 5, pointHoverRadius: 7
+        },
+        {
+          label: datasets[0].label,
+          data: datasets[0].data.map((value, index) => kinds[index] === "actual" ? null : value),
+          borderColor: outlookColor, borderWidth: 2.5, borderDash: [6, 5],
+          pointStyle: (context) => kinds[context.dataIndex] === "projected" ? "rectRot" : "circle",
+          pointBackgroundColor: "#ffffff", pointBorderColor: outlookColor, pointBorderWidth: 2.5, pointRadius: 6, pointHoverRadius: 8
+        }
+      ];
+      canvas.setAttribute("role", "img");
+      canvas.setAttribute("aria-label", topic.title + " by year: " + REVENUE_TOPIC_CHART_YEARS.map((year, index) =>
+        year.label + " " + formatAbbreviatedCurrency(datasets.reduce((sum, dataset) => sum + (Number(dataset.data[index]) || 0), 0))).join(", ") + ".");
+      const keyEl = document.getElementById(idPrefix + "-" + topicIndex + "-key");
+      if (keyEl) {
+        keyEl.classList.toggle("is-line", isLine);
+        keyEl.innerHTML = Object.keys(TREND_KIND_LABELS).map((kind) => '<span><i class="is-' + kind + '" aria-hidden="true"></i>' + TREND_KIND_LABELS[kind] + '</span>').join("");
+      }
+
       const chart = new Chart(canvas, {
-        type: "bar",
-        data: { labels: REVENUE_TOPIC_CHART_YEARS.map((y) => y.label), datasets: datasets },
-        plugins: [stackedBarRoundingPlugin(6)],
+        type: isLine ? "line" : "bar",
+        data: { labels: REVENUE_TOPIC_CHART_YEARS.map((y) => y.label), datasets: chartDatasets },
+        plugins: isLine ? [trendAmountLabelsPlugin] : [stackedBarRoundingPlugin(6), trendAmountLabelsPlugin],
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: 18, right: isLine ? 10 : 0 } },
           scales: {
             x: {
-              stacked: true,
+              stacked: !isLine,
+              offset: true,
               grid: { display: false },
-              ticks: { color: () => wcChartThemeColors().text }
+              ticks: {
+                color: () => wcChartThemeColors().text,
+                autoSkip: false,
+                maxRotation: 0,
+                // The key below the chart says which years are which.
+                callback: function (value) {
+                  const parts = String(this.getLabelForValue(value)).split(" ");
+                  return this.chart.width < 480 ? parts.slice(0, 2) : parts.slice(0, 2).join(" ");
+                }
+              }
             },
             y: {
-              stacked: true,
+              stacked: !isLine,
               beginAtZero: true,
+              grace: "8%",
               grid: { display: true, color: () => wcChartThemeColors().grid },
-              ticks: { color: () => wcChartThemeColors().text, callback: (v) => formatAbbreviatedCurrency(v) }
+              ticks: { color: () => wcChartThemeColors().text, maxTicksLimit: 6, callback: (v) => formatAbbreviatedCurrency(v) }
             }
           },
           // See renderExpenseActivityChart's matching comment -- isolates
           // the hovered bar segment's own tooltip instead of every
           // dataset's value at that x position.
-          interaction: { mode: "nearest", intersect: true },
+          interaction: { mode: "nearest", intersect: !isLine },
           plugins: {
             legend: { display: false },
             tooltip: {
               mode: "nearest",
-              intersect: true,
+              intersect: !isLine,
               callbacks: {
                 label: (ctx) => ctx.dataset.label + ": " + formatAbbreviatedCurrency(ctx.parsed.y)
               }
@@ -14307,7 +14585,6 @@
         });
         function sourceName(row) {
           let name = revenueAccountDisplayName(row);
-          if (/interest/i.test(name)) name = "Interest and Investment Earnings";
           if (/^ad valorem taxes$/i.test(name)) name = "Property Taxes";
           if (String(row.Revenue_Code || "").trim() === "312140" || normalizeDeptName(name) === "tourist development tax other") {
             name = "Tourist Development Tax Other";
@@ -14445,7 +14722,6 @@
       const revenueRowsBySource = new Map();
       sourceAnalysisRows.forEach((row) => {
         let sourceName = revenueAccountDisplayName(row);
-        if (/interest/i.test(sourceName)) sourceName = "Interest and Investment Earnings";
         // Property Taxes is the countywide levy only; the North Walton
         // Mosquito Control District's separate levy (fund 105) gets its own
         // source so it is not folded into the countywide amount.
@@ -14515,10 +14791,9 @@
         const recurrenceLabel = revenueRecurrenceLabel(source.name);
         const sourceRows = revenueRowsBySource.get(source.name) || [];
         const control = revenueControlProfile({ title: source.name }, sourceRows[0] && sourceRows[0].Revenue_Type);
-        const sourceRestrictionLabels = new Set(sourceRows.map((row) => revenueRestrictionLabel(row.Revenue_Name)));
         const sourceAccessBadgeHtml = revenueRestrictionLabel(source.name) === "Varies by source"
           ? '<div class="wc-revenue-snapshot-access is-mixed" data-revenue-tooltip="Some receipts have required uses; other receipts depend on their source.">Varies by source</div>'
-          : /interest and investment earnings/i.test(source.name) && sourceRestrictionLabels.size > 1
+          : /^interest$/i.test(source.name)
           ? '<div class="wc-revenue-access-pair"><div class="wc-revenue-snapshot-access is-restricted" data-revenue-tooltip="Restricted funds may be used only for the legally or locally designated purpose.">Restricted</div><span class="wc-revenue-badge-separator">&amp;</span><div class="wc-revenue-snapshot-access is-unrestricted" data-revenue-tooltip="Unrestricted revenue may support general County priorities through the adopted budget.">Unrestricted</div></div>'
           : '<div class="wc-revenue-snapshot-access ' + (cardIsRestricted ? "is-restricted" : "is-unrestricted") + '" data-revenue-tooltip="' + (cardIsRestricted ? "Restricted funds may be used only for the legally or locally designated purpose." : "Unrestricted revenue may support general County priorities through the adopted budget.") + '">' + (isRestrictedTourism ? "State Restricted" : cardIsRestricted ? "Restricted" : "Unrestricted") + '</div>';
         // Use the actual FY2026 budget for every source, including Property
@@ -14529,7 +14804,7 @@
         return '<' + tag + (target ? ' type="button" data-revenue-explorer-target="' + escapeHtml(target) + '"' : "") + '><div class="wc-revenue-card-head"><div class="wc-revenue-card-head-main"><strong>' + escapeHtml(revenueLedgerSourceLabel(source.name)) + '</strong><b class="wc-revenue-card-amount">' + escapeHtml(wholeMillionRevenueCurrency(source.amount)) + '</b><small class="wc-revenue-card-share">' + Math.round(source.share * 100) + '% of total budget</small></div><div class="wc-revenue-card-badge-stack"><div class="wc-revenue-card-badges">' + sourceAccessBadgeHtml + '<div class="wc-revenue-recurrence-badge ' + (recurrenceLabel === "Non-recurring" ? "is-nonrecurring" : "is-recurring") + '" data-revenue-tooltip="' + (recurrenceLabel === "Non-recurring" ? "Non-recurring revenue is expected as a one-time or irregular source rather than a dependable annual stream." : "Recurring revenue is expected to continue as an annual source, subject to changes in collections and policy.") + '">' + recurrenceLabel + '</div><div class="wc-revenue-control-badge ' + escapeHtml(control.className) + '" data-revenue-tooltip="' + escapeHtml(control.text) + '">' + escapeHtml(control.level.replace(/ local control$/i, " control")) + '</div></div></div></div>' + revenueChangeHtml(source.amount, priorAmount, source.name) + '</' + tag + '>';
       }).join("");
       const concentrationHtml = '<section class="wc-revenue-concentration" aria-labelledby="revenue-explorer-title">' +
-        '<div class="wc-revenue-concentration-head"><div><h3 id="revenue-explorer-title">Revenue Budget Explorer</h3><p>See where Walton County&rsquo;s FY 2027 funding comes from and how each source supports the budget.</p><p>Select a card for details or open the ledger for the full budget. Select About revenue badges for help with the labels.</p><div class="wc-revenue-card-summary-row wc-explorer-head-split"><div class="wc-revenue-support-split"><div><span>Estimated paid by visitors</span><b>' + escapeHtml(wholeMillionRevenueCurrency(visitorSupportedRevenue)) + '</b></div><div><span>Estimated paid by non-visitors</span><b>' + escapeHtml(wholeMillionRevenueCurrency(locallySupportedRevenue)) + '</b></div></div></div><div class="wc-revenue-card-summary-row wc-explorer-head-share"><p class="wc-revenue-concentration-summary"><strong>' + twelveLargestSharePercent + '%</strong> of the total revenue budget is represented by the 12 sources shown below.</p></div></div><aside class="wc-revenue-total-budget"><div class="wc-revenue-total-primary"><span>Total revenue budget</span><strong>' + escapeHtml(formatCurrency(total)) + '</strong><small class="wc-revenue-total-change ' + (totalRevenueChange > 0 ? "is-increase" : totalRevenueChange < 0 ? "is-decrease" : "") + '">' + (totalRevenueChange >= 0 ? "+" : "−") + escapeHtml(compactRevenueCurrency(Math.abs(totalRevenueChange))) + ' (' + (totalRevenueChangePercent === null ? "No prior-year base" : (totalRevenueChangePercent >= 0 ? "+" : "−") + Math.abs(totalRevenueChangePercent).toFixed(1) + '%') + ')</small><div class="wc-revenue-view-actions"><button type="button" class="wc-capital-about-button" data-property-tax-calculator-open aria-haspopup="dialog">Property Tax Calculator</button><a class="wc-ledger-card-button" href="summary-of-property-tax-allocations.html" data-explorer-popup-trigger="Property Tax Allocation Ledger">View Property Tax Ledger</a><a class="wc-revenue-ledger-trigger wc-ledger-card-button" href="revenue-ledger.html" data-explorer-popup-trigger="Revenue Ledger">View Revenue Ledger</a><button type="button" class="wc-revenue-peer-trigger" hidden aria-controls="revenue-peer-comparison" aria-expanded="false">View Revenue Comparison</button></div></div></aside></div>' +
+        '<div class="wc-revenue-concentration-head"><div><h3 id="revenue-explorer-title">Revenue Budget Explorer</h3><p>See where Walton County&rsquo;s FY 2027 funding comes from and how each source supports the budget.</p><p>Select a card for details or open the ledger for the full budget. Select About revenue badges for help with the labels.</p><div class="wc-revenue-card-summary-row wc-explorer-head-split"><div class="wc-revenue-support-split"><div><span>Estimated paid by visitors</span><b>' + escapeHtml(wholeMillionRevenueCurrency(visitorSupportedRevenue)) + '</b></div><div><span>Estimated paid by non-visitors</span><b>' + escapeHtml(wholeMillionRevenueCurrency(locallySupportedRevenue)) + '</b></div></div></div><div class="wc-revenue-card-summary-row wc-explorer-head-share"><p class="wc-revenue-concentration-summary"><strong>' + twelveLargestSharePercent + '%</strong> of the total revenue budget is represented by the 12 sources shown below.</p></div></div><aside class="wc-revenue-total-budget"><div class="wc-revenue-total-primary"><span>Total revenue budget</span><strong>' + escapeHtml(formatCurrency(total)) + '</strong><small class="wc-revenue-total-change ' + (totalRevenueChange > 0 ? "is-increase" : totalRevenueChange < 0 ? "is-decrease" : "") + '">' + (totalRevenueChange >= 0 ? "+" : "−") + escapeHtml(compactRevenueCurrency(Math.abs(totalRevenueChange))) + ' (' + (totalRevenueChangePercent === null ? "No prior-year base" : (totalRevenueChangePercent >= 0 ? "+" : "−") + Math.abs(totalRevenueChangePercent).toFixed(1) + '%') + ')</small><div class="wc-revenue-view-actions"><button type="button" class="wc-capital-about-button" data-property-tax-calculator-open aria-haspopup="dialog">Property Tax Calculator</button><a class="wc-revenue-ledger-trigger wc-ledger-card-button" href="revenue-ledger.html" data-explorer-popup-trigger="Revenue Ledger">View Revenue Ledger</a><button type="button" class="wc-revenue-peer-trigger" hidden aria-controls="revenue-peer-comparison" aria-expanded="false">View Revenue Comparison</button></div></div></aside></div>' +
         '<button type="button" class="wc-capital-about-button wc-revenue-badges-help-button" data-revenue-badges-help>About revenue badges</button>' +
         '<div class="wc-revenue-snapshot">' +
           largestSourceCardsHtml +
@@ -16451,7 +16726,7 @@
         sourceTotalsEl,
         renderTable({
           caption: "Funding by Revenue Source",
-          columns: [{ label: "Fund" }, { label: "Revenue Source" }, { label: "Share", num: true }, { label: "Amount", num: true }],
+          columns: [{ label: "Fund" }, { label: "Revenue Source" }, { label: "Share", num: true }, { label: "Budget", num: true }],
           bodyRows: bodyRows
         })
       );
@@ -16606,7 +16881,7 @@
 
       const baseColumns = (showDeptColumn ? [{ label: "Department" }] : [])
         .concat([{ label: "Item Description" }, { label: "New / Replacement" }, { label: "Type" }, { label: "BCC Replacement #" }, { label: "Revenue Source" }]);
-      const columns = baseColumns.concat([{ label: "Purchase Status" }, { label: "PO #" }, { label: "Amount", num: true }]);
+      const columns = baseColumns.concat([{ label: "Purchase Status" }, { label: "PO #" }, { label: "Budget", num: true }]);
       const unfundedColumns = baseColumns.concat([{ label: "Amount", num: true }]);
 
       if (!items.length) {
@@ -16818,12 +17093,12 @@
       container.innerHTML =
         renderTable({
           caption: "Funding by Revenue Source",
-          columns: [{ label: "Fund" }, { label: "Revenue Source" }, { label: "Share", num: true }, { label: "Amount", num: true }],
+          columns: [{ label: "Fund" }, { label: "Revenue Source" }, { label: "Share", num: true }, { label: "Budget", num: true }],
           bodyRows: sourceRows
         }) +
         renderTable({
           caption: yearLabel + " Machinery, Vehicles & Equipment",
-          columns: [{ label: "Department" }, { label: "Item" }, { label: "Revenue Source" }, { label: "Amount", num: true }],
+          columns: [{ label: "Department" }, { label: "Item" }, { label: "Revenue Source" }, { label: "Budget", num: true }],
           bodyRows: bodyRows
         });
     });
@@ -17740,7 +18015,7 @@
         const dept = personnelDeptDisplayName(row.Dept_Name);
         const fte = Number(row[2027]) || 0;
         fteByDept.set(dept, (fteByDept.get(dept) || 0) + fte);
-        const area = expenseActivityForRow(row) || "General Government";
+        const area = staffingActivityForRow(row);
         fteByFunction.set(area, (fteByFunction.get(area) || 0) + fte);
       });
       // Show eleven named departments plus the combined remainder. At the
@@ -17750,6 +18025,10 @@
       const largestDeptNames = new Set(largestDepartments.map((item) => item[0]));
       const allOtherFte = Array.from(fteByDept.entries()).filter((item) => !largestDeptNames.has(item[0])).reduce((sum, item) => sum + item[1], 0);
       const functionRows = Array.from(fteByFunction.entries()).sort((a, b) => b[1] - a[1]);
+      const staffFte = (names) => staffingRows.reduce((sum, row) => sum + (names.includes(row.Dept_Name) ? Number(row[2027]) || 0 : 0), 0);
+      const functionNoteText = "Includes Constitutional Officers. Public Safety includes the Sheriff’s Office (" + formatNumber(staffFte(["Sheriff"])) +
+        " FTE). General Government includes the Clerk of Courts, Property Appraiser, Supervisor of Elections, and Tax Collector (" +
+        formatNumber(staffFte(["Clerk of Circuit Court", "Property Appraiser", "Supervisor of Elections", "Tax Collector"])) + " FTE).";
       // Per-department personnel cost (current + prior), keyed the same
       // alias-canonical way buildPersonnelCostFteByDept matches cost rows to
       // staffing rows, so the largest-staffing-department cards can show a
@@ -17863,12 +18142,12 @@
               '<div class="wc-personnel-explainer-fte"><ul>' +
                 '<li><strong>Full-time is 1.0 FTE.</strong> A standard 40-hour position always counts as one.</li>' +
                 '<li><strong>Part-time is proportional.</strong> Hours convert to their share of a full-time week.</li>' +
-                '<li><strong>Positions, not people.</strong> Two people sharing one role can equal one full-time employee.</li>' +
+                '<li><strong>It’s not a headcount.</strong> Two people who each work half-time are two employees but count as 1.0 FTE.</li>' +
               '</ul><table><tbody>' +
                 '<tr><td>1 employee, 40 hrs/week</td><td>1.0 FTE</td></tr>' +
                 '<tr><td>2 employees, 20 hrs/week each</td><td>1.0 FTE</td></tr>' +
                 '<tr><td>1 employee, 20 hrs/week</td><td>0.5 FTE</td></tr>' +
-              '</tbody></table></div></section>' + (functionRows.length ? '<section><h3>Staff by functional area</h3><div class="wc-personnel-explainer-bars">' + functionRows.map((item) => '<div><span>' + escapeHtml(item[0]) + '</span><b>' + escapeHtml(formatNumber(item[1])) + ' FTE</b><i><em style="width:' + (maxFunctionFte ? (item[1] / maxFunctionFte * 100).toFixed(1) : 0) + '%"></em></i></div>').join("") + '</div></section>' : '')],
+              '</tbody></table></div></section>' + (functionRows.length ? '<section><h3>Staff by functional area</h3><p>' + escapeHtml(functionNoteText) + '</p><div class="wc-personnel-explainer-bars">' + functionRows.map((item) => '<div><span>' + escapeHtml(item[0]) + '</span><b>' + escapeHtml(formatNumber(item[1])) + ' FTE</b><i><em style="width:' + (maxFunctionFte ? (item[1] / maxFunctionFte * 100).toFixed(1) : 0) + '%"></em></i></div>').join("") + '</div></section>' : '')],
             ['includes', 'What&rsquo;s included', '<section><h3>What personnel cost includes</h3><p>Personnel cost is more than salaries. Every budgeted position carries five categories of cost, and the totals on this card include all five.</p><ol class="wc-personnel-explainer-parts">' + costParts.map((part) => '<li><strong>' + part[0] + '</strong><span>' + part[1] + '</span></li>').join("") + '</ol></section>'],
             ['drivers', 'Cost drivers', '<section><h3>What drives cost up or down</h3><p>The pay and health premium figures below apply to Board departments. Florida sets FRS rates statewide.</p><div class="wc-personnel-explainer-drivers">' + drivers.map((d) => '<article><b>' + d[0] + '</b><strong>' + d[1] + '</strong><span>' + d[2] + '</span>' + '<em>' + escapeHtml(d[3]) + '</em>' + '</article>').join("") + '</div></section>' +
             '<section class="wc-personnel-explainer-frs"><h3 id="wc-personnel-frs-heading">FRS employer contribution rates</h3>' +
@@ -17974,7 +18253,7 @@
             '<article class="pq-stat-card"><b>' + escapeHtml(formatNumber(boardFte2027)) + ' FTE</b><span>Board Departments</span><small>Departments that report to the County Administrator.</small></article>' +
             '<article class="pq-stat-card"><b>' + escapeHtml(formatNumber(constitutionalFte2027)) + ' FTE</b><span>Constitutional Officers</span><small>Clerk of Courts, Property Appraiser, Supervisor of Elections, Tax Collector, and Sheriff.</small></article>' +
           '</div>' +
-          '<div class="pq-bar-card"><h3>Staff by Functional Area</h3><div class="pq-bar-list">' + functionBarsHtml + '</div></div>' +
+          '<div class="pq-bar-card"><h3>Staff by Functional Area</h3><p>' + escapeHtml(functionNoteText) + '</p><div class="pq-bar-list">' + functionBarsHtml + '</div></div>' +
           '<div class="pq-bar-card"><h3 id="pq-cost-mix-heading">What drives Board department personnel cost?</h3><div class="pq-bar-list">' + costMixBarsHtml + '</div></div>' +
           '<div class="pq-bar-card"><h3>Workforce Turnover &amp; Hiring Outlook</h3><div class="pq-driver-grid">' +
             '<article class="pq-driver-card"><b>11.4%</b><strong>FY 2026 Turnover</strong><p>Board department voluntary turnover.</p></article>' +
@@ -18337,16 +18616,66 @@
     return PERSONNEL_COST_DEPT_ALIAS_MAP[norm] || norm;
   }
 
+  // The staffing sheet starts at FY 2024. FY 2022 and FY 2023 are the
+  // published department totals from the FY 2024 Final Budget's "Summary of
+  // Personnel" (pp. 22-23), as [FY 2022, FY 2023]. That budget reported one
+  // Tourism Administration total, not separate marketing, sales and
+  // communications offices, and facilities, custodial and parks maintenance
+  // are now one office. Offices it did not list on their own (Engineering,
+  // Environmental Resources, Beach Tram, Circuit Court) are left out.
+  const PERSONNEL_FTE_HISTORY_YEARS = [2022, 2023, 2024, 2025];
+  const PERSONNEL_FTE_HISTORY_SOURCE_URL = "https://www.mywaltonfl.gov/DocumentCenter/View/42332/2024-Final-Budget";
+  const PUBLISHED_FTE_FY2022_2023 = {
+    "Board of County Commissioners": [14, 10],
+    "County Administration": [13, 15],
+    "Code Compliance": [35, 41],
+    "Office of the County Attorney": [9, 9],
+    "Planning": [34, 38],
+    "Geographic Info Systems": [6, 6],
+    "Human Resources": [8, 9],
+    "Office of Management and Budget": [6, 8],
+    "Purchasing": [6, 8],
+    "County Libraries": [17.5, 19.5],
+    "Probation": [5, 4],
+    "Veteran Services": [2, 2],
+    "Emergency Management": [4, 4],
+    "Recreation": [3, 5],
+    "Eagle Springs Golf and Recreation Center": [9, 11],
+    "Eagle Springs Grill": [0, 12],
+    "Extension Office": [10, 10],
+    "Soil Conservation": [2, 2],
+    "Building Construction and Maintenance": [24 + 9 + 18, 28 + 10 + 20],
+    "Tax Collector": [40, 40],
+    "Sheriff": [512, 563],
+    "Property Appraiser": [35, 36],
+    "Supervisor of Elections": [9.5, 9.5],
+    "Clerk of Circuit Court": [73, 74],
+    "Public Works": [156, 159],
+    "Building Department": [21, 24],
+    "Mosquito Control": [7, 8],
+    "Housing & Urban Development": [4, 4],
+    "Tourism Administration": [21.5, 21.5],
+    "Tourism Beach Operations": [61, 67],
+    "Solid Waste": [21, 25]
+  };
+
   function buildPersonnelCostFteByDept() {
     const totals = new Map();
     (cache.staffing || []).forEach((row) => {
       const fundName = fundNameForStaffingRow(row);
       const deptName = tourismDeptLabel(personnelCostDeptDisplayName(row.Dept_Name), fundName);
       const key = personnelCostFteMatchKey(deptName);
-      if (!totals.has(key)) totals.set(key, { prior: 0, current: 0 });
+      if (!totals.has(key)) totals.set(key, { prior: 0, current: 0, history: {} });
       const entry = totals.get(key);
       entry.prior += row[2026] || 0;
       entry.current += row[2027] || 0;
+      const published = PUBLISHED_FTE_FY2022_2023[/^Code Compliance/.test(row.Dept_Name) ? "Code Compliance" : row.Dept_Name];
+      if (published) {
+        entry.history[2022] = published[0];
+        entry.history[2023] = published[1];
+      }
+      entry.history[2024] = (entry.history[2024] || 0) + (row[2024] || 0);
+      entry.history[2025] = (entry.history[2025] || 0) + (row[2025] || 0);
     });
     return totals;
   }
@@ -18678,7 +19007,10 @@
       const isLandUseAttorney = normalizeDeptName(row.Position_Name) === "land use attorney";
       const isCodeCompliance = normalizeDeptName(deptName) === "code compliance";
       const isPlanning = normalizeDeptName(deptName) === "planning";
-      const hideFte = isLandUseAttorney && isCodeCompliance;
+      // The Human Resources Generalist - Tourism is paid from Tourism's budget
+      // but counted in Human Resources' headcount.
+      const isTourismHrGeneralist = normalizeDeptName(row.Position_Name) === "human resources generalist tourism" && normalizeDeptName(deptName) !== "human resources";
+      const hideFte = (isLandUseAttorney && isCodeCompliance) || isTourismHrGeneralist;
       // A handful of positions carry Standard_Hours_per_Year of 1040
       // instead of the usual full-time 2080 -- part-time roles at 100%
       // Allocation but only half the standard annual hours, so their real
@@ -19194,7 +19526,7 @@
         "</div>" +
         '<div class="wc-data-table-scroll" tabindex="0" role="region" aria-label="Budget table; scroll horizontally for more columns">' +
         '<table class="wc-data-table wc-staffing-table wc-personnel-position-detail">' +
-        "<thead><tr><th>Position</th><th class=\"wc-num wc-personnel-position-fte-optional-col\">FY 2024 FTE</th><th class=\"wc-num wc-personnel-position-fte-optional-col\">FY 2025 FTE</th><th class=\"wc-num\">FY 2026 FTE</th><th class=\"wc-num\">FY 2027 FTE</th><th class=\"wc-num\">+/−</th><th class=\"wc-num\">Salaries &amp; Wages</th><th class=\"wc-num wc-personnel-position-optional-col\">3% COLA</th><th class=\"wc-num\"><span class=\"wc-personnel-full-amt\">Retirement, Health Insurance &amp; Other Benefits</span><span class=\"wc-personnel-base-amt\">Retirement &amp; Other Benefits</span></th><th class=\"wc-num wc-personnel-position-optional-col\">Health Insurance</th><th class=\"wc-num wc-personnel-position-optional-col\" title=\"The budgeted 5% active-employee premium increase. Health Insurance plus this increase equals the budgeted health insurance cost, which is included in Total Personnel Cost.\">5% Health Insurance Increase</th><th class=\"wc-num\">Total Personnel Cost</th></tr></thead>" +
+        "<thead><tr><th>Position</th><th class=\"wc-num wc-personnel-position-fte-optional-col\">FY 2024 FTE</th><th class=\"wc-num wc-personnel-position-fte-optional-col\">FY 2025 FTE</th><th class=\"wc-num\">FY 2026 FTE</th><th class=\"wc-num\">FY 2027 FTE</th><th class=\"wc-num\" style=\"white-space:nowrap\">+/−</th><th class=\"wc-num\">Salaries &amp; Wages</th><th class=\"wc-num wc-personnel-position-optional-col\">3% COLA</th><th class=\"wc-num\"><span class=\"wc-personnel-full-amt\">Retirement, Health Insurance &amp; Other Benefits</span><span class=\"wc-personnel-base-amt\">Retirement &amp; Other Benefits</span></th><th class=\"wc-num wc-personnel-position-optional-col\">Health Insurance</th><th class=\"wc-num wc-personnel-position-optional-col\" title=\"The budgeted 5% active-employee premium increase. Health Insurance plus this increase equals the budgeted health insurance cost, which is included in Total Personnel Cost.\">5% Health Insurance Increase</th><th class=\"wc-num\">Total Personnel Cost</th></tr></thead>" +
         "<tbody>" + positionRows.join("") + "</tbody></table></div>";
     } else {
       positionsHtml = '<div class="wc-data-empty">No position-level cost data is available yet for this department.</div>';
@@ -19293,6 +19625,8 @@
           notBudgeted: notBudgeted,
           costElsewhere: !p.Cost.Total,
           salary: round(p.Cost.Salaries),
+          // Part of salary that is the department's overtime, spread evenly.
+          overtimeShare: p.excludeFromReconciliation ? 0 : (positions.overtimeTotal || 0) / (positions.filter((q) => !q.excludeFromReconciliation).length || 1),
           benefits: round(p.Cost.Retirement + p.Cost.HealthInsurance + p.Cost.OtherBenefits),
           salaryRate: Math.round(salaryRate * 1e6) / 1e6,
           total: round(p.Cost.Total),
@@ -19462,6 +19796,43 @@
     };
   }
 
+  // Primary Funding Source column and filter on the Personnel Ledger: the
+  // largest FY 2027 revenue the budget assigns to the department, under the
+  // same name the Revenue Ledger uses. A second source is listed when the
+  // largest is less than the department's FY 2027 personnel cost. County
+  // Administration Offices combines many offices with different funding.
+  const MULTIPLE_FUNDING_SOURCE_DEPTS = new Set(["County Administration Offices"]);
+  function fundingSourceLedgerName(row) {
+    const name = revenueLedgerSourceLabel(revenueAccountDisplayName(row));
+    // Public Works and Mossy Head receive the surtax as a transfer.
+    if (/^interfund group transfer/i.test(name) && /small county surtax/i.test(row.Note || "")) return "Discretionary Sales Surtax";
+    // The Sheriff's property taxes reach its fund as a transfer.
+    if (/^interfund group transfer/i.test(name) && /^property tax/i.test(row.Note || "")) return "Ad Valorem Taxes";
+    if (/^ad valorem taxes$/i.test(name) && fundCodeForRow(row) === "105") return "Ad Valorem Taxes (Mosquito Control Fund)";
+    if (/^tourist development tax/i.test(name)) return "Tourist Development Tax";
+    // The Building Fund's FY 2027 budget spends permit revenue saved from
+    // prior years, so name what it came from; the table note explains it.
+    if (/balance brought forward/i.test(name) && fundCodeForRow(row) === "103") return "Building Permits";
+    return name;
+  }
+  function primaryFundingSources(deptName, rawDeptNames, funds, personnelCost) {
+    if (MULTIPLE_FUNDING_SOURCE_DEPTS.has(deptName)) return ["Multiple Sources"];
+    const names = new Set(Array.from(rawDeptNames, (name) => normalizeDeptName(String(name).replace(/^(Code Compliance) (Beach|Street)$/i, "$1").replace(/ - Bailiff Services$/i, ""))));
+    const revenues = cache.revenues || [];
+    let rows = revenues.filter((row) => names.has(normalizeDeptName(row.Dept_Name)));
+    // Tourism revenue is budgeted once for the whole fund. Any other office
+    // with no assigned revenue shows a dash rather than a guess.
+    if (!rows.length && funds.size === 1 && funds.has("Tourist Development Fund")) rows = revenues.filter((row) => funds.has(fundNameForRow(row)));
+    const totals = new Map();
+    rows.forEach((row) => {
+      const amount = Number(row.FY2027_Proposed) || 0;
+      if (amount) totals.set(fundingSourceLedgerName(row), (totals.get(fundingSourceLedgerName(row)) || 0) + amount);
+    });
+    // An officer's returned surplus isn't shown as a funding source.
+    const ranked = Array.from(totals).filter(([name]) => !/^surplus budget/i.test(name)).sort((a, b) => b[1] - a[1]);
+    return ranked.slice(0, ranked.length && ranked[0][1] < personnelCost ? 2 : 1).map(([name]) => name);
+  }
+
   function renderPersonnelCostSummary(container) {
     if (!container) return;
     const rows = buildPersonnelCostRows();
@@ -19479,14 +19850,23 @@
     // not each individual office -- so a selection here always matches a
     // row actually shown in the table.
     const departments = uniqueSorted(boardRows.map((r) => boardDepartmentRollupName(r.RawDeptName) || r.Dept_Name));
-    const funds = uniqueSorted(boardRows.map((r) => r.Fund_Name));
+    const boardDeptNameForRow = (r) => boardDepartmentRollupName(r.RawDeptName) || r.Dept_Name;
+    const fundingSourcesForRows = (name, sourceRows) => primaryFundingSources(
+      name,
+      new Set(sourceRows.map((r) => r.RawDeptName || r.Dept_Name)),
+      new Set(sourceRows.map((r) => r.Fund_Name)),
+      sourceRows.reduce((sum, r) => sum + r.Salaries + r.Retirement + r.HealthInsurance + r.OtherBenefits, 0)
+    );
+    const fundingSourcesByDept = new Map(departments.map((name) => [name, fundingSourcesForRows(name, boardRows.filter((r) => boardDeptNameForRow(r) === name))]));
+    const fundingSources = uniqueSorted(Array.from(fundingSourcesByDept.values()).flat());
 
     container.innerHTML =
       '<section aria-labelledby="wc-personnel-board-summary-title"><h2 id="wc-personnel-board-summary-title" class="wc-profile-section-title">Board Departments</h2><div class="wc-personnel-dept-summary wc-dept-beta-figures" data-personnel-board-summary></div></section>' +
       '<div class="wc-filter-bar wc-machinery-picker" data-personnel-board-filters>' +
-      filterComboFieldHtml({ idPrefix: "wcPersonnelCostFund", label: "Fund", options: funds }) +
+      filterComboFieldHtml({ idPrefix: "wcPersonnelCostSource", label: "Primary Funding Source", options: fundingSources }) +
       filterComboFieldHtml({ idPrefix: "wcPersonnelCostDept", label: "Department", options: departments }) +
       '<button type="button" class="wc-view-budget-lines-toggle" id="wcPersonnelCostIncreasesToggle" aria-pressed="false">Show COLA, Health Insurance &amp; Increase</button>' +
+      '<button type="button" class="wc-view-budget-lines-toggle" id="wcPersonnelPriorFteToggle" aria-pressed="false">Show FY 2022–2025 FTE</button>' +
       '<button type="button" class="wc-view-budget-lines-toggle" id="wcPersonnelCostExportAllButton">Export All Positions (CSV)</button>' +
       "</div>" +
       '<div class="wc-financial-summary-table" id="wc-personnel-board-table"></div>' +
@@ -19500,11 +19880,11 @@
     const boardSummary = container.querySelector("[data-personnel-board-summary]");
     const constitutionalSummary = container.querySelector("[data-personnel-constitutional-summary]");
     let selectedDept = "";
-    let selectedFund = "";
+    let selectedSource = "";
     let selectedFunction = "";
     const personnelFunctionByDept = new Map();
     (cache.staffing || []).forEach((row) => {
-      const functionName = expenseActivityForRow(row) || "General Government";
+      const functionName = staffingActivityForRow(row);
       personnelFunctionByDept.set(personnelCostFteMatchKey(row.Dept_Name), functionName);
       personnelFunctionByDept.set(normalizeDeptName(row.Dept_Name), functionName);
       personnelFunctionByDept.set(personnelCostFteMatchKey(personnelDeptDisplayName(row.Dept_Name)), functionName);
@@ -19536,15 +19916,33 @@
       renderBoth();
     });
 
+    const priorFteToggle = container.querySelector("#wcPersonnelPriorFteToggle");
+    priorFteToggle.addEventListener("click", () => {
+      const showing = document.body.classList.toggle("wc-show-personnel-fte-history");
+      priorFteToggle.setAttribute("aria-pressed", showing ? "true" : "false");
+      priorFteToggle.textContent = (showing ? "Hide" : "Show") + " FY 2022–2025 FTE";
+    });
+    // Hidden until the toggle above is on. A year with no published count
+    // for any office in the row shows a dash, not a zero.
+    function fteHistoryCellsHtml(history) {
+      return PERSONNEL_FTE_HISTORY_YEARS.map((year) => '<td class="wc-num wc-personnel-fte-history-col">' +
+        (history[year] === undefined ? '<span class="wc-visually-muted">&mdash;</span>' : formatNumber(history[year])) + "</td>").join("");
+    }
+    function addFteHistory(target, history) {
+      PERSONNEL_FTE_HISTORY_YEARS.forEach((year) => {
+        if (history && history[year] !== undefined) target[year] = (target[year] || 0) + history[year];
+      });
+    }
+
     function renderScope(scope, tableEl) {
       const isBoardScope = scope === "board";
       const summary = isBoardScope ? boardSummary : constitutionalSummary;
       const deptName = isBoardScope ? selectedDept : "";
-      const fundName = isBoardScope ? selectedFund : "";
+      const sourceName = isBoardScope ? selectedSource : "";
       const items = rows.filter((r) =>
         (isBoardScope ? !isConstitutionalPersonnelDept(r.Dept_Name) : isConstitutionalPersonnelDept(r.Dept_Name)) &&
         (!selectedFunction || (personnelFunctionByDept.get(personnelCostFteMatchKey(r.Dept_Name)) || personnelFunctionByDept.get(normalizeDeptName(r.Dept_Name)) || expenseActivityForRow(r)) === selectedFunction) &&
-        (!deptName || (boardDepartmentRollupName(r.RawDeptName) || r.Dept_Name) === deptName) && (!fundName || r.Fund_Name === fundName)
+        (!deptName || boardDeptNameForRow(r) === deptName) && (!sourceName || (fundingSourcesByDept.get(boardDeptNameForRow(r)) || []).includes(sourceName))
       );
 
       if (!items.length) {
@@ -19564,25 +19962,23 @@
       const officesByGroup = new Map();
       items.forEach((r) => {
         const groupKey = isBoardScope ? (boardDepartmentRollupName(r.RawDeptName) || r.Dept_Name) : r.Dept_Name;
-        if (!totals.has(groupKey)) totals.set(groupKey, { Salaries: 0, Retirement: 0, HealthInsurance: 0, OtherBenefits: 0, PriorTotal: 0, Funds: new Set() });
+        if (!totals.has(groupKey)) totals.set(groupKey, { Salaries: 0, Retirement: 0, HealthInsurance: 0, OtherBenefits: 0, PriorTotal: 0 });
         const t = totals.get(groupKey);
         t.Salaries += r.Salaries;
         t.Retirement += r.Retirement;
         t.HealthInsurance += r.HealthInsurance;
         t.OtherBenefits += r.OtherBenefits;
         t.PriorTotal += r.PriorTotal || 0;
-        t.Funds.add(r.Fund_Name);
         if (isBoardScope) {
           if (!officesByGroup.has(groupKey)) officesByGroup.set(groupKey, new Map());
           const offices = officesByGroup.get(groupKey);
-          if (!offices.has(r.Dept_Name)) offices.set(r.Dept_Name, { Salaries: 0, Retirement: 0, HealthInsurance: 0, OtherBenefits: 0, PriorTotal: 0, Funds: new Set() });
+          if (!offices.has(r.Dept_Name)) offices.set(r.Dept_Name, { Salaries: 0, Retirement: 0, HealthInsurance: 0, OtherBenefits: 0, PriorTotal: 0 });
           const o = offices.get(r.Dept_Name);
           o.Salaries += r.Salaries;
           o.Retirement += r.Retirement;
           o.HealthInsurance += r.HealthInsurance;
           o.OtherBenefits += r.OtherBenefits;
           o.PriorTotal += r.PriorTotal || 0;
-          o.Funds.add(r.Fund_Name);
         }
       });
 
@@ -19593,7 +19989,7 @@
       // Salaries/COLA/Benefits/Health Insurance columns entirely instead of
       // rendering a row of em-dashes under headers that don't apply.
       const aggregateOnly = deptsInView.length > 0 && deptsInView.every(isAggregateOnlyPersonnelDept);
-      const grand = { Salaries: 0, Fte: 0, FteChange: 0, Cola: 0, Benefits: 0, HealthInsurance: 0, HealthInsuranceIncrease: 0, PriorTotal: 0 };
+      const grand = { Salaries: 0, Fte: 0, FteChange: 0, Cola: 0, Benefits: 0, HealthInsurance: 0, HealthInsuranceIncrease: 0, PriorTotal: 0, FteHistory: {} };
       // FY 2026 -> FY 2027 total-personnel-cost change, shared by every
       // row (aggregate-only or not) and the grand total -- signed the same
       // way the FTE +/- column already is.
@@ -19610,15 +20006,9 @@
       // sub-table (below) needs this same label too.
       const showingOptionalCols = document.body.classList.contains("wc-show-personnel-cost-optional-cols");
       const combinedColumnLabel = showingOptionalCols ? "Retirement & Other Benefits" : "Retirement, Health Insurance & Other Benefits";
-      // A department/office row can span more than one fund (rare, but
-      // happens) -- shows the single fund name when there's only one,
-      // otherwise a plain "Multiple Funds" rather than an inaccurate
-      // single name.
-      function fundCellHtml(fundsSet) {
-        const names = Array.from(fundsSet || []).filter(Boolean);
-        if (!names.length) return '<span class="wc-visually-muted">&mdash;</span>';
-        if (names.length === 1) return escapeHtml(names[0]);
-        return "Multiple Funds";
+      function fundingSourceCellHtml(name) {
+        const sources = fundingSourcesByDept.get(name) || [];
+        return sources.length ? escapeHtml(sources.join(", ")) : '<span class="wc-visually-muted">&mdash;</span>';
       }
       function personnelDetailButton(detailId, name, label) {
         return '<button type="button" class="wc-view-budget-lines-toggle wc-table-row-link" data-target="' + detailId +
@@ -19661,9 +20051,54 @@
         mergedPositions.seasonalPositions = mergedSeasonal;
         return personnelCostDeptDetailHtml(label, mergedPositions, mergedStaffing, summaryHtml);
       }
+      function personnelSummaryHtml(total, priorTotal, fte, fteChange) {
+        const change = total - priorTotal;
+        const signOf = (value) => (value > 0 ? "+" : value < 0 ? "−" : "");
+        return '<div class="wc-personnel-dept-summary">' +
+          '<div><span>FY 2027 personnel cost</span><b>' + formatCurrency(total) + '</b><small>FY 2026: ' + formatCurrency(priorTotal) + '</small></div>' +
+          '<div><span>Cost change from FY 2026</span><b' + (change < 0 ? ' class="is-decrease"' : '') + '>' +
+          signOf(change) + formatCurrency(Math.abs(change)) + '</b></div>' +
+          '<div><span>Budgeted positions</span><b>' + formatNumber(fte) + ' FTE</b><small>' +
+          (fteChange === 0 ? 'No change from FY 2026' : signOf(fteChange) + formatNumber(Math.abs(fteChange)) + ' FTE from FY 2026') + '</small></div></div>';
+      }
+      // "Choose an office" popup for a department with several offices,
+      // matching the Department Explorer's: a sentence and one card per
+      // office. Returns the popup's id.
+      function personnelOfficePicker(deptName, officeMap, total, priorTotal, fte) {
+        const pickerId = "wc-personnel-cost-dept-detail-" + (++budgetLinesDetailCounter);
+        const compact = (value) => value >= 1000000 ? "$" + (value / 1000000).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "M" : formatCurrency(value);
+        const lead = deptName.replace(/ Offices$/, "");
+        // Same order as the Department Explorer: these two departments start
+        // with their administration office, then the largest first.
+        const isLeadOffice = (office) => Number(["county administration", "tourism administration"].includes(normalizeDeptName(office.name)));
+        const offices = Array.from(officeMap, ([name, o]) => ({ name, prior: o.PriorTotal, total: o.Salaries + o.Retirement + o.HealthInsurance + o.OtherBenefits }))
+          .sort((a, b) => isLeadOffice(b) - isLeadOffice(a) || b.total - a.total);
+        const cards = offices.map((office) => {
+          const entry = fteByDept.get(personnelCostFteMatchKey(office.name)) || { prior: 0, current: 0 };
+          const label = office.name === "Environmental Services" ? "Environmental Resources" : office.name;
+          const { detailId, detailHtml } = mergedPersonnelDetailFor(label, [office.name], personnelSummaryHtml(office.total, office.prior, entry.current, entry.current - entry.prior));
+          const holder = document.createElement("div");
+          holder.innerHTML = detailHtml;
+          const detail = holder.querySelector("#" + detailId);
+          detail.dataset.popupTitle = label + " Personnel";
+          detail.dataset.popupKicker = deptName;
+          detail.insertAdjacentHTML("beforeend", '<button type="button" class="wc-dept-info-back" data-personnel-office-target="' + pickerId + '">&larr; All ' + escapeHtml(lead) + ' offices</button>');
+          detailMarkup.push(holder.innerHTML);
+          return '<button type="button" data-personnel-office-target="' + detailId + '"><strong>' + escapeHtml(label) + '</strong><b>' + escapeHtml(compact(office.total)) + '</b><small>' + escapeHtml(formatNumber(entry.current)) + ' FTE</small><span aria-hidden="true">&rarr;</span></button>';
+        });
+        const change = total - priorTotal;
+        detailMarkup.push('<div id="' + pickerId + '" data-office-picker="' + escapeHtml(deptName) + '" hidden>' +
+          '<div class="wc-personnel-explainer-popup wc-personnel-dept-popup wc-dept-info-popup">' +
+          '<p class="wc-dept-info-text">' + escapeHtml(deptName) + ' budgets ' + formatCurrency(total) + ' for FY 2027 personnel (' + (change > 0 ? "+" : change < 0 ? "−" : "") + compact(Math.abs(change)) + ' from FY 2026) across ' + offices.length + ' offices with ' + escapeHtml(formatNumber(fte)) + ' FTE. Choose an office to see its positions.</p>' +
+          '<div class="wc-dept-info-office-cards">' + cards.join("") + '</div></div></div>');
+        return pickerId;
+      }
       const bodyRows = deptsInView.map((d) => {
         const t = totals.get(d);
         const isAggregateOnly = isAggregateOnlyPersonnelDept(d);
+        // Bailiff budgets pay the Sheriff's Office for court security. They
+        // have no positions of their own, so FTE shows N/A instead of 0.
+        const isServiceBudget = /bailiff services$/.test(normalizeDeptName(d));
         // Salaries & Wages already has the 3% COLA baked in -- backed out
         // here for display as Salaries - Salaries / 1.03, i.e. the portion
         // of the current total attributable to that 3% increase, not an
@@ -19680,8 +20115,10 @@
           const entry = fteByDept.get(personnelCostFteMatchKey(name)) || { prior: 0, current: 0 };
           acc.prior += entry.prior;
           acc.current += entry.current;
+          addFteHistory(acc.history, entry.history);
           return acc;
-        }, { prior: 0, current: 0 });
+        }, { prior: 0, current: 0, history: {} });
+        addFteHistory(grand.FteHistory, fteEntry.history);
         const fte = fteEntry.current;
         const fteChange = fteEntry.current - fteEntry.prior;
         const fteChangeText = (fteChange > 0 ? "+" : fteChange < 0 ? "−" : "") + formatNumber(Math.abs(fteChange));
@@ -19724,32 +20161,27 @@
         const total = t.Salaries + benefits;
         const priorTotal = t.PriorTotal;
         grand.PriorTotal += priorTotal;
-        const personnelChange = total - priorTotal;
-        const costSign = personnelChange > 0 ? "+" : personnelChange < 0 ? "−" : "";
-        const summaryHtml = '<div class="wc-personnel-dept-summary">' +
-          '<div><span>FY 2027 personnel cost</span><b>' + formatCurrency(total) + '</b><small>FY 2026: ' + formatCurrency(priorTotal) + '</small></div>' +
-          '<div><span>Cost change from FY 2026</span><b' + (personnelChange < 0 ? ' class="is-decrease"' : '') + '>' +
-          costSign + formatCurrency(Math.abs(personnelChange)) + '</b></div>' +
-          '<div><span>Budgeted positions</span><b>' + formatNumber(fte) + ' FTE</b><small>' +
-          (fteChange === 0 ? 'No change from FY 2026' : fteChangeText + ' FTE from FY 2026') + '</small></div></div>';
+        const summaryHtml = personnelSummaryHtml(total, priorTotal, fte, fteChange);
         if (isAggregateOnly) {
-          const detailId = "wc-personnel-cost-dept-detail-" + (++budgetLinesDetailCounter);
-          detailMarkup.push('<div id="' + detailId + '" class="wc-budget-lines-detail" hidden>' + summaryHtml +
-            '<p class="wc-personnel-dept-note">This office reports personnel costs and staffing as totals.</p></div>');
-          const nameButton = personnelDetailButton(detailId, d, d);
+          // These offices report totals only, so there is nothing to open.
+          const nameHtml = "<strong>" + escapeHtml(d) + "</strong>";
+          const fundingHtml = "<td>" + escapeHtml(fundingSourcesForRows(d, rows.filter((r) => r.Dept_Name === d)).join(", ") || "—") + "</td>";
+          const serviceBudgetFteCells = PERSONNEL_FTE_HISTORY_YEARS.map(() => '<td class="wc-num wc-personnel-fte-history-col">N/A</td>').join("") +
+            '<td class="wc-num">N/A</td>'.repeat(3);
           return aggregateOnly
             ? (
-              '<tr class="wc-personnel-constitutional-row"><td>' + nameButton + "</td>" +
+              '<tr class="wc-personnel-constitutional-row"><td>' + nameHtml + "</td>" + fundingHtml +
+              (isServiceBudget ? serviceBudgetFteCells : fteHistoryCellsHtml(fteEntry.history) +
               '<td class="wc-num">' + formatNumber(fteEntry.prior) + "</td>" +
               '<td class="wc-num">' + formatNumber(fte) + "</td>" +
-              '<td class="wc-num' + fteChangeClass + '">' + fteChangeText + "</td>" +
+              '<td class="wc-num' + fteChangeClass + '">' + fteChangeText + "</td>") +
               '<td class="wc-num">' + formatCurrency(priorTotal) + "</td>" +
               '<td class="wc-num"><strong>' + formatCurrency(total) + "</strong></td>" +
               totalChangeCellHtml(total, priorTotal) + "</tr>"
             )
             : (
-              '<tr class="wc-personnel-constitutional-row"><td>' + nameButton + "</td>" +
-              "<td>" + fundCellHtml(t.Funds) + "</td>" +
+              '<tr class="wc-personnel-constitutional-row"><td>' + nameHtml + "</td>" + fundingHtml +
+              fteHistoryCellsHtml(fteEntry.history) +
               '<td class="wc-num">' + formatNumber(fteEntry.prior) + "</td>" +
               '<td class="wc-num">' + formatNumber(fte) + "</td>" +
               '<td class="wc-num' + fteChangeClass + '">' + fteChangeText + "</td>" +
@@ -19763,20 +20195,23 @@
               totalChangeCellHtml(total, priorTotal) + "</tr>"
             );
         }
-        // Open one department-wide position ledger even when several
-        // offices feed this rolled-up department. The shared detail builder
-        // keeps each position's office assignment and inserts office
-        // subtotals, matching the Department Ledger instead of interrupting
-        // the user with a separate office chooser.
-        const fundNote = fundName ? '<p class="wc-personnel-dept-note">The summary reflects the ledger’s fund selection. Position detail covers the offices included in that selection.</p>' : "";
-        const { detailId, detailHtml } = mergedPersonnelDetailFor(d, officeNames, summaryHtml + fundNote);
-        detailMarkup.push(detailHtml);
-        const totalCellHtml = '<td class="wc-num">' + personnelDetailButton(detailId, d, formatCurrency(total)) + "</td>";
+        // A department with several offices lets the reader choose one; the
+        // rest open their position list directly.
+        let detailId;
+        if (officeMap && officeMap.size > 1) {
+          detailId = personnelOfficePicker(d, officeMap, total, priorTotal, fte);
+        } else {
+          const merged = mergedPersonnelDetailFor(d, officeNames, summaryHtml);
+          detailId = merged.detailId;
+          detailMarkup.push(merged.detailHtml);
+        }
+        const totalCellHtml = '<td class="wc-num"><strong>' + formatCurrency(total) + "</strong></td>";
         return (
           '<tr class="wc-personnel-board-group-row"><td>' + personnelDetailButton(detailId, d, d) +
           "</td>" +
-          "<td>" + fundCellHtml(t.Funds) + "</td>" +
-          '<td class="wc-num">' + formatNumber(fteEntry.prior) + "</td>" +
+          "<td>" + fundingSourceCellHtml(d) + "</td>" +
+          fteHistoryCellsHtml(fteEntry.history) +
+              '<td class="wc-num">' + formatNumber(fteEntry.prior) + "</td>" +
           '<td class="wc-num">' + formatNumber(fte) + "</td>" +
           '<td class="wc-num' + fteChangeClass + '">' + fteChangeText + "</td>" +
           '<td class="wc-num">' + formatCurrency(salariesDisplay) + "</td>" +
@@ -19798,7 +20233,8 @@
       bodyRows.push(
         aggregateOnly
           ? (
-            '<tr class="wc-table-total-row"><td>Total</td>' +
+            '<tr class="wc-table-total-row"><td>Total</td><td></td>' +
+            fteHistoryCellsHtml(grand.FteHistory) +
             '<td class="wc-num">' + formatNumber(grand.Fte - grand.FteChange) + "</td>" +
             '<td class="wc-num">' + formatNumber(grand.Fte) + "</td>" +
             '<td class="wc-num">' + (grand.FteChange > 0 ? "+" : grand.FteChange < 0 ? "−" : "") + formatNumber(Math.abs(grand.FteChange)) + "</td>" +
@@ -19809,6 +20245,7 @@
           : (
             '<tr class="wc-table-total-row"><td>Total</td>' +
             "<td></td>" +
+            fteHistoryCellsHtml(grand.FteHistory) +
             '<td class="wc-num">' + formatNumber(grand.Fte - grand.FteChange) + "</td>" +
             '<td class="wc-num">' + formatNumber(grand.Fte) + "</td>" +
             '<td class="wc-num">' + (grand.FteChange > 0 ? "+" : grand.FteChange < 0 ? "−" : "") + formatNumber(Math.abs(grand.FteChange)) + "</td>" +
@@ -19823,7 +20260,7 @@
           )
       );
       const changeSign = grand.FteChange > 0 ? "+" : grand.FteChange < 0 ? "−" : "";
-      const coverage = selectedFunction || deptName || fundName ? "Matching the selected filters"
+      const coverage = selectedFunction || deptName || sourceName ? "Matching the selected filters"
         : isBoardScope ? "All listed Board departments" : "All listed constitutional offices";
       summary.innerHTML =
         '<div><span>FY 2027 budgeted positions</span><b>' + formatNumber(grand.Fte) + ' FTE</b><small>' +
@@ -19832,13 +20269,16 @@
         changeSign + formatNumber(Math.abs(grand.FteChange)) + ' FTE</b><small>FY 2026: ' + formatNumber(grand.Fte - grand.FteChange) + ' FTE</small></div>' +
         '<div><span>FY 2027 personnel cost</span><b>' + formatCurrency(grandTotal) + '</b><small>Salaries and benefits</small></div>';
       if (selectedFunction) {
-        grand.Fte = Array.from((cache.staffing || [])).filter((row) => (expenseActivityForRow(row) || "General Government") === selectedFunction).reduce((sum, row) => sum + (Number(row[2027]) || 0), 0);
+        grand.Fte = Array.from((cache.staffing || [])).filter((row) => staffingActivityForRow(row) === selectedFunction).reduce((sum, row) => sum + (Number(row[2027]) || 0), 0);
       }
 
       const includesConstitutional = deptsInView.some(isConstitutionalPersonnelDept);
       const constitutionalNote = includesConstitutional
         ? '<p class="wc-personnel-constitutional-note"><strong>Constitutional Officer personnel budgets:</strong> Only each office\'s total FTE and total personnel cost are shown. Contact the Clerk of Courts, Property Appraiser, Supervisor of Elections, Tax Collector, or Sheriff\'s Office directly for details about their respective personnel budgets.</p>'
         : "";
+      const fteHistoryNote = '<p class="wc-personnel-constitutional-note wc-personnel-fte-history-note"><strong>Earlier FTE counts:</strong> FY 2022 and FY 2023 are from the <a href="' +
+        PERSONNEL_FTE_HISTORY_SOURCE_URL + '" target="_blank" rel="noopener">FY 2024 Final Budget</a>, pages 22 and 23. FY 2024 and FY 2025 are from this budget\u2019s staffing records.' +
+        (isBoardScope ? " Engineering and Environmental Resources were first listed on their own in FY 2024." : "") + ' A dash means no separate count was published.</p>';
       const includesBailiffServices = deptsInView.some((d) => /bailiff services$/.test(normalizeDeptName(d)));
       const bailiffNote = includesBailiffServices
         ? '<p class="wc-personnel-constitutional-note"><strong>Court bailiff services:</strong> These amounts support court security provided by the Walton County Sheriff\'s Office.</p>'
@@ -19849,6 +20289,8 @@
           caption: deptName || (selectedFunction ? selectedFunction + " — " + (isBoardScope ? "Board Departments" : "Constitutional Officers") : (isBoardScope ? "Board Departments" : "Constitutional Officers")),
           columns: aggregateOnly ? [
             { label: "Department" },
+            { label: "Primary Funding Source" },
+            ...PERSONNEL_FTE_HISTORY_YEARS.map((year) => ({ label: "FY " + year + " FTE", num: true, classes: ["wc-personnel-fte-history-col"] })),
             { label: "FY 2026 FTE", num: true },
             { label: "FY 2027 FTE", num: true },
             { label: "+/−", num: true },
@@ -19857,7 +20299,8 @@
             { label: "+/−", num: true }
           ] : [
             { label: "Department" },
-            { label: "Fund" },
+            { label: "Primary Funding Source" },
+            ...PERSONNEL_FTE_HISTORY_YEARS.map((year) => ({ label: "FY " + year + " FTE", num: true, classes: ["wc-personnel-fte-history-col"] })),
             { label: "FY 2026 FTE", num: true },
             { label: "FY 2027 FTE", num: true },
             { label: "+/−", num: true },
@@ -19871,7 +20314,7 @@
             { label: "+/−", num: true }
           ],
           bodyRows: bodyRows
-        }) + constitutionalNote + bailiffNote + detailMarkup.join("")
+        }) + fteHistoryNote + constitutionalNote + bailiffNote + detailMarkup.join("")
       );
     }
 
@@ -19880,7 +20323,7 @@
       renderScope("board", boardTableEl);
     }
 
-    // Department and Fund are mutually exclusive -- picking one clears
+    // Department and Funding Source are mutually exclusive -- picking one clears
     // whatever was selected in the other, rather than combining both as an
     // AND filter.
     const deptCombo = setupFilterCombo({
@@ -19891,19 +20334,19 @@
       onSelect: (value) => {
         selectedDept = value;
         if (value) {
-          selectedFund = "";
-          fundCombo.setValue("");
+          selectedSource = "";
+          sourceCombo.setValue("");
         }
         renderBoth();
       }
     });
-    const fundCombo = setupFilterCombo({
-      input: container.querySelector("#wcPersonnelCostFundInput"),
-      results: container.querySelector("#wcPersonnelCostFundResults"),
-      options: funds,
-      getCurrentValue: () => selectedFund,
+    const sourceCombo = setupFilterCombo({
+      input: container.querySelector("#wcPersonnelCostSourceInput"),
+      results: container.querySelector("#wcPersonnelCostSourceResults"),
+      options: fundingSources,
+      getCurrentValue: () => selectedSource,
       onSelect: (value) => {
-        selectedFund = value;
+        selectedSource = value;
         if (value) {
           selectedDept = "";
           deptCombo.setValue("");
@@ -19923,9 +20366,9 @@
       if (!functionName) return;
       selectedFunction = functionName;
       selectedDept = "";
-      selectedFund = "";
+      selectedSource = "";
       deptCombo.setValue("");
-      fundCombo.setValue("");
+      sourceCombo.setValue("");
       renderBoth();
     });
     document.addEventListener("wc-personnel-explore-dept", (event) => {
@@ -19942,9 +20385,9 @@
       const targetDept = isConstitutional ? matchedRow.Dept_Name : (boardDepartmentRollupName(matchedRow.RawDeptName) || matchedRow.Dept_Name);
       selectedFunction = "";
       selectedDept = isConstitutional ? "" : targetDept;
-      selectedFund = "";
+      selectedSource = "";
       deptCombo.setValue(isConstitutional ? "" : targetDept);
-      fundCombo.setValue("");
+      sourceCombo.setValue("");
       renderBoth();
       (isConstitutional ? constitutionalTableEl : boardTableEl).scrollIntoView({ behavior: "smooth", block: "start" });
     });
@@ -19969,7 +20412,7 @@
         const requestedScope = requestedParams.get("scope");
         if (requestedDept) {
           document.dispatchEvent(new CustomEvent("wc-personnel-explore-dept", { detail: { department: requestedDept } }));
-          if (requestedParams.get("positions") === "1") {
+          if (requestedParams.get("positions") === "1" && !isConstitutionalPersonnelDept(requestedDept)) {
             requestAnimationFrame(() => {
               const requestedKey = personnelCostFteMatchKey(requestedDept);
               const matchingRow = Array.from(container.querySelectorAll("tbody tr")).find((row) => {
@@ -21082,7 +21525,7 @@
         if (other > 1) parts.push(["Grants, Aid &amp; Other", other, "Grants, aid, and other uses"]);
         const partsTotal = parts.reduce((sum, part) => sum + Math.max(0, part[1]), 0);
         const mix = partsTotal ? '<section><h3>Budget Breakdown</h3><div class="wc-personnel-explainer-bars wc-personnel-dept-mix">' + parts.filter((part) => part[1] > 0).map((part) => '<div><span>' + part[0] + '<small>' + part[2] + '</small></span><b>' + escapeHtml(formatCurrency(part[1])) + '<small>' + (part[1] / partsTotal * 100).toFixed(0) + '%</small></b><i><em style="width:' + (part[1] / partsTotal * 100).toFixed(1) + '%"></em></i></div>').join("") + '</div>' +
-          (info.capital > 0 ? '<p class="wc-personnel-dept-note">Capital outlay of ' + escapeHtml(formatCurrency(info.capital)) + ' is budgeted separately and shown in the Capital Budget.</p>' : "") + '</section>' : "";
+          (info.capital > 0 ? '<p class="wc-personnel-dept-note">Capital outlay of ' + escapeHtml(formatCurrency(info.capital)) + ' is budgeted separately and shown in the <a href="' + (pageLinkBase ? "" : "../") + 'index.html?explorer=capital" data-open-capital-explorer>Capital Budget</a>.</p>' : "") + '</section>' : "";
         const changing = info.changing ? '<section><h3>What&rsquo;s Changing</h3><p class="wc-dept-info-text">' + escapeHtml(info.changing) + '</p></section>' : "";
         const services = info.services.length ? '<section><h3>Core Services</h3><ul class="wc-dept-info-services">' + info.services.map((item) => '<li>' + escapeHtml(item[0]) + '</li>').join("") + '</ul></section>' : "";
         const offices = info.offices ? '<section><h3>Offices</h3><div class="wc-dept-info-offices">' + info.offices.map((choice) => '<a href="' + escapeHtml(pageLinkBase + choice.href) + '" data-info-popup-open-page="' + escapeHtml(choice.name) + '">' + escapeHtml(choice.name) + ' <span aria-hidden="true">&rarr;</span></a>').join("") + '</div></section>' : "";
@@ -21223,6 +21666,17 @@
           event.preventDefault();
           openDeptOfficePicker(backButton.getAttribute("data-dept-info-offices"), activeBudgetDetailToggle);
         }
+      });
+      // The popup's Capital Budget link switches to that explorer in place.
+      // Phones and new-tab clicks follow the link itself.
+      document.addEventListener("click", (event) => {
+        const link = event.target.closest && event.target.closest("[data-open-capital-explorer]");
+        if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || isMobilePages()) return;
+        const card = document.querySelector('[data-home-explorer="capital"]');
+        if (!card) return;
+        event.preventDefault();
+        closeBudgetDetailModal();
+        card.click();
       });
       const openDeptInfoPopup = (key, trigger) => {
         const info = deptInfoData.get(key);

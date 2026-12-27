@@ -102,7 +102,6 @@ var wcCoreBudgetPages = [
   { title:"Interfund Transfer Ledger", section:"Financial Overview", href:"summary-of-interfund-transfers.html" },
   { title:"Personnel Budget", section:"Financial Overview", href:"../index.html?explorer=personnel" },
   { title:"Machinery, Vehicles, & Equipment Ledger", section:"Capital Budget", href:"summary-of-machinery-vehicles-and-equipment.html" },
-  { title:"Property Tax Allocation Ledger", section:"Financial Overview", href:"summary-of-property-tax-allocations.html" },
   { title:"Contractual Services Ledger", section:"Financial Overview", href:"summary-of-contractual-services.html" },
   { title:"Transaction Search", section:"Financial Summaries", href:"transaction-search.html", keywords:["forensic audit","vendor search","payments","vendor payments","spending search","every transaction","raw transactions","citizen audit"] },
   { title:"Financials", section:"Financial Overview", href:"budget-overview.html" },
@@ -231,10 +230,6 @@ var wcHiddenBudgetPageTitles = new Set([
       "department fund", "which fund", "fund relationship", "department funding", "funded by", "department to fund", "general fund departments", "special revenue departments"
     ],
 
-    "Property Tax Allocation Ledger": [
-      "property tax", "property taxes", "ad valorem", "millage", "what does my property tax fund", "what does my property tax pay for", "tax allocation", "tax breakdown", "where do my taxes go"
-    ],
-
     "Contractual Services Ledger": [
       "contractual services", "summary of contractual services", "contracts", "professional services", "other services", "outside vendor", "vendor spending", "contract spending"
     ],
@@ -256,7 +251,7 @@ var wcHiddenBudgetPageTitles = new Set([
     ],
 
     "Revenue Budget": [
-      "revenues", "revenue", "revenue summary", "property taxes", "ad valorem taxes", "ad valoram taxes", "taxes", "tourist development taxes", "tdt", "tourist tax", "bed tax", "sales tax", "charges for services", "intergovernmental revenues", "fines", "forfeitures", "miscellaneous revenue", "permits", "fees", "special assessments", "millage", "taxable value"
+      "revenues", "revenue", "revenue summary", "property taxes", "ad valorem taxes", "ad valoram taxes", "property tax", "ad valorem", "what does my property tax fund", "what does my property tax pay for", "tax allocation", "property tax allocation ledger", "tax breakdown", "where do my taxes go", "property tax calculator", "taxes", "tourist development taxes", "tdt", "tourist tax", "bed tax", "sales tax", "charges for services", "intergovernmental revenues", "fines", "forfeitures", "miscellaneous revenue", "permits", "fees", "special assessments", "millage", "taxable value"
     ],
 
     "Expenditure Ledger": [
@@ -559,7 +554,6 @@ var wcHiddenBudgetPageTitles = new Set([
     "Budget Calendar": "budget-calendar.html",
     "Fund Descriptions and Structure": "fund-descriptions-and-structure.html",
     "Department to Fund Relationship": "department-to-fund-relationship.html",
-    "Property Tax Allocation Ledger": "summary-of-property-tax-allocations.html",
     "Financial Policies": "financial-policies.html",
     "Budget Policy": "policy-budget.html",
     "Budget Transfers and Amendments Policy": "policy-budget-transfers.html",

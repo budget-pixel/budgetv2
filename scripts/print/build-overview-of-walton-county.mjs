@@ -478,11 +478,11 @@ const html = `<!doctype html>
       </div>
       <div class="quote-block">
         <p class="quote-lead">This balance of rivers, inland communities, and Gulf shoreline has long shaped how Walton County tells its story:</p>
-        <p class="quote-text">&ldquo;Lying here, as it were, in the protecting arms of her bounding rivers&hellip; with her head resting in the lap of Alabama that says, &lsquo;Here let us rest,&rsquo; while the great Mexican Gulf&hellip; humbly washes her feet with its gentle waves to make them pure and white like snow.&rdquo;</p>
+        <p class="quote-text">&ldquo;Lying here, as it were, in the protecting arms of her bounding rivers&hellip; with her head lying in the lap of Alabama, that says, &lsquo;Here let us rest,&rsquo; while the great Mexican Gulf&hellip; humbly washing her feet with its gentle waves, to make them pure and white like snow&hellip;&rdquo;</p>
         <p class="quote-cite">John L. McKinnon, <em>History of Walton County</em></p>
       </div>
     </div>
-    <footer><span>FY 2027 Final Budget</span><b>8</b></footer>
+    <footer><span>FY 2027 Final Budget</span><b>10</b></footer>
   </section>
 
   <section>
@@ -537,7 +537,7 @@ const html = `<!doctype html>
         <p>The Board establishes public policy through ordinances and resolutions, levies taxes and fees, adopts the annual budget, oversees infrastructure and services, approves expenditures, and appoints members to boards and commissions.</p>
       </div>
     </div>
-    <footer><span>FY 2027 Final Budget</span><b>9</b></footer>
+    <footer><span>FY 2027 Final Budget</span><b>11</b></footer>
   </section>
 
   <section>
@@ -561,7 +561,7 @@ const html = `<!doctype html>
         ${historyLinkCards}
       </div>
     </div>
-    <footer><span>FY 2027 Final Budget</span><b>10</b></footer>
+    <footer><span>FY 2027 Final Budget</span><b>12</b></footer>
   </section>
 
 </body></html>`;
