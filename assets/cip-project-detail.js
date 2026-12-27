@@ -291,6 +291,41 @@ function renderUnifiedProjectTimeline(project){
     : "";
 }
 
+// Month number since year 0, for putting phases in date order; null if the
+// date is blank or TBD.
+function phaseMonth(value){
+  const text = formatTimelineDate(value);
+  const match = String(text || "").trim().match(/^([A-Za-z]+) (\d{4})$/);
+  const month = match ? TIMELINE_MONTHS.indexOf(match[1]) : -1;
+  return month === -1 ? null : Number(match[2]) * 12 + month;
+}
+
+// The project's phases (design, construction...). A single phase that only
+// repeats the status and dates above is left out.
+function renderProjectPhases(project){
+  const phases = (Array.isArray(project.phases) ? project.phases : []).filter(phase => hasDisplayValue(phase.name));
+  if(!phases.length) return "";
+  if(phases.length === 1){
+    const only = phases[0];
+    const completion = project.estimated_completion_date || "";
+    const adds = (value, shown) => hasDisplayValue(value) && formatTimelineDate(value) !== formatTimelineDate(shown || "");
+    if(!adds(only.start_date, project.start_date) && !adds(only.complete_date, completion)) return "";
+  }
+  const ordered = phases.slice();
+  const months = phases.map(phase => phaseMonth(phase.start_date));
+  if(months.every(month => month !== null)) ordered.sort((a, b) => phaseMonth(a.start_date) - phaseMonth(b.start_date));
+  return `
+            <ul class="wc-project-phases" aria-label="Project phases">${ordered.map(phase => {
+    const dates = [
+      hasDisplayValue(phase.start_date) ? "Start: " + displayValue(formatTimelineDate(phase.start_date)) : "",
+      hasDisplayValue(phase.complete_date) ? (/^complete$/i.test(phase.status) ? "Completed" : "Est. Completion") + ": " + displayValue(formatTimelineDate(phase.complete_date)) : ""
+    ].filter(Boolean).join(" &middot; ");
+    return `
+              <li><div><strong>${displayValue(phase.name)}</strong>${hasDisplayValue(phase.status) ? `<span class="wc-project-phase-status">${displayValue(phase.status)}</span>` : ""}</div>${dates ? `<p>${dates}</p>` : ""}</li>`;
+  }).join("")}
+            </ul>`;
+}
+
 function getYouTubeEmbedUrl(project){
   const rawValue = getProjectValue(project,["video_url","youtube_url","youtube_video","project_video","video"],"");
 
@@ -332,19 +367,6 @@ function renderProjectVideo(project){
         <iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(project.title || "Capital project")} video" srcdoc="${wcVideoCoverSrcdoc((embedUrl.match(/embed\/([^?]+)/) || [])[1] || "", embedUrl + "&autoplay=1", (project.title || "Capital project") + " video")}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </div>
     </section>
-  `;
-}
-
-function renderTimelineItem(label, value){
-  if(!hasDisplayValue(value)){
-    return "";
-  }
-
-  return `
-    <div class="wc-project-timeline-item">
-      <span>${escapeHtml(label)}</span>
-      <strong>${displayValue(value)}</strong>
-    </div>
   `;
 }
 
@@ -568,30 +590,6 @@ function renderStaffDeliveryValue(project){
   `;
 }
 
-function renderOverviewBadges(project){
-  const badges = [];
-
-  if(project.has_in_house_engineering){
-    badges.push(`
-      <div class="wc-project-highlight-badge">
-        In-House Engineering · ${displayValue(project.in_house_engineering_value_formatted || project.in_house_engineering_value)}
-      </div>
-    `);
-  }
-
-  // Removed Priority badge block
-
-  if(!badges.length){
-    return "";
-  }
-
-  return `
-    <div class="wc-project-highlight-badges">
-      ${badges.join("")}
-    </div>
-  `;
-}
-
 function renderProjectPage(){
   const slug = getRequestedProjectSlug();
   const projects = Array.isArray(window.wcCipProjects) ? window.wcCipProjects : [];
@@ -637,7 +635,6 @@ function renderProjectPage(){
   const target = getProjectValue(project,["target","target_year","year","fiscal_year"]);
   const department = getProjectValue(project,["department","related_department","dept"]);
   const location = getProjectValue(project,["location","project_location","address"]);
-  const fiscalYear = getProjectValue(project,["fiscal_year","fy","year"]);
 
   app.innerHTML = `
 
@@ -702,7 +699,7 @@ function renderProjectPage(){
             </div>
             <div class="wc-project-timeline">
               ${renderUnifiedProjectTimeline(project)}
-            </div>
+            </div>${renderProjectPhases(project)}
           </section>
 ${renderProjectContracts(project)}
 

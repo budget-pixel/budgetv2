@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FY 2028 Request Status — Walton County FY 2027 Budget</title>
-<link rel="stylesheet" href="../assets/style.min.css?v=e7f91b0c88">
-<style>
-.wc-omb-intro{margin:0 0 16px;color:var(--muted);font-size:.84rem;line-height:1.6;max-width:900px}
-</style>
+<!-- OMB's view of every FY 2028 budget request. Opened from the Request status
+     button on fy2028-budget-requests.html, which asks for the OMB access code.
+     Without a code, this page goes back there. Unlisted. -->
+<meta name="wc-standalone" content="true">
+<meta name="robots" content="noindex, nofollow">
+<title>FY 2028 Request Status — Walton County</title>
+<link rel="stylesheet" href="../assets/style.min.css?v=8e204aeefe">
 </head>
 <body>
 
@@ -18,28 +20,22 @@
 <div id="layout">
 <main id="content">
 
-<div class="page-eyebrow">FY 2028 Budget</div>
-<h1 class="page-title">FY 2028 Request Status</h1>
+<div class="wc-rs-head">
+  <div><div class="page-eyebrow">FY 2028 Budget</div>
+  <h1 class="page-title">Request Status</h1></div>
+  <a class="wc-request-secondary" href="fy2028-budget-requests.html">&larr; All departments</a>
+</div>
 
-<section class="bp-request-status" hidden>
-  <p class="wc-omb-intro">Where each department's FY 2028 budget request stands: not started, draft in progress, or submitted.</p>
-  <section class="wc-rs" data-request-status aria-labelledby="request-status-title">
-    <form class="wc-rs-unlock" data-rs-unlock>
-      <label for="wc-rs-code">OMB access code</label>
-      <div class="wc-rs-unlock-row">
-        <input id="wc-rs-code" type="password" autocomplete="off" required>
-        <button type="submit" class="wc-request-primary">Show requests</button>
-      </div>
-      <p class="wc-rs-message" data-rs-message role="status"></p>
-    </form>
-    <div data-rs-board hidden></div>
-  </section>
-</section>
+<div class="wc-rs" data-request-status>
+  <p class="wc-rs-message" data-rs-message role="status"></p>
+  <button type="button" class="wc-request-secondary" data-rs-retry hidden>Try again</button>
+  <div data-rs-board hidden></div>
+</div>
+
 </main>
 </div>
 
-<script src="../assets/nav.min.js?v=795b2c25fd"></script>
-<script src="../assets/board-workshop.min.js?v=b6d0783168"></script>
-<script src="../assets/request-status.min.js?v=50b87632cd"></script>
+<script src="../assets/nav.min.js?v=e2af8aa9ec"></script>
+<script src="../assets/request-status.min.js?v=beea4ef32f"></script>
 </body>
 </html>

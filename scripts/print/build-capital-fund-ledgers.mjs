@@ -80,8 +80,8 @@ const sharedCss = `
   .profile-table th:nth-child(3){ width:20%; }
   .profile-table th:nth-child(4){ width:16%; text-align:right; }
   .profile-table td{ padding:1.7px 5px; }
-  .profile-table tr.subhead td{ padding:4px 5px; background:#f1eddc !important; color:#795f0c; font-size:5.8pt; font-weight:800; letter-spacing:.03em; text-transform:uppercase; }
-  .profile-table tr.type-head td{ background:#e7efe9 !important; color:#003f28; font-size:6pt; }
+  .profile-table tr.subhead td{ padding:3px 5px; background:#f1eddc !important; color:#795f0c; font-size:7.5pt; font-weight:800; letter-spacing:.03em; text-transform:uppercase; }
+  .profile-table tr.type-head td{ background:#e7efe9 !important; color:#003f28; font-size:8pt; }
   .profile-table .project-name{ display:block; color:#003f28; font-weight:800; font-size:6.55pt; }
   .profile-table .project-funding{ display:block; margin-top:1px; color:#68786f; font-size:5.6pt; }
   .profile-table .project-benefit{ display:block; margin-top:1px; color:#33453c; font-size:5.65pt; line-height:1.2; }
@@ -712,7 +712,7 @@ html = html.replace(/\{\{PAGE1\}\}|\{\{PAGE2\}\}|\{\{PAGE3\}\}|\{\{PAGE4\}\}/g, 
 
 const fullHtml = `<!doctype html>
 <html><head><meta charset="utf-8"><title>Capital Fund Ledgers</title>
-<style>${sharedCss}.profile-table,.transport-page .profile-table{font-size:8pt;line-height:1.23}.profile-table th,.transport-page .profile-table th{font-size:7.5pt}.profile-table .project-name,.transport-page .profile-table .project-name{font-size:8.5pt}.profile-table .project-funding,.transport-page .profile-table .project-funding,.profile-table .project-benefit,.transport-page .profile-table .project-benefit{font-size:7.5pt;line-height:1.23}.profile-table td,.transport-page .profile-table td{padding:3px 5px}.proj-table,.item-table,.fund-table{font-size:8pt}.stat-card span{font-size:7.5pt}.note,.footnote{font-size:7.5pt!important}.tourist-capital-page .profile-table th:nth-child(1){width:49%}.tourist-capital-page .profile-table th:nth-child(2){width:12%}.tourist-capital-page .profile-table th:nth-child(3){width:26%}.tourist-capital-page .profile-table th:nth-child(4){width:13%}.tourist-capital-page .profile-table td{padding:2px 5px}.tourist-capital-page .intro{font-size:8.5pt;line-height:1.3;margin-bottom:.08in}.tourist-capital-page .stat-strip{margin:.08in 0}.tourist-capital-page h2{margin:.12in 0 .04in}</style></head>
+<style>${sharedCss}.profile-table,.transport-page .profile-table{font-size:8pt;line-height:1.23}.profile-table th,.transport-page .profile-table th{font-size:7.5pt}.profile-table .project-name,.transport-page .profile-table .project-name{font-size:8.5pt}.profile-table .project-funding,.transport-page .profile-table .project-funding,.profile-table .project-benefit,.transport-page .profile-table .project-benefit{font-size:7.5pt;line-height:1.23}.profile-table td,.transport-page .profile-table td{padding:3px 5px}.profile-table tr.subhead td{padding:2.5px 5px!important}.proj-table,.item-table,.fund-table{font-size:8pt}.stat-card span{font-size:7.5pt}.note,.footnote{font-size:7.5pt!important}.tourist-capital-page .profile-table th:nth-child(1){width:49%}.tourist-capital-page .profile-table th:nth-child(2){width:12%}.tourist-capital-page .profile-table th:nth-child(3){width:26%}.tourist-capital-page .profile-table th:nth-child(4){width:13%}.tourist-capital-page .profile-table td{padding:2px 5px}.tourist-capital-page .intro{font-size:8.5pt;line-height:1.3;margin-bottom:.08in}.tourist-capital-page .stat-strip{margin:.08in 0}.tourist-capital-page h2{margin:.12in 0 .04in}</style></head>
 <body>${html}</body></html>`;
 
 const outPath = process.argv[2] || "/private/tmp/budget-book-capital-fund-ledgers.pdf";

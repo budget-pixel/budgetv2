@@ -254,6 +254,11 @@ function renderYearScheduleTable(year, label, projectList, totalLabel, options){
   const showGroups = showDistrictColumn || groupByType;
   const showStatusColumn = Boolean(options && options.showStatusColumn);
   const disableLinks = Boolean(options && options.disableLinks);
+  // The staff Capital Project Updates page reuses this table: titleCell(project)
+  // supplies its own project button, updatedCell(project) adds a Last updated
+  // column, and yearLabel names the amount column.
+  const titleCell = options && options.titleCell;
+  const updatedCell = options && options.updatedCell;
   const toggleHtml = (options && options.toggleHtml) || "";
   const grantSubtotal = options && options.grantSubtotal;
   const divideBeforeCompleted = Boolean(options && options.divideBeforeCompleted);
@@ -280,7 +285,7 @@ function renderYearScheduleTable(year, label, projectList, totalLabel, options){
     return "";
   }
 
-  const yearLabel = displayYear(year);
+  const yearLabel = (options && options.yearLabel) || displayYear(year);
   // options.omitYearLabel: a sub-ledger of prior/other commitments (e.g. the
   // Tourist Development Fund Ledger) that is not new funding for the year,
   // so its heading, column, and total do not carry the year label.
@@ -363,7 +368,7 @@ function renderYearScheduleTable(year, label, projectList, totalLabel, options){
 
     rowsHtml.push(`
       <tr>
-        <td>${renderProjectTitle(project, year, disableLinks)}</td>
+        <td>${titleCell ? titleCell(project) : renderProjectTitle(project, year, disableLinks)}</td>
         ${showProjectNumberColumn ? `<td>${escapeHtml(project.project_code || "—")}</td>` : ""}
         ${showPastCipYearsColumn ? `<td>${escapeHtml((project.past_cip_years || []).map(displayYear).join(", ") || "—")}</td>` : ""}
         ${showDistrictColumn ? `<td>${escapeHtml(project.district || "Not specified")}</td>` : ""}
@@ -374,7 +379,8 @@ function renderYearScheduleTable(year, label, projectList, totalLabel, options){
         ${showStatusColumn && (isHistoricalYear || !("sheet_status" in project) || project.sheet_status) ? `<td><span class="wc-cip-status-badge ${escapeHtml(project.status_class || "wc-status-planning")}"${project.status_note ? ` title="${escapeHtml(project.status_note)}"` : ""}>${escapeHtml(project.status_text || "Not available")}</span></td>` : ""}
         ${showDateColumns ? `<td>${escapeHtml(projectStartedCell(project))}</td><td>${escapeHtml(projectCompletedCell(project))}</td>` : ""}
         ${showBudgetColumn ? `<td class="wc-num">${project.year_amount_value > 0 ? money(project.year_amount_value) : `<span class="wc-cip-no-amount">${isInHouseNoAmount(project) ? "In-House" : "No amount recorded"}</span>`}</td>` : ""}
-        ${showAmountColumn ? `<td class="wc-num">${project.year_amount_value > 0 ? money(project.year_amount_value) : '<span class="wc-cip-no-amount">' + (isInHouseNoAmount(project) ? "In-House" : "No amount recorded") + '</span>'}</td>` : ""}
+        ${showAmountColumn ? `<td class="wc-num">${project.year_amount_value > 0 ? money(project.year_amount_value) : '<span class="wc-cip-no-amount">' + (isInHouseNoAmount(project) ? "In-House" : "No amount recorded") + '</span>'}</td>` : ""}${updatedCell ? `
+        <td>${escapeHtml(updatedCell(project))}</td>` : ""}
       </tr>
     `);
 
@@ -410,7 +416,7 @@ function renderYearScheduleTable(year, label, projectList, totalLabel, options){
       <div class="wc-data-table-scroll">
         <table class="wc-data-table${alignedColumns ? " wc-cip-aligned-table" : alignedStatusColumns ? " wc-cip-aligned-table wc-cip-status-table" : ""}">
           ${alignedColumns ? '<colgroup><col class="wc-cip-col-project"><col class="wc-cip-col-fund"><col class="wc-cip-col-revenue"><col class="wc-cip-col-amount"></colgroup>' : ""}
-          ${alignedStatusColumns ? '<colgroup><col class="wc-cip-col-project"><col class="wc-cip-col-fund"><col class="wc-cip-col-revenue"><col class="wc-cip-col-phase"><col class="wc-cip-col-status"><col class="wc-cip-col-date"><col class="wc-cip-col-date"><col class="wc-cip-col-amount"></colgroup>' : ""}
+          ${alignedStatusColumns ? '<colgroup><col class="wc-cip-col-project"><col class="wc-cip-col-fund"><col class="wc-cip-col-revenue"><col class="wc-cip-col-phase"><col class="wc-cip-col-status"><col class="wc-cip-col-date"><col class="wc-cip-col-date"><col class="wc-cip-col-amount">' + (updatedCell ? '<col class="wc-cip-col-updated">' : "") + '</colgroup>' : ""}
           <thead>
             <tr>
               <th>Project</th>
@@ -423,14 +429,15 @@ function renderYearScheduleTable(year, label, projectList, totalLabel, options){
               ${showStatusColumn ? "<th>Current Status</th>" : ""}
               ${showDateColumns ? "<th>Started</th><th>Completed</th>" : ""}
               ${showBudgetColumn ? `<th class="wc-num">Budget/Actual</th>` : ""}
-              ${showAmountColumn ? `<th class="wc-num">${escapeHtml(headingYear ? yearLabel : "Amount")}</th>` : ""}
+              ${showAmountColumn ? `<th class="wc-num">${escapeHtml(headingYear ? yearLabel : "Amount")}</th>` : ""}${updatedCell ? `
+              <th>Last updated</th>` : ""}
             </tr>
           </thead>
           <tbody>
             ${rowsHtml.join("")}
             ${showAmountColumn ? `<tr class="wc-table-total-row">
               <td${leadColumns > 1 ? ` colspan="${leadColumns}"` : ""}>Total ${escapeHtml(headingYear)}${escapeHtml(totalLabel || label)}</td>
-              <td class="wc-num">${money(total)}</td>
+              <td class="wc-num">${money(total)}</td>${updatedCell ? "<td></td>" : ""}
             </tr>` : ""}
             ${showBudgetColumn && year !== "PAST_CIP" ? `<tr class="wc-table-total-row">
               <td${leadColumns > 1 ? ` colspan="${leadColumns}"` : ""}>Total ${escapeHtml(headingYear)}${escapeHtml(totalLabel || label)}</td>
@@ -475,25 +482,8 @@ function renderCommitmentsTable(commitments){
   `;
 }
 
-function renderFundSchedule(config){
-  // FY2022-FY2026 historical records are presented through one Past CIP
-  // tab. Pages that do not load the historical supplement simply have no
-  // Past CIP records, so availableYears removes that tab automatically.
-  const pastCipYears = ["FY2022", "FY2023", "FY2024", "FY2025", "FY2026"];
-  const years = ["PAST_CIP", "FY2027", "FY2028", "FY2029", "FY2030", "FY2031"];
-  const mount = document.getElementById(config.mountId);
-  const projectFilter = typeof config.projectFilter === "function"
-    ? config.projectFilter
-    : project => String(project.funding || "").toLowerCase() === config.funding;
-
-  if(!mount){
-    return;
-  }
-
-  mount.innerHTML = '<div class="wc-data-loading">Loading capital schedule...</div>';
-
-  const ready = window.wcCipProjectsReady || Promise.resolve(window.wcCipProjects || []);
-
+// The ledgers' own styles, added once per page.
+function addCipScheduleStyles(){
   if(!document.getElementById("wc-cip-schedule-styles")){
     const style = document.createElement("style");
     style.id = "wc-cip-schedule-styles";
@@ -917,6 +907,28 @@ function renderFundSchedule(config){
     `;
     document.head.appendChild(style);
   }
+}
+
+function renderFundSchedule(config){
+  // FY2022-FY2026 historical records are presented through one Past CIP
+  // tab. Pages that do not load the historical supplement simply have no
+  // Past CIP records, so availableYears removes that tab automatically.
+  const pastCipYears = ["FY2022", "FY2023", "FY2024", "FY2025", "FY2026"];
+  const years = ["PAST_CIP", "FY2027", "FY2028", "FY2029", "FY2030", "FY2031"];
+  const mount = document.getElementById(config.mountId);
+  const projectFilter = typeof config.projectFilter === "function"
+    ? config.projectFilter
+    : project => String(project.funding || "").toLowerCase() === config.funding;
+
+  if(!mount){
+    return;
+  }
+
+  mount.innerHTML = '<div class="wc-data-loading">Loading capital schedule...</div>';
+
+  const ready = window.wcCipProjectsReady || Promise.resolve(window.wcCipProjects || []);
+
+  addCipScheduleStyles();
 
   ready.then(projectList => {
     const projects = (Array.isArray(projectList) ? projectList : window.wcCipProjects || [])

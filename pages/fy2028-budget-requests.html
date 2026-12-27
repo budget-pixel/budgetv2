@@ -9,9 +9,13 @@
 <meta name="wc-standalone" content="true">
 <meta name="robots" content="noindex, nofollow">
 <title>FY 2028 Department Budget Requests — Walton County</title>
-<link rel="stylesheet" href="../assets/style.min.css?v=e7f91b0c88">
+<link rel="stylesheet" href="../assets/style.min.css?v=8e204aeefe">
 <style>
 .wc-fr-section{margin-top:34px}
+.wc-fr-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.wc-fr-head .page-title{margin-bottom:0}
+.wc-fr-head-actions{display:flex;flex-wrap:wrap;gap:10px}
+.wc-fr-head button{min-height:44px;padding:9px 22px}
 .wc-fr-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
 .wc-fr-list a{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;height:100%;min-height:64px;padding:12px 18px;border:1px solid var(--border);border-radius:var(--radius-card);background:#fff;text-decoration:none}
 .wc-fr-list a:hover{border-color:var(--green);background:var(--light)}
@@ -69,8 +73,14 @@ html:has(.wc-fr-code[open]){scrollbar-gutter:stable}
 
 <div class="wc-fr-start">
 
-<div class="page-eyebrow">FY 2028 Budget</div>
-<h1 class="page-title">Department Budget Requests</h1>
+<div class="wc-fr-head">
+  <div><div class="page-eyebrow">FY 2028 Budget</div>
+  <h1 class="page-title">Department Budget Requests</h1></div>
+  <div class="wc-fr-head-actions">
+    <button type="button" class="wc-request-secondary" id="fr-workshop">Budget workshop</button>
+    <button type="button" class="wc-request-secondary" id="fr-status">Request status</button>
+  </div>
+</div>
 
 <section class="wc-fr-section" aria-labelledby="fr-departments">
   <h2 class="wc-profile-section-title" id="fr-departments">Choose your department</h2>
@@ -81,7 +91,7 @@ html:has(.wc-fr-code[open]){scrollbar-gutter:stable}
 
 <dialog class="wc-fr-code" id="fr-code" aria-labelledby="fr-code-title">
   <div class="wc-fr-code-head">
-    <div><div class="page-eyebrow">FY 2028 Budget Request</div><h2 id="fr-code-title"></h2></div>
+    <div><div class="page-eyebrow" id="fr-code-eyebrow"></div><h2 id="fr-code-title"></h2></div>
     <button type="button" class="wc-fr-code-close" id="fr-code-close" aria-label="Close">&times;</button>
   </div>
   <form id="fr-code-form">
@@ -97,14 +107,19 @@ html:has(.wc-fr-code[open]){scrollbar-gutter:stable}
 </main>
 </div>
 
-<script src="../assets/nav.min.js?v=795b2c25fd"></script>
-<script src="../assets/request-status.min.js?v=50b87632cd"></script>
+<script src="../assets/nav.min.js?v=e2af8aa9ec"></script>
+<script src="../assets/request-status.min.js?v=beea4ef32f"></script>
 <script>
-// Departments come from the same list as OMB's request status page
+// Departments come from the same list as the request status page
 // (assets/request-status.js), so both always show the same requests.
 (function(){
   var PAGE="fy2028-budget-requests.html",all=window.wcBudgetRequestList();
   var list=document.getElementById("fr-list"),view=document.getElementById("fr-form"),dialog=document.getElementById("fr-code"),form=document.getElementById("fr-code-form"),input=document.getElementById("fr-code-input"),message=document.getElementById("fr-code-message"),button=form.querySelector("button"),current=null;
+  // These names are too general on their own. Only the name shown here changes;
+  // the saved requests keep their keys.
+  all.forEach(function(r){
+    if(r.group==="tourism-administration"&&/^(Marketing|Communications|Sales and Visitors Center)$/.test(r.department)) r.department="Tourism "+r.department;
+  });
   // Constitutional officers and other agencies are entered by OMB.
   all.filter(function(r){return !r.groupNote;})
     .sort(function(a,b){return a.department.localeCompare(b.department);})
@@ -121,10 +136,23 @@ html:has(.wc-fr-code[open]){scrollbar-gutter:stable}
       item.appendChild(link);
       list.appendChild(item);
     });
+  // OMB's own pages, opened with the OMB code.
+  var STATUS={department:"Request status",page:"fy2028-request-status.html"};
+  var WORKSHOP={department:"Budget workshop",page:"fy2028-budget-workshop.html"};
+  document.getElementById("fr-status").addEventListener("click",function(){askCode(STATUS);});
+  document.getElementById("fr-workshop").addEventListener("click",function(){askCode(WORKSHOP);});
+  function openOmbPage(r,code,result){
+    // Kept for this browser tab only. The page uses the answer once, so it
+    // does not have to ask the budget sheet again.
+    sessionStorage.setItem("wc-omb-status-code",code);
+    sessionStorage.setItem("wc-omb-status-result",JSON.stringify(result));
+    location.href=r.page;
+  }
   function askCode(r){
     current=r;
+    document.getElementById("fr-code-eyebrow").textContent=r.page?"FY 2028 Budget":"FY 2028 Budget Request";
     document.getElementById("fr-code-title").textContent=r.department;
-    document.getElementById("fr-code-label").textContent=r.groupNote?"OMB access code":"Department access code";
+    document.getElementById("fr-code-label").textContent=r.page||r.groupNote?"OMB access code":"Department access code";
     input.value="";message.textContent="";button.disabled=false;
     dialog.showModal();
     input.focus();
@@ -135,12 +163,12 @@ html:has(.wc-fr-code[open]){scrollbar-gutter:stable}
     if(!code||button.disabled) return;
     button.disabled=true;message.textContent="Checking code\u2026";
     try{
-      var response=await fetch(window.wcBudgetRequestEndpoint,{method:"POST",body:JSON.stringify({action:"load",key:r.key,code:code}),signal:AbortSignal.timeout(45000)});
+      var response=await fetch(window.wcBudgetRequestEndpoint,{method:"POST",body:JSON.stringify(r.page?{action:"status",code:code}:{action:"load",key:r.key,code:code}),signal:AbortSignal.timeout(45000)});
       if(!response.ok) throw new Error("The budget sheet could not be reached.");
       var result=await response.json();
       if(!result.success) throw new Error(result.error||"The code could not be checked.");
       if(!dialog.open||current!==r) return;
-      openRequest(r,code,result);
+      if(r.page) openOmbPage(r,code,result); else openRequest(r,code,result);
     }catch(error){
       if(current!==r) return;
       message.textContent=error.name==="TimeoutError"?"The budget sheet took too long to answer. Try again.":error.name==="TypeError"?"The budget sheet could not be reached. Try again.":error.message;
@@ -166,11 +194,16 @@ html:has(.wc-fr-code[open]){scrollbar-gutter:stable}
     document.title=r.department+" FY 2028 Budget Request \u2014 Walton County";
     history.pushState(null,"",PAGE+"?request="+encodeURIComponent(r.key));
   }
+  window.addEventListener("pageshow",function(event){if(event.persisted) dialog.close();});
   // Back to the list, or forward to a request (which asks for its code again).
   window.addEventListener("popstate",function(){location.reload();});
-  // ?request=<key> (OMB's status page, a bookmark or a refresh): ask for that
+  // ?request=<key> (the request status page, a bookmark or a refresh): ask for that
   // request's code.
-  var key=new URLSearchParams(location.search).get("request");
+  var query=new URLSearchParams(location.search),key=query.get("request");
+  if(query.has("status")||query.has("workshop")){
+    history.replaceState(null,"",PAGE);
+    askCode(query.has("workshop")?WORKSHOP:STATUS);
+  }
   if(key){
     history.replaceState(null,"",PAGE);
     var asked=all.find(function(r){return r.key===key;});

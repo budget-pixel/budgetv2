@@ -250,7 +250,10 @@ def meta_list(p):
     for key, label in META_FIELDS:
         if p.get(key):
             meta.append(f"<div><dt>{label}</dt><dd>{inline(p[key])}</dd></div>")
-    if p.get("source"):
+    if p.get("word"):
+        # A draft has no signed original: build_draft_word.py makes this copy.
+        meta.append(f'<div><dt>Original document</dt><dd><a href="{esc(p["word"])}" download>Download Word</a></dd></div>')
+    elif p.get("source"):
         meta.append(f'<div><dt>Original document</dt><dd><a href="{esc(p["source"])}" target="_blank" rel="noopener">View PDF</a></dd></div>')
     else:
         meta.append("<div><dt>Original document</dt><dd>Not yet issued</dd></div>")

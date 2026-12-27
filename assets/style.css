@@ -7498,63 +7498,64 @@ a.wc-request-instructions-button{flex:none;display:inline-flex;align-items:cente
 .wc-narrative-callout:empty{display:none}
 .wc-narrative-head em[hidden]{display:none}
 
-/* FY 2028 Budget Workshop (Board presentation tab on Budget Process): built from the site's
-   request-status tiles, chips and table, department key figures, the
-   standard tab bar, and cards with gold-bar headings. */
-.wc-bw [hidden]{display:none!important}
-.wc-bw-head{margin:0 0 12px}
-.wc-bw-head .page-eyebrow{margin:0 0 4px}
-.wc-bw-dept,.bp-section.wc-bw h3.wc-bw-dept{margin:0;color:var(--navy);font:800 clamp(1.6rem,3vw,2.2rem)/1.15 Arial,Helvetica,sans-serif}
-/* Budget Process styles its own h3s; keep the workshop's headings standard */
-.bp-section.wc-bw h3.wc-profile-section-title{font:800 .92rem/1.3 Arial,Helvetica,sans-serif}
-.bp-section.wc-bw .wc-bw-card>h3.wc-profile-section-title{margin:0 0 14px}
-.bp-section.wc-bw .wc-bw-bar h3.wc-profile-section-title{margin:0}
-.wc-bw-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
-.wc-bw-bar .wc-profile-section-title{margin:0}
-.wc-bw-bar-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.wc-bw-stamp{color:var(--muted);font-size:var(--fs-small);font-weight:700}
-.wc-bw-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
-.wc-bw-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1 1 360px;justify-content:flex-end}
-.wc-bw-filters input,.wc-bw-filters select{min-height:40px;padding:0 14px;border:1px solid var(--border);border-radius:var(--radius-pill);background:#fff;color:var(--text);font:600 var(--fs-small)/1.2 Arial,Helvetica,sans-serif}
-.wc-bw-filters input{flex:1 1 200px;min-width:0}
-.wc-bw-filters input:focus,.wc-bw-filters select:focus{outline:2px solid var(--green);outline-offset:1px}
-.wc-bw-toolbar .wc-rs-filters{flex:0 1 420px;position:static}
-.wc-bw-table tbody th{font-weight:800}
-.wc-bw-open{padding:0;border:0;background:none;color:var(--navy);font:inherit;font-weight:800;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(0,98,49,.35);text-underline-offset:3px}
-.wc-bw-open:hover{color:var(--green)}
-.wc-bw-slide .page-eyebrow .wc-rs-chip,#bw-eyebrow .wc-rs-chip{margin-left:8px;vertical-align:1px;letter-spacing:0;text-transform:none}
-.wc-bw-figures{margin:0 0 18px}
-.wc-bw-tabs{position:static;margin:0 0 20px}
-.wc-bw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
-.wc-bw-card{min-width:0;padding:20px 22px;border:1px solid var(--border);border-radius:var(--radius-card);background:#fff;box-shadow:var(--shadow-card);overflow-wrap:anywhere}
-.wc-bw-card>.wc-profile-section-title{margin-top:0}
-.wc-bw-text{margin:0 0 14px;white-space:pre-line;color:var(--text);font-size:var(--fs-lede);line-height:1.6}
-.wc-bw-line{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0;border-top:1px solid var(--border);color:var(--text)}
+/* FY 2028 Budget Workshop: a slideshow that fills the window. Slides are laid
+   out for a 1280px screen and enlarged with --bw-zoom (board-workshop.js). */
+.wc-bw{display:flex;flex-direction:column}
+.wc-bw-slide{box-sizing:border-box;display:flex;flex-direction:column;padding:26px 48px 10px}
+.wc-bw-slide header{flex:none;margin:0 0 16px}
+.wc-bw-slide .page-eyebrow{margin:0 0 4px}
+.wc-bw-slide h2{margin:0;color:var(--navy);font:800 32px/1.15 Arial,Helvetica,sans-serif}
+.wc-bw-slide h2 small{color:var(--muted);font-size:16px;font-weight:700}
+.wc-bw-title .page-title{margin:0;font-size:52px}
+.wc-bw-intro{max-width:860px;margin:0;color:var(--text);font-size:20px;line-height:1.55}
+.wc-bw-message{margin:20px 0;color:#9b2c2c;font-size:16px;font-weight:700}
+.wc-bw-message:empty{display:none}
+.wc-bw-title-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:28px}
+.wc-bw-title-actions a{box-sizing:border-box;text-decoration:none}
+.wc-bw-stamp{color:var(--muted);font-size:14px;font-weight:700}
+.wc-bw-figures{margin:0 0 22px}
+.wc-bw-figures b{font-size:28px}
+.wc-bw-body .wc-profile-section-title{margin:0 0 8px}
+.wc-bw-row{padding:10px 0;border-top:1px solid var(--border)}
+.wc-bw-line{display:flex;justify-content:space-between;align-items:baseline;gap:20px;color:var(--text);font-size:18px;line-height:1.4}
 .wc-bw-line b{color:var(--navy);white-space:nowrap;font-variant-numeric:tabular-nums}
-.wc-bw-note{margin:2px 0 6px;color:var(--muted);font-size:var(--fs-small);line-height:1.45}
-.wc-bw-subhead{margin:16px 0 4px;color:var(--navy);font-size:var(--fs-body);font-weight:800}
-.wc-bw-share{margin:0 0 6px}
-.wc-bw-card details{margin-top:10px}
-.wc-bw-card summary{cursor:pointer;color:var(--green);font-weight:800;font-size:var(--fs-small)}
-.wc-bw-footnote{margin:16px 0 0;color:var(--muted);font-size:var(--fs-small)}
-.wc-bw-wide{grid-column:1/-1}
-.wc-bw-accounts .is-account th,.wc-bw-accounts .is-account td{background:#f6f8f5;font-weight:800;color:var(--navy)}
-.wc-bw-accounts .is-item td{padding-top:7px;padding-bottom:7px;color:var(--text);font-size:var(--fs-small)}
-.wc-bw-accounts .is-item td:first-child{padding-left:28px}
-.wc-bw-code{margin-left:6px;color:var(--muted);font-size:var(--fs-small);font-weight:600}
-.wc-bw-item{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
-.wc-bw-vendor{display:inline-flex;padding:1px 8px;border-radius:999px;background:#eef6f1;color:var(--green);font-size:.72rem;font-weight:800}
-.wc-bw-item-note{display:block;margin-top:2px;color:var(--muted);font-size:.76rem;font-style:italic}
-.wc-bw-accounts .is-item td:first-child{border-left:3px solid #e3e8e5}
-.wc-bw-table-sm{font-size:var(--fs-small)}
-.wc-bw-table-sm tbody th{font-weight:700;color:var(--navy)}
-.wc-bw-table-sm tr.is-total th,.wc-bw-table-sm tr.is-total td{font-weight:800;background:#f6f8f5}
-.wc-bw-card .wc-data-table-scroll+.wc-bw-text{margin-top:14px}
-.wc-bw-card details .wc-data-table-scroll{margin-top:10px}
+.wc-bw-text{max-width:1000px;margin:0;padding:0 0 14px;color:var(--text);font-size:19px;line-height:1.55}
+.wc-bw-text.is-bullet{position:relative;padding-left:22px}
+.wc-bw-text.is-bullet::before{content:"\2022";position:absolute;left:4px;color:var(--green);font-weight:800}
+.wc-bw-note{display:block;margin:3px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+.wc-bw-body>.wc-bw-note{margin:0 0 12px}
+.wc-bw-table{width:100%;font-size:15px}
+.wc-bw-table tbody th{color:var(--navy);font-weight:700;text-align:left}
+.wc-bw-table .is-account>*{background:#f6f8f5;color:var(--navy);font-weight:800}
+.wc-bw-table .is-item td:first-child{padding-left:28px}
+.wc-bw-vendor{display:inline-flex;padding:1px 8px;border-radius:999px;background:#eef6f1;color:var(--green);font-size:12px;font-weight:800}
+.wc-bw-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 48px;border-top:1px solid var(--border);background:var(--light)}
+.wc-bw-controls .wc-bw-stamp{flex:1 1 auto}
+.wc-bw-controls button{min-height:44px;padding:9px 20px}
+.wc-bw-controls button:disabled{opacity:.45;cursor:default;transform:none}
 html:fullscreen #nav-menu{display:none}
-html:fullscreen .wc-bw{padding-top:24px}
-@media(max-width:850px){.wc-bw-grid{grid-template-columns:1fr}.wc-bw-filters{justify-content:flex-start}}
-@media print{#nav-menu,.wc-bw-bar-actions,.wc-bw-toolbar,.wc-bw-tabs,.wc-bw-slide-bar,.wc-bw-back{display:none!important}.wc-bw-card{box-shadow:none;break-inside:avoid}.wc-bw-grid{grid-template-columns:1fr 1fr}}
+@media(min-width:701px){
+.wc-bw-page body{display:flex;flex-direction:column;height:100vh;height:100dvh;margin:0;overflow:hidden}
+.wc-bw-page #nav-menu{flex:none}
+.wc-bw-page #layout{flex:1 1 auto;min-height:0;max-width:none;margin:0;padding:0}
+.wc-bw-page #content{box-sizing:border-box;height:100%;max-width:none;margin:0;padding:0}
+.wc-bw{height:100%}
+.wc-bw-stage{flex:1 1 auto;min-height:0;overflow:hidden}
+.wc-bw-slide{zoom:var(--bw-zoom,1);width:100%;height:100%}
+.wc-bw-title{justify-content:center;overflow:auto}
+.wc-bw-body{flex:1 1 auto;min-height:0;overflow:auto}
+.wc-bw-controls{flex:none}
+}
+@media(max-width:700px){
+.wc-bw-page #content{padding:0}
+.wc-bw-stage{min-height:70vh}
+.wc-bw-slide{padding:22px 16px}
+.wc-bw-title .page-title{font-size:36px}
+.wc-bw-intro,.wc-bw-text,.wc-bw-line{font-size:16px}
+.wc-bw-slide h2{font-size:25px}
+.wc-bw-body{overflow-x:auto}
+.wc-bw-controls{position:sticky;bottom:0;padding:10px 16px}
+}
 
 /* Revenue source popup: the tab bar sticks while the profile scrolls. A
    white backing fills the gap above it and around its rounded corners so
@@ -7657,3 +7658,26 @@ html.wc-mobile-pages .wc-revenue-source-dialog.is-page .wc-revenue-source-dialog
 /* Purchasing: the procurement award is a tall image, so it gets a narrow column. */
 main .wc-dept-beta-intro .wc-dept-supporting-media .wc-purchasing-award{width:100%;max-width:220px!important;margin-inline:auto}
 @media(min-width:901px){.wc-dept-beta-intro:has(.wc-purchasing-award){grid-template-columns:minmax(0,1fr) 220px}}
+
+/* FY 2028 request status page */
+.wc-rs-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.wc-rs-head .page-title{margin-bottom:0}
+.wc-rs-head a{box-sizing:border-box;min-height:44px;padding:9px 22px;text-decoration:none}
+.wc-rs>.wc-rs-message:empty{display:none}
+.wc-rs>[data-rs-retry]{margin:10px 0 18px}
+.wc-rs>[data-rs-retry][hidden]{display:none}
+.wc-rs .wc-rs-table td,.wc-rs .wc-rs-table th{vertical-align:top}
+.wc-rs .wc-rs-table th[scope=row]{min-width:230px}
+.wc-rs-status{width:200px;min-width:170px}
+.wc-rs-status .wc-rs-bar{max-width:170px;height:6px;margin:8px 0 0}
+.wc-rs details.wc-rs-detail summary{color:var(--green);cursor:pointer}
+.wc-rs .wc-rs-detail ul{margin:6px 0 0;padding-left:18px;color:var(--muted);line-height:1.45}
+.wc-rs-detail{display:block;margin-top:6px;font-size:13px}
+.wc-rs-table tbody th button.wc-rs-toggle{position:relative;padding:0 0 0 1.2em;border:0;background:none;color:var(--navy);font:inherit;font-weight:800;text-align:left;cursor:pointer}
+.wc-rs-toggle::before{content:"\25B8";position:absolute;left:0;color:var(--green)}
+.wc-rs-toggle[aria-expanded=true]::before{content:"\25BE"}
+.wc-rs-toggle:disabled{cursor:default}
+.wc-rs-toggle:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.wc-rs-toggle+.wc-rs-offices{margin-left:1.35em}
+@media(max-width:700px){.wc-rs .wc-rs-table th[scope=row]{min-width:150px}.wc-rs .wc-rs-table tr.wc-rs-sub>th[scope=row]{padding-left:14px!important}.wc-rs .wc-rs-table tr.wc-rs-sub>th::before{display:none}}
+@media print{.wc-rs-head a{display:none}}

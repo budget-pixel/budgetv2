@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OMB Access Code — Walton County FY 2027 Budget</title>
-<link rel="stylesheet" href="../assets/style.min.css?v=e7f91b0c88">
+<link rel="stylesheet" href="../assets/style.min.css?v=8e204aeefe">
 <style>
 .wc-omb-intro{margin:0 0 16px;color:var(--muted);font-size:.84rem;line-height:1.6;max-width:900px}
 .wc-rs-unlock{max-width:none;margin:0;padding:0;border:0;box-shadow:none;background:none}
@@ -42,28 +42,21 @@
 </main>
 </div>
 
-<script src="../assets/nav.min.js?v=795b2c25fd"></script>
+<script src="../assets/nav.min.js?v=e2af8aa9ec"></script>
 <script>
 // OMB access: asks for the code every time, checks it with the budget
-// sheet, then opens the FY 2028 request status or workshop in its own
-// pop-up (the request-status and board-workshop pages read the saved code).
+// sheet, then opens the request status or workshop page.
+// Both read the saved code.
 (function(){
   var ENDPOINT="https://script.google.com/macros/s/AKfycbxdv8syVahi_A5nfC2QLzBxvOcbbf334LkCP8KG22RK7O5K0i7tafX6MHsMrD85Gu-z3w/exec";
   var CODE_KEY="wc-omb-status-code";
   var TARGETS={
-    status:{href:"fy2028-request-status.html",title:"FY 2028 Request Status"},
-    workshop:{href:"fy2028-budget-workshop.html",title:"FY 2028 Budget Workshop"}
+    status:"fy2028-request-status.html",
+    workshop:"fy2028-budget-workshop.html"
   };
   var target=TARGETS[new URLSearchParams(location.search).get("next")]||TARGETS.workshop;
   sessionStorage.removeItem(CODE_KEY);
   var form=document.getElementById("omb-code-form"),input=document.getElementById("omb-code"),message=document.getElementById("omb-code-message"),button=form.querySelector("button");
-  function host(){
-    var w=window,found=null;
-    for(var i=0;i<6&&w!==w.parent;i++){
-      try{w=w.parent;if(w.WCBudgetData&&typeof w.WCBudgetData.openInfoPopupPage==="function") found=w.WCBudgetData;}catch(e){break;}
-    }
-    return found;
-  }
   form.addEventListener("submit",async function(event){
     event.preventDefault();
     var code=input.value.trim();
@@ -74,9 +67,7 @@
       var result=await response.json();
       if(!result.success) throw new Error(result.error||"The code could not be checked.");
       sessionStorage.setItem(CODE_KEY,code);
-      var url=new URL(target.href,location.href).href,h=host();
-      if(h) h.openInfoPopupPage(url,target.title,"FY 2028 Budget",null);
-      else location.href=url;
+      window.top.location.href=new URL(target,location.href).href;
     }catch(error){
       message.textContent=error.name==="TimeoutError"?"The budget sheet took too long to answer. Try again.":error.message;
       button.disabled=false;

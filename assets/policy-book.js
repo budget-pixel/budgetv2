@@ -104,6 +104,19 @@
     }
     return found;
   }
+  // A page opened straight from its own link is in the large page popup, and
+  // an info popup would land behind it. Returns the page in that popup: this
+  // one, or the page (Budget Process) this one is part of.
+  function largePopupPage(){
+    var w = window;
+    for (var i = 0; i < 6 && w !== w.parent; i++) {
+      try {
+        if (w.frameElement.closest('.wc-home-department-modal')) return w;
+      } catch (e) { return null; }
+      w = w.parent;
+    }
+    return null;
+  }
   if (!embedded && framed) {
     document.addEventListener('click', function(e){
       var a = e.target.closest && e.target.closest('a[href]');
@@ -111,6 +124,19 @@
       if (a.target && a.target !== '_self') return;
       var url = new URL(a.href, location.href);
       if (!isBookPage(url) || url.pathname === location.pathname) return;
+      var page = largePopupPage();
+      if (page === window) return;
+      if (page) {
+        // Follow the link from that page, so the popup's Back returns to it.
+        e.preventDefault();
+        e.stopPropagation();
+        var link = page.document.createElement('a');
+        link.href = url.href;
+        page.document.body.appendChild(link);
+        link.click();
+        link.remove();
+        return;
+      }
       var host = infoPopupHost();
       if (!host) return;
       e.preventDefault();

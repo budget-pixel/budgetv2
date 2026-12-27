@@ -3,7 +3,7 @@
 // it opens every department's request and OMB's request status page.
 // OMB_STATUS_CODE, if set, works the same way. Only an OMB code can reopen a
 // submitted request for changes.
-const SCRIPT_VERSION = '2026-12-07 omb-recommended';
+const SCRIPT_VERSION = '2026-12-27 project-add';
 const BUDGET_SHEET_ID ='10hlNHerhDutSavozvfIcWiDnxHpL23Ay51YjENYsBQ0';
 const BUDGET_HEADERS = ['Draft ID', 'Department', 'Department Code', 'Fiscal Year',
   'Status', 'Prepared By', 'Requestor Email', 'Created At', 'Updated At', 'Submitted At', 'Payload JSON'];
@@ -15,6 +15,13 @@ function doPost(event) {
     // Reports which version of this script the web app is running.
     if (input.action === 'ping') return budgetReply({ success: true, version: SCRIPT_VERSION });
     if (input.action === 'status') return budgetReply(requestStatus(input));
+    // Capital project updates (Projects.gs).
+    if (input.action === 'projects-load') return budgetReply(projectRequest(input));
+    if (['projects-save', 'projects-add', 'projects-delete'].includes(input.action)) {
+      lock = LockService.getScriptLock();
+      lock.waitLock(10000);
+      return budgetReply(projectRequest(input));
+    }
     if (!/^[a-z0-9-]{1,120}$/.test(input.key) ||
         !['load', 'save', 'submit', 'reopen', 'recommend'].includes(input.action)) {
       throw new Error('Invalid budget request.');

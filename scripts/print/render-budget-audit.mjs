@@ -3,14 +3,23 @@ import { chromium } from "playwright";
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1600, height: 2200 } });
 
+// The online book shows page pictures, so load the PDF reader here to audit
+// the PDF itself.
+async function loadPdfJs() {
+  await page.addScriptTag({ url: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" });
+  await page.evaluate(() => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"; });
+}
+
 const probe = await page.goto("http://127.0.0.1:8765/pages/budget-book.html", { waitUntil: "networkidle", timeout: 120000 });
 await page.waitForFunction(() => document.getElementById("budgetBookLoading").hidden, { timeout: 120000 });
+await loadPdfJs();
 const pageCount = await page.evaluate(async () => (await window.pdfjsLib.getDocument("../output/pdf/walton-county-fy2027-budget-book.pdf").promise).numPages);
 
 for (let start = 1; start <= pageCount; start += 12) {
   const end = Math.min(pageCount, start + 11);
   await page.goto("http://127.0.0.1:8765/pages/budget-book.html", { waitUntil: "networkidle", timeout: 120000 });
   await page.waitForFunction(() => document.getElementById("budgetBookLoading").hidden, { timeout: 120000 });
+  await loadPdfJs();
   await page.evaluate(async ({ start, end }) => {
     const pdf = await window.pdfjsLib.getDocument("../output/pdf/walton-county-fy2027-budget-book.pdf").promise;
     document.body.innerHTML = '<main id="audit" style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:20px;background:#d9dfdc"></main>';

@@ -70,6 +70,19 @@ for (const file of files) {
     }
   } catch (error) { failures.push(error.message); }
 }
+// The online budget book shows pictures of the PDF's pages; they must come
+// from the PDF that is published now.
+const bookPages = path.join(root, 'assets/budget-book-pages');
+try {
+  const manifest = JSON.parse(fs.readFileSync(path.join(bookPages, 'manifest.json'), 'utf8'));
+  const pdfSha1 = require('node:crypto').createHash('sha1').update(fs.readFileSync(path.join(root, 'output/pdf', manifest.pdf))).digest('hex');
+  if (pdfSha1 !== manifest.pdfSha1) failures.push('Budget book page pictures are out of date. Run: python3 scripts/print/build-book-page-images.py');
+  for (let n = 1; n <= manifest.pages; n++) {
+    const name = 'page-' + String(n).padStart(3, '0') + '.webp';
+    if (!fs.existsSync(path.join(bookPages, name))) failures.push('Missing budget book page picture: ' + name);
+  }
+  if (!fs.readFileSync(path.join(root, 'assets/budget-book-viewer.js'), 'utf8').includes('PAGE_COUNT=' + manifest.pages + ',')) failures.push('Budget book viewer page count does not match the page pictures.');
+} catch (error) { failures.push('Budget book page pictures: ' + error.message); }
 const searchData = fs.readFileSync(path.join(root, 'assets/search-data.js'), 'utf8');
 let searchIndexes = 0;
 for (const file of files.filter((item) => item.endsWith('.html'))) {

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Capital project updates for County staff. Unlisted: keep it out of menus
+     and site search. OMB sends the link. Opens on its own instead of inside
+     the Budget Explorer. Saves through scripts/budget-request/Projects.gs. -->
+<meta name="wc-standalone" content="true">
+<meta name="robots" content="noindex, nofollow">
+<title>Capital Project Updates — Walton County</title>
+<link rel="stylesheet" href="../assets/style.min.css?v=8e204aeefe">
+</head>
+<body>
+
+<nav id="nav-menu" class="nav-menu">
+  <div class="logo-container"></div>
+</nav>
+
+<div id="layout">
+<main id="content">
+<link rel="stylesheet" href="../assets/cip-project-detail.min.css?v=a28b1f4104">
+<style>
+body{background:#fff}
+.wc-fr-section{margin-top:34px}
+.wc-fr-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.wc-fr-list button{box-sizing:border-box;width:100%;height:100%;min-height:64px;padding:12px 18px;border:1px solid var(--border);border-radius:var(--radius-card);background:#fff;color:var(--green);font:700 var(--fs-body)/1.35 Arial,Helvetica,sans-serif;text-align:left;cursor:pointer}
+.wc-fr-list button:hover{border-color:var(--green);background:var(--light)}
+.wc-fr-list button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media(max-width:980px){.wc-fr-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.wc-fr-list{grid-template-columns:minmax(0,1fr)}}
+/* Access code popup */
+.wc-fr-code{box-sizing:border-box;margin:auto;width:min(460px,calc(100vw - 32px));padding:26px 28px 28px;border:0;border-radius:var(--radius-card);background:#fff;box-shadow:0 24px 70px rgba(0,30,18,.35)}
+.wc-fr-code::backdrop{background:rgba(12,18,26,.34);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden}
+html:has(dialog[open]){scrollbar-gutter:stable}
+.wc-fr-code-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.wc-fr-code h2{margin:4px 0 0;color:var(--navy);font-size:24px;line-height:1.2}
+.wc-fr-code .page-eyebrow{margin:0}
+.wc-fr-code-close{flex:none;width:44px;height:44px;margin:-8px -10px 0 0;border:1px solid var(--border);border-radius:50%;background:#fff;color:var(--navy);font:700 18px/1 Arial,Helvetica,sans-serif;cursor:pointer}
+.wc-fr-code label{display:block;margin-bottom:6px;color:var(--text);font-size:var(--fs-body);font-weight:700}
+.wc-fr-code-row{display:flex;gap:10px}
+.wc-fr-code input{flex:1 1 auto;min-width:0;height:44px;box-sizing:border-box;padding:0 16px;border:1px solid var(--border);border-radius:var(--radius-pill);font:400 16px/1.2 Arial,Helvetica,sans-serif}
+.wc-fr-code input:focus{outline:2px solid var(--green);outline-offset:1px}
+.wc-fr-code-open{flex:none;height:44px;padding:0 24px;border:0;border-radius:var(--radius-pill);background:var(--green);color:#fff;font:800 var(--fs-row)/1 Arial,Helvetica,sans-serif;cursor:pointer}
+.wc-fr-code-open:disabled{opacity:.6;cursor:default}
+.wc-fr-message{margin:12px 0 0;color:var(--text);font-size:var(--fs-row);line-height:1.5}
+.wc-fr-message:empty{display:none}
+/* Project list */
+#pu-title:focus{outline:0}
+.wc-pu-back{padding:0;border:0;background:none;color:var(--green);font:800 var(--fs-row)/1.4 Arial,Helvetica,sans-serif;cursor:pointer}
+.wc-pu-back:hover{text-decoration:underline}
+.wc-pu-list .page-eyebrow{margin-top:18px}
+.wc-pu-list .wc-click-through-tabs{position:static}
+.wc-pu-search{box-sizing:border-box;width:100%;max-width:420px;height:44px;margin:0 0 16px;padding:0 18px;border:1px solid var(--border);border-radius:var(--radius-pill);font:400 16px/1.2 Arial,Helvetica,sans-serif}
+#pu-rows .wc-cip-status-table{min-width:1060px}
+#pu-rows .wc-cip-col-project{width:22%}
+#pu-rows .wc-cip-col-fund,#pu-rows .wc-cip-col-revenue{width:12%}
+#pu-rows .wc-cip-col-phase{width:11%}
+#pu-rows .wc-cip-col-status,#pu-rows .wc-cip-col-amount{width:9%}
+#pu-rows .wc-cip-col-date{width:8%}
+#pu-rows .wc-cip-col-updated{width:9%}
+#pu-rows td:last-child{white-space:nowrap}
+#pu-rows .wc-cip-project-link{padding:0;border:0;background:none;color:var(--green);font-weight:700;font-size:inherit;font-family:inherit;line-height:inherit;text-align:left;cursor:pointer}
+.wc-pu-empty{margin:18px 0;color:var(--muted)}
+/* One project: the public project popup, with fields to edit */
+.wc-pu-editor{box-sizing:border-box;margin:auto;width:min(1100px,calc(100vw - 32px));max-width:none;height:min(900px,calc(100dvh - 48px));max-height:none;padding:0;border:0;border-radius:28px;background:#fff;box-shadow:0 24px 70px rgba(0,30,18,.35);overflow:hidden}
+.wc-pu-editor::backdrop{background:rgba(12,18,26,.34);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.wc-pu-editor form{display:flex;flex-direction:column;height:100%}
+.wc-pu-head{flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 28px 16px;border-bottom:1px solid var(--border)}
+.wc-pu-head .page-eyebrow{margin:0}
+.wc-pu-head h2{margin:4px 0 0;color:var(--navy);font-size:22px;line-height:1.25}
+.wc-pu-actions{flex:none;display:flex;align-items:center;gap:10px}
+.wc-pu-save{height:44px;padding:0 24px;border:0;border-radius:var(--radius-pill);background:var(--green);color:#fff;font:800 var(--fs-row)/1 Arial,Helvetica,sans-serif;cursor:pointer}
+.wc-pu-save:disabled{opacity:.6;cursor:default}
+.wc-pu-head .wc-fr-code-close{margin:0}
+.wc-pu-message{flex:none;margin:0;padding:10px 28px;background:var(--light);border-bottom:1px solid var(--border);color:var(--text);font-size:var(--fs-row);font-weight:700;line-height:1.45}
+.wc-pu-message:empty{display:none}
+.wc-pu-message.is-error{background:#fdf1ef;color:#8f3028}
+.wc-pu-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+.wc-pu-body .wc-project-hero{display:none}
+.wc-pu-body .wc-project-page{padding-top:22px}
+.wc-pu-field{display:grid;gap:6px;min-width:0}
+.wc-pu-field>span{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.wc-pu-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.wc-pu-body input,.wc-pu-body select,.wc-pu-body textarea{box-sizing:border-box;width:100%;min-height:44px;padding:9px 12px;border:1px solid #b9c9c0;border-radius:10px;background:#fff;color:var(--navy);font:400 16px/1.5 Arial,Helvetica,sans-serif}
+.wc-pu-body textarea{min-height:170px;max-height:460px;field-sizing:content;resize:vertical}
+.wc-pu-body :is(input,select,textarea):focus{outline:2px solid var(--green);outline-offset:1px}
+.wc-pu-body :is(input,select,textarea).is-changed{border-color:var(--gold);background:#fffdf4}
+.wc-pu-amounts h3{margin:24px 0 12px;color:var(--navy);font-size:15px;font-weight:800}
+.wc-pu-amounts .wc-pu-pair{margin-top:14px}
+.wc-pu-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
+.wc-pu-tools .wc-pu-search{margin:0}
+.wc-pu-new{margin-top:14px}
+.wc-pu-delete{min-height:44px;margin-top:14px;padding:0 20px;border:1px solid #8f3028;border-radius:var(--radius-pill);background:#fff;color:#8f3028;font:800 var(--fs-row)/1 Arial,Helvetica,sans-serif;cursor:pointer}
+.wc-pu-delete:hover{background:#fdf1ef}
+.wc-pu-delete:disabled{opacity:.6;cursor:default}
+.wc-pu-body .wc-pu-note.is-first{margin-top:0}
+.wc-pu-list-message{margin:0 0 16px;color:var(--green);font-size:var(--fs-row);font-weight:700}
+.wc-pu-list-message:empty{display:none}
+.wc-pu-phases{margin-top:20px}
+.wc-pu-phase{min-width:0;margin:0 0 16px;padding:16px 0 0;border:0;border-top:1px solid var(--border)}
+.wc-pu-phase legend{float:left;width:100%;margin:0 0 12px;padding:0;color:var(--navy);font-size:15px;font-weight:800}
+.wc-pu-phase .wc-pu-pair{clear:both}
+.wc-pu-add{min-height:44px;padding:0 18px;border:1px solid var(--green);border-radius:var(--radius-pill);background:#fff;color:var(--green);font:800 var(--fs-row)/1 Arial,Helvetica,sans-serif;cursor:pointer}
+.wc-pu-add:hover{background:var(--light)}
+.wc-pu-add[hidden]{display:none}
+.wc-pu-body .wc-project-list-item.wc-pu-edit{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:6px}
+.wc-pu-body .wc-pu-note{margin:16px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+@media(max-width:700px){.wc-pu-editor{width:100vw;height:100dvh;border-radius:0}.wc-pu-head{padding:16px;flex-wrap:wrap}.wc-pu-message{padding:10px 16px}.wc-pu-pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<div id="pu-start">
+<div class="page-eyebrow">Capital Improvement Plan</div>
+<h1 class="page-title">Capital Project Updates</h1>
+<p>Update the status, dates, description and contact shown on your department's capital project pages.</p>
+<section class="wc-fr-section" aria-labelledby="pu-departments">
+  <h2 class="wc-profile-section-title" id="pu-departments">Choose your department</h2>
+  <ul class="wc-fr-list" id="pu-departments-list"></ul>
+</section>
+</div>
+
+<div class="wc-pu-list" id="pu-list" hidden>
+  <button type="button" class="wc-pu-back" id="pu-back">&larr; All departments</button>
+  <div class="page-eyebrow">Capital Project Updates</div>
+  <h1 class="page-title" id="pu-title" tabindex="-1"></h1>
+  <div class="wc-click-through-tabs" role="tablist" aria-label="Projects" id="pu-tabs">
+    <button type="button" role="tab" id="pu-tab-current" data-tab="current" aria-controls="pu-panel"></button>
+    <button type="button" role="tab" id="pu-tab-prior" data-tab="prior" aria-controls="pu-panel"></button>
+    <button type="button" role="tab" id="pu-tab-completed" data-tab="completed" aria-controls="pu-panel"></button>
+  </div>
+  <div id="pu-panel" role="tabpanel">
+    <div class="wc-pu-tools">
+    <input type="search" class="wc-pu-search" id="pu-search" placeholder="Find a project" aria-label="Find a project by name, number, status or manager">
+    <button type="button" class="wc-pu-add" id="pu-add">+ Add a project</button>
+    </div>
+    <p class="wc-pu-list-message" id="pu-list-message" role="status"></p>
+    <div id="pu-rows"></div>
+    <p class="wc-pu-empty" id="pu-empty" role="status" hidden>No projects match.</p>
+  </div>
+</div>
+
+<dialog class="wc-fr-code" id="pu-code" aria-labelledby="pu-code-title">
+  <div class="wc-fr-code-head">
+    <div><div class="page-eyebrow">Capital Project Updates</div><h2 id="pu-code-title"></h2></div>
+    <button type="button" class="wc-fr-code-close" id="pu-code-close" aria-label="Close">&times;</button>
+  </div>
+  <form id="pu-code-form">
+    <label for="pu-code-input" id="pu-code-label"></label>
+    <div class="wc-fr-code-row">
+      <input id="pu-code-input" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button type="submit" class="wc-fr-code-open">Open</button>
+    </div>
+    <p class="wc-fr-message" id="pu-code-message" role="status"></p>
+  </form>
+</dialog>
+
+<dialog class="wc-pu-editor" id="pu-editor" aria-labelledby="pu-editor-title">
+  <form id="pu-form" novalidate>
+    <div class="wc-pu-head">
+      <div><div class="page-eyebrow">Capital Project</div><h2 id="pu-editor-title"></h2></div>
+      <div class="wc-pu-actions">
+        <button type="submit" class="wc-pu-save">Save project</button>
+        <button type="button" class="wc-fr-code-close" id="pu-editor-close" aria-label="Close project">&times;</button>
+      </div>
+    </div>
+    <p class="wc-pu-message" id="pu-message" role="status"></p>
+    <div class="wc-pu-body"><div id="app"></div></div>
+  </form>
+</dialog>
+
+</main>
+</div>
+
+<script src="../assets/nav.min.js?v=e2af8aa9ec"></script>
+<script src="../assets/request-status.min.js?v=beea4ef32f"></script>
+<script>
+// Rows come from the project sheet after the access code is checked, so the
+// shared scripts below wait instead of loading the public copy.
+window.wcCipRowsSupplied=true;
+window.wcCipProjectsReady=new Promise(function(){});
+</script>
+<script src="../assets/cip-projects-data.min.js?v=a6bf41a067"></script>
+<script src="../assets/cip-fund-schedule.min.js?v=cbbb50d3a4"></script>
+<script src="../assets/cip-project-detail.min.js?v=c419845682"></script>
+<script src="../assets/capital-project-updates.min.js?v=19814ac50f"></script>
+</body>
+</html>

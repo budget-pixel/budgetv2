@@ -304,7 +304,7 @@
       function(){
         loadWcScriptOnce(
           "wc-budget-search-script",
-          wcBudgetAssetBaseUrl + "search.js?v=36bcc18df2",
+          wcBudgetAssetBaseUrl + "search.js?v=aceb091912",
           function(){
             var fallbackSlot = document.querySelector(".wc-nav-search-slot-fallback");
             if(fallbackSlot && fallbackSlot.parentNode){
@@ -2114,7 +2114,7 @@
       if(document.getElementById("wc-cip-projects-loader")) return;
       var script = document.createElement("script");
       script.id = "wc-cip-projects-loader";
-      script.src = wcBudgetAssetBaseUrl + "cip-projects-data.js?v=8d7fca50af";
+      script.src = wcBudgetAssetBaseUrl + "cip-projects-data.js?v=b4d7fbc75d";
       script.onload = function(){
         Promise.resolve(window.wcCipProjectsReady).then(function(){ if(input.value) renderDropdown(input.value); });
       };

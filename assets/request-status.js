@@ -1,4 +1,4 @@
-/* FY 2028 budget request status (Supporting Budget Documentation page).
+/* FY 2028 budget request status (fy2028-request-status.html).
    Reads one summary line per department from the budget request Apps
    Script (action "status", OMB status code) and shows who has not started,
    who is working on a draft, and who has submitted. */
@@ -92,9 +92,6 @@
   ];
   var STATUS_ORDER = { "Not started": 0, "Draft": 1, "Submitted": 2 };
 
-  // Set to true to show the FY 2028 request status board on Supporting Budget Documentation.
-  // While false the section stays hidden; ?requestForm=1 previews it.
-  var REQUEST_STATUS_ENABLED = true;
   // The FY 2028 landing page lists the same requests, without their status.
   window.wcBudgetRequestEndpoint = ENDPOINT;
   window.wcBudgetRequestList = function () { return merge([]); };
@@ -104,16 +101,15 @@
     window.startBoardWorkshop({endpoint: ENDPOINT, codeKey: CODE_KEY, merge: merge});
   }
   if (!root) return;
-  if (!REQUEST_STATUS_ENABLED && new URLSearchParams(location.search).get("requestForm") !== "1") return;
-  var statusWrap = root.closest(".bp-request-status");
-  if (statusWrap) statusWrap.hidden = false;
-  var unlock = root.querySelector("[data-rs-unlock]");
+  var CODE_PAGE = "fy2028-budget-requests.html?status";
+  var RESULT_KEY = "wc-omb-status-result";
+  var retry = root.querySelector("[data-rs-retry]");
   var message = root.querySelector("[data-rs-message]");
   var board = root.querySelector("[data-rs-board]");
-  var codeInput = unlock.querySelector("input");
   var rows = [];
   var checkedAt = "";
   var filter = "all";
+  var openGroups = {};
   var sort = { key: "status", dir: -1 };
 
   function esc(value) {
@@ -128,6 +124,10 @@
     var d = new Date(iso);
     if (isNaN(d)) return "—";
     return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " · " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  }
+  function day(iso) {
+    var d = new Date(iso);
+    return !iso || isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   }
   function officeSlug(name) { return String(name || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   function num(value) { return Number(String(value || "").replace(/[^0-9.-]/g, "")) || 0; }
@@ -156,14 +156,14 @@
         var key = office[2] || d[0] + "-" + officeSlug(office[0]);
         var form = office[3] ? office[3] + ".html"
           : d[0] + ".html?" + (office[1] ? "office=" + office[1] + "&" : "") + "requestOffice=" + officeSlug(office[0]);
-        list.push(make(key, office[0], { group: d[0], groupName: d[1], groupNote: d[3] || "", groupUnit: "offices", groupHref: "", order: index, href: requestHref(key), form: form }));
+        list.push(make(key, office[0], { group: d[0], groupName: d[1], groupNote: d[3] || "", order: index, href: requestHref(key), form: form }));
       });
     });
     // Requests saved under a key this list doesn't know still show.
     requests.forEach(function (r) {
       if (used[r.key]) return;
       var parent = DEPARTMENTS.find(function (d) { return r.key.indexOf(d[0] + "-") === 0 || r.key === d[0]; });
-      list.push(make(r.key, r.department || r.key, parent && parent[2] ? { group: parent[0], groupName: parent[1], groupHref: "", order: 99, href: "" } : { href: "" }));
+      list.push(make(r.key, r.department || r.key, parent && parent[2] ? { group: parent[0], groupName: parent[1], order: 99, href: "" } : { href: "" }));
     });
     return list;
   }
@@ -175,7 +175,7 @@
     var submitted = kids.filter(function (r) { return r.status === "Submitted"; }).length;
     var withTarget = kids.filter(function (r) { return r.reductions && r.reductions.target; });
     return {
-      department: group.name, href: group.href, note: group.note, unit: group.unit || "offices", isGroup: true,
+      department: group.name, key: group.key, note: group.note, isGroup: true,
       status: submitted === kids.length ? "Submitted" : started.length ? "Draft" : "Not started",
       submitted: submitted, count: kids.length,
       totalRequested: started.length ? started.reduce(function (sum, r) { return sum + num(r.totalRequested); }, 0) : "",
@@ -192,7 +192,6 @@
     var value = function (r) {
       var readiness = r.isGroup ? r.readiness : r.status === "Submitted" ? 1 : r.progress && r.progress.total ? r.progress.ready / r.progress.total : 0;
       if (sort.key === "department") return r.department.toLowerCase();
-      if (sort.key === "progress") return r.status === "Not started" ? -1 : readiness;
       if (sort.key === "total") return num(r.totalRequested);
       if (sort.key === "revenue") return num(r.totalRevenue);
       if (sort.key === "omb") return num(r.ombRecommended);
@@ -207,29 +206,32 @@
     });
   }
 
-  function progressCell(r) {
-    if (r.isGroup) {
-      var pct = Math.round(r.readiness * 100);
-      return '<span class="wc-rs-progress-text">' + r.submitted + ' of ' + r.count + ' ' + r.unit + ' submitted</span>' +
-        (r.status === "Not started" ? "" : '<span class="wc-rs-bar' + (r.status === "Submitted" ? " is-done" : "") + '"><span style="width:' + pct + '%"></span></span>');
-    }
-    if (r.status === "Submitted") return '<span class="wc-rs-progress-text">Submitted</span><span class="wc-rs-bar is-done"><span style="width:100%"></span></span>';
-    if (!r.progress || !r.progress.total) return '<span class="wc-rs-muted">' + (r.status === "Not started" ? "—" : "Saved before progress tracking") + '</span>';
-    var pct = Math.round(r.progress.ready / r.progress.total * 100);
-    return '<span class="wc-rs-progress-text">' + r.progress.ready + ' of ' + r.progress.total + ' sections · ' + pct + '%</span>' +
-      '<span class="wc-rs-bar"><span style="width:' + pct + '%"></span></span>' +
-      (r.progress.attention && r.progress.attention.length ? '<span class="wc-rs-attention">Open: ' + esc(r.progress.attention.join(", ")) + '</span>' : "");
+  // Status, and for work in progress how far along it is.
+  function statusCell(r) {
+    var chip = '<span class="wc-rs-chip is-' + r.status.toLowerCase().replace(/\s+/g, "-") + '">' + (r.isGroup && r.status === "Draft" ? "In progress" : r.status) + '</span>';
+    if (r.status !== "Draft") return chip;
+    var bar = function (share) { return '<span class="wc-rs-bar"><span style="width:' + Math.round(share * 100) + '%"></span></span>'; };
+    if (r.isGroup) return chip + bar(r.readiness) + '<span class="wc-rs-detail">' + r.submitted + ' of ' + r.count + ' submitted</span>';
+    if (!r.progress || !r.progress.total) return chip;
+    return chip + bar(r.progress.ready / r.progress.total) + (r.progress.attention && r.progress.attention.length
+      ? '<details class="wc-rs-detail"><summary>' + r.progress.ready + ' of ' + r.progress.total + ' sections done</summary><ul>' + r.progress.attention.map(function (section) { return '<li>' + esc(section) + '</li>'; }).join("") + '</ul></details>'
+      : '<span class="wc-rs-detail">' + r.progress.ready + ' of ' + r.progress.total + ' sections done</span>');
+  }
+  function activityCell(r) {
+    if (!r.isGroup && r.status === "Submitted" && day(r.submittedAt)) return 'Submitted ' + esc(day(r.submittedAt)) + (r.preparedBy ? '<small class="wc-rs-id">by ' + esc(r.preparedBy) + '</small>' : "");
+    return day(r.updatedAt) ? 'Saved ' + esc(day(r.updatedAt)) : '<span class="wc-rs-muted">—</span>';
   }
   function reductionCell(r) {
     if (!r.reductions || !r.reductions.target) return '<span class="wc-rs-muted">—</span>';
     var met = r.reductions.identified >= r.reductions.target;
-    return '<span class="' + (met ? "wc-rs-met" : "wc-rs-short") + '">' + money(r.reductions.identified) + '</span><span class="wc-rs-muted"> of ' + money(r.reductions.target) + '</span>';
+    return '<span class="' + (met ? "wc-rs-met" : "wc-rs-short") + '">' + money(r.reductions.identified) + '</span><small class="wc-rs-id">Goal ' + money(r.reductions.target) + '</small>';
   }
 
   function render() {
     var counts = { all: rows.length, "Not started": 0, Draft: 0, Submitted: 0 };
     rows.forEach(function (r) { counts[r.status]++; });
-    var submittedTotal = rows.filter(function (r) { return r.status === "Submitted"; }).reduce(function (sum, r) { return sum + num(r.totalRequested); }, 0);
+    // OMB's column shows once OMB has recommended an amount for any request.
+    var hasOmb = rows.some(function (r) { return r.ombRecommended !== "" && r.ombRecommended != null; });
     // Departments, with each office-based page as one entry holding its
     // offices. The filter applies to requests (offices), so a page shows
     // with just the offices that match.
@@ -240,9 +242,7 @@
       if (!r.group) { if (matches(r)) entries.push(r); return; }
       var g = groups[r.group];
       if (!g) {
-        var base = DEPARTMENTS.find(function (d) { return d[0] === r.group; });
-        g = groups[r.group] = { name: r.groupName, href: r.groupHref, note: r.groupNote, unit: r.groupUnit, children: [] };
-        g.base = base;
+        g = groups[r.group] = { key: r.group, name: r.groupName, note: r.groupNote, children: [] };
       }
       g.children.push(r);
     });
@@ -263,78 +263,74 @@
       var target = shownRows.reduce(function (total, r) { return total + (r.reductions && r.reductions.target || 0); }, 0);
       var identified = shownRows.reduce(function (total, r) { return total + (r.reductions && r.reductions.identified || 0); }, 0);
       return '<tfoot><tr class="wc-rs-total wc-table-total-row"><th scope="row">Total</th><td></td>' +
-        '<td class="wc-rs-progress"><span class="wc-rs-progress-text">' + started.length + ' of ' + shownRows.length + ' started</span></td>' +
         '<td class="num">' + money(sum("totalRequested")) + '</td><td class="num">' + money(sum("totalRevenue")) + '</td>' +
-        '<td class="num">' + (shownRows.some(function (r) { return r.ombRecommended !== "" && r.ombRecommended != null; }) ? money(shownRows.reduce(function (total, r) { return total + num(r.ombRecommended); }, 0)) : "—") + '</td>' +
-        '<td class="num">' + (target ? reductionCell({ reductions: { identified: identified, target: target } }) : '<span class="wc-rs-muted">—</span>') + '</td>' +
-        '<td></td><td>' + shownRows.filter(function (r) { return r.status === "Submitted"; }).length + ' of ' + shownRows.length + '</td></tr></tfoot>';
+        (hasOmb ? '<td class="num">' + money(shownRows.reduce(function (total, r) { return total + num(r.ombRecommended); }, 0)) + '</td>' : "") +
+        '<td class="num">' + reductionCell({ reductions: { identified: identified, target: target } }) + '</td><td></td></tr></tfoot>';
     };
-    var rowHtml = function (r, sub) {
-      return '<tr class="' + (r.isGroup ? "wc-rs-group" : sub ? "wc-rs-sub" : "") + '"><th scope="row">' + (r.href ? '<a href="' + esc(r.href) + '" target="_blank" rel="noopener">' + esc(r.department) + '</a>' : esc(r.department)) +
-          (r.isGroup ? '<small class="wc-rs-offices">' + (r.note ? esc(r.note) + " · " : "") + r.count + " offices" + '</small>' : "") + '</th>' +
-        '<td><span class="wc-rs-chip is-' + r.status.toLowerCase().replace(/\s+/g, "-") + '">' + esc(r.isGroup && r.status === "Draft" ? "In progress" : r.status) + '</span></td>' +
-        '<td class="wc-rs-progress">' + progressCell(r) + '</td>' +
-        '<td class="num">' + (r.status === "Not started" ? "—" : esc(money(r.totalRequested))) + '</td>' +
-        '<td class="num">' + (r.status === "Not started" ? "—" : esc(money(r.totalRevenue))) + '</td>' +
-        '<td class="num">' + esc(money(r.ombRecommended)) + '</td>' +
-        '<td class="num">' + reductionCell(r) + '</td>' +
-        '<td>' + esc(when(r.updatedAt)) + '</td>' +
-        '<td>' + (r.isGroup ? (r.submitted ? r.submitted + ' of ' + r.count : '<span class="wc-rs-muted">—</span>') : r.submittedAt ? esc(when(r.submittedAt)) + (r.preparedBy ? '<small class="wc-rs-id">by ' + esc(r.preparedBy) + '</small>' : "") + (r.requestId ? '<small class="wc-rs-id">' + esc(r.requestId) + '</small>' : "") : '<span class="wc-rs-muted">—</span>') + '</td></tr>';
+    var name = function (r, open) {
+      if (r.isGroup) return '<button type="button" class="wc-rs-toggle" data-rs-group="' + esc(r.key) + '" aria-expanded="' + open + '"' + (filter === "all" ? "" : " disabled") + '>' + esc(r.department) + '</button>' +
+        '<small class="wc-rs-offices">' + r.count + ' offices' + (r.note ? ' · ' + esc(r.note) : "") + '</small>';
+      return r.href ? '<a href="' + esc(r.href) + '" target="_blank" rel="noopener">' + esc(r.department) + '</a>' : esc(r.department);
+    };
+    var rowHtml = function (r, sub, open) {
+      var amount = function (value) { return '<td class="num">' + esc(money(value)) + '</td>'; };
+      var begun = r.status !== "Not started";
+      return '<tr class="' + (r.isGroup ? "wc-rs-group" : sub ? "wc-rs-sub" : "") + '"><th scope="row">' + name(r, open) + '</th>' +
+        '<td class="wc-rs-status">' + statusCell(r) + '</td>' + amount(begun ? r.totalRequested : "") + amount(begun ? r.totalRevenue : "") + (hasOmb ? amount(r.ombRecommended) : "") +
+        '<td class="num">' + reductionCell(r) + '</td><td>' + activityCell(r) + '</td></tr>';
     };
     var head = function (key, label, cls) {
       var active = sort.key === key;
       return '<th scope="col"' + (cls ? ' class="' + cls + '"' : "") + ' aria-sort="' + (active ? (sort.dir > 0 ? "ascending" : "descending") : "none") + '"><button type="button" data-rs-sort="' + key + '">' + label + (active ? (sort.dir > 0 ? " ▲" : " ▼") : "") + '</button></th>';
     };
     board.innerHTML =
-      '<div class="wc-rs-tiles">' +
-        '<div class="wc-rs-tile"><span>Submitted</span><strong>' + counts.Submitted + ' of ' + rows.length + '</strong><small>' + money(submittedTotal) + ' requested</small></div>' +
-        '<div class="wc-rs-tile"><span>Drafts in progress</span><strong>' + counts.Draft + '</strong><small>Saved to the budget sheet</small></div>' +
-        '<div class="wc-rs-tile"><span>Not started</span><strong>' + counts["Not started"] + '</strong><small>No draft saved yet</small></div>' +
-      '</div>' +
       '<div class="wc-rs-toolbar">' +
         '<div class="wc-click-through-tabs wc-rs-filters" aria-label="Filter by status">' +
           [["all", "All"], ["Not started", "Not started"], ["Draft", "Drafts"], ["Submitted", "Submitted"]].map(function (f) {
             return '<button type="button" data-rs-filter="' + esc(f[0]) + '" aria-selected="' + (filter === f[0]) + '">' + f[1] + ' <span>' + counts[f[0]] + '</span></button>';
           }).join("") +
         '</div>' +
-        '<div class="wc-rs-refresh"><span>Checked ' + esc(when(checkedAt)) + '</span><button type="button" class="wc-request-secondary" data-rs-refresh>Refresh</button></div>' +
+        '<div class="wc-rs-refresh"><span>Updated ' + esc(when(checkedAt)) + '</span><button type="button" class="wc-request-secondary" data-rs-refresh>Refresh</button></div>' +
       '</div>' +
       '<div class="wc-data-table-scroll"><table class="wc-data-table wc-rs-table"><thead><tr>' +
-        head("department", "Department") + head("status", "Status") + head("progress", "Progress") +
-        head("total", "FY 2028 request", "num") + head("revenue", "FY 2028 revenue", "num") + head("omb", "OMB recommended", "num") + '<th scope="col" class="num">10% reductions</th>' + head("updated", "Last saved") +
-        '<th scope="col">Submitted</th></tr></thead><tbody>' +
+        head("department", "Department") + head("status", "Status") +
+        head("total", "FY 2028 request", "num") + head("revenue", "FY 2028 revenue", "num") + (hasOmb ? head("omb", "OMB recommended", "num") : "") + '<th scope="col" class="num">10% reductions</th>' + head("updated", "Last activity") +
+        '</tr></thead><tbody>' +
         (shown.length ? shown.map(function (r) {
-          return rowHtml(r) + (r.kids ? r.kids.map(function (kid) { return rowHtml(kid, true); }).join("") : "");
-        }).join("") : '<tr><td colspan="9" class="wc-rs-empty">No departments in this view.</td></tr>') +
+          var open = r.isGroup && (filter !== "all" || !!openGroups[r.key]);
+          return rowHtml(r, false, open) + (open ? r.kids.map(function (kid) { return rowHtml(kid, true); }).join("") : "");
+        }).join("") : '<tr><td colspan="' + (hasOmb ? 7 : 6) + '" class="wc-rs-empty">No departments in this view.</td></tr>') +
       '</tbody>' + totalRowHtml() + '</table></div>';
     board.hidden = false;
   }
 
   async function load(code) {
-    message.textContent = "Loading requests…";
+    message.textContent = board.hidden ? "Loading requests…" : "";
+    retry.hidden = true;
     try {
       var response = await fetch(ENDPOINT, { method: "POST", body: JSON.stringify({ action: "status", code: code }), signal: AbortSignal.timeout(45000) });
       if (!response.ok) throw new Error("The budget sheet could not be reached.");
       var result = await response.json();
-      if (!result.success) throw new Error(result.error || "The budget sheet could not list the requests.");
-      sessionStorage.setItem(CODE_KEY, code);
-      rows = merge(result.requests || []);
-      checkedAt = result.checkedAt || new Date().toISOString();
-      unlock.hidden = true;
-      message.textContent = "";
-      render();
+      if (!result.success) {
+        // A code that no longer works is asked for again.
+        sessionStorage.removeItem(CODE_KEY);
+        throw new Error(result.error || "The budget sheet could not list the requests.");
+      }
+      show(result);
     } catch (error) {
-      sessionStorage.removeItem(CODE_KEY);
-      unlock.hidden = false;
-      board.hidden = true;
-      message.textContent = error.name === "TimeoutError" ? "The budget sheet took too long to answer. Try again." : error.message;
+      if (!board.hidden) render();
+      message.textContent = error.name === "TimeoutError" ? "The budget sheet took too long to answer." : error.name === "TypeError" ? "The budget sheet could not be reached." : error.message;
+      retry.hidden = false;
     }
   }
+  function show(result) {
+    rows = merge(result.requests || []);
+    checkedAt = result.checkedAt || new Date().toISOString();
+    message.textContent = "";
+    render();
+  }
 
-  unlock.addEventListener("submit", function (event) {
-    event.preventDefault();
-    load(codeInput.value.trim());
-  });
+  retry.addEventListener("click", start);
   board.addEventListener("click", function (event) {
     var f = event.target.closest("[data-rs-filter]");
     if (f) { filter = f.dataset.rsFilter; render(); return; }
@@ -347,11 +343,22 @@
       if (again) again.focus();
       return;
     }
-    if (event.target.closest("[data-rs-refresh]")) {
-      var code = sessionStorage.getItem(CODE_KEY);
-      if (code) load(code);
+    var g = event.target.closest("[data-rs-group]");
+    if (g) {
+      openGroups[g.dataset.rsGroup] = !openGroups[g.dataset.rsGroup];
+      render();
+      board.querySelector('[data-rs-group="' + g.dataset.rsGroup + '"]').focus();
+      return;
     }
+    var refresh = event.target.closest("[data-rs-refresh]");
+    if (refresh) { refresh.disabled = true; refresh.textContent = "Refreshing…"; start(); }
   });
-  var saved = sessionStorage.getItem(CODE_KEY);
-  if (saved) { unlock.hidden = true; load(saved); }
+  function start() {
+    var code = sessionStorage.getItem(CODE_KEY);
+    if (code) load(code); else location.replace(CODE_PAGE);
+  }
+  // Arriving from the code popup: use the answer it already has.
+  var ready = sessionStorage.getItem(RESULT_KEY);
+  sessionStorage.removeItem(RESULT_KEY);
+  if (ready && sessionStorage.getItem(CODE_KEY)) show(JSON.parse(ready)); else start();
 })();

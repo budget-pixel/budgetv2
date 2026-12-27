@@ -8,35 +8,8 @@
   const CIP_SCRIPT_SRC = (document.currentScript && document.currentScript.src) || window.location.href;
   const CAPITAL_PROJECTS_LIVE_URL =
     "https://docs.google.com/spreadsheets/d/e/2PACX-1vRc6KHhTwcdREn_SvLONy_cucXH8NxF45hgdyn8IoFGSeTbIVKtDGMMWsbgSFpMizxtxy_fE-pAMmiu/pub?gid=1388930304&single=true&output=csv";
-  const CAPITAL_PROJECTS_CSV_URL = new URL("static-data/cip-projects.csv?v=03df856f51", new URL("./", CIP_SCRIPT_SRC)).href;
+  const CAPITAL_PROJECTS_CSV_URL = new URL("static-data/cip-projects.csv?v=3aefeec3ce", new URL("./", CIP_SCRIPT_SRC)).href;
   const FISCAL_YEARS = ["FY2027", "FY2028", "FY2029", "FY2030", "FY2031"];
-  // Current Phase for FY 2027 ledger projects whose sheet "Project Phase"
-  // is still "None". Used only until the sheet is filled in.
-  // Past CIP status updates (December 2026) not yet entered in the sheet.
-  // Each applies only while the sheet's Status still reads whenSheetStatus.
-  // Values the sheet leaves blank or at $0. Each field is filled only
-  // while the sheet cell is still empty or $0, so a sheet edit takes over.
-  const SHEET_FILLS = {
-    // Project 10522: $1,000,000 FY 2026 revised budget (FDOT grant
-    // transferred in), per the County financial system.
-    "Countywide Master Pedestrian Plan": {
-      "Budget Project Code(s)": "10522",
-      "FY2026 Proposed": "$1,000,000"
-    },
-    // Project 10220 (CR 393 N Roadway & Pedestrian Improvements account,
-    // which funds the turn lane under Contract 26-11): $2,494,329.59
-    // FY 2026 revised budget, per the County financial system.
-    // The sheet leaves Status blank on this row; its duplicate row (hidden
-    // below) carried "Programmed".
-    "Hewett Bayou Connector Rd (E Lamb Drive Extension)": {
-      "Status": "Programmed"
-    },
-    "CR 393S Northbound Right Turn Lane": {
-      "Budget Project Code(s)": "10220",
-      "FY2026 Proposed": "$2,494,329.59"
-    }
-  };
-
   // Total budget of a past project whose sheet row carries no dollars in any
   // year. Shown on its project page and the Sheriff Past CIP ledger.
   const PAST_PROJECT_BUDGETS = {
@@ -48,37 +21,12 @@
   // Each one has no dollars or project number of its own; the row named
   // in the comment carries the project's budget and is the one shown.
   const DUPLICATE_SHEET_ROWS = new Set([
-    "Walton County Pedestrian Master Plan", // Countywide Master Pedestrian Plan
     "Choctaw Pier Design", // Choctaw Pier & Park Upgrades (Tri-Village Park)
     "CR 393 NB Right Turn Lane", // CR 393S Northbound Right Turn Lane
     "Holiday Shores Drainage and Pedestrian Improvements Phase II", // ...PH II (10225)
     "South Walton Senior Center", // Senior Center District 5 (10645)
     "Hewett Bayou Connector Rd", // Hewett Bayou Connector Rd (E Lamb Drive Extension)
-    "Hewett Bayou Connector Rdwy(E. Lamb Drive Extension)", // Grant Hewett Bayou Connector (E. Lamb Drive Extension)
-    "Rock Hill Rd Improvements (Phase I - US 331 to High Lonesome Rd)", // Grant Rock Hill Rd Improvements (Phase I...)
-    "SR 20 & CR 83A W Intersection Signalization", // Grant SR 20 & CR 83A W Intersection Signalization
-    "CR 2 Over Long Creek Bridge" // Grant CR 2 Over Long Creek Bridge
   ]);
-
-  const STATUS_UPDATES = {
-    // Under construction per the Engineering Q2 2026 quarterly report.
-    "13th Street Roadway & Drainage Improvements": {
-      whenSheetStatus: "Programmed", set: { "Status": "In Progress" }
-    },
-    // The sheet's Phase 1 (Construction) shows Complete, October 2026.
-    "Paxton Senior Center Parking Improvements": {
-      whenSheetStatus: "In Progress", set: { "Status": "Complete", "Estimated Completion Date": "October 2026" }
-    },
-    // In design per the Budget Office; the sheet still shows Construction with
-    // a blank Status. Applies until the sheet's Status is filled in.
-    "Bruce Fire Station": {
-      whenSheetStatus: "", set: { "Project Phase": "Design" }
-    },
-    // Completed December 31, 2026, per the Budget Office.
-    "CR 280 Bob Sikes Roadway Resurfacing Project": {
-      whenSheetStatus: "In Progress", set: { "Status": "Complete", "Estimated Completion Date": "12/2026" }
-    }
-  };
 
   // Projects budgeted as "Grant Funded" where the grant has been requested
   // but not awarded. Add a project here (by its sheet name) until its
@@ -152,16 +100,6 @@
     ]
   };
 
-  const PHASE_FALLBACKS = {
-    "Pavement Management (PCI)": "Study",
-    "Cook Road Reconstruction": "Construction",
-    "Long Road Bridge Replacement #604130": "Construction",
-    "N Orange Street Pedestrian Improvements": "Construction",
-    "Watson Road Paving (Resurfacing)": "Construction",
-    "Seven Oaks Road Paving (Resurfacing)": "Construction",
-    "County Line Road Paving (Resurfacing)": "Construction",
-    "Oakwood Lakes @ Hwy 331 South Turn Lane": "Construction"
-  };
   // Completed/historical years the sheet also carries dollar columns for
   // (see the "Capital Improvement Plan" tab's FY2022-FY2026 Proposed
   // columns) -- these feed the Past CIP ledger the same generic way
@@ -885,37 +823,16 @@
     // and other non-construction work with no amount stays, labeled
     // In-House (see the management-record entry below).
     const hasNoAmountAndIsComplete = (sheetRow) => {
-      const title = get(sheetRow, "Budget Project Name(s)");
-      const update = STATUS_UPDATES[title];
-      const status = update && get(sheetRow, "Status") === update.whenSheetStatus
-        ? (update.set.Status || get(sheetRow, "Status"))
-        : get(sheetRow, "Status");
-      if(status !== "Complete" || !/construction/i.test(get(sheetRow, "Project Phase"))) return false;
-      const fills = SHEET_FILLS[title] || {};
+      if(get(sheetRow, "Status") !== "Complete" || !/construction/i.test(get(sheetRow, "Project Phase"))) return false;
       return HISTORICAL_FISCAL_YEARS.concat(FISCAL_YEARS)
-        .every((year) => parseMoney(getYearProposed(sheetRow, year) || fills[year + " Proposed"]) === 0);
+        .every((year) => parseMoney(getYearProposed(sheetRow, year)) === 0);
     };
 
     return rows
       .filter((sheetRow) => !DUPLICATE_SHEET_ROWS.has(get(sheetRow, "Budget Project Name(s)")))
       .filter((sheetRow) => !hasNoAmountAndIsComplete(sheetRow))
-      .map((sheetRow, index) => {
-      const sheetTitle = get(sheetRow, "Budget Project Name(s)");
-      // Apply a STATUS_UPDATES entry only while the sheet still shows the
-      // old Status, so a later edit in the sheet takes over.
-      const update = STATUS_UPDATES[sheetTitle];
-      const updatedRow = update && get(sheetRow, "Status") === update.whenSheetStatus
-        ? Object.assign({}, sheetRow, update.set)
-        : sheetRow;
-      const fills = SHEET_FILLS[sheetTitle];
-      const row = fills ? Object.assign({}, updatedRow) : updatedRow;
-      if(fills){
-        Object.keys(fills).forEach((key) => {
-          const current = get(row, key);
-          if(!current || /^\$?0(\.00)?$/.test(current)) row[key] = fills[key];
-        });
-      }
-      const title = sheetTitle || buildFallbackTitle(row, index);
+      .map((row, index) => {
+      const title = get(row, "Budget Project Name(s)") || buildFallbackTitle(row, index);
       const code = get(row, "Budget Project Code(s)");
       const yearlyFunding = FISCAL_YEARS
         .map((year) => ({
@@ -967,12 +884,7 @@
         (historicalFunding.length && !yearlyFunding.length && /public works|engineering/i.test(get(row, "Dept"))
           ? "Transportation & Public Works"
           : "");
-      // Phase for FY 2027 projects the sheet still lists as "None" (or
-      // blank). The sheet's own value wins as soon as it is filled in.
-      const sheetPhase = get(row, "Project Phase");
-      const phase = (!sheetPhase || /^none$/i.test(sheetPhase.trim())) && PHASE_FALLBACKS[title]
-        ? PHASE_FALLBACKS[title]
-        : sheetPhase || "Identification";
+      const phase = get(row, "Project Phase") || "Identification";
       // The sheet's own Status column (In Progress/Complete/Programmed/...)
       // is a different axis than Project Phase (Design/Construction/...) --
       // falls back to phase when Status is blank, which is the common case
@@ -1088,6 +1000,13 @@
         flagged: false,
         contracts: PROJECT_CONTRACTS[title] || [],
         timeline: [],
+        // "Phase 1/2/3 ..." columns: each phase of the work with its own dates.
+        phases: [1, 2, 3].map((n) => ({
+          name: get(row, "Phase " + n + " Name"),
+          status: get(row, "Phase " + n + " Status"),
+          start_date: get(row, "Phase " + n + " Start Date"),
+          complete_date: get(row, "Phase " + n + " Complete Date")
+        })).filter((phase) => phase.name),
         budget_org_code: get(row, "Budget Org Code(s)"),
         budget_account_code: accountCode,
         budget_account_name: accountName,
@@ -1179,6 +1098,10 @@
   }
 
   window.wcCipFiscalYears = FISCAL_YEARS.slice();
+  // The project update page supplies its own rows, read straight from the
+  // sheet with an access code (see capital-project-updates.js).
+  window.wcCipNormalizeRows = normalizeCapitalProjects;
+  if (window.wcCipRowsSupplied) return;
   window.wcCipProjectsReady = fetchCapitalProjects().catch((error) => {
     console.error("Walton CIP: failed to load capital project sheet", error);
     window.wcCipProjects = placeholderFundProjects().concat(historicalCipProjects());
