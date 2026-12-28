@@ -58,7 +58,7 @@ const page = `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FY 2028 Budget Request Instructions — Walton County FY 2027 Budget</title>
-<link rel="stylesheet" href="../assets/style.min.css?v=0">
+<link rel="stylesheet" href="../assets/css/style.min.css?v=0">
 </head>
 <body>
 
@@ -80,7 +80,7 @@ const page = `<!DOCTYPE html>
 </main>
 </div>
 
-<script src="../assets/nav.min.js?v=0"></script>
+<script src="../assets/js/nav.min.js?v=0"></script>
 </body>
 </html>
 `;

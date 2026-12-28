@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import '../../assets/performance-context.js';
+import '../../assets/js/performance-context.js';
 const {noteFor,measureLabel,narrative}=globalThis.WCPerformanceContext;
 for (const [Dept_Name,Measure,expected] of [
   ['Code Compliance','Total number of street and beach code cases resolved annually','8,000'],

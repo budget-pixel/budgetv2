@@ -14,10 +14,10 @@
 <meta property="og:image" content="https://budget-waltoncountyfl.com/assets/images/page-images/walton-county-logo-no-background.webp">
 <meta name="twitter:card" content="summary">
 <script>
-  /* Microsoft Clarity -- every other page loads this via assets/nav.js,
+  /* Microsoft Clarity -- every other page loads this via assets/js/nav.js,
      but the homepage builds its own nav inline and never includes that
      file, so this session-recording snippet never loaded here at all.
-     Kept identical to assets/nav.js's own copy (same project id). */
+     Kept identical to assets/js/nav.js's own copy (same project id). */
   (function(c,l,a,r,i,t,y){
     c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
     // Start after the page has loaded and the browser is idle, so the
@@ -1645,7 +1645,7 @@
 </div>
 
 <script>
-  // Outside websites open in a new tab (same rule as assets/nav.js, which
+  // Outside websites open in a new tab (same rule as assets/js/nav.js, which
   // this page does not load).
   document.addEventListener("click", function(event){
     var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
@@ -1657,7 +1657,7 @@
     link.rel = "noopener noreferrer";
   }, true);
 </script>
-<script src="assets/brand-logo.min.js?v=7ad9c20ffa"></script>
+<script src="assets/js/brand-logo.min.js?v=7ad9c20ffa"></script>
 <script>
   (function(){
     function initLogo(){
@@ -1862,7 +1862,7 @@
         else window.addEventListener("load", preload, { once: true });
       }
       // Rotating messages and floating numbers while the explorer loads,
-      // matching the print budget book loader (assets/budget-book-viewer.js).
+      // matching the print budget book loader (assets/js/budget-book-viewer.js).
       (function loaderMessages(){
         var message = dialog.querySelector(".wc-budget-landing-loader-message");
         var bits = dialog.querySelector(".wc-budget-landing-loader-bits");

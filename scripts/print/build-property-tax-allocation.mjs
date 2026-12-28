@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 // its own multi-page PDF. Content is the real FY 2027 Ad Valorem allocation
 // from the live site's Property Tax Allocation Ledger (pages/summary-of-
 // property-tax-allocations.html), verified against the live revenues CSV
-// (DATA_SOURCES.revenues in assets/budget-data.js) rather than attempting
+// (DATA_SOURCES.revenues in assets/js/budget-data.js) rather than attempting
 // to reproduce that page's interactive per-address tax-bill calculator --
 // dropped here as a web-only tool with no print equivalent, same call made
 // for Organizational Structure's "View Full-Size Chart" button.

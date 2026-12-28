@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
 await page.goto("http://127.0.0.1:8765/pages/overview-of-walton-county.html", { waitUntil: "networkidle", timeout: 120000 });
-await page.addStyleTag({ path: "assets/budget-book-print.css" });
+await page.addStyleTag({ path: "assets/css/budget-book-print.css" });
 await page.emulateMedia({ media: "print" });
 await page.evaluate(async () => {
   await document.fonts.ready;

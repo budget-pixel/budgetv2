@@ -74,7 +74,7 @@ for (const [index, department] of departments.entries()) {
     }
     narrative.insertAdjacentElement("afterend", container);
   });
-  await page.addStyleTag({ path: "assets/budget-book-print.css" });
+  await page.addStyleTag({ path: "assets/css/budget-book-print.css" });
   await page.emulateMedia({ media: "print" });
   await page.pdf({ path: `/private/tmp/table-dept-${department}.pdf`, format: "Letter", printBackground: true, preferCSSPageSize: true, displayHeaderFooter: false, margin: { top: "0", right: "0", bottom: "0", left: "0" } });
   console.log(`${index + 1}/${departments.length} ${department}`);

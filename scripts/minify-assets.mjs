@@ -1,6 +1,7 @@
-// Writes a minified copy of every site script and stylesheet in assets/
-// next to its source: assets/nav.js -> assets/nav.min.js, style.css ->
-// style.min.css. Pages load the .min files; edit the readable sources only.
+// Writes a minified copy of every site script (assets/js) and stylesheet
+// (assets/css) next to its source: assets/js/nav.js -> assets/js/nav.min.js.
+// assets/policy-book-embed.js stays in assets/ itself because other websites
+// load it from that address. Pages load the .min files; edit the readable sources only.
 //
 // Versioned references between assets inside the minified output
 // ("search-data.js?v=...") are pointed at the minified sibling
@@ -11,12 +12,12 @@ import path from 'node:path';
 import { transformSync } from 'esbuild';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const assetsDir = path.join(root, 'assets');
+export const ASSET_DIRS = ['assets', 'assets/js', 'assets/css'];
 
 export function sourceAssets() {
-  return fs.readdirSync(assetsDir, { withFileTypes: true })
+  return ASSET_DIRS.flatMap((dir) => fs.readdirSync(path.join(root, dir), { withFileTypes: true })
     .filter((entry) => entry.isFile() && /\.(js|css)$/.test(entry.name) && !/\.min\.(js|css)$/.test(entry.name))
-    .map((entry) => entry.name);
+    .map((entry) => dir + '/' + entry.name));
 }
 
 export const minName = (name) => name.replace(/\.(js|css)$/, '.min.$1');
@@ -26,10 +27,10 @@ export const minName = (name) => name.replace(/\.(js|css)$/, '.min.$1');
 // version pass that follows only has to fix references that really changed.
 export function minifyAssets({ check = false } = {}) {
   const sources = sourceAssets();
-  const known = new Set(sources);
+  const known = new Set(sources.map((file) => path.basename(file)));
   let changed = 0;
   for (const name of sources) {
-    const code = fs.readFileSync(path.join(assetsDir, name), 'utf8');
+    const code = fs.readFileSync(path.join(root, name), 'utf8');
     let out = transformSync(code, {
       loader: name.endsWith('.css') ? 'css' : 'js',
       minify: true,
@@ -38,7 +39,7 @@ export function minifyAssets({ check = false } = {}) {
       logLevel: 'error'
     }).code;
     out = out.replace(/([A-Za-z0-9_-]+\.(?:js|css))\?v=/g, (match, ref) => (known.has(ref) ? minName(ref) + '?v=' : match));
-    const target = path.join(assetsDir, minName(name));
+    const target = path.join(root, minName(name));
     const previous = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : null;
     // Carry the existing hashes over so an unchanged file stays unchanged.
     if (previous !== null) {
@@ -51,11 +52,11 @@ export function minifyAssets({ check = false } = {}) {
     }
   }
   // Remove minified copies whose source was deleted.
-  for (const entry of fs.readdirSync(assetsDir)) {
+  for (const dir of ASSET_DIRS) for (const entry of fs.readdirSync(path.join(root, dir))) {
     const match = entry.match(/^(.*)\.min\.(js|css)$/);
-    if (match && !known.has(match[1] + '.' + match[2])) {
+    if (match && !sources.includes(dir + '/' + match[1] + '.' + match[2])) {
       changed += 1;
-      if (!check) fs.unlinkSync(path.join(assetsDir, entry));
+      if (!check) fs.unlinkSync(path.join(root, dir, entry));
     }
   }
   return changed;

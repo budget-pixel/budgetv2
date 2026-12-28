@@ -7,7 +7,7 @@ import { chromium } from "playwright";
 // header/footer/kicker/h1 typographic system the rest of the front matter
 // uses. Condenses the live site's six full-paragraph Census narratives
 // (pages/statistical-and-supplemental-information.html, rendered via
-// assets/census-narratives.js against assets/census-data.json + a Google
+// assets/js/census-narratives.js against assets/static-data/census-data.json + a Google
 // Sheet of narrative templates) into a compact stat-card grid, and rebuilds
 // the Principal Property Tax Payers table as a proper print table. All
 // figures below are the real, already-substituted Census Bureau figures

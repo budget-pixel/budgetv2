@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make the page pictures shown by the online budget book.
 
-The book viewer (assets/budget-book-viewer.js) shows one WebP picture per
+The book viewer (assets/js/budget-book-viewer.js) shows one WebP picture per
 page of the published PDF. Run this after any change to the PDF:
 
     python3 scripts/print/build-book-page-images.py
@@ -23,7 +23,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 PDF = ROOT / "output/pdf/walton-county-fy2027-budget-book.pdf"
 OUT = ROOT / "assets/budget-book-pages"
-VIEWER = ROOT / "assets/budget-book-viewer.js"
+VIEWER = ROOT / "assets/js/budget-book-viewer.js"
 WIDTH = 1100
 QUALITY = 80
 

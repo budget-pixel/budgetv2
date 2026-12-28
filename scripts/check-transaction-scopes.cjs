@@ -4,7 +4,7 @@ process.chdir(require('node:path').resolve(__dirname,'..'));
 const data=JSON.parse(fs.readFileSync('assets/static-data/budget.json'));
 const window={location:{pathname:'/pages/libraries.html',href:'http://localhost/pages/libraries.html'},addEventListener(){}};
 const document={readyState:'loading',addEventListener(){},getElementById(){return null},querySelector(){return null},querySelectorAll(){return[]}};
-const budgetSource=fs.readFileSync('assets/budget-data.js','utf8').replace('  function renderBudgetLinesToggle(', '  window.__renderBudgetLines = renderBudgetLinesToggle;\n  function renderBudgetLinesToggle(');
+const budgetSource=fs.readFileSync('assets/js/budget-data.js','utf8').replace('  function renderBudgetLinesToggle(', '  window.__renderBudgetLines = renderBudgetLinesToggle;\n  function renderBudgetLinesToggle(');
 vm.runInNewContext(budgetSource,{window,document,URL,URLSearchParams,Map,Set,Intl,fetch:async()=>({ok:true,json:async()=>data}),console,setTimeout,clearTimeout});
 (async()=>{
  const d=await window.WCBudgetData.loadBudgetData();const links=[];
@@ -50,7 +50,7 @@ vm.runInNewContext(budgetSource,{window,document,URL,URLSearchParams,Map,Set,Int
  // Check that the transaction data layer carries both scopes to its query.
  const calls=[];const query={};for(const method of ['select','eq','order','in','or'])query[method]=(...args)=>{calls.push([method,...args]);return query;};query.range=async()=>({data:[],error:null});
  const layerWindow={supabase:{createClient:()=>({from:()=>query})}};
- vm.runInNewContext(fs.readFileSync('assets/supabase-data.js','utf8'),{window:layerWindow,console});
+ vm.runInNewContext(fs.readFileSync('assets/js/supabase-data.js','utf8'),{window:layerWindow,console});
  await layerWindow.WCSupabaseData.loadTransactions({excludeProjects:['10639']});
  assert.ok(calls.some(c=>c[0]==='or'&&c[1]==='program_code.is.null,program_code.not.in.("10639")'));
  calls.length=0;

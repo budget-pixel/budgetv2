@@ -6,8 +6,8 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { homeownerValueExample } from "./homeowner-value-example.mjs";
 import { newPage } from "./readers-guide.mjs";
-import "../../assets/funding-sources.js";
-import "../../assets/performance-context.js";
+import "../../assets/js/funding-sources.js";
+import "../../assets/js/performance-context.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..", "..");
@@ -26,7 +26,7 @@ const DEPARTMENTS_DIVIDER_PHOTO = `data:image/jpeg;base64,${readFileSync(path.jo
 // four divisions share one live page (tourism-administration.html) split
 // into sections; the anchors match the slugified ids
 // renderTourismAdministrationSections gives those sections (see
-// DEPARTMENT_PAGE_ANCHOR_OVERRIDES in assets/budget-data.js). Beach
+// DEPARTMENT_PAGE_ANCHOR_OVERRIDES in assets/js/budget-data.js). Beach
 // Renourishment and Beach Tram are line items within the Beach Operations
 // page, with no dedicated section of their own, so they link to the plain
 // page like Beach Operations itself.

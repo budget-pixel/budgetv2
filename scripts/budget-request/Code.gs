@@ -3,7 +3,7 @@
 // it opens every department's request and OMB's request status page.
 // OMB_STATUS_CODE, if set, works the same way. Only an OMB code can reopen a
 // submitted request for changes.
-const SCRIPT_VERSION = '2026-12-27 positions';
+const SCRIPT_VERSION = '2026-12-27 documents';
 const BUDGET_SHEET_ID ='10hlNHerhDutSavozvfIcWiDnxHpL23Ay51YjENYsBQ0';
 const BUDGET_HEADERS = ['Draft ID', 'Department', 'Department Code', 'Fiscal Year',
   'Status', 'Prepared By', 'Requestor Email', 'Created At', 'Updated At', 'Submitted At', 'Payload JSON'];
@@ -23,7 +23,7 @@ function doPost(event) {
       return budgetReply(projectRequest(input));
     }
     if (!/^[a-z0-9-]{1,120}$/.test(input.key) ||
-        !['load', 'save', 'submit', 'reopen', 'recommend'].includes(input.action)) {
+        !['load', 'save', 'submit', 'reopen', 'recommend', 'file-add', 'file-get', 'file-remove'].includes(input.action)) {
       throw new Error('Invalid budget request.');
     }
     // A department's own code opens its request; OMB's code is a master
@@ -38,8 +38,9 @@ function doPost(event) {
     // only ever sent back to OMB's code; departments never receive them.
     const isOmb = ombCodes(properties).includes(input.code);
     const reply = (record, more) => budgetReply(Object.assign({ success: true, isOmb, record: isOmb || !record ? record : withoutOmb(record) }, more));
+    if (input.action === 'file-get') return budgetReply(readDocument(input));
     lock = LockService.getScriptLock();
-    lock.waitLock(10000);
+    lock.waitLock(input.action.startsWith('file-') ? 60000 : 10000);
     const sheet = SpreadsheetApp.openById(BUDGET_SHEET_ID).getSheetByName('Sheet1');
     if (!sheet || sheet.getRange(1, 1, 1, BUDGET_HEADERS.length).getValues()[0]
         .some((label, index) => label !== BUDGET_HEADERS[index])) {
@@ -50,6 +51,10 @@ function doPost(event) {
       .createTextFinder(input.key).matchEntireCell(true).findNext();
     const row = match ? match.getRow() : last + 1;
     const old = match ? sheet.getRange(row, 1, 1, sheet.getLastColumn()).getValues()[0] : [];
+    if (input.action.startsWith('file-')) {
+      if (old[4] === 'Submitted') throw new Error('This request has been submitted. Please ask OMB to reopen it before changing documents.');
+      return budgetReply(input.action === 'file-add' ? addDocument(input) : removeDocument(input));
+    }
     const prior = match ? JSON.parse(old.slice(10).join('')) : null;
     if (input.action === 'recommend') {
       if (!isOmb) throw new Error("Only OMB's access code can save recommended amounts.");
@@ -75,7 +80,7 @@ function doPost(event) {
       writeRecord(sheet, row, old, input.key, input.departmentCode, reopened, false, [old[5], old[6]]);
       return reply(reopened);
     }
-    if (input.action === 'load') return reply(prior, { employees: employeesFor(input.key) });
+    if (input.action === 'load') return reply(prior, { employees: employeesFor(input.key), files: documentsFor(input.key) });
     if (old[4] === 'Submitted') return reply(prior);
     if ((prior ? prior.revision : 0) !== input.revision) {
       throw new Error('Someone saved a newer draft. Reload the page and unlock to open the latest draft before saving again.');
@@ -118,6 +123,76 @@ function employeesFor(key) {
     if (row[0] === key && row[1]) employees[row[1]] = { number: row[2], name: row[3] };
   });
   return employees;
+}
+
+// Backup documents. Each request has a folder, named by its key, inside one
+// private Drive folder owned by whoever runs this script. Files are only
+// listed, read, added or removed after the access code is checked.
+const DOCUMENT_TYPES = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'ppt', 'pptx', 'txt', 'jpg', 'jpeg', 'png', 'msg', 'eml'];
+const DOCUMENT_LIMIT = 10 * 1024 * 1024;
+
+// Run this once from the Apps Script editor before deploying: it asks for
+// permission to use Drive and creates the private folder.
+function setUpDocumentFolder() {
+  const properties = PropertiesService.getScriptProperties();
+  const id = properties.getProperty('DOCUMENT_FOLDER_ID');
+  const folder = id ? DriveApp.getFolderById(id) : DriveApp.createFolder('FY 2028 Budget Request Backup Documents');
+  if (!id) properties.setProperty('DOCUMENT_FOLDER_ID', folder.getId());
+  console.log('Backup documents are kept in ' + folder.getUrl());
+}
+
+// A request's folder, or null if it has none yet (create: true makes it).
+function documentFolder(key, create) {
+  const id = PropertiesService.getScriptProperties().getProperty('DOCUMENT_FOLDER_ID');
+  if (!id) throw new Error('Backup documents are not set up.');
+  const parent = DriveApp.getFolderById(id);
+  const found = parent.getFoldersByName(key);
+  return found.hasNext() ? found.next() : create ? parent.createFolder(key) : null;
+}
+
+// Undefined when documents can't be reached, so the request still opens.
+function documentsFor(key) {
+  try { return listDocuments(documentFolder(key)); } catch (error) { return undefined; }
+}
+
+function listDocuments(folder) {
+  const list = [];
+  const files = folder ? folder.getFiles() : null;
+  while (files && files.hasNext()) {
+    const file = files.next();
+    list.push({ id: file.getId(), name: file.getName(), size: file.getSize(), added: file.getDateCreated().getTime() });
+  }
+  return list.sort((a, b) => a.added - b.added).map(({ id, name, size }) => ({ id, name, size }));
+}
+
+function addDocument(input) {
+  const name = String(input.name || '').replace(/[\/\\\u0000-\u001f]/g, ' ').trim().slice(-150);
+  if (!DOCUMENT_TYPES.includes(name.split('.').pop().toLowerCase())) throw new Error('This type of file is not accepted.');
+  const bytes = Utilities.base64Decode(String(input.data || ''));
+  if (!bytes.length || bytes.length > DOCUMENT_LIMIT) throw new Error('Please use a file under 10 MB.');
+  const folder = documentFolder(input.key, true);
+  if (listDocuments(folder).length >= 50) throw new Error('This request already has 50 documents.');
+  folder.createFile(Utilities.newBlob(bytes, /^[\w.+-]+\/[\w.+-]+$/.test(input.type) ? input.type : 'application/octet-stream', name));
+  return { success: true, files: listDocuments(folder) };
+}
+
+// Only a file listed in this request's own folder can be read or removed.
+function requestDocument(input) {
+  const folder = documentFolder(input.key);
+  if (!listDocuments(folder).some(file => file.id === input.id)) throw new Error('This document is no longer with the request.');
+  return { folder, file: DriveApp.getFileById(input.id) };
+}
+
+function readDocument(input) {
+  const { file } = requestDocument(input);
+  return { success: true, name: file.getName(), data: Utilities.base64Encode(file.getBlob().getBytes()) };
+}
+
+// Removed files go to the Drive trash, where they can be restored.
+function removeDocument(input) {
+  const { folder, file } = requestDocument(input);
+  file.setTrashed(true);
+  return { success: true, files: listDocuments(folder).filter(item => item.id !== input.id) };
 }
 
 // Writes a request record to its sheet row, split into 40,000-character cells.

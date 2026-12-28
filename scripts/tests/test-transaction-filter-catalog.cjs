@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const window = {};
-const source = fs.readFileSync('assets/transaction-search.js', 'utf8').replace(
+const source = fs.readFileSync('assets/js/transaction-search.js', 'utf8').replace(
   '  if (document.readyState === "loading")',
   '  window.testCatalog = { buildFilterCatalog, departmentFilterOptions, accountFilterOptions };\n  if (document.readyState === "loading")'
 );

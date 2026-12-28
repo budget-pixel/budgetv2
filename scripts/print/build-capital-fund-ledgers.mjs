@@ -389,7 +389,7 @@ const TRANS_PROJECTS = [
 
 // Project Type for each line, matching the "Project Type" column in the
 // capital projects sheet (General Fund lines not in the sheet are typed in
-// assets/cip-projects-data.js). The ledger is grouped by type, largest
+// assets/js/cip-projects-data.js). The ledger is grouped by type, largest
 // project first within each type.
 const TRANS_TYPE_ORDER = ["Roads, Intersections &amp; Bridges", "Drainage", "Sidewalks &amp; Multi-use Paths", "Parks &amp; Recreation", "Facilities", "Board-Directed (To Be Determined)"];
 const TRANS_TYPES = {

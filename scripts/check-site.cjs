@@ -31,7 +31,7 @@ for (const entry of fs.readdirSync(path.join(root, 'output/pdf'), { withFileType
 // Only CIP may use an external spreadsheet connection. Publication and import downloads stay local.
 // The capital projects sheet is the one live data source; the minified
 // build carries the same URL.
-const cipFiles = new Set([path.join(root, 'assets/cip-projects-data.js'), path.join(root, 'assets/cip-projects-data.min.js')]);
+const cipFiles = new Set([path.join(root, 'assets/js/cip-projects-data.js'), path.join(root, 'assets/js/cip-projects-data.min.js')]);
 for (const file of files) {
   const source = fs.readFileSync(file, 'utf8');
   if (/^(?:<{7}(?:\s|$)|={7}\s*$|>{7}(?:\s|$))/m.test(source)) {
@@ -81,9 +81,9 @@ try {
     const name = 'page-' + String(n).padStart(3, '0') + '.webp';
     if (!fs.existsSync(path.join(bookPages, name))) failures.push('Missing budget book page picture: ' + name);
   }
-  if (!fs.readFileSync(path.join(root, 'assets/budget-book-viewer.js'), 'utf8').includes('PAGE_COUNT=' + manifest.pages + ',')) failures.push('Budget book viewer page count does not match the page pictures.');
+  if (!fs.readFileSync(path.join(root, 'assets/js/budget-book-viewer.js'), 'utf8').includes('PAGE_COUNT=' + manifest.pages + ',')) failures.push('Budget book viewer page count does not match the page pictures.');
 } catch (error) { failures.push('Budget book page pictures: ' + error.message); }
-const searchData = fs.readFileSync(path.join(root, 'assets/search-data.js'), 'utf8');
+const searchData = fs.readFileSync(path.join(root, 'assets/js/search-data.js'), 'utf8');
 let searchIndexes = 0;
 for (const file of files.filter((item) => item.endsWith('.html'))) {
   const source = fs.readFileSync(file, 'utf8');
@@ -94,7 +94,7 @@ for (const file of files.filter((item) => item.endsWith('.html'))) {
   try {
     vm.createContext(context);
     vm.runInContext(pageIndex[0], context, { filename: file + ':page-index' });
-    vm.runInContext(searchData, context, { filename: 'assets/search-data.js' });
+    vm.runInContext(searchData, context, { filename: 'assets/js/search-data.js' });
     searchIndexes++;
     for (const page of context.window.wcBudgetPages) {
       if (!page.href) continue;

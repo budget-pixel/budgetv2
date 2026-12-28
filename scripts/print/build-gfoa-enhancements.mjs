@@ -2,7 +2,7 @@ import { capturePublicationHtml, assertPublicationFits } from "./publication-pri
 import { chromium } from "playwright";
 import QRCode from "qrcode";
 import {readFileSync} from "node:fs";
-import '../../assets/performance-context.js';
+import '../../assets/js/performance-context.js';
 const personnelChange=JSON.parse(readFileSync(new URL('../data/personnel-change-snapshot.json',import.meta.url),'utf8'));
 const costMoney=n=>'$'+Math.round(n).toLocaleString('en-US');
 const personnelChangeTable=items=>`<div class="table personnel-change-table"><div class="tr head"><div>Personnel cost</div><div>FY 2026</div><div>FY 2027</div><div>Change</div></div>${items.map(row=>`<div class="tr"><div>${row.label}</div><div>${costMoney(row.prior)}</div><div>${costMoney(row.current)}</div><div><b>${costMoney(row.current-row.prior)}</b></div></div>`).join('')}</div>`;

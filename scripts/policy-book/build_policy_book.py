@@ -12,7 +12,7 @@ It writes:
   pages/financial-policies.html     the contents and search, between the
                                     POLICY-BOOK:START and POLICY-BOOK:END markers
   pages/policy-<id>.html            one site page per policy
-  assets/policy-book-data.js        the plain text of every policy, for search
+  assets/js/policy-book-data.js        the plain text of every policy, for search
 
 The policy pages copy the head, navigation and scripts of
 financial-policies.html, so edit that page's shell, then rebuild.
@@ -338,7 +338,7 @@ def render_contents(policies):
     {''.join(cards)}
   </div>
 </section>
-<script src="../assets/policy-book-data.js"></script>
+<script src="../assets/js/policy-book-data.js"></script>
 {END}"""
 
 
@@ -393,7 +393,7 @@ def main():
 
     # Plain text of every policy, for searching from the contents page.
     entries = [{"id": p["id"], "title": p["title"], "href": page_name(p), "text": texts[p["id"]]} for _, p in internal]
-    (ROOT / "assets" / "policy-book-data.js").write_text(
+    (ROOT / "assets" / "js" / "policy-book-data.js").write_text(
         f"/* {GENERATED} */\nwindow.WCPolicyBookText = " + json.dumps(entries, ensure_ascii=False, separators=(",", ":")) + ";\n",
         encoding="utf-8")
     print(f"Built {len(internal)} policy pages (+{len(numbered) - len(internal)} external) and the search text.")

@@ -9,7 +9,7 @@ and the capital project pages.
 - **The form** (its questions, notices, and who gets the comments) is managed in
   the County website's Form Center. Submissions are set to go to
   budget@mywaltonfl.gov. The budget site does not receive or store comments.
-- **Change or hide the button:** edit `FORM_URL` in `assets/budget-comments.js`.
+- **Change or hide the button:** edit `FORM_URL` in `assets/js/budget-comments.js`.
   A blank address hides the button on every page. Then run
   `node scripts/bump-asset-versions.mjs` and publish.
 - **Test:** `node scripts/tests/test-budget-comments.mjs`. It never contacts the

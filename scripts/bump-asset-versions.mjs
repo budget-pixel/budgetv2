@@ -4,8 +4,8 @@
 // the scripts that reference other assets (e.g. nav.js -> search-data.js,
 // budget-data.js -> static-data/budget.json).
 //
-// It also rebuilds the minified copies the pages load (assets/*.min.js and
-// *.min.css, see minify-assets.mjs): sources are versioned first, then
+// It also rebuilds the minified copies the pages load (assets/js/*.min.js and
+// assets/css/*.min.css, see minify-assets.mjs): sources are versioned first, then
 // minified, then the minified copies are versioned.
 //
 // Run after changing any file in assets/:
@@ -17,7 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { minifyAssets } from './minify-assets.mjs';
+import { ASSET_DIRS, minifyAssets } from './minify-assets.mjs';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const check = process.argv.includes('--check');
@@ -29,7 +29,7 @@ function listFiles(dir, test) {
 }
 
 const listAssets = () => [
-  ...listFiles('assets', (name) => /\.(js|css)$/.test(name)),
+  ...ASSET_DIRS.flatMap((dir) => listFiles(dir, (name) => /\.(js|css)$/.test(name))),
   ...listFiles('assets/static-data', (name) => /\.(json|csv|xlsx)$/.test(name)),
   // Published PDFs (budget book, budget in brief): pages are swapped into
   // them in place, so their links need content versions too.
@@ -43,7 +43,7 @@ function computeVersions() { return new Map(listAssets().map((file) => {
 const listTargets = () => [
   ...listFiles('.', (name) => name.endsWith('.html')),
   ...listFiles('pages', (name) => name.endsWith('.html')),
-  ...listFiles('assets', (name) => name.endsWith('.js'))
+  ...ASSET_DIRS.flatMap((dir) => listFiles(dir, (name) => name.endsWith('.js')))
 ];
 
 const escapeRe = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

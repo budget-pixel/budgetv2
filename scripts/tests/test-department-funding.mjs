@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import '../../assets/funding-sources.js';
+import '../../assets/js/funding-sources.js';
 const departments=JSON.parse(fs.readFileSync('scripts/data/department-revenue-snapshot.json','utf8')).departments;
 for(const [name,rows] of Object.entries(departments)){
  const result=WCFundingSources.summarize(rows,name.toLowerCase());

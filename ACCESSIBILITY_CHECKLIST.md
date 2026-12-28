@@ -279,8 +279,8 @@ Financial Forecast:
 
 ### Fixes Made
 
-- Added descriptive `aria-label` text to actual-amount transaction drilldown links in `assets/budget-data.js`.
-- Added Space key activation for `.wc-actual-drilldown-link` in `assets/budget-data.js`.
+- Added descriptive `aria-label` text to actual-amount transaction drilldown links in `assets/js/budget-data.js`.
+- Added Space key activation for `.wc-actual-drilldown-link` in `assets/js/budget-data.js`.
 - Added Escape-to-close behavior for the shared mobile menu in `assets/walton-budget-nav.js`.
 - Added Escape-to-close behavior for the custom home page mobile menu in `index.html`.
 - Bumped `budget-data.js` cache keys to `20260627-a11y-drilldown-labels`.
@@ -375,9 +375,9 @@ Keyboard-only users needed to be able to Tab to the control and toggle prior-yea
 
 ### Files Changed
 
-- `assets/budget-data.js`
+- `assets/js/budget-data.js`
 - `assets/walton-budget-nav.js`
-- `assets/style.css`
+- `assets/css/style.css`
 - Static HTML cache keys for `style.css`, `budget-data.js`, and `walton-budget-nav.js`
 
 ### Fix Made

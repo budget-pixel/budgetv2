@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 // Builds the FY 2027 Budget Book's "Department Operating Ledger" --
 // an overview/summary page followed by a two-per-page profile spread for
 // each of Walton County's 15 Board departments. Source: pages/department-
-// ledger.html (live-rendered), assets/department-services-data.js for the
+// ledger.html (live-rendered), assets/js/department-services-data.js for the
 // Services/Challenges/Changes tooltip content, cross-checked by a research
 // pass. Per explicit direction, this section shows department totals and
 // the Personnel/Contractual/Operating split -- NOT the underlying 336-row

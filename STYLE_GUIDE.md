@@ -1,6 +1,6 @@
 # Walton County FY2027 Budget — Style Guide
 
-Single reference for site and print-book styling. The CSS tokens named here live in `:root` at the top of `assets/style.css`; use the variable, not the raw value.
+Single reference for site and print-book styling. The CSS tokens named here live in `:root` at the top of `assets/css/style.css`; use the variable, not the raw value.
 
 ## Fonts
 | Role | Font | Where |
@@ -81,7 +81,7 @@ request category, checklist, and submission review dialogs. Narrative text uses
 
 - **Explorer landing page**: the four large cards carry their own one-line description under the title (no separate intro list). Shortcut links (Ledger Directory etc.) are plain icon + text links, not pills. Revenue and Workforce are slim single-row cards: title left, 26px figure and change on the right, round arrow button. The print budget button is gold, top-right beside the heading.
 - **Explorer landing card** (`.wc-explorer-card`, all six): 19px/800 title, 44px/900 green figure, 14px/800 green sub-line (no separate "Total …" label or tagline; the title already names the figure), then one full-width green pill button (13px/800, min-height 44px, white text, darker green on hover). Desktop only (>=761px); mobile keeps its own 14px/44px touch sizing.
-- **Popup header** (`header.wc-popup-header`, used by the landing popup, every explorer popup and every department popup): one search pill (48px high, 16px input, 14px/800 green Search button) and one 44px round close button. The popup title is 19px/800 (`--fs-card-title`) and the back button is 13px/800 (`--fs-row`), 44px high on desktop to match the close button. These rules live once in `assets/style.css`; don't add per-popup overrides. The landing popup's close button is positioned by `index.html`, so its header keeps 92px of right padding.
+- **Popup header** (`header.wc-popup-header`, used by the landing popup, every explorer popup and every department popup): one search pill (48px high, 16px input, 14px/800 green Search button) and one 44px round close button. The popup title is 19px/800 (`--fs-card-title`) and the back button is 13px/800 (`--fs-row`), 44px high on desktop to match the close button. These rules live once in `assets/css/style.css`; don't add per-popup overrides. The landing popup's close button is positioned by `index.html`, so its header keeps 92px of right padding.
 - **Names** (use the same label on the site, search, nav, and print): Board Department Budgets, Constitutional Officers Budget, Capital Budget, Other Agencies and Court-Related Functions Budget (print chapter title; "Explore Other Agencies and Courts" on the button), Revenue Budget, Workforce Budget, Budget Adjustments, Budget Process.
 
 ## Print book (PDF)
@@ -93,4 +93,4 @@ Department, constitutional officer, capital, other agencies, revenue and workfor
 Explorer popup header: the left column holds the 14px intro (`--text` color), then the total call-outs (11px/800 `--muted` uppercase label, 19px/800 green figure, 12px/700 `--muted` share), then the "% of the total expenditure budget" line (14px `--text`, 19px/800 green percent). The right column holds the 34px/900 total, its change and the ledger buttons.
 
 ## Scope notes
-The explorer landing (`assets/home-landing.css`, desktop block at the end), the explorer-popup blocks and the department-page block in `assets/style.css` ("Department page type scale") applies the scale via `main:has(.wc-profile-snapshot-card)`. The ledger popups, the Who Pays table, and the constitutional officer / independent agency pages still use their own sizes and should be migrated to the `--fs-*` tokens.
+The explorer landing (`assets/css/home-landing.css`, desktop block at the end), the explorer-popup blocks and the department-page block in `assets/css/style.css` ("Department page type scale") applies the scale via `main:has(.wc-profile-snapshot-card)`. The ledger popups, the Who Pays table, and the constitutional officer / independent agency pages still use their own sizes and should be migrated to the `--fs-*` tokens.
