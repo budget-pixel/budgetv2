@@ -31,13 +31,13 @@ const revenueSources = [
   ["Property Taxes (County-wide)","$151.6M","43.9%","-2.6%","Unrestricted","Recurring","Moderate","Down"],
   ["Property Taxes (Mosquito Control)","$1.4M","0.4%","+5.3%","Restricted","Recurring","Moderate","Up"],
   ["Tourist Development Taxes","$59.0M","17%","+16.0%","State restricted","Recurring","Limited","Actuals stable"],
-  ["Discretionary Sales Surtax","$40.0M","12%","+0.8%","Unrestricted","Recurring","Low","Flat"],
+  ["Small County Surtax","$40.0M","12%","+0.8%","Unrestricted","Recurring","Low","Flat"],
   ["Local Government 1/2 Cent Sales Tax","$16.8M","5%","-1.4%","Unrestricted","Recurring","Low","Flat"],
   ["Interest & Investment Earnings","$5.25M","2%","-14.1%","Mixed","Rate-sensitive","Low","Down"],
   ["Indirect Administrative Fees","$4.11M","1%","+19.5%","Unrestricted","Recurring","Low","Up"],
   ["Surplus Budget Tax Collector","$4.05M","1%","+13.7%","Unrestricted","Recurring","Low","Up"],
   ["Local Option Fuel Tax","$4.01M","1%","+6.3%","Restricted","Recurring","Low","Up"],
-  ["State Revenue Share Proceeds","$3.73M","1%","+12.9%","Unrestricted","Recurring","Low","Up"],
+  ["State Revenue Sharing for Counties","$3.73M","1%","+12.9%","Unrestricted","Recurring","Low","Up"],
   ["Federal Grant - Housing and Urban Development (HUD)","$3.06M","1%","-0.8%","Restricted","Grant-dependent","Low","Down"],
   ["Ambulance Fees","$3.00M","1%","0.0%","Restricted","Recurring","Low","Flat"]
 ];
@@ -204,7 +204,7 @@ pages.push(`<section class="page">${header('Revenue Strategy','How FY 2027 Resou
 </div>
 ${footer(26)}</section>`);
 
-pages.push(`<section class="page revenue-portfolio-page">${header('Revenue Portfolio','Reliability, Restriction and Local Control','Countywide property taxes total $153.0M (44%): the $151.6M county-wide levy is generally available and the $1.4M Mosquito Control levy is dedicated to that fund. The next largest sources are the state-restricted Tourist Development Tax ($59.0M) and Discretionary Sales Surtax ($40.0M).')}
+pages.push(`<section class="page revenue-portfolio-page">${header('Revenue Portfolio','Reliability, Restriction and Local Control','Countywide property taxes total $153.0M (44%): the $151.6M county-wide levy is generally available and the $1.4M Mosquito Control levy is dedicated to that fund. The next largest sources are the state-restricted Tourist Development Tax ($59.0M) and Small County Surtax ($40.0M).')}
 <div class="stats">${stat('$345.2M','Total Budget Funding')}${stat('$324.0M','Current-Year Revenue & Other Sources')}${stat('$21.3M','Fund Balance Brought Forward')}${stat('$97.6M','Estimated Visitor-Paid')}</div>
 <h2>Concentration of the revenue portfolio</h2><div class="stack"><span class="p" style="width:44%">Property tax 44%</span><span class="t" style="width:17%">TDT 17%</span><span class="s" style="width:17%">Sales taxes 17%</span><span class="o" style="width:22%">Other 22%</span></div>
 <div class="revtable"><div class="revrow head"><div>Major source</div><div class="num">FY 2027</div><div class="num">Share</div><div class="num">Budget change</div><div>Restriction</div><div>Reliability</div><div>Control</div><div>Trend</div></div>${revenueSources.map(r=>`<div class="revrow"><div class="source">${r[0]}<div class="bar"><i style="width:${Math.min(100,Number(r[2].replace('%',''))*2)}%"></i></div></div><div class="num">${r[1]}</div><div class="num">${r[2]}</div><div class="num">${r[3]}</div><div><span class="badge ${r[4].toLowerCase()==='unrestricted'?'green':r[4].toLowerCase().includes('restrict')?'red':''}">${r[4]}</span></div><div><span class="badge gold">${r[5]}</span></div><div>${r[6]}</div><div>${r[7]}</div></div>`).join('')}</div>

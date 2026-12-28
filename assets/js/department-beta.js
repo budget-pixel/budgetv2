@@ -1155,7 +1155,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         ["Judge Ben Gordon Jr. Family Visitation Center (Safe Connections)", [], ["FY 2026-27 Safe Connections Funding Agreement ($15,500)", "https://www.mywaltonfl.gov/DocumentCenter/View/46274/FY_27_Funding_Agreement-Judge-Ben-Gordon-Jr-Safe-Connections"], "https://www.mywaltonfl.gov/DocumentCenter/View/46285/JUDGE-BEN-GORDON-JR-FAMILY-VISITATION-CENTER---Application-2"],
         ["A Bed 4 Me Foundation", [], ["FY 2026-27 A Bed 4 Me Foundation Funding Agreement ($15,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46262/27_FY_Funding_Agreement-AB4M"], "https://www.mywaltonfl.gov/DocumentCenter/View/46296/A-Bed-4-Me-Foundation---Application-2"],
         ["Cultural Arts Alliance of Walton County", [], ["FY 2026-27 Cultural Arts Alliance of Walton County Funding Agreement ($15,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46261/26-1501-FY-27-Funding-Agreement-CAA"], "https://www.mywaltonfl.gov/DocumentCenter/View/46290/Cultural-Arts-Alliance-of-Walton-County-Inc---Application-2"],
-        ["Main Street DeFuniak Springs", [], null, "https://www.mywaltonfl.gov/DocumentCenter/View/46284/Main-Street-DeFuniak-Springs---Application-2"],
+        ["Main Street DeFuniak Springs", [], ["FY 2026-27 Main Street DeFuniak Springs Funding Agreement ($15,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46334/FY_2027_Funding_Agreement-Main-St-DFS"], "https://www.mywaltonfl.gov/DocumentCenter/View/46284/Main-Street-DeFuniak-Springs---Application-2"],
         ["Emerald & Forgotten Coast Adventures", [], ["FY 2026-27 Emerald & Forgotten Coast Adventures Funding Agreement ($15,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46275/forgot-coast"], "https://www.mywaltonfl.gov/DocumentCenter/View/46294/Application-8"],
         ["WHOLE OUTDOORS", [], ["FY 2026-27 Whole Outdoors Funding Agreement ($12,500)", "https://www.mywaltonfl.gov/DocumentCenter/View/46264/FY-2027-Funding-Agreement-Whole-Outdoors"], "https://www.mywaltonfl.gov/DocumentCenter/View/46277/WHOLE-OUTDOORS---Application-2"],
         ["Panhandle Wildlife Rescue", [], ["FY 2026-27 Panhandle Wildlife Rescue Funding Agreement ($12,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46267/FY-27-Funding-Agreement-Panhandle-Wildlife-Rescue"], "https://www.mywaltonfl.gov/DocumentCenter/View/46283/Panhandle-Wildlife-Rescue-Inc---Application-2"],
@@ -1169,7 +1169,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           ["Amendment No. 1 adds $5,000 from District Five discretionary funds, for $10,000 total (Oct. 27, 2026, item 26-1730)", "https://walton.civicweb.net/document/542070/Request%20to%20approve%20and%20authorize%20the%20Chairman%20t.pdf?handle=8AC46FBF2EFC49FB9F5E105B82F7F648"]],
         ["Freeport Christmas Angels", [], ["FY 2026-27 Freeport Christmas Angels Funding Agreement ($4,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46273/FY97-Funding-Agreement-Freeport-Christmas-Angels"], "https://www.mywaltonfl.gov/DocumentCenter/View/46288/Freeport-Christmas-Angels--Inc----Application-2"],
         ["Gulf Coast Council of Boy Scouts of America", [], null, "https://www.mywaltonfl.gov/DocumentCenter/View/46286/Gulf-Coast-Council-of-Boy-Scouts-of-America-Inc-DBA_-Gulf-Coast-Council-Scouting-America---Application-1"],
-        ["Walton County Citizens Advisory Council on Aging", [], null, null,
+        ["Walton County Citizens Advisory Council on Aging", [], ["FY 2026-27 Emerald Coast Council on Aging Funding Agreement ($35,000)", "https://www.mywaltonfl.gov/DocumentCenter/View/46335/FY-27-Funding-Agreement-ECCOA"], null,
           ["$35,000 allocated (Sept. 8, 2026 minutes, item 39)", "https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/20260908_RM.pdf"]]
       ],
       "other-agency-funding": [
@@ -1191,7 +1191,11 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       });
       var existingAuthority = authorityHost.querySelector(".wc-dept-funding-authority");
       if (requestParas.length || existingAuthority) {
-        var docsHtml = '<div class="wc-dept-agency-docs"><div class="wc-dept-agency-docs-head">Funding Request</div><div class="wc-dept-agency-docs-head">Signed Agreement</div>' +
+        // Pages whose signed agreements share one term show when they expire.
+        // Non-Profit: every FY 2026-27 agreement runs Oct. 1, 2026 through
+        // July 31, 2027 (section 6, Term of Agreement).
+        var agreementExpires = { "non-profit-funding-program": "July 31, 2027" }[pageSlug];
+        var docsHtml = '<div class="wc-dept-agency-docs' + (agreementExpires ? ' wc-has-expires' : '') + '"><div class="wc-dept-agency-docs-head">Funding Request</div><div class="wc-dept-agency-docs-head">Signed Agreement</div>' + (agreementExpires ? '<div class="wc-dept-agency-docs-head">Expires</div>' : '') +
           agencyDocs.map(function (d) {
             var found = d[1].filter(function (id) { return requestLinks[id]; });
             // One request link shows the agency name; extra ones (a letter) keep their own text.
@@ -1199,7 +1203,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
               return authorityLink([i === 0 ? d[0] : requestLinks[id][0].replace(/ Request$/, ""), requestLinks[id][1]]);
             }).join("<br>") : (d[3] ? authorityLink([d[0], d[3]]) : escapeHtml(d[0]));
             if (d[4]) req += '<span class="wc-dept-agency-docs-note">' + authorityLink(d[4]) + '</span>';
-            return '<div>' + req + '</div><div>' + (d[2] ? authorityLink(d[2]) : '—') + '</div>';
+            return '<div>' + req + '</div><div>' + (d[2] ? authorityLink(d[2]) : '—') + '</div>' + (agreementExpires ? '<div>' + (d[2] ? agreementExpires : '—') + '</div>' : '');
           }).join("") + '</div>';
         // Pages whose narrative has no per-agency links (Non-Profit) get the
         // table just above Funding Authority.
@@ -1315,6 +1319,13 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     while (narrativeBlock.parentElement !== content) narrativeBlock = narrativeBlock.parentElement;
     var placeholder = content.querySelector("#department-performance-table");
 
+    // Grants tab (OMB): active grant agreements, from grant-agreements-data.js.
+    var GRANT_AGREEMENTS = window.wcGrantAgreements || {};
+    // Shown by grantor (A to Z), then largest award first within each grantor.
+    var grantRows = (GRANT_AGREEMENTS[pageSlug] || []).slice().sort(function (a, b) {
+      var amount = function (g) { return Number(String(g.amount).replace(/[^\d.]/g, "")) || 0; };
+      return a.grantor.localeCompare(b.grantor) || amount(b) - amount(a);
+    });
     // Tabs
     var tabs = [
       ["overview", "Overview"],
@@ -1397,6 +1408,10 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         String(entry.row.Contract_Status || "").trim() === "Interlocal Agreement");
     });
     if (contractRows.length || (showCurrentAgreements && departmentAgreements.length)) tabs.splice(3, 0, ["contracts", showCurrentAgreements ? "Contracts & Agreements" : "Contracted Services"]);
+    if (grantRows.length) {
+      var revenueAt = tabs.findIndex(function ([key]) { return key === "revenue"; });
+      tabs.splice(revenueAt >= 0 ? revenueAt + 1 : tabs.length, 0, ["grants", "Grants"]);
+    }
     // Funded programs with no staff of their own (lifeguard services, beach
     // safety) skip the contracts, comparison, and staffing tabs.
     if (PROGRAM_PAGE_RE.test(location.pathname)) {
@@ -1522,6 +1537,79 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     var orgChartPanel = panel("org-chart");
     var services = panel("services");
     var contracts = panel("contracts");
+    var grantsPanel = panel("grants");
+    function grantAmount(g) { return Number(String(g.amount).replace(/[^\d.]/g, "")) || 0; }
+    function grantMoney(value) {
+      return "$" + value.toLocaleString("en-US", { minimumFractionDigits: value % 1 ? 2 : 0, maximumFractionDigits: 2 });
+    }
+    function cipProjectSlug(name) {
+      return String(name || "").trim().toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    }
+    function sortGrants(list) {
+      return list.slice().sort(function (a, b) { return a.grantor.localeCompare(b.grantor) || grantAmount(b) - grantAmount(a); });
+    }
+    // One grants table: state grants first, then federal, each with a
+    // subtotal, and a total at the end. dateHead/dateKey pick the date column
+    // (Expires for active grants, Closed Out for completed ones).
+    function grantTableHtml(rows, label, dateHead, dateKey, showDocs) {
+      // Completed grants pass no date column and no documents.
+      var cols = 4 + (dateHead ? 1 : 0) + (showDocs ? 1 : 0), tail = cols - 4;
+      var tailCell = tail ? '<td colspan="' + tail + '"></td>' : '';
+      var groups = ["State", "Federal"].map(function (kind) {
+        var list = rows.filter(function (g) { return (/^Federal/i.test(g.type) ? "Federal" : "State") === kind; });
+        return { label: kind, rows: list, total: Math.round(list.reduce(function (sum, g) { return sum + grantAmount(g); }, 0) * 100) / 100 };
+      }).filter(function (group) { return group.rows.length; });
+      var total = Math.round(groups.reduce(function (sum, group) { return sum + group.total; }, 0) * 100) / 100;
+      return '<div class="wc-data-table-scroll" tabindex="0" role="region" aria-label="' + label + '"><table class="wc-data-table"><thead><tr>' +
+        '<th scope="col">Grant</th><th scope="col">Managing Department</th><th scope="col">Grantor</th><th scope="col" class="wc-num">Award Amount</th>' + (dateHead ? '<th scope="col">' + dateHead + '</th>' : '') + (showDocs ? '<th scope="col">Documents</th>' : '') + '</tr></thead><tbody>' +
+        groups.map(function (group) {
+          return '<tr class="wc-dept-grant-group"><th scope="rowgroup" colspan="' + cols + '">' + group.label + ' Grants</th></tr>' +
+            group.rows.map(function (g) {
+              // Each grant leads with its financial code; for a grant that pays
+              // for a capital project, the code links to that project's page.
+              var projectHref = g.project ? "cip-project.html?project=" + encodeURIComponent(cipProjectSlug(g.project)) : "";
+              var codeLabel = escapeHtml(g.financialCode || "");
+              var projectTag = !codeLabel ? "" : projectHref
+                ? '<a class="wc-dept-grant-project" href="' + projectHref + '" title="Open the capital project">' + codeLabel + '</a> '
+                : '<span class="wc-dept-grant-project">' + codeLabel + '</span> ';
+              var sub = g.detail || "";
+              return '<tr><td>' + projectTag + '<strong>' + escapeHtml(g.grant) + '</strong>' + (sub ? '<span class="wc-dept-grant-sub">' + escapeHtml(sub) + '</span>' : '') + '</td>' +
+                '<td class="wc-dept-grant-depts">' + ((g.departments || []).length ? g.departments.map(escapeHtml).join("<br>") : '<span class="wc-dept-grant-pending">Not assigned</span>') + '</td>' +
+                '<td>' + escapeHtml(g.grantor) + '<span class="wc-dept-grant-sub">' + escapeHtml(g.type) + '</span></td>' +
+                '<td class="wc-num">' + escapeHtml(g.amount) + '</td>' + (dateHead ? '<td>' + escapeHtml(g[dateKey] || "") + '</td>' : '') +
+                (!showDocs ? '</tr>' : '<td>' + ((g.documents || []).length ? g.documents.map(function (doc) { return '<a href="' + doc[1] + '" target="_blank" rel="noopener">' + escapeHtml(doc[0]) + '</a>'; }).join("<br>") : '<span class="wc-dept-grant-pending">Not yet posted</span>') + '</td></tr>');
+            }).join("") +
+            '<tr class="wc-dept-grant-subtotal"><th scope="row" colspan="3">' + group.label + ' subtotal (' + group.rows.length + ' grants)</th><td class="wc-num">' + grantMoney(group.total) + '</td>' + tailCell + '</tr>';
+        }).join("") + '</tbody><tfoot><tr class="wc-dept-grant-total"><th scope="row" colspan="3">Total (' + rows.length + ' grants)</th><td class="wc-num">' + grantMoney(total) + '</td>' + tailCell + '</tr></tfoot></table></div>';
+    }
+    var completedGrantRows = sortGrants((window.wcCompletedGrants || {})[pageSlug] || []);
+    if (grantRows.length) {
+      grantsPanel.innerHTML = '<section class="wc-dept-grants"><div class="wc-dept-grants-head"><h2 class="wc-profile-section-title">Grant Agreements</h2><div class="wc-dept-grants-actions">' +
+        (window.wcGrantAudit ? '<a class="wc-dept-grants-audit" href="' + escapeHtml(window.wcGrantAudit.url) + '" target="_blank" rel="noopener" title="Schedule of Expenditures of Federal Awards and State Financial Assistance">' + escapeHtml(window.wcGrantAudit.label) + '</a>' : '') +
+        (completedGrantRows.length ? '<button type="button" class="wc-dept-grants-toggle" data-grants-completed-toggle aria-pressed="false" aria-controls="wcCompletedGrants"><span class="wc-dept-grants-toggle-indicator" aria-hidden="true"></span><span>Show Completed Grants (' + completedGrantRows.length + ')</span></button>' : '') + '</div></div>' +
+        '<div class="wc-dept-grants-intro"><p data-grants-intro>Active grant agreements with state and federal agencies. The Office of Management and Budget tracks each grant&rsquo;s budget and reporting.</p>' +
+        (window.wcGrantAgreementsUpdated ? '<span class="wc-dept-grants-updated">Last updated ' + escapeHtml(window.wcGrantAgreementsUpdated) + '</span>' : '') + '</div>' +
+        '<div class="wc-dept-grants-active">' + grantTableHtml(grantRows, "Active grant agreements", "Expires", "expires", true) + '</div>' +
+        (completedGrantRows.length
+          ? '<div id="wcCompletedGrants" class="wc-dept-grants-completed" hidden>' +
+            grantTableHtml(completedGrantRows, "Completed grants", "", "", false) + '</div>'
+          : '') +
+        '</section>';
+      var completedToggle = grantsPanel.querySelector("[data-grants-completed-toggle]");
+      // Same pill toggle as the CIP ledger's "Show Completed Projects": it swaps
+      // the active list for the completed one in the same spot.
+      var activeIntro = "Active grant agreements with state and federal agencies. The Office of Management and Budget tracks each grant\u2019s budget and reporting.";
+      var completedIntro = "Recently completed grants with state and federal agencies. This is not a complete list of every grant the County has completed.";
+      if (completedToggle) completedToggle.addEventListener("click", function () {
+        var on = completedToggle.getAttribute("aria-pressed") !== "true";
+        completedToggle.setAttribute("aria-pressed", on ? "true" : "false");
+        completedToggle.classList.toggle("is-active", on);
+        completedToggle.querySelector(".wc-dept-grants-toggle-indicator").textContent = on ? "\u2713" : "";
+        grantsPanel.querySelector("#wcCompletedGrants").hidden = !on;
+        grantsPanel.querySelector(".wc-dept-grants-active").hidden = on;
+        grantsPanel.querySelector("[data-grants-intro]").textContent = on ? completedIntro : activeIntro;
+      });
+    }
     var submitted = panel("submitted");
     // Constitutional officers and agencies: the request form lives on the
     // OMB Budget Entry tab, with only the account-by-account section.
@@ -3907,7 +3995,10 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         var open = items.filter(function (item) { return item.group === key; });
         chip.classList.toggle("is-ready", !open.length);
         chip.textContent = open.length ? "Needs attention" : "Ready";
-        chip.title = open.length ? open.map(function (item) { return item.text; }).join("\n") : "Nothing left to finish in this section.";
+        // "Needs attention" opens the list of what is left in this section.
+        chip.disabled = !open.length;
+        chip.title = open.length ? "See what is left in this section" : "Nothing left to finish in this section.";
+        chip.setAttribute("aria-label", open.length ? group_title(key) + ": needs attention, " + open.length + (open.length === 1 ? " item" : " items") + " left. Show them." : group_title(key) + ": ready");
       });
       // A submitted request has no progress bar, but its cards still update
       // (the fleet list can finish loading after the form is locked).
@@ -3922,9 +4013,15 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       bar.title = done ? "Everything required is complete." : "See what's left before you can submit";
       bar.setAttribute("aria-label", "Submission progress: " + (done ? "ready to submit" : ready + " of " + keys.length + " sections ready, " + percent + " percent"));
     }
-    function showRequestChecklist(items) {
+    function group_title(key) {
+      var match = requestGroups.filter(function (group) { return group.key === key; })[0];
+      return match ? match.title : "Section";
+    }
+    // With a section title, the list shows only that section's open items.
+    function showRequestChecklist(items, sectionTitle) {
       var dialog = requested.querySelector(".wc-request-checklist");
-      dialog.querySelector("[data-checklist-count]").textContent = items.length + (items.length === 1 ? " item" : " items") + " left before you can submit";
+      dialog.querySelector("#wc-request-checklist-title").textContent = sectionTitle ? sectionTitle + ": still to do" : "Finish these items first";
+      dialog.querySelector("[data-checklist-count]").textContent = items.length + (items.length === 1 ? " item" : " items") + (sectionTitle ? " left in this section" : " left before you can submit");
       dialog.querySelector("[data-checklist-items]").innerHTML = items.map(function (item) {
         return '<li><div><strong>' + escapeHtml(item.title || "Request") + '</strong><span>' + escapeHtml(item.text) + '</span></div>' +
           (item.group ? '<button type="button" class="wc-request-secondary" data-checklist-go="' + escapeHtml(item.group) + '">Go to section</button>' : "") + '</li>';
@@ -4365,7 +4462,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         '<h3 class="wc-request-categories-title">Request Categories</h3>' +
         '<div class="wc-request-categories">' +
         requestGroups.map(function (group, groupIndex) {
-          return '<section class="wc-request-category" data-request-group="' + group.key + '"><div class="wc-request-category-main"><span class="wc-request-category-icon" aria-hidden="true">' + (groupIndex + 1) + '</span><div class="wc-request-category-copy"><h3>' + escapeHtml(group.title) + '</h3><p>' + escapeHtml(group.description) + '</p></div><span class="wc-request-category-status" data-group-status></span></div><div class="wc-request-category-meta"><span><span data-group-count>0 items</span> &middot; <strong data-group-total>$0</strong></span><button type="button" class="wc-request-open-info" data-open-request-group="' + group.key + '" aria-haspopup="dialog" aria-label="Add or edit ' + escapeHtml(group.title) + '">Add &amp; edit</button></div><dialog class="wc-request-dialog' + (group.sheet ? ' wc-request-dialog--sheet' : '') + (group.form ? ' wc-request-dialog--form' : '') + '" aria-labelledby="wc-request-dialog-title-' + group.key + '"><div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + (ombEntryMode ? ' · FY 2028 Budget Entry' : ' · FY 2028 Request') + '</span><h2 id="wc-request-dialog-title-' + group.key + '">' + escapeHtml(group.title) + '</h2></div>' + (group.key === "reductions" ? '<div class="wc-request-dialog-tools"><a class="wc-history-toggle wc-request-statute" href="' + REDUCTION_STATUTE_URL + '" target="_blank" rel="noopener">View state statute</a>' : "") + (group.key === "operations" ? '<div class="wc-request-dialog-tools"><button type="button" class="wc-history-toggle" data-history-toggle aria-pressed="false">Show FY 2020–2024 actuals</button>' : group.key === "personnel" && orgChartOn ? '<div class="wc-request-dialog-tools"><button type="button" class="wc-org-open" data-open-org-chart>Organization chart</button>' : '') + '<button type="button" class="wc-request-dialog-close" data-request-action="close-group" aria-label="Close">×</button>' + (group.key === "operations" || group.key === "reductions" || (group.key === "personnel" && orgChartOn) ? '</div>' : '') + '</div>' + (group.form ? requestNarrativeHtml() : group.key === "capital" ? fleetReviewShellHtml() : group.sheet ? requestSheetHtml(group.key) : '<div class="wc-request-lines" data-request-lines data-empty="No items yet. Use Add item to start this category."></div>') + '<div class="wc-request-dialog-foot">' + (group.form || group.key === "capital" ? '<span></span>' : ('<button type="button" class="wc-request-add" data-add-request-line="' + group.key + '">') + escapeHtml(group.sheet ? REQUEST_SHEETS[group.key].addLabel : "+ Add item") + '</button>' + (group.key === "cip" ? '<button type="button" class="wc-request-add wc-cip-past-open" data-open-cip-past hidden>Past projects</button>' : '')) + '<button type="button" class="wc-request-primary" data-request-action="close-group">Done</button></div></dialog></section>';
+          return '<section class="wc-request-category" data-request-group="' + group.key + '"><div class="wc-request-category-main"><span class="wc-request-category-icon" aria-hidden="true">' + (groupIndex + 1) + '</span><div class="wc-request-category-copy"><h3>' + escapeHtml(group.title) + '</h3><p>' + escapeHtml(group.description) + '</p></div><button type="button" class="wc-request-category-status" data-group-status="' + group.key + '"></button></div><div class="wc-request-category-meta"><span><span data-group-count>0 items</span> &middot; <strong data-group-total>$0</strong></span><button type="button" class="wc-request-open-info" data-open-request-group="' + group.key + '" aria-haspopup="dialog" aria-label="Add or edit ' + escapeHtml(group.title) + '">Add &amp; edit</button></div><dialog class="wc-request-dialog' + (group.sheet ? ' wc-request-dialog--sheet' : '') + (group.form ? ' wc-request-dialog--form' : '') + '" aria-labelledby="wc-request-dialog-title-' + group.key + '"><div class="wc-request-dialog-head"><div><span class="wc-request-eyebrow">' + escapeHtml(requestOffice || heading.textContent.trim()) + (ombEntryMode ? ' · FY 2028 Budget Entry' : ' · FY 2028 Request') + '</span><h2 id="wc-request-dialog-title-' + group.key + '">' + escapeHtml(group.title) + '</h2></div>' + (group.key === "reductions" ? '<div class="wc-request-dialog-tools"><a class="wc-history-toggle wc-request-statute" href="' + REDUCTION_STATUTE_URL + '" target="_blank" rel="noopener">View state statute</a>' : "") + (group.key === "operations" ? '<div class="wc-request-dialog-tools"><button type="button" class="wc-history-toggle" data-history-toggle aria-pressed="false">Show FY 2020–2024 actuals</button>' : group.key === "personnel" && orgChartOn ? '<div class="wc-request-dialog-tools"><button type="button" class="wc-org-open" data-open-org-chart>Organization chart</button>' : '') + '<button type="button" class="wc-request-dialog-close" data-request-action="close-group" aria-label="Close">×</button>' + (group.key === "operations" || group.key === "reductions" || (group.key === "personnel" && orgChartOn) ? '</div>' : '') + '</div>' + (group.form ? requestNarrativeHtml() : group.key === "capital" ? fleetReviewShellHtml() : group.sheet ? requestSheetHtml(group.key) : '<div class="wc-request-lines" data-request-lines data-empty="No items yet. Use Add item to start this category."></div>') + '<div class="wc-request-dialog-foot">' + (group.form || group.key === "capital" ? '<span></span>' : ('<button type="button" class="wc-request-add" data-add-request-line="' + group.key + '">') + escapeHtml(group.sheet ? REQUEST_SHEETS[group.key].addLabel : "+ Add item") + '</button>' + (group.key === "cip" ? '<button type="button" class="wc-request-add wc-cip-past-open" data-open-cip-past hidden>Past projects</button>' : '')) + '<button type="button" class="wc-request-primary" data-request-action="close-group">Done</button></div></dialog></section>';
         }).join("") +
         '</div>' +
         '<section class="wc-request-documents" data-request-documents hidden><h3 class="wc-request-categories-title">Backup Documents</h3>' +
@@ -6198,6 +6295,13 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         openCipEditor(newCipRows[newCipRows.length - 1]);
         return;
       }
+      var statusChip = event.target.closest("[data-group-status]");
+      if (statusChip && !statusChip.disabled) {
+        var chipKey = statusChip.dataset.groupStatus;
+        var chipItems = requestChecklist().filter(function (item) { return item.group === chipKey; });
+        if (chipItems.length) showRequestChecklist(chipItems, group_title(chipKey));
+        return;
+      }
       var checklistGo = event.target.closest("[data-checklist-go]");
       if (checklistGo) {
         requested.querySelector(".wc-request-checklist").close();
@@ -6587,7 +6691,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     });
     buildOrgChartTab(orgChartPanel);
     var staffingKept = false;
-    var panels = { "org-chart": orgChartPanel, "omb-entry": requested, overview: overview, submitted: submitted, budget: budget, contracts: contracts, "state-aid": stateAidPanel, "budget-graph": budgetGraph, revenue: revenue, staffing: staffing, services: services, comparison: comparison };
+    var panels = { "org-chart": orgChartPanel, "omb-entry": requested, overview: overview, submitted: submitted, budget: budget, contracts: contracts, grants: grantsPanel, "state-aid": stateAidPanel, "budget-graph": budgetGraph, revenue: revenue, staffing: staffing, services: services, comparison: comparison };
     tabs = tabs.filter(function ([key]) {
       if (requestFormOn) return key === (ombEntryMode ? "omb-entry" : "submitted");
       if (key === "omb-entry") return false;

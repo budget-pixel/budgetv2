@@ -14,7 +14,7 @@
   const HISTORICAL_ACTUAL_YEARS = [2020, 2021, 2022, 2023, 2024, 2025];
   const currentScriptSrc = document.currentScript && document.currentScript.src;
   const assetBaseUrl = currentScriptSrc ? currentScriptSrc.replace(/js\/[^/]+$/, "") : "assets/";
-  const STATIC_BUDGET_URL = assetBaseUrl + "static-data/budget.json?v=3c5c50c002";
+  const STATIC_BUDGET_URL = assetBaseUrl + "static-data/budget.json?v=ba8c90ab63";
   // Adopted budgets FY 2020-2027, built by scripts/data/build-adopted-budget-workbook.py.
   const ADOPTED_BUDGET_XLSX_URL = assetBaseUrl + "static-data/walton-county-adopted-budgets-fy2020-2027.xlsx?v=1df26c81a7";
   const ADOPTED_BUDGET_XLSX_LINK = '<a class="wc-view-budget-lines-toggle wc-ledger-download" href="' + ADOPTED_BUDGET_XLSX_URL + '" download aria-label="Download adopted budgets, FY 2020 to FY 2027, as an Excel workbook">Download Excel</a>';
@@ -3539,7 +3539,7 @@
       ["Ordinance 2023-09 (Tourist Development Plan)", "CLERK2023-09.pdf"]
     ]],
     [/^(?:local option fuel tax|9th cent voted fuel tax)$/i, [
-      ["Ordinance 2017-20 (re-levies the five-cent, sixth-cent and ninth-cent fuel taxes)", "CLERK2017-20.pdf"]
+      ["Ordinance 2017-20 (re-levies the local option and ninth-cent fuel taxes)", "CLERK2017-20.pdf"]
     ]],
     [/^short-term rental certificate fee$/i, [["Ordinance 2023-03 (Short Term Vacation Rental Certificate program)", "CLERK2023-03.pdf"]]],
     [/^landfill fees?$/i, [["Resolution 2026-09 — Central Landfill rates and fees", "https://www.mywaltonfl.gov/DocumentCenter/View/44792/Resolution-2026-09-Landfill-Fees#page=3"]]],
@@ -3555,7 +3555,7 @@
     [/^morrison springs entry fee$/i, [["Board meeting packet, April 8, 2025 ($4-per-vehicle admission fee)", "https://walton.civicweb.net/document/488373/Board%20of%20County%20Commissioners%20-%20Apr%2008%202025.pdf?handle=F35F0025D47F46AEA46E34DFF9371C86"]]],
     [/^additional court cost \((?:law library|juvenile justice|legal aid|innovative programs)\)$/i, [["Ordinance 2004-22 ($65 additional court cost under s. 939.185)", "CLERK2004-22.pdf"]]],
     [/^(?:ad valorem taxes|(?:mosquito control )?property taxes)(?: \(mosquito control fund\))?$/i, [["Board minutes, September 28, 2026 final budget hearing (Resolution 2026-67 adopting the FY 2027 millage rates; Resolution 2026-68 adopting the budget)", "CLERK20260928_BH.pdf"]]],
-    [/^discretionary sales surtax$/i, [
+    [/^small county surtax$/i, [
       ["Ordinance 1994-16 (levies the small county surtax)", "https://www.mywaltonfl.gov/DocumentCenter/View/46170/1994-16-Small-County-Surtax-Ordiance"],
       ["Ordinance 2002-12 (amends Ordinance 1994-16 on the use of surtax proceeds)", "CLERK2002-12.pdf"]
     ]],
@@ -6172,11 +6172,28 @@
       tourismRows.forEach((row) => add(String(row.Dept_Name || "").trim(), amountOf(row)));
     } else {
       const transfers = [];
+      // The Small County Surtax is booked to Solid Waste, which passes part
+      // of it on through Solid Waste Transfer: the "Small County Surtax (...)"
+      // transfers and the transfer to the General Fund.
+      // Show those uses on their own and leave Solid Waste the rest.
+      const surtaxTransfers = /^small county surtax$/i.test(title)
+        ? (cache.expenditures || []).filter((row) => String(row.Dept_Code || "").trim() === "11242001" && amountOf(row) > 0 &&
+            /^(?:small county surtax\s*\(|transfer to general fund$)/i.test(String(row.Note || "").trim()))
+        : [];
+      const surtaxTransferTotal = surtaxTransfers.reduce((sum, row) => sum + amountOf(row), 0);
+      const splitsSurtax = surtaxTransferTotal > 0 && surtaxTransferTotal < total;
       rows.forEach((row) => {
         const name = String(row.Dept_Name || "").trim();
         if (/^property taxes$/i.test(title) && name === "Interfund Group Transfer Out") transfers.push(amountOf(row));
-        else add(name || "Other", amountOf(row));
+        else add(name || "Other", amountOf(row) - (splitsSurtax && /^solid waste$/i.test(name) ? surtaxTransferTotal : 0));
       });
+      if (splitsSurtax) {
+        surtaxTransfers.forEach((row) => {
+          // Both "Small County Surtax (...)" transfers go to the
+          // Transportation Fund; the other goes to the General Fund.
+          add("Transfer Out: " + (/general fund/i.test(row.Note) ? "General Fund" : "Transportation Fund"), amountOf(row));
+        });
+      }
       // Property taxes sent to the Sheriff and Capital Projects funds share
       // one generic name. Same split as the property tax calculator:
       // the larger is the Sheriff's Office; the other is capital projects,
@@ -6190,11 +6207,6 @@
       });
     }
     const entries = Array.from(totals.values()).sort((a, b) => b.amount - a.amount || a.label.localeCompare(b.label));
-    const intro = showsTourismUses
-      ? "The FY 2027 budget uses all of this money for tourism."
-      : entries.length === 1
-        ? "All of this money goes to one place in the FY 2027 budget: " + entries[0].label + "."
-        : "The FY 2027 budget divides this money among " + entries.length + " departments, offices, and programs.";
     function shareText(share) {
       return share < 0.001 ? "<0.1%" : (share * 100).toFixed(1).replace(/\.0$/, "") + "%";
     }
@@ -6203,11 +6215,241 @@
       return "<tr><td>" + escapeHtml(entry.label) + '<span class="wc-rev-allocation-bar" aria-hidden="true"><i style="width:' + (share * 100).toFixed(2) + '%"></i></span></td>' +
         '<td class="wc-num">' + escapeHtml(formatCurrency(entry.amount)) + '</td><td class="wc-num">' + escapeHtml(shareText(share)) + "</td></tr>";
     }).join("");
-    return '<section class="wc-rev-section wc-rev-allocation"><h3>What it pays for</h3><p>' + escapeHtml(intro) + "</p>" +
+    return '<section class="wc-rev-section wc-rev-allocation"><h3>What it pays for</h3>' +
       '<div class="wc-data-table-scroll" tabindex="0" role="region" aria-label="What this revenue pays for">' +
       '<table class="wc-data-table wc-expense-area-departments"><thead><tr><th>' + (showsTourismUses ? "Program" : "Department or Program") +
       '</th><th class="wc-num">FY 2027 Final</th><th class="wc-num">Share</th></tr></thead><tbody>' + bodyRows +
       '<tr class="wc-table-total-row"><td>Total</td><td class="wc-num">' + escapeHtml(formatCurrency(total)) + '</td><td class="wc-num">100%</td></tr></tbody></table></div></section>';
+  }
+  // Comparison tab: Walton against the peer counties used on department
+  // Comparison tabs. Each column is [heading, value formatter].
+  // $25,000 homestead exemption plus the 2025 inflation-adjusted $25,722
+  // additional exemption (non-school levies only, s. 196.031, F.S.).
+  const HOMESTEAD_COUNTY_EXEMPTION_2025 = 50722;
+  const millions = (value) => "$" + (value / 1e6).toFixed(1) + "M";
+  const pctRate = (value) => (value ? value.toFixed(1).replace(/\.0$/, "") + "%" : "None");
+  const REVENUE_PEER_COMPARISONS = {
+    "property taxes": {
+      source: ["Florida Department of Revenue, 2025 County Profiles", "https://floridarevenue.com/property/Documents/2025_County_Profiles.pdf"],
+      note: "2025 tax roll and each county&rsquo;s 2025 operating millage. The homestead example is a $400,000 home after the $50,722 in homestead exemptions that apply to county taxes; the homestead example and levy count the countywide levy only, not school, city, MSTU or special district taxes. Levies are rounded to the nearest $0.1 million; the amount collected is lower because of early-payment discounts and unpaid bills.",
+      columns: [
+        ["2025 county tax on a $400K homestead", (r) => formatCurrency(Math.round((400000 - HOMESTEAD_COUNTY_EXEMPTION_2025) * r.millage / 1000)) + " (" + r.millage.toFixed(4) + " mills)"],
+        ["2025 county levy", (r) => millions(r.taxes)],
+        ["Taxable value growth, 2024 to 2025", (r) => "+" + ((r.taxable / r.prior - 1) * 100).toFixed(1) + "%"]
+      ],
+      rows: [
+        { county: "Walton", millage: 3.5190, taxable: 46564251989, prior: 42463746198, taxes: 165218683 },
+        { county: "Bay", millage: 5.4362, taxable: 31904252849, prior: 29591776137, taxes: 176184718 },
+        { county: "Nassau", millage: 6.7457, taxable: 18248293903, prior: 16480550069, taxes: 151990645 },
+        { county: "Monroe", millage: 2.6929, taxable: 50073571693, prior: 46004746542, taxes: 134843136 },
+        { county: "Okaloosa", millage: 3.8308, taxable: 30762915431, prior: 28998895430, taxes: 117846575 }
+      ]
+    },
+    "small county surtax": {
+      source: ["Office of Economic and Demographic Research, Local Discretionary Sales Surtax: Realized and Unrealized Revenues by County", "https://www.edr.state.fl.us/Content/local-government/data/data-a-to-z/realizedsales.xlsx"],
+      note: "Estimates by the Florida Legislature&rsquo;s Office of Economic and Demographic Research (EDR) for the local fiscal year ending September 30, 2027, rounded to the nearest $0.1 million. Amounts are countywide, before the cities&rsquo; shares are distributed. The Small County Surtax (s. 212.055(3), F.S.) is open only to counties that had 50,000 or fewer residents on April 1, 1992.",
+      columns: [
+        ["Rate", (r) => r.rate ? pctRate(r.rate) : "\u2014"],
+        ["State (EDR) estimate, FY 2027", (r) => r.rate ? millions(r.amount) : "\u2014"],
+        ["Notes", (r) => r.rate ? "" : "Does not levy a Small County Surtax; imposes a Local Government Infrastructure Surtax instead."]
+      ],
+      rows: [
+        { county: "Walton", rate: 1, amount: 47327995 },
+        { county: "Nassau", rate: 1, amount: 23024144 },
+        { county: "Bay", rate: 0 },
+        { county: "Monroe", rate: 0 },
+        { county: "Okaloosa", rate: 0 }
+      ]
+    },
+    "tourist development taxes": {
+      source: ["Office of Economic and Demographic Research, Local Option Tourist Taxes: Realized and Unrealized Revenues by County", "https://www.edr.state.fl.us/Content/local-government/data/data-a-to-z/realizedtourism.xlsx"],
+      note: "Estimates by the Florida Legislature&rsquo;s Office of Economic and Demographic Research (EDR) for the state fiscal year ending June 30, 2027, at each county&rsquo;s 2027 rate, rounded to the nearest $0.1 million. Walton&rsquo;s rate is 5% in the South Walton tourist development district and 2% in the rest of the county.",
+      columns: [
+        ["Current rate", (r) => pctRate(r.current)],
+        ["State (EDR) estimate, 2026-27", (r) => millions(r.amount)]
+      ],
+      rows: [
+        { county: "Walton", current: 5, amount: 60328571 },
+        { county: "Monroe", current: 5, amount: 71833864 },
+        { county: "Okaloosa", current: 6, amount: 43365456 },
+        { county: "Bay", current: 5, amount: 40562679 },
+        { county: "Nassau", current: 5, amount: 12558970 }
+      ]
+    },
+    "local government half-cent sales tax": {
+      source: ["Office of Economic and Demographic Research, Local Government Half-Cent Sales Tax Revenue Estimates, LFY 2026-27", "https://edr.state.fl.us/content/local-government/data/county-municipal/LHC26-27.pdf"],
+      note: "Estimates by the Florida Department of Revenue&rsquo;s Office of Tax Research, published by the Office of Economic and Demographic Research (EDR), for the local fiscal year ending September 30, 2027, rounded to the nearest $0.1 million. The county government&rsquo;s share is set by state formula from how many people live outside and inside city limits; the rest goes to the cities in that county.",
+      columns: [
+        ["State estimate, FY 2027", (r) => millions(r.amount)],
+        ["County government&rsquo;s share of the countywide total", (r) => (r.amount / r.countywide * 100).toFixed(1) + "%"]
+      ],
+      rows: [
+        { county: "Walton", amount: 18412815, countywide: 22435250 },
+        { county: "Okaloosa", amount: 21115061, countywide: 31694152 },
+        { county: "Bay", amount: 19820831, countywide: 33208334 },
+        { county: "Monroe", amount: 16193340, countywide: 26670841 },
+        { county: "Nassau", amount: 7856938, countywide: 9326560 }
+      ]
+    },
+    "local option fuel tax": {
+      source: ["Office of Economic and Demographic Research, Local Option Fuel Taxes Revenue Estimates, LFY 2026-27", "https://edr.state.fl.us/content/local-government/data/county-municipal/LOFT26-27.pdf"],
+      note: "Estimates by the Florida Department of Revenue&rsquo;s Office of Tax Research, published by the Office of Economic and Demographic Research (EDR), for the local fiscal year ending September 30, 2027, rounded to the nearest $0.1 million. Counties may levy up to 6 cents a gallon on motor and diesel fuel and up to 5 more cents on motor fuel only; the county keeps the share shown and the cities receive the rest. A county and its cities may set the split by interlocal agreement; otherwise the state formula applies, which divides the tax by each government&rsquo;s share of transportation spending over the previous five years (s. 336.025, F.S.). The method shown is the one listed in EDR&rsquo;s LFY 2025-26 estimates, the latest edition that lists it. The separate Ninth-Cent Fuel Tax is not included.",
+      columns: [
+        ["1&ndash;6 cent tax", (r) => r.six + "\u00a2"],
+        ["1&ndash;5 cent tax", (r) => r.five ? r.five + "\u00a2" : "None"],
+        ["How it is shared with cities", (r) => r.method, "center"],
+        ["Cities", (r) => String(r.cities), "center"],
+        ["County share (1&ndash;6 cent)", (r) => (r.share * 100).toFixed(1) + "%"],
+        ["State estimate, FY 2027", (r) => millions(r.amount)]
+      ],
+      rows: [
+        { county: "Walton", cities: 3, method: "State formula\n(5 years of transportation expenses)", six: 6, five: 0, share: 0.9208, amount: 3978318 },
+        { county: "Okaloosa", cities: 9, method: "State formula\n(5 years of transportation expenses)", six: 6, five: 3, share: 0.64, amount: 6139830 },
+        { county: "Bay", cities: 7, method: "State formula\n(5 years of transportation expenses)", six: 6, five: 0, share: 0.598, amount: 3977332 },
+        { county: "Nassau", cities: 3, method: "State formula\n(5 years of transportation expenses)", six: 6, five: 5, share: 0.85333, amount: 3917202 },
+        { county: "Monroe", cities: 5, method: "Interlocal agreement", six: 6, five: 5, share: 0.5652, amount: 2657022 }
+      ]
+    },
+    "state revenue share proceeds": {
+      source: ["Office of Economic and Demographic Research, County Revenue Sharing Program Revenue Estimates, SFY 2026-27", "https://edr.state.fl.us/content/local-government/data/county-municipal/CRS26-27.pdf"],
+      note: "State estimates published by the Office of Economic and Demographic Research (EDR) for the state fiscal year ending June 30, 2027, rounded to the nearest $0.1 million. The County Revenue Sharing Program shares state sales and cigarette tax with counties by a formula based on population, unincorporated population and sales tax collections. Population is the <a href=\"https://www.bebr.ufl.edu/wp-content/uploads/2025/12/estimates_2025.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">University of Florida BEBR April 1, 2025 estimate</a>.",
+      columns: [
+        ["Population, 2025", (r) => r.population.toLocaleString("en-US")],
+        ["State estimate, 2026-27", (r) => millions(r.amount)]
+      ],
+      rows: [
+        { county: "Walton", population: 90547, amount: 4255494 },
+        { county: "Okaloosa", population: 226193, amount: 7742027 },
+        { county: "Bay", population: 199950, amount: 6705412 },
+        { county: "Monroe", population: 84707, amount: 3931646 },
+        { county: "Nassau", population: 107053, amount: 3679130 }
+      ]
+    }
+  };
+  // Money-flow diagrams for state-collected revenues that are split among
+  // the County and its cities. Built from inline elements inside one
+  // paragraph because the overview keeps only paragraph blocks.
+  // opts: { label, source: [title, text], govs: [[name, pct, step, isCounty]],
+  //         links: [[down, up]] (optional), note (optional), fund: [title, text] (optional), caption }
+  function revenueFlowDiagramHtml(opts) {
+    const col = (g) =>
+      '<span class="wc-surtax-flow-col' + (g[3] ? " is-county" : "") + '">' +
+        '<span class="wc-surtax-flow-gov"><strong>' + g[0] + '</strong><span>' + g[1] + '</span>' + (g[4] ? '<small>' + g[4] + '</small>' : '') + '</span>' +
+        '<span class="wc-surtax-flow-step" aria-hidden="true">' + g[2] + '</span>' +
+      '</span>';
+    const links = opts.links
+      ? '<span class="wc-surtax-flow-row wc-surtax-flow-links" aria-hidden="true">' +
+          opts.links.map((l) => '<span class="wc-surtax-flow-link">' + (l[0] ? "<b>&darr;</b>" : "") + (l[1] ? "<i>&uarr; " + l[1] + "</i>" : "") + "</span>").join("") +
+        "</span>"
+      : "";
+    return '<p class="wc-surtax-flow" role="group" aria-label="' + opts.label + '">' +
+      '<span class="wc-surtax-flow-state"><strong>' + opts.source[0] + '</strong><span>' + opts.source[1] + '</span></span>' +
+      '<span class="wc-surtax-flow-arrow" aria-hidden="true">&darr;' + (opts.splitLabel ? '<em>' + opts.splitLabel + '</em>' : '') + '</span>' +
+      '<span class="wc-surtax-flow-row">' + opts.govs.map(col).join("") + "</span>" +
+      (opts.stepLabel ? '<span class="wc-surtax-flow-steplabel" aria-hidden="true">' + opts.stepLabel + '</span>' : '') +
+      (opts.note ? '<span class="wc-surtax-flow-note">' + opts.note + "</span>" : "") +
+      links +
+      (opts.fund ? '<span class="wc-surtax-flow-fund"><strong>' + opts.fund[0] + '</strong><span>' + opts.fund[1] + "</span></span>" : "") +
+      '<span class="wc-sr-only">' + opts.caption + "</span>" +
+    "</p>";
+  }
+  // Small County Surtax: the state pays each government its formula share,
+  // the cities send theirs to the County, and the County refunds any excess.
+  function surtaxFlowDiagramHtml(countyAmount) {
+    return revenueFlowDiagramHtml({
+      label: "How the Small County Surtax moves from the state to the County and cities",
+      source: ["Florida Department of Revenue", "Collects the 1% surtax and pays each government its formula share"],
+      splitLabel: "Split by the state population formula. No interlocal agreement applies at this step.",
+      stepLabel: "Agreements apply here",
+      govs: [["Walton County", "82.07%", "Keeps its share", true], ["DeFuniak Springs", "6.06%", "Sends one-third to the County"], ["Freeport", "11.29%", "Sends all to the County"], ["Paxton", "0.58%", "Sends all to the County"]],
+      links: [[true, ""], [true, "Refund"], [true, "Refund"], [true, "Refund"]],
+      fund: ["Walton County Solid Waste Fund" + (countyAmount ? '<small>FY 2027 budget: ' + formatCurrency(countyAmount) + ' = the County&rsquo;s 82.07% share + what the cities send</small>' : ""), "Pays landfill and trash costs. After each year, it refunds each city the money it sent beyond its share of the actual costs."],
+      caption: "Using the state population formula, with no interlocal agreement at that step, the Florida Department of Revenue pays Walton County 82.07%, DeFuniak Springs 6.06%, Freeport 11.29% and Paxton 0.58%. The County keeps its share. Under separate agreements, DeFuniak Springs sends one-third of its share to the County, and Freeport and Paxton send all of theirs. The money goes to the County Solid Waste Fund, which pays landfill and trash costs and, after each year, refunds each city whatever it sent beyond its share of the actual costs."
+    });
+  }
+  // Half-cent sales tax: paid monthly to each government; nothing is sent back.
+  // Makes clear the County budget is only the County's share, not the
+  // countywide total that includes the cities.
+  function countyBudgetTag(amount) {
+    return amount ? "= " + formatCurrency(amount) + " FY 2027 budget" : "";
+  }
+  function countyShareNote(amount, pct) {
+    return amount
+      ? "Walton County&rsquo;s FY 2027 budget of " + formatCurrency(amount) + " is the County&rsquo;s " + pct + " share only. The cities&rsquo; shares are paid to the cities and are not in the County budget."
+      : "";
+  }
+  function halfCentFlowDiagramHtml(countyAmount) {
+    return revenueFlowDiagramHtml({
+      label: "How the Local Government Half-cent Sales Tax moves from the state to the County and cities",
+      source: ["Florida Department of Revenue", "Sets aside part of state sales tax each month and pays each government its population share"],
+      govs: [["Walton County", "82.07%", "Keeps its share", true, countyBudgetTag(countyAmount)], ["DeFuniak Springs", "6.06%", "Kept by the city"], ["Freeport", "11.29%", "Kept by the city"], ["Paxton", "0.58%", "Kept by the city"]],
+      note: countyShareNote(countyAmount, "82.07%"),
+      caption: "The Florida Department of Revenue pays Walton County 82.07%, DeFuniak Springs 6.06%, Freeport 11.29% and Paxton 0.58% of the half-cent sales tax each month. Each government keeps its own share."
+    });
+  }
+  // Local option fuel taxes: the six-cent tax is split by the state's
+  // transportation-spending formula; the Ninth-Cent tax stays with the County.
+  function fuelTaxFlowDiagramHtml(countyAmount) {
+    return revenueFlowDiagramHtml({
+      label: "How the local option fuel taxes move from the state to the County and cities",
+      source: ["Florida Department of Revenue", "Collects the six-cent tax at the fuel terminal and pays each government its share each month"],
+      note: countyShareNote(countyAmount, "92.08%"),
+      govs: [["Walton County", "92.08%", "Keeps its share", true, countyBudgetTag(countyAmount)], ["DeFuniak Springs", "7.61%", "Kept by the city"], ["Freeport", "0.27%", "Kept by the city"], ["Paxton", "0.04%", "Kept by the city"]],
+      caption: "The Florida Department of Revenue pays the six-cent Local Option Fuel Tax to Walton County 92.08%, DeFuniak Springs 7.61%, Freeport 0.27% and Paxton 0.04%. Each government keeps its own share."
+    });
+  }
+  // The half-cent card uses either name.
+  REVENUE_PEER_COMPARISONS["local government 1/2 cent sales tax"] = REVENUE_PEER_COMPARISONS["local government half-cent sales tax"];
+  REVENUE_PEER_COMPARISONS["state revenue sharing for counties"] = REVENUE_PEER_COMPARISONS["state revenue share proceeds"];
+  // Constitutional Fuel Tax: one statewide table for both the 80% and 20%
+  // surplus cards (EDR ConFT LFY 2026-27). Shares are 80/20 of the total.
+  REVENUE_PEER_COMPARISONS["constitutional fuel tax \u2013 80% surplus"] = {
+    source: ["Office of Economic and Demographic Research, Constitutional Fuel Tax Revenue Estimates, LFY 2026-27", "https://edr.state.fl.us/content/local-government/data/county-municipal/ConFT26-27.pdf"],
+    note: "State estimates published by the Office of Economic and Demographic Research (EDR) for the local fiscal year ending September 30, 2027, rounded to the nearest $0.1 million. The state splits the two-cent tax among all 67 counties by a distribution factor that is 50% fuel tax collections, 25% population and 25% land area. The 80% and 20% columns are shares of each county&rsquo;s estimate, before any road debt the state pays first.",
+    columns: [
+      ["Share of the statewide total", (r) => (r.factor * 100).toFixed(2) + "%"],
+      ["State estimate, FY 2027", (r) => millions(r.amount)],
+      ["80% share", (r) => millions(r.amount * 0.8)],
+      ["20% share", (r) => millions(r.amount * 0.2)]
+    ],
+    rows: [
+      { county: "Walton", factor: 0.009089, amount: 2121827 },
+      { county: "Okaloosa", factor: 0.011822, amount: 2759846 },
+      { county: "Bay", factor: 0.0114, amount: 2661330 },
+      { county: "Monroe", factor: 0.011377, amount: 2655961 },
+      { county: "Nassau", factor: 0.006045, amount: 1411205 }
+    ]
+  };
+  REVENUE_PEER_COMPARISONS["constitutional fuel tax \u2013 20% surplus"] = REVENUE_PEER_COMPARISONS["constitutional fuel tax \u2013 80% surplus"];
+  REVENUE_PEER_COMPARISONS["9th cent voted fuel tax"] = {
+    source: ["Office of Economic and Demographic Research, Ninth-Cent Fuel Tax Revenue Estimates, LFY 2026-27", "https://edr.state.fl.us/content/local-government/data/county-municipal/NFT26-27.pdf"],
+    note: "State estimates published by the Office of Economic and Demographic Research (EDR) for the local fiscal year ending September 30, 2027, rounded to the nearest $0.1 million. All five counties levy the full one cent per gallon on gasoline and diesel. A county may share this tax with its cities by interlocal agreement, but none of these five does: in the annual financial reports filed with the state for FY 2024, each county reported receiving the tax and its cities did not. The estimate is the countywide total.",
+    columns: [
+      ["Rate", (r) => "1\u00a2"],
+      ["Shared with cities", (r) => "No", "center"],
+      ["Gasoline sold, 2026-27 (gallons)", (r) => (r.gallons / 1e6).toFixed(1) + " million"],
+      ["State estimate, FY 2027", (r) => millions(r.amount)]
+    ],
+    rows: [
+      { county: "Walton", gallons: 60645137, amount: 770342 },
+      { county: "Okaloosa", gallons: 107153818, amount: 1197738 },
+      { county: "Bay", gallons: 109101438, amount: 1286024 },
+      { county: "Monroe", gallons: 47256074, amount: 525399 },
+      { county: "Nassau", gallons: 39742831, amount: 494395 }
+    ]
+  };
+  function revenueComparisonHtml(title) {
+    const spec = REVENUE_PEER_COMPARISONS[String(title || "").trim().toLowerCase()];
+    if (!spec) return "";
+    const bodyRows = spec.rows.map((row) =>
+      '<tr' + (row.county === "Walton" ? ' class="wc-rev-compare-walton"' : "") + '><td>' + escapeHtml(row.county) + " County</td>" +
+      spec.columns.map((col) => { const v = col[1](row); return '<td' + (col[2] === "center" ? ' class="wc-center"' : /^(?:[\d$+\u2014]|None$)/.test(v) ? ' class="wc-num"' : "") + '>' + String(v).split("\n").map((line, i) => i ? '<span class="wc-rev-compare-sub">' + escapeHtml(line) + "</span>" : escapeHtml(line)).join("") + "</td>"; }).join("") + "</tr>"
+    ).join("");
+    return '<section class="wc-rev-section wc-rev-comparison"><h3>Peer county comparison</h3>' +
+      '<div class="wc-data-table-scroll" tabindex="0" role="region" aria-label="Peer county comparison">' +
+      '<table class="wc-data-table"><thead><tr><th>County</th>' + spec.columns.map((col) => '<th' + (col[2] === "center" ? ' class="wc-center"' : /^(?:notes|county surtax)$/i.test(col[0]) ? "" : ' class="wc-num"') + '>' + col[0] + "</th>").join("") +
+      "</tr></thead><tbody>" + bodyRows + "</tbody></table></div>" +
+      '<p class="wc-rev-compare-note">' + spec.note + ' Source: <a href="' + spec.source[1] + '" target="_blank" rel="noopener">' + spec.source[0] + "</a>.</p></section>";
   }
   function selectRevenueProfileTab(profile, key, focus) {
     profile.querySelectorAll(".wc-rev-tabs [data-rev-tab]").forEach((button) => {
@@ -10294,6 +10536,7 @@
   function revenueLedgerSourceLabel(name) {
     if (name === "Federal Grant (Economic Environment)") return "Federal Grant (Section 8)";
     if (name === "State Grant (Health)") return "State Grant (Mosquito Control State Aid)";
+    if (name === "State Revenue Share Proceeds") return "State Revenue Sharing for Counties";
     return name;
   }
 
@@ -10965,6 +11208,13 @@
         window.print();
       });
       renderFilteredLedger();
+      // A search result links here with ?source=<slug>: open that source.
+      const linkedSource = new URLSearchParams(window.location.search).get("source");
+      if (linkedSource) {
+        const linkedButton = Array.from(tableContainer.querySelectorAll("[data-revenue-ledger-source]"))
+          .find((button) => button.dataset.revenueLedgerSource === linkedSource);
+        if (linkedButton) linkedButton.click();
+      }
     }).catch((err) => {
       console.error("WCBudgetData: failed to load consolidated revenue summary", err);
       container.innerHTML = '<div class="wc-data-error">' + escapeHtml(ERROR_MESSAGE) + "</div>";
@@ -12708,7 +12958,7 @@
   function buildIntergovernmentalRevenueTopics() {
     const halfCent = { title: "Local Government Half-Cent Sales Tax", narrativeKey: "Local Government Half-Cent Sales Tax", matches: byRevenueCodes(["335180"]) };
     const stateFuel = { title: "State Fuel Taxes", narrativeKey: "State Fuel Taxes", matches: byRevenueCodes(["335420", "335421", "335422", "335490"]) };
-    const stateRevenueShare = { title: "State Revenue Share Proceeds", narrativeKey: "State Revenue Share Proceeds", matches: byRevenueCodes(["335121"]) };
+    const stateRevenueShare = { title: "State Revenue Sharing for Counties", narrativeKey: "State Revenue Share Proceeds", matches: byRevenueCodes(["335121"]) };
     const section8 = {
       title: "Section 8 Housing Choice Voucher Program",
       narrativeKey: "Section 8 Housing Choice Voucher Program",
@@ -12795,7 +13045,7 @@
           matches: (r) => byRevenueCodes(["311000", "311001"])(r) || byRevenueCodeAndDeptCode("389001", "102389")(r)
         },
         { title: "Tourist Development Taxes", narrativeKey: "Tourist Development Tax", matches: byRevenueCodes(["312120", "312130", "312150", "312160", "312170"]) },
-        { title: "Local Discretionary Sales Surtax", narrativeKey: "Local Discretionary Sales Surtax", matches: byRevenueCodes(["312600"]) },
+        { title: "Small County Surtax", narrativeKey: "Small County Surtax", matches: byRevenueCodes(["312600"]) },
         { title: "Local Option Fuel Tax", narrativeKey: "Local Option Fuel Tax", matches: byRevenueCodes(["312300", "312410"]) }
       ]
     },
@@ -13265,7 +13515,7 @@
       className: "is-limited",
       text: "South Walton already levies five cents (first through fifth). The only cent left there is a sixth cent, which Florida law limits to paying for a new professional sports or spring training facility and to tourism promotion. North Walton levies three cents (first through third), so the County could add a fourth, fifth and sixth cent there, up to the six-cent maximum. Under current state law, any new cent must be approved by voters in a referendum, and the money can go only to the tourism-related uses the state allows."
     };
-    if (/discretionary sales surtax/i.test(title)) return {
+    if (/small county surtax|discretionary sales surtax/i.test(title)) return {
       level: "Low local control",
       className: "is-low",
       text: "The State of Florida governs which discretionary sales surtaxes counties may impose, the available rates, the authorization process, and how the tax is administered and collected. Walton County cannot independently create or increase this revenue outside that state framework, and collections also depend on taxable sales activity."
@@ -13273,7 +13523,7 @@
     if (/9th cent voted fuel tax/i.test(title)) return {
       level: "Limited local control",
       className: "is-limited",
-      text: "The County cannot raise the Ninth-Cent Fuel Tax above one cent per gallon. To continue the gasoline tax in 2028, the County must renew it before October 1, 2027, with an extraordinary Board vote (at least four of five commissioners) or voter approval through a referendum. The diesel tax and Walton County’s share of that revenue continue even if the gasoline tax expires. Adopting the separate additional gasoline tax of one to five cents per gallon would also require at least four Board votes or voter approval at a general election."
+      text: "The County cannot raise the Ninth-Cent Fuel Tax above one cent per gallon. To continue the gasoline tax in 2028, the County must renew it before October 1, 2027, with an extraordinary Board vote (at least four of five commissioners) or voter approval through a referendum. The diesel tax and Walton County’s share of that revenue continue even if the gasoline tax expires."
     };
     // s. 336.025(1)(b): a second local option fuel tax of 1 to 5 cents on
     // motor fuel, by majority-plus-one vote or referendum; Walton does not
@@ -13281,7 +13531,7 @@
     if (title === "Local Option Fuel Tax") return {
       level: "Limited local control",
       className: "is-limited",
-      text: "The Board can renew the existing six-cent gasoline tax by a majority vote (at least three of five commissioners) before October 1, 2027, and must redetermine how the revenue is shared. The separate one-cent gasoline tax requires at least four Board votes or voter approval. If either gasoline tax expires, the corresponding diesel tax and the County’s share of that revenue continue. Adopting the separate additional gasoline tax of one to five cents per gallon requires at least four of five commissioners to approve an ordinance, or voter approval at a general election."
+      text: "The County last renewed both gasoline taxes in 2017 (Ordinance 2017-20), and that ordinance expires December 31, 2027. The Board can renew the existing six-cent gasoline tax by a majority vote (at least three of five commissioners) before October 1, 2027, and must redetermine how the revenue is shared. The separate one-cent gasoline tax requires at least four Board votes or voter approval. If either gasoline tax expires, the County loses that gasoline revenue, but the matching diesel tax and the County’s share of it continue, because Florida requires the full seven cents on diesel in every county. The County could also add up to five more cents per gallon on gasoline (not diesel), which it does not collect today. Adopting it requires at least four of five commissioners to approve an ordinance, or voter approval at a general election. That tax would be shared with eligible cities and could pay for road construction, resurfacing, paving unpaved roads and other qualifying transportation projects, but not routine road maintenance."
     };
     if (/local government\s+(?:half|1\s*\/\s*2)[ -]?cent sales tax/i.test(title)) return {
       level: "Low local control",
@@ -13744,15 +13994,17 @@
         narrativeHtml = '<p class="wc-rev-lead">Indirect Administrative Fees reimburse the General Fund for central services that also support departments paid for by other funds, such as County Administration, the County Attorney, Human Resources, the Office of Management and Budget, Procurement, Geographic Information Systems and building maintenance. Each of those funds pays its share, and the payment becomes General Fund revenue.</p>' +
           '<p class="wc-rev-lead">For FY 2027 the charges total $4,112,604: the Tourist Development Fund pays $2,479,489 (Tourism Administration, Beach Operations, Marketing, Beach Tram, Sales and Visitors Center, Communications and North Walton Tourist Development Tax), the Solid Waste Fund $697,192, the Building Fund $671,740 and the Mosquito Control Fund $264,183.</p>' +
           '<p class="wc-rev-lead">The amounts come from a full cost allocation plan prepared by an independent consultant. The plan measures the cost of each central service and assigns a share to every department that uses it, including General Fund departments. Only departments outside the General Fund are billed, because charging a General Fund department would move money out of the General Fund and straight back in, with no change to its total.</p>';
-      } else if (/^(?:local )?discretionary sales surtax$/i.test(topic.title)) {
-        narrativeHtml = '<p class="wc-rev-lead">Florida collects an extra penny for every dollar spent on items that are subject to sales tax. Walton County uses this money to pick up and dispose of trash and to pay for other eligible capital projects.</p>' +
-          '<p class="wc-rev-lead"><strong>How Florida splits the tax money.</strong> Florida uses the number of people who live in each area to figure out its share. Each city counts everyone who lives there. The county counts everyone outside city limits and two out of every three people inside the cities.</p>' +
-          '<p class="wc-rev-lead">Florida estimates that the total tax money for the 2027 budget year will be split this way. <strong>Walton County 82.07%, DeFuniak Springs 6.06%, Freeport 11.29%, and Paxton 0.58%.</strong></p>' +
-          '<p class="wc-rev-lead"><strong>DeFuniak Springs.</strong> The city sends one-third of its share to the county for trash costs. It keeps two-thirds and pays for trash pickup at homes. At the end of December, the city and county check what the service actually cost. If the city paid too much, the county sends back the extra. If it paid too little, the city pays the rest.</p>' +
-          '<p class="wc-rev-lead"><strong>Freeport.</strong> The city sends its whole share to the county to cover trash pickup and disposal. At the end of the budget year, the county uses the state’s formula to share the money left over.</p>' +
-          '<p class="wc-rev-lead"><strong>Paxton.</strong> The city sends all of its surtax share to Walton County. The county lets the city use the landfill without a fee for covered trash. At the end of the budget year, the county uses the state’s formula to share the money left over.</p>' +
+      } else if (/^small county surtax$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">Walton County adds one penny to every dollar of taxable sales in the county. The County uses this money to pick up and dispose of trash and to pay for other eligible capital projects.</p>' +
+          '<p class="wc-rev-lead"><strong>How the countywide total is shared.</strong> The Florida Department of Revenue collects the surtax with the state sales tax and pays the County and each city its share directly. State law lets the County and cities set the split in an interlocal agreement. Walton County has no such agreement, so the state uses a population formula: each city counts the people who live there, and the County counts everyone outside city limits plus two of every three people inside them (ss. 212.055(3)(c) and 218.62, F.S.).</p>' +
+          '<p class="wc-rev-lead"><strong>FY 2027 shares of the countywide total.</strong> Walton County 82.07%, DeFuniak Springs 6.06%, Freeport 11.29% and Paxton 0.58%.</p>' +
+          '<p class="wc-rev-lead"><strong>What the cities send back.</strong> Each city receives its own share from the state. Under separate agreements, each city then sends all or part of that money to the County to help pay for trash disposal. The County does not collect the cities&rsquo; shares from the state on their behalf.</p>' +
+          surtaxFlowDiagramHtml(topicRows.reduce((sum, row) => sum + (row.FY2027_Proposed || 0), 0)) +
+          '<p class="wc-rev-lead"><strong>DeFuniak Springs.</strong> The city sends one-third of the share it receives from the state to the County for trash disposal and keeps two-thirds to pay for trash pickup at homes. At the end of each calendar year, the city and County compare what the city sent with what the service actually cost. If the city sent too much, the County refunds the difference. If it sent too little, the city pays the rest.</p>' +
+          '<p class="wc-rev-lead"><strong>Freeport.</strong> The city sends all of the share it receives from the state to the County for trash pickup and disposal. At the end of each budget year, the County compares what the city sent with what the service actually cost. If the city sent too much, the County refunds the difference.</p>' +
+          '<p class="wc-rev-lead"><strong>Paxton.</strong> The city sends all of the share it receives from the state to the County, and city residents use the County landfill without a fee for covered trash. At the end of each budget year, the County compares what the city sent with what the service actually cost. If the city sent too much, the County refunds the difference.</p>' +
           '<p class="wc-rev-lead"><strong>What the cities were owed back in 2026.</strong> After the landfill bills were paid, the Walton County Clerk of Court and County Comptroller calculated how much tax money was left and how much was due back to each city. The county owed the cities $3,166,837.75 in all. DeFuniak Springs was due $514,112.28, Freeport was due $2,507,177.70, and Paxton was due $145,547.77.</p>' +
-          '<p><a href="https://walton.civicweb.net/document/519067/Board%20of%20County%20Commissioners%20-%20Jan%2013%202026.pdf?handle=B129F9DDF8EB45AF85CCB69AC5C48C92#page=65" target="_blank" rel="noopener noreferrer">DeFuniak Springs Interlocal Agreement</a><br>' +
+          '<p><a href="https://www.mywaltonfl.gov/DocumentCenter/View/46329/Amendment-1-to-Solid-Waste-Interlocal-with-DFS-2" target="_blank" rel="noopener noreferrer">DeFuniak Springs Interlocal Agreement, Amendment No. 1</a><br>' +
           '<a href="https://www.mywaltonfl.gov/DocumentCenter/View/46014/Paxton-Interlocalpdf--Solid-Waste" target="_blank" rel="noopener noreferrer">Paxton Interlocal Agreement</a><br>' +
           '<a href="https://www.mywaltonfl.gov/1501/Curbside-Collection-Services" target="_blank" rel="noopener noreferrer">County trash collection service in Freeport and Paxton</a><br>' +
           '<a href="https://www.edr.state.fl.us/Content/local-government/data/county-municipal/LDSS26-27R1.pdf#page=11" target="_blank" rel="noopener noreferrer">Florida’s FY 2027 municipal surtax estimates</a><br>' +
@@ -13773,17 +14025,14 @@
         // The lead paragraphs stay visible (wc-rev-lead); the trend
         // note expands under "Read more".
         narrativeHtml = '<p class="wc-rev-lead">Walton County collects six cents per gallon of gasoline and taxable diesel fuel through the Local Option Fuel Tax. A separate Ninth-Cent Fuel Tax adds one cent per gallon, bringing these two taxes to seven cents per gallon.</p>' +
-          '<p class="wc-rev-lead">The six-cent Local Option Fuel Tax is shared by the County and its three cities. For FY 2027, the revenue is divided as follows: <strong>Walton County 92.08%, DeFuniak Springs 7.61%, Freeport 0.27%, and Paxton 0.04%.</strong> Together, the cities receive 7.92%. Florida law allows the County and cities to agree on how to share the money. Without an agreement, the state uses transportation spending over the previous five years to set the shares. Walton County keeps all of the separate one-cent Ninth-Cent Fuel Tax.</p>' +
-          '<p class="wc-rev-lead">This money pays for transportation needs such as maintaining roads and bridges, improving roads and making travel safer.</p>' +
-          '<p class="wc-rev-lead">The County renewed both taxes on gasoline in 2017. The local ordinance expires December 31, 2027. If the County allows the gasoline taxes to expire, it will lose the revenue from gasoline but will continue receiving its share of the diesel taxes. Florida requires the full seven cents of diesel taxes in every county.</p>' +
-          '<p class="wc-rev-lead"><strong>Additional fuel tax:</strong> The County can also collect up to five more cents per gallon of gasoline, but not diesel. Walton County does not currently collect this tax. It would be shared with eligible cities and could pay for road construction, resurfacing, paving unpaved roads and other qualifying transportation projects, but not routine road maintenance.</p>' +
-          '<p>Local Option Fuel Tax and Ninth-Cent Fuel Tax revenues have remained relatively stable, with minor fluctuations in annual collections.</p>' +
+          '<p class="wc-rev-lead"><strong>How the countywide total is shared.</strong> The Florida Department of Revenue collects the six-cent tax and pays the County and each city its share directly. State law lets the County and cities set the split in an interlocal agreement. Walton County has no such agreement, so the state bases each government&rsquo;s share on what it spent on transportation over the previous five years (s. 336.025, F.S.). The County keeps all of the separate Ninth-Cent Fuel Tax.</p>' +
+          '<p class="wc-rev-lead"><strong>FY 2027 shares of the countywide total.</strong> Walton County 92.08%, DeFuniak Springs 7.61%, Freeport 0.27% and Paxton 0.04%. The County&rsquo;s budget amount is its 92.08% share only, not the countywide total.</p>' +
+          fuelTaxFlowDiagramHtml(topicRows.reduce((sum, row) => sum + (row.FY2027_Proposed || 0), 0)) +
           '<p><a href="https://waltonclerkfl.gov/vertical/sites/%7BA6BED226-E1BB-4A16-9632-BB8E6515F4E0%7D/uploads/2017-20.pdf" target="_blank" rel="noopener noreferrer">Ordinance 2017-20</a><br>' +
           '<a href="https://www.edr.state.fl.us/Content/local-government/data/county-municipal/LOFT26-27.pdf#page=9" target="_blank" rel="noopener noreferrer">Florida Department of Revenue: FY 2027 Local Option Fuel Tax distribution percentages</a><br><a href="https://www.flsenate.gov/Laws/Statutes/2026/336.025" target="_blank" rel="noopener noreferrer">Section 336.025, Florida Statutes (sharing the fuel tax)</a><br><a href="https://view.officeapps.live.com/op/view.aspx?src=http%3A%2F%2Fedr.state.fl.us%2FContent%2Flocal-government%2Fdata%2Fdata-a-to-z%2Flocfueltxco.xlsx&amp;wdOrigin=BROWSELINK" target="_blank" rel="noopener noreferrer">Office of Economic &amp; Demographic Research (Local Option Fuel Tax)</a></p>';
       } else if (/^9th cent voted fuel tax$/i.test(topic.title)) {
         narrativeHtml = '<p class="wc-rev-lead">This is a separate one-cent tax on each gallon of gasoline and taxable diesel fuel. It is added to the price at the pump. The State collects the tax and sends the money to Walton County. Unlike the six-cent local option fuel tax, the County keeps 100% of its ninth-cent tax revenue and does not share it with the cities.</p>' +
-          '<p class="wc-rev-lead">The money can only pay for transportation needs, such as maintaining and improving roads and bridges. The County renewed the tax on gasoline in 2017. The local ordinance expires December 31, 2027. The one-cent diesel tax is required statewide, so Walton County will continue receiving that diesel tax revenue even if it does not renew the gasoline tax.</p>' +
-          '<p class="wc-rev-lead"><strong>Additional fuel tax:</strong> Florida law allows a separate tax of up to five more cents per gallon of gasoline, but not diesel. Walton County does not currently collect it. The money would be shared with eligible cities and could be used for road construction and other qualifying transportation improvements, but not routine road maintenance.</p>';
+          '<p class="wc-rev-lead">The money can only pay for transportation needs, such as maintaining and improving roads and bridges. The County renewed the tax on gasoline in 2017. The local ordinance expires December 31, 2027. The one-cent diesel tax is required statewide, so Walton County will continue receiving that diesel tax revenue even if it does not renew the gasoline tax.</p>';
       } else if (/^surplus equipment sales$/i.test(topic.title)) {
         narrativeHtml = '<p class="wc-rev-lead">This is money the County receives when it sells vehicles, machinery or other equipment it no longer needs. Equipment may be sold because it is worn out, costs too much to maintain or has been replaced. Florida law sets the rules for selling surplus property, including public auctions or bids when required.</p>' +
           '<p class="wc-rev-lead">For FY 2027, the County budgets $876,000 from these sales: $776,000 for Public Works and $100,000 for the Sheriff’s Office.</p>';
@@ -13793,10 +14042,15 @@
           '<p class="wc-rev-lead">The remaining $700,000 includes revenue budgeted by the Sheriff’s Office ($500,000), the Board of County Commissioners ($100,000), and Public Works ($100,000).</p>';
       } else if (/^morrison springs entry fee$/i.test(topic.title)) {
         narrativeHtml = '<p>Visitors pay $4 per vehicle to enter Morrison Springs Park during the County’s designated fee collection season. The park is owned by the state and leased to Walton County to maintain and preserve. Admission fees help manage visitation and pay for park operations and maintenance. In 2026, the Board approved collecting the fee from March 1 through October 1.</p>';
+      } else if (/^state revenue shar(e proceeds|ing for counties)$/i.test(topic.title)) {
+        narrativeHtml = '<p class="wc-rev-lead">The County Revenue Sharing Program returns part of two state taxes to Florida&rsquo;s counties: 2.9% of net cigarette tax collections and 2.0810% of sales and use tax collections.</p>' +
+          '<p class="wc-rev-lead"><strong>Only counties receive this money.</strong> DeFuniak Springs, Freeport and Paxton get their own state revenue sharing through the separate Municipal Revenue Sharing Program. The state pays it directly to the cities, and none of it is in the County budget.</p>' +
+          '<p class="wc-rev-lead"><strong>How the state sets each county&rsquo;s share.</strong> The formula weighs each county&rsquo;s total population, its population outside city limits and its sales tax collections (Part II, Chapter 218, F.S.).</p>';
       } else if (/local government\s+(?:half|1\s*\/\s*2)[ -]?cent sales tax/i.test(topic.title)) {
-        narrativeHtml = '<p>Florida&rsquo;s Local Government Half-cent Sales Tax Program provides counties and municipalities with a share of state sales-tax proceeds. The state places earmarked revenue in the clearing trust fund and distributes it monthly to participating local governments; despite the program&rsquo;s name, the local payment is not calculated by simply applying 0.5% to taxable sales.</p>' +
-          '<p><a href="https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&amp;URL=0200-0299/0218/Sections/0218.62.html" target="_blank" rel="noopener noreferrer">Section 218.62, Florida Statutes</a>, divides the money among the county and its municipalities mainly according to population. The County receives credit for everyone who lives outside a municipality, plus part of the population living inside municipalities. Each municipality receives a share based on the number of people who live within its boundaries. The state uses these population shares to determine how much of the available half-cent sales-tax money each local government receives.</p>' +
-          '<p>This revenue generally moves with statewide sales-tax activity and the statutory population allocation. It supports general County services and facilities, but Walton County does not establish the tax rate or distribution formula.</p>' +
+        narrativeHtml = '<p class="wc-rev-lead">The Local Government Half-cent Sales Tax Program returns part of the state sales tax to counties and cities each month. Despite the name, the payment is not simply half a cent of local taxable sales.</p>' +
+          '<p class="wc-rev-lead"><strong>How the countywide total is shared.</strong> The Florida Department of Revenue sets aside part of the state sales tax and pays the County and each city its share directly. The split follows a population formula in state law that no local agreement can change: each city counts the people who live there, and the County counts everyone outside city limits plus two of every three people inside them (<a href="https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&amp;URL=0200-0299/0218/Sections/0218.62.html" target="_blank" rel="noopener noreferrer">s. 218.62, F.S.</a>).</p>' +
+          '<p class="wc-rev-lead"><strong>FY 2027 shares of the countywide total.</strong> Walton County 82.07%, DeFuniak Springs 6.06%, Freeport 11.29% and Paxton 0.58%. The County&rsquo;s budget amount is its 82.07% share only, not the countywide total.</p>' +
+          halfCentFlowDiagramHtml(topicRows.reduce((sum, row) => sum + (row.FY2027_Proposed || 0), 0)) +
           '<p><a href="https://view.officeapps.live.com/op/view.aspx?src=http%3A%2F%2Fedr.state.fl.us%2FContent%2Flocal-government%2Fdata%2Fdata-a-to-z%2Fhfctstxco.xlsx&amp;wdOrigin=BROWSELINK" target="_blank" rel="noopener noreferrer">Office of Economic &amp; Demographic Research (Local Option Government Half-Cent Sales Tax)</a></p>';
       } else if (/^(?:msbu fees \(fire rescue\)|fire rescue msbus?)$/i.test(topic.title)) {
         narrativeHtml = '<p class="wc-rev-lead">The Fire Rescue Municipal Service Benefit Unit (MSBU) is an area where property owners help pay for Walton County Fire Rescue. The County collects this charge once a year on the property tax bill. Unlike regular property taxes, the amount is based on the type and size of the property, not its value. The money helps pay for fire rescue services, equipment and facilities in the area.</p>' +
@@ -14033,16 +14287,33 @@
           '</div>';
       }
 
+      // Who Pays: one tile per group (share and dollars), a split bar in the
+      // same colors, and a short note on where the estimate comes from.
+      const whoPaysSplitHtml = (extraClass, segments, note) => {
+        const pct = (share) => (Math.round(share * 1000) / 10).toString().replace(/\.0$/, "") + "%";
+        return '<div class="wc-property-tax-burden wc-who-pays-split ' + extraClass + '">' +
+          '<div class="wc-who-pays-tiles">' + segments.map((seg) =>
+            '<div class="wc-who-pays-tile is-' + seg.tone + '"><span>' + seg.label + '</span><strong>' + pct(seg.share) + '</strong><em>' + escapeHtml(formatCurrency(seg.amount)) + '</em></div>'
+          ).join("") + '</div>' +
+          '<div class="wc-who-pays-bar" role="img" aria-label="' + escapeHtml(segments.map((seg) => seg.label.replace(/&amp;/g, "and") + " " + pct(seg.share)).join(", ")) + '">' +
+          segments.map((seg) => '<i class="is-' + seg.tone + '" style="width:' + (seg.share * 100) + '%">' + (seg.share >= 0.08 ? pct(seg.share) : "") + '</i>').join("") + '</div>' +
+          '<p>' + note + '</p></div>';
+      };
       const adValoremCurrentAmount = topic.title === "Property Taxes"
         ? topicRows.reduce((sum, row) => sum + (row.FY2027_Proposed || 0), 0)
         : 0;
       const adValoremBurdenHtml = topic.title === "Property Taxes"
-        ? '<div class="wc-property-tax-burden"><div class="wc-property-tax-burden-head"><strong>Who carries the property-tax base?</strong><span>Share of taxable value</span></div>' +
-          '<div class="wc-property-tax-burden-row"><div><span>Homestead property</span></div><strong>16.7%</strong><em>' + escapeHtml(formatCurrency(adValoremCurrentAmount * 0.1667)) + '</em></div>' +
-          '<div class="wc-property-tax-burden-row"><div><span>Commercial &amp; industrial</span></div><strong>5.3%</strong><em>' + escapeHtml(formatCurrency(adValoremCurrentAmount * 0.053)) + '</em></div>' +
-          '<div class="wc-property-tax-burden-row"><div><span>Other taxable property</span></div><strong>78.0%</strong><em>' + escapeHtml(formatCurrency(adValoremCurrentAmount * 0.78)) + '</em></div>' +
-          '<div class="wc-property-tax-burden-bar wc-property-tax-burden-bar-stacked" role="img" aria-label="Taxable value: 16.7 percent homestead, 5.3 percent commercial and industrial, and 78 percent other taxable property"><i class="is-homestead" style="width:16.7%"></i><i class="is-commercial" style="width:5.3%"></i><i class="is-other" style="width:78%"></i></div>' +
-          '<p>Estimated FY 2027 levy shares apply the parcel roll and Florida Department of Revenue&rsquo;s 2025 property-use taxable values to budgeted ad valorem revenue. This is a tax-base comparison, not a parcel-level billing calculation.</p></div>'
+        ? whoPaysSplitHtml("wc-ad-valorem-burden", [
+            { label: "Homestead property", share: 0.167, amount: adValoremCurrentAmount * 0.1667, tone: "green" },
+            { label: "Commercial &amp; industrial", share: 0.053, amount: adValoremCurrentAmount * 0.053, tone: "gold" },
+            // Non-homestead residential: DOR 2025 single- and multi-family
+            // just value ($48.84B) less homestead just value on the parcel
+            // roll ($13.64B), at the roll's non-homestead taxable ratio
+            // (79.4%) = about 58.2% of taxable value. The rest is vacant land,
+            // agricultural, tangible personal property and other property.
+            { label: "Non-homestead residential", share: 0.582, amount: adValoremCurrentAmount * 0.582, tone: "teal" },
+            { label: "Vacant, agricultural &amp; other", share: 0.198, amount: adValoremCurrentAmount * 0.198, tone: "blue" }
+          ], "Estimate based on the 2025 parcel roll and Florida Department of Revenue property-type values. Non-homestead residential includes second homes and rentals; other includes vacant land, agricultural land and business equipment. Not a parcel-by-parcel billing calculation.")
         : '';
       const propertyTaxSupportPage = window.location.pathname.includes("/pages/")
         ? "summary-of-property-tax-allocations.html?embed=calculator"
@@ -14060,20 +14331,18 @@
         ? topicRows.reduce((sum, row) => sum + (row.FY2027_Proposed || 0), 0)
         : 0;
       const salesTaxBurdenHtml = isSalesTaxBurdenTopic
-        ? '<div class="wc-property-tax-burden wc-sales-tax-burden"><div class="wc-property-tax-burden-head"><strong>Who supports this sales-tax revenue?</strong><span>Estimated share</span></div>' +
-          '<div class="wc-property-tax-burden-row"><div><span>Visitor-supported</span></div><strong>68%</strong><em>' + escapeHtml(formatCurrency(salesTaxCurrentAmount * 0.68)) + '</em></div>' +
-          '<div class="wc-property-tax-burden-row"><div><span>Local-supported</span></div><strong>32%</strong><em>' + escapeHtml(formatCurrency(salesTaxCurrentAmount * 0.32)) + '</em></div>' +
-          '<div class="wc-property-tax-burden-bar"><i style="width:68%"></i></div>' +
-          '<p>This planning estimate applies Walton County&rsquo;s visitor study finding that visitors account for 68% of retail spending to FY 2027 final revenue -- the same estimate used on each department&rsquo;s own Who Pays Ledger -- and is not an audited classification of individual tax payments.</p></div>'
+        ? whoPaysSplitHtml("wc-sales-tax-burden", [
+            { label: "Visitors", share: 0.68, amount: salesTaxCurrentAmount * 0.68, tone: "green" },
+            { label: "Residents", share: 0.32, amount: salesTaxCurrentAmount * 0.32, tone: "gold" }
+          ], "Estimate based on the County&rsquo;s visitor study (visitors make 68% of retail purchases). Not an audit of actual tax payments.")
         : '';
       const touristTaxCurrentAmount = topic.title === "Tourist Development Taxes"
         ? topicRows.reduce((sum, row) => sum + (row.FY2027_Proposed || 0), 0)
         : 0;
       const touristTaxBurdenHtml = topic.title === "Tourist Development Taxes"
-        ? '<div class="wc-property-tax-burden wc-tourist-tax-burden"><div class="wc-property-tax-burden-head"><strong>Who supports this tax?</strong><span>Share of revenue</span></div>' +
-          '<div class="wc-property-tax-burden-row"><div><span>Visitors</span></div><strong>100%</strong><em>' + escapeHtml(formatCurrency(touristTaxCurrentAmount)) + '</em></div>' +
-          '<div class="wc-property-tax-burden-bar wc-tourist-tax-burden-bar"><i style="width:100%"></i></div>' +
-          '<p>Tourist Development Tax is presented as entirely visitor-supported because it is collected on short-term lodging rather than residents&rsquo; regular property-tax bills.</p></div>'
+        ? whoPaysSplitHtml("wc-tourist-tax-burden", [
+            { label: "Visitors", share: 1, amount: touristTaxCurrentAmount, tone: "green" }
+          ], "Collected on short-term lodging stays, so it is paid by visitors.")
         : '';
       const accessBadgeHtml = topic.accessLabel
         ? (topic.accessLabel === "Varies by source"
@@ -14244,8 +14513,8 @@
           '<p>' + escapeHtml(controlProfile.text) + '</p>' +
           adValoremStatusHtml + homesteadForegoneHtml +
         '</section>';
-      // The property-tax calculator and allocation ledger now live on the
-      // Revenue Budget explorer's action line, not in Learn more.
+      // The property-tax calculator opens from the Property Taxes overview;
+      // the allocation ledger is on the explorer's action line.
       // County documents that levy or set the revenue (ordinances,
       // resolutions, agreements) belong under Authority; research and state
       // references stay in Learn more.
@@ -14278,7 +14547,12 @@
             (authorityLinks.length ? '<ul class="wc-rev-links">' + authorityLinks.map((link) => '<li>' + link + '</li>').join("") + '</ul>' : "") +
           '</section>'
         : "";
-      const whatHtml = '<section class="wc-rev-section wc-rev-what"><h3>What it is</h3>' + descriptionHtml + '</section>';
+      // Property Taxes keeps the calculator here (it was on the explorer's
+      // action line); it opens the shared calculator dialog.
+      const calculatorButtonHtml = topic.title === "Property Taxes"
+        ? '<div class="wc-rev-calculator-cta"><p>Estimate your own County property tax and see what it supports.</p><button type="button" class="wc-capital-about-button" data-property-tax-calculator-open aria-haspopup="dialog">Property Tax Calculator</button></div>'
+        : "";
+      const whatHtml = '<section class="wc-rev-section wc-rev-what"><h3>What it is</h3>' + descriptionHtml + calculatorButtonHtml + '</section>';
 
       if (topic.isAllOtherRevenue) {
         return '<div class="wc-revenue-topic-block" id="' + escapeHtml(revenueTopicSlug(topic.title)) + '">' + detailActionsHtml + '<div class="wc-revenue-topic-row wc-revenue-topic-row-list-only">' + narrativeCardHtml + '</div></div>';
@@ -14292,7 +14566,8 @@
           ["overview", "Overview", whatHtml + authorityHtml + controlHtml + learnMoreHtml],
           ["trend", "Trend", trendHtml],
           ["who-pays", "Who Pays", whoPaysHtml],
-          ["allocation", "Allocation", revenueAllocationHtml(topic.title, topicRows)]
+          ["allocation", "Allocation", revenueAllocationHtml(topic.title, topicRows)],
+          ["comparison", "Comparison", revenueComparisonHtml(topic.title)]
         ]) +
         "</div>"
       );
@@ -14760,7 +15035,7 @@
         const amountText = (change >= 0 ? "+" : "−") + wholeMillionRevenueCurrency(Math.abs(change));
         const roundedPercent = percent === null ? null : (Math.round(percent) || 0);
         const percentText = percent === null ? "No prior-year base" : ((roundedPercent > 0 ? "+" : "") + roundedPercent + "%");
-        const isFlatProjection = /^(?:Property Taxes|Tourist Development Taxes|Discretionary Sales Surtax|Local Government (?:1\/2|Half)[ -]?Cent Sales Tax)$/i.test(String(sourceName || ""));
+        const isFlatProjection = /^(?:Property Taxes|Tourist Development Taxes|Small County Surtax|Local Government (?:1\/2|Half)[ -]?Cent Sales Tax)$/i.test(String(sourceName || ""));
         const isLocalGovernmentHalfCent = /^Local Government (?:1\/2|Half)[ -]?Cent Sales Tax$/i.test(String(sourceName || ""));
         const trendText = isFlatProjection ? "Relatively flat" : (percent === null ? "Trend unavailable" : (Math.abs(percent) < 0.5 ? "Relatively flat" : (percent > 0 ? "Trending up" : "Trending down")));
         return '<div class="wc-revenue-snapshot-change' + (change < 0 && !isLocalGovernmentHalfCent ? " is-down" : "") + (isLocalGovernmentHalfCent ? " is-local-government-half-cent" : "") + '"><div class="wc-revenue-comparison"><span>Compared to Prior Year</span><div><strong>' + escapeHtml(amountText) + '</strong><em>' + escapeHtml(percentText) + '</em></div></div><div class="wc-revenue-trend"><small>Expected Revenue Trend</small><b>' + escapeHtml(trendText) + '</b></div></div>';
@@ -14804,7 +15079,7 @@
         return '<' + tag + (target ? ' type="button" data-revenue-explorer-target="' + escapeHtml(target) + '"' : "") + '><div class="wc-revenue-card-head"><div class="wc-revenue-card-head-main"><strong>' + escapeHtml(revenueLedgerSourceLabel(source.name)) + '</strong><b class="wc-revenue-card-amount">' + escapeHtml(wholeMillionRevenueCurrency(source.amount)) + '</b><small class="wc-revenue-card-share">' + Math.round(source.share * 100) + '% of total budget</small></div><div class="wc-revenue-card-badge-stack"><div class="wc-revenue-card-badges">' + sourceAccessBadgeHtml + '<div class="wc-revenue-recurrence-badge ' + (recurrenceLabel === "Non-recurring" ? "is-nonrecurring" : "is-recurring") + '" data-revenue-tooltip="' + (recurrenceLabel === "Non-recurring" ? "Non-recurring revenue is expected as a one-time or irregular source rather than a dependable annual stream." : "Recurring revenue is expected to continue as an annual source, subject to changes in collections and policy.") + '">' + recurrenceLabel + '</div><div class="wc-revenue-control-badge ' + escapeHtml(control.className) + '" data-revenue-tooltip="' + escapeHtml(control.text) + '">' + escapeHtml(control.level.replace(/ local control$/i, " control")) + '</div></div></div></div>' + revenueChangeHtml(source.amount, priorAmount, source.name) + '</' + tag + '>';
       }).join("");
       const concentrationHtml = '<section class="wc-revenue-concentration" aria-labelledby="revenue-explorer-title">' +
-        '<div class="wc-revenue-concentration-head"><div><h3 id="revenue-explorer-title">Revenue Budget Explorer</h3><p>See where Walton County&rsquo;s FY 2027 funding comes from and how each source supports the budget.</p><p>Select a card for details or open the ledger for the full budget. Select About revenue badges for help with the labels.</p><div class="wc-revenue-card-summary-row wc-explorer-head-split"><div class="wc-revenue-support-split"><div><span>Estimated paid by visitors</span><b>' + escapeHtml(wholeMillionRevenueCurrency(visitorSupportedRevenue)) + '</b></div><div><span>Estimated paid by non-visitors</span><b>' + escapeHtml(wholeMillionRevenueCurrency(locallySupportedRevenue)) + '</b></div></div></div><div class="wc-revenue-card-summary-row wc-explorer-head-share"><p class="wc-revenue-concentration-summary"><strong>' + twelveLargestSharePercent + '%</strong> of the total revenue budget is represented by the 12 sources shown below.</p></div></div><aside class="wc-revenue-total-budget"><div class="wc-revenue-total-primary"><span>Total revenue budget</span><strong>' + escapeHtml(formatCurrency(total)) + '</strong><small class="wc-revenue-total-change ' + (totalRevenueChange > 0 ? "is-increase" : totalRevenueChange < 0 ? "is-decrease" : "") + '">' + (totalRevenueChange >= 0 ? "+" : "−") + escapeHtml(compactRevenueCurrency(Math.abs(totalRevenueChange))) + ' (' + (totalRevenueChangePercent === null ? "No prior-year base" : (totalRevenueChangePercent >= 0 ? "+" : "−") + Math.abs(totalRevenueChangePercent).toFixed(1) + '%') + ')</small><div class="wc-revenue-view-actions"><button type="button" class="wc-capital-about-button" data-property-tax-calculator-open aria-haspopup="dialog">Property Tax Calculator</button><a class="wc-revenue-ledger-trigger wc-ledger-card-button" href="revenue-ledger.html" data-explorer-popup-trigger="Revenue Ledger">View Revenue Ledger</a><button type="button" class="wc-revenue-peer-trigger" hidden aria-controls="revenue-peer-comparison" aria-expanded="false">View Revenue Comparison</button></div></div></aside></div>' +
+        '<div class="wc-revenue-concentration-head"><div><h3 id="revenue-explorer-title">Revenue Budget Explorer</h3><p>See where Walton County&rsquo;s FY 2027 funding comes from and how each source supports the budget.</p><p>Select a card for details or open the ledger for the full budget. Select About revenue badges for help with the labels.</p><div class="wc-revenue-card-summary-row wc-explorer-head-split"><div class="wc-revenue-support-split"><div><span>Estimated paid by visitors</span><b>' + escapeHtml(wholeMillionRevenueCurrency(visitorSupportedRevenue)) + '</b></div><div><span>Estimated paid by non-visitors</span><b>' + escapeHtml(wholeMillionRevenueCurrency(locallySupportedRevenue)) + '</b></div></div></div><div class="wc-revenue-card-summary-row wc-explorer-head-share"><p class="wc-revenue-concentration-summary"><strong>' + twelveLargestSharePercent + '%</strong> of the total revenue budget is represented by the 12 sources shown below.</p></div></div><aside class="wc-revenue-total-budget"><div class="wc-revenue-total-primary"><span>Total revenue budget</span><strong>' + escapeHtml(formatCurrency(total)) + '</strong><small class="wc-revenue-total-change ' + (totalRevenueChange > 0 ? "is-increase" : totalRevenueChange < 0 ? "is-decrease" : "") + '">' + (totalRevenueChange >= 0 ? "+" : "−") + escapeHtml(compactRevenueCurrency(Math.abs(totalRevenueChange))) + ' (' + (totalRevenueChangePercent === null ? "No prior-year base" : (totalRevenueChangePercent >= 0 ? "+" : "−") + Math.abs(totalRevenueChangePercent).toFixed(1) + '%') + ')</small><div class="wc-revenue-view-actions"><a class="wc-revenue-ledger-trigger wc-ledger-card-button" href="revenue-ledger.html" data-explorer-popup-trigger="Revenue Ledger">View Revenue Ledger</a><button type="button" class="wc-revenue-peer-trigger" hidden aria-controls="revenue-peer-comparison" aria-expanded="false">View Revenue Comparison</button></div></div></aside></div>' +
         '<button type="button" class="wc-capital-about-button wc-revenue-badges-help-button" data-revenue-badges-help>About revenue badges</button>' +
         '<div class="wc-revenue-snapshot">' +
           largestSourceCardsHtml +
@@ -19805,7 +20080,7 @@
   function fundingSourceLedgerName(row) {
     const name = revenueLedgerSourceLabel(revenueAccountDisplayName(row));
     // Public Works and Mossy Head receive the surtax as a transfer.
-    if (/^interfund group transfer/i.test(name) && /small county surtax/i.test(row.Note || "")) return "Discretionary Sales Surtax";
+    if (/^interfund group transfer/i.test(name) && /small county surtax/i.test(row.Note || "")) return "Small County Surtax";
     // The Sheriff's property taxes reach its fund as a transfer.
     if (/^interfund group transfer/i.test(name) && /^property tax/i.test(row.Note || "")) return "Ad Valorem Taxes";
     if (/^ad valorem taxes$/i.test(name) && fundCodeForRow(row) === "105") return "Ad Valorem Taxes (Mosquito Control Fund)";

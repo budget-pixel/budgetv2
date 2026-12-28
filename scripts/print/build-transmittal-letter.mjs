@@ -293,7 +293,7 @@ const html = `<!doctype html>
           </div>
           <div class="stat">
             <b>$40M</b>
-            <span>Discretionary Sales Surtax</span>
+            <span>Small County Surtax</span>
             <i class="stat-page">p. ${newPage(27)}</i>
           </div>
           <div class="stat">

@@ -45,7 +45,7 @@ The site does not remember your code. Please enter it again each time you open t
 The request has eight sections, each shown as a card. A section is finished when its card reads **Ready**.
 
 - **Add & edit** opens a section in a popup. Please click **Done** when you finish a section; some sections only turn Ready after you review them and click Done.
-- **Needs attention** or **Ready** on each card shows whether anything in that section still blocks submission.
+- **Needs attention** or **Ready** on each card shows whether anything in that section still blocks submission. Click **Needs attention** to see what is still outstanding in that section, then click **Go to section** to fix it.
 - **The progress bar** at the top counts ready sections (for example, "6 of 8 sections ready"). Click it to see exactly what is left.
 - **Save draft** saves your work to the County's budget sheet so others on your team, and OMB, can see it. Your browser also keeps a copy on that computer, but only saved drafts are shared.
 - **The label** next to Save draft reads "Draft saved" once your draft is saved. After you submit, the PDF summary shows the version number, which goes up each time you submit again.
@@ -130,7 +130,7 @@ A submitted request is locked. If you need to change it, please email OMB at <bu
 | Problem | What to do |
 | --- | --- |
 | "The access code does not match this department" | Please check that you chose your own department or office and re-enter the code. Codes are long; copy and paste them. |
-| A section still says Needs attention | Please click the progress bar to see what is missing. Common causes: a personnel status left blank, an operating account with no item, or a section not yet closed with Done. |
+| A section still says Needs attention | Please click **Needs attention** on that card, or the progress bar, to see what is missing. Common causes: a personnel status left blank, an operating account with no item, or a section not yet closed with Done. |
 | "Someone saved a newer draft" | A teammate saved after you opened the page. Please reload, enter your code again, then make your changes. |
 | The 10% target says not met | Please add reductions with **+ Add reduction** until the identified total reaches the target. Cuts offset by increases elsewhere don't count. |
 | The page asks for the code again | Please enter it again. This is normal after a refresh or reopening the page; the code is never stored. |

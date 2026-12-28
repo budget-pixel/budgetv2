@@ -152,7 +152,7 @@ const DEPARTMENTS = [
     ],
     challenges: "The work plan includes aging facilities, new construction, preventive maintenance, and daily service requests competing for the same crews and project schedules.",
     changeNote: "Infrastructure funding decreases by $855,000 from FY 2026.",
-    revenue: "General Government Taxes &mdash; Ad Valorem Taxes $1,426,130 &middot; Intergovernmental Revenues &mdash; Local Government 1/2 Cent Sales Tax $6,350,567 &middot; Intergovernmental Revenues &mdash; State Revenue Share Proceeds $792,317 &middot; Miscellaneous Revenue &mdash; Indirect Administrative Fees $278,291 &middot; Miscellaneous Revenue &mdash; Morrison Springs Entry Fee $65,000",
+    revenue: "General Government Taxes &mdash; Ad Valorem Taxes $1,426,130 &middot; Intergovernmental Revenues &mdash; Local Government 1/2 Cent Sales Tax $6,350,567 &middot; Intergovernmental Revenues &mdash; State Revenue Sharing for Counties $792,317 &middot; Miscellaneous Revenue &mdash; Indirect Administrative Fees $278,291 &middot; Miscellaneous Revenue &mdash; Morrison Springs Entry Fee $65,000",
     capitalItems: [
       { item: "Crew Cab Truck (Replacement) &times;2", amount: 136000 },
       { item: "Van (Replacement) &times;2", amount: 90000 },
@@ -494,7 +494,7 @@ const DEPARTMENTS = [
       ["Represent the county", "Manages litigation, claims, hearings, and other legal proceedings involving the county."]
     ],
     challenges: "Nine positions, after eliminating one paralegal, and $650,000 in contracted legal services handle about 400 contract reviews and all public-records requests.",
-    revenue: "Intergovernmental Revenues &mdash; State Revenue Share $933K &middot; General Government Taxes &mdash; Ad Valorem $675K &middot; Miscellaneous Revenue $193K",
+    revenue: "Intergovernmental Revenues &mdash; State Revenue Sharing for Counties $933K &middot; General Government Taxes &mdash; Ad Valorem $675K &middot; Miscellaneous Revenue $193K",
     contracts: [
       { service: "County Attorney Legal Services", provider: "Clay Adkinson", amount: 650000 }
     ],
@@ -640,7 +640,7 @@ const DEPARTMENTS = [
     goal: "Ensure regulatory compliance, operational efficiency, and protection of natural resources across all waste streams.",
     challenges: "Twenty-eight positions, including a new scale operator, oversee the $17M collection franchise and plan for 97,376 tons of Class I waste.",
     changeNote: "Machinery and equipment funding increases by $1,140,000 from FY 2026.",
-    revenue: "General Government Taxes &mdash; Discretionary Sales Surtax $40.0M &middot; Charges for Services &mdash; Landfill Fees $560K",
+    revenue: "General Government Taxes &mdash; Small County Surtax $40.0M &middot; Charges for Services &mdash; Landfill Fees $560K",
     contracts: [
       { service: "Waste Collection and Disposal Franchise Services", provider: "Waste Management Inc of Florida", amount: 17000000 },
       { service: "Iron Remediation System Remedial Action Plan Modifications", provider: "Not listed", amount: 100000 },

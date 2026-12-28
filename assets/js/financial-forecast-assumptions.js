@@ -81,7 +81,7 @@
         "Other Uses / Transfers": [0.02, 0.02, 0.02, 0.02]
       },
       method: "shared revenue growth",
-      notes: "Transportation's share of the Local Discretionary Sales Surtax is recorded as an Interfund Transfer In. The transfer is forecast at the same 2.5% annual growth rate as the shared sales-tax revenue, and Transportation expenditures are limited to 2% annual growth so the fund balance increases modestly each year."
+      notes: "Transportation's share of the Small County Surtax is recorded as an Interfund Transfer In. The transfer is forecast at the same 2.5% annual growth rate as the shared sales-tax revenue, and Transportation expenditures are limited to 2% annual growth so the fund balance increases modestly each year."
     },
     "107": {
       method: "transfer-supported forecast",

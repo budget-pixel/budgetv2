@@ -73,7 +73,7 @@ const REV_GROUPS = [
   ["General Government Taxes", [
     ["Ad Valorem Taxes", "$155,698,523", "$151,592,125"],
     ["Tourist Development Tax", "$50,843,000", "$58,965,950"],
-    ["Discretionary Sales Surtax", "$39,688,937", "$40,000,000"],
+    ["Small County Surtax", "$39,688,937", "$40,000,000"],
     ["Local Government 1/2 Cent Sales Tax", "$17,000,000", "$16,768,997"],
     ["Local Option Fuel Tax", "$3,772,033", "$4,010,212"],
     ["Constitutional Fuel Tax – 80% Surplus", "$1,750,000", "$1,750,000"],
@@ -166,7 +166,7 @@ const REV_GROUPS = [
     ["Supplemental Fire Support", "$0", "$10,000"]
   ]],
   ["Intergovernmental Revenues", [
-    ["State Revenue Share Proceeds", "$3,300,000", "$3,726,334"],
+    ["State Revenue Sharing for Counties", "$3,300,000", "$3,726,334"],
     ["Federal Grant (Section 8)", "$3,082,896", "$3,057,056"],
     ["Racing Tax", "$224,000", "$224,000"],
     ["Florida Boating Improvement Program Allocation", "$100,000", "$100,000"],

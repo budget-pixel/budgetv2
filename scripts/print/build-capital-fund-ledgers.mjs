@@ -138,7 +138,7 @@ const MACHINERY_FUNDING = [
   ["General Fund", "Planning Fees", "0.8%", 60000],
   ["General Fund", "Short-Term Rental Certificate Fee", "0.7%", 49000],
   ["Mosquito Control Fund", "Property Taxes", "1.3%", 91000],
-  ["Solid Waste Fund", "Local Discretionary Sales Surtax", "25.1%", 1790000],
+  ["Solid Waste Fund", "Small County Surtax", "25.1%", 1790000],
   ["Tourist Development Fund", "Tourist Development Taxes", "26.1%", 1859500],
   ["Transportation Fund", "State Fuel Taxes", "35.1%", 2499000],
   ["Transportation Fund", "Local Option Fuel Tax", "0.6%", 45000]

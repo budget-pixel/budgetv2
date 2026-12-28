@@ -277,6 +277,33 @@ function renderProjectContracts(project){
           </section>`;
 }
 
+// Grant agreements that pay for this project (grant-agreements-data.js),
+// each with links to its signed documents.
+function renderProjectGrants(project){
+  const lists = window.wcGrantAgreements || {};
+  const key = normalizeProjectSlug(project && project.title);
+  const grants = Object.keys(lists).flatMap(dept => lists[dept] || [])
+    .filter(grant => grant.project && normalizeProjectSlug(grant.project) === key);
+  if(!key || !grants.length) return "";
+  const items = grants.map(grant => {
+    const docs = (grant.documents || []).map(doc => `<a href="${escapeHtml(doc[1])}" target="_blank" rel="noopener">${escapeHtml(doc[0])}</a>`).join(" &middot; ");
+    const meta = [escapeHtml(grant.amount || ""), grant.expires ? "Expires " + escapeHtml(grant.expires) : ""].filter(Boolean).join(" &middot; ");
+    return `<li class="wc-project-contract">
+      <span class="wc-project-contract-phase">${escapeHtml(grant.grantor || "")}</span>
+      <strong>${escapeHtml(grant.grant || "")}</strong>
+      ${meta ? `<span>${meta}</span>` : ""}
+      ${docs ? `<span>${docs}</span>` : ""}
+    </li>`;
+  }).join("");
+  return `
+          <section class="wc-project-panel">
+            <div class="wc-project-panel-heading">
+              <h2>Grant Agreements</h2>
+            </div>
+            <ul class="wc-project-contracts">${items}</ul>
+          </section>`;
+}
+
 function renderUnifiedProjectTimeline(project){
   const startDate = formatTimelineDate(getProjectValue(project,["start_date","estimated_start_date"],""));
   const completionDate = formatTimelineDate(getProjectValue(project,["estimated_completion_date","est_completion_date","completion_date"],""));
@@ -702,6 +729,7 @@ function renderProjectPage(){
             </div>${renderProjectPhases(project)}
           </section>
 ${renderProjectContracts(project)}
+${renderProjectGrants(project)}
 
         </div>
 

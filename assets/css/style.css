@@ -7252,6 +7252,11 @@ main .wc-dept-beta-court-innovations p{font-size:14px}
 .wc-request-category-status.is-ready{border-color:rgba(0,98,49,.25);background:#eef6f1;color:var(--green)}
 .wc-request-category-status.is-ready::before{content:"\2713";width:auto;height:auto;border-radius:0;background:none;font-size:12px}
 .wc-request-category-status:empty{display:none}
+button.wc-request-category-status{font-family:inherit;cursor:pointer;transition:background .15s,border-color .15s}
+button.wc-request-category-status:not(:disabled):hover{background:#f6ecc8;border-color:#c9a227}
+button.wc-request-category-status:not(:disabled)::after{content:"\203A";margin-left:2px;font-size:14px;line-height:1}
+button.wc-request-category-status:focus-visible{outline:3px solid var(--gold,#c9a227);outline-offset:2px}
+button.wc-request-category-status:disabled{cursor:default;opacity:1}
 /* FY 2028 budget request status (Budget Process > Department requests) */
 .wc-rs{margin-top:24px}
 .wc-rs-unlock{display:grid;gap:8px;max-width:520px;padding:22px;border:1px solid var(--border);border-radius:var(--radius-card);background:#fff;box-shadow:var(--shadow-card)}
@@ -7617,7 +7622,10 @@ html.wc-mobile-pages .wc-revenue-source-dialog.is-page .wc-revenue-source-dialog
 .wc-dept-agency-docs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:0 24px;margin:16px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:var(--dp-body,0.9rem);line-height:1.5;max-width:900px}
 .wc-dept-agency-docs>div{padding:8px 0;border-bottom:1px solid #e3e7e4;color:var(--text)}
 .wc-dept-agency-docs>.wc-dept-agency-docs-head{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b6670;padding-top:0}
+.wc-dept-agency-docs.wc-has-expires{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;max-width:1040px}
+.wc-dept-agency-docs.wc-has-expires>div:nth-child(3n){white-space:nowrap}
 @media (max-width:640px){.wc-dept-agency-docs{grid-template-columns:1fr 1fr;gap:0 12px}}
+@media (max-width:640px){.wc-dept-agency-docs.wc-has-expires{grid-template-columns:1fr 1fr auto}}
 .wc-dept-agency-programs{margin:24px 0 0}
 .wc-dept-agency-programs h3.wc-profile-section-title{margin-top:24px}
 .wc-dept-agency-programs ul{margin:0;padding-left:20px}
@@ -7720,3 +7728,92 @@ main .wc-dept-beta-intro .wc-dept-supporting-media .wc-purchasing-award{width:10
 .wc-rs-toggle+.wc-rs-offices{margin-left:1.35em}
 @media(max-width:700px){.wc-rs .wc-rs-table th[scope=row]{min-width:150px}.wc-rs .wc-rs-table tr.wc-rs-sub>th[scope=row]{padding-left:14px!important}.wc-rs .wc-rs-table tr.wc-rs-sub>th::before{display:none}}
 @media print{.wc-rs-head a{display:none}}
+
+/* Who Pays: tiles + split bar */
+.wc-who-pays-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px}
+.wc-who-pays-tile{display:grid;gap:2px;padding:12px 14px;border:1px solid rgba(0,63,40,.13);border-left:4px solid var(--green);border-radius:10px;background:#f6faf7}
+.wc-who-pays-tile.is-gold{border-left-color:#c9a227}
+.wc-who-pays-tile.is-blue{border-left-color:#6f98ad}
+.wc-who-pays-tile span{color:var(--muted);font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.wc-who-pays-tile strong{color:var(--navy);font-size:1.6rem;font-weight:800;line-height:1.15}
+.wc-who-pays-tile em{color:var(--text);font-size:.8rem;font-style:normal;font-weight:700}
+.wc-who-pays-bar{display:flex;height:22px;overflow:hidden;border-radius:999px;background:#dce8e0}
+.wc-who-pays-bar i{display:flex;align-items:center;justify-content:center;height:100%;color:#fff;font-size:.68rem;font-style:normal;font-weight:800}
+.wc-who-pays-bar i.is-green{background:var(--green)}
+.wc-who-pays-bar i.is-gold{background:#c9a227;color:#1f2a24}
+.wc-who-pays-bar i.is-blue{background:#6f98ad}
+.wc-who-pays-split>p{margin:10px 0 0;color:var(--muted);font-size:.74rem;line-height:1.5}
+.wc-rev-profile .wc-who-pays-split>p{font-size:.74rem}
+.wc-who-pays-tile.is-teal{border-left-color:#2f7d6d}
+.wc-who-pays-bar i.is-teal{background:#2f7d6d}
+.wc-rev-compare-walton td{font-weight:800;background:#eef6f0}
+.wc-rev-comparison .wc-data-table th.wc-center,.wc-rev-comparison .wc-data-table td.wc-center{text-align:center}
+.wc-rev-compare-sub{display:block;font-weight:400;font-size:.92em;color:var(--muted);white-space:nowrap}
+.wc-rev-compare-note{margin:10px 0 0;color:var(--muted);font-size:.74rem;line-height:1.5}
+.wc-rev-section.wc-rev-comparison .wc-rev-compare-note{margin:16px 0 0}
+
+.wc-rev-calculator-cta{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#f6faf7}
+.wc-rev-calculator-cta p{margin:0;font-weight:700;color:var(--navy)}
+.wc-rev-calculator-cta button{flex:0 0 auto}
+@media(max-width:600px){.wc-rev-calculator-cta{flex-wrap:wrap}}
+
+.wc-surtax-flow{margin:6px 0 18px;padding:16px;border:1px solid var(--border);border-radius:14px;background:#f8fbf9;display:grid;gap:8px;justify-items:center}
+.wc-surtax-flow strong{display:block;color:var(--navy);font-size:var(--fs-body)}
+.wc-surtax-flow span{display:block;color:var(--text);font-size:var(--fs-small);line-height:1.45}
+.wc-surtax-flow .wc-surtax-flow-row{display:grid}
+.wc-surtax-flow .wc-surtax-flow-col{display:grid}
+.wc-surtax-flow .wc-surtax-flow-arrow{color:var(--green);font-size:22px;line-height:1;font-weight:800}
+.wc-surtax-flow .wc-surtax-flow-gov span{font-weight:800;color:var(--green);font-size:var(--fs-body)}
+.wc-surtax-flow .wc-surtax-flow-step{color:#7a5d00;font-size:12px;font-weight:800}
+.wc-surtax-flow .is-county .wc-surtax-flow-step{color:var(--green)}
+.wc-surtax-flow .wc-sr-only{position:absolute}
+.wc-surtax-flow-state,.wc-surtax-flow-fund{width:min(560px,100%);padding:10px 14px;border-radius:10px;text-align:center;background:#fff;border:1px solid var(--border)}
+.wc-surtax-flow-state{border-top:4px solid #c9a227}
+.wc-surtax-flow-fund{border-top:4px solid var(--green)}
+.wc-surtax-flow-arrow{color:var(--green);font-size:22px;line-height:1;font-weight:800}
+.wc-surtax-flow-row{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.wc-surtax-flow-col{display:grid;gap:6px;align-content:start}
+.wc-surtax-flow-gov{padding:10px;border-radius:10px;background:#fff;border:1px solid var(--border);text-align:center}
+.wc-surtax-flow-gov span{font-weight:800;color:var(--green);font-size:var(--fs-body)}
+.wc-surtax-flow-col.is-county .wc-surtax-flow-gov{background:#eef6f0;border-color:rgba(0,98,49,.35)}
+.wc-surtax-flow-step{padding:6px 8px;border-radius:999px;background:#fbf6e6;color:#7a5d00;font-size:12px;font-weight:800;text-align:center}
+.wc-surtax-flow-col.is-county .wc-surtax-flow-step{background:#eef6f0;color:var(--green)}
+.wc-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:640px){.wc-surtax-flow-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wc-surtax-flow .wc-surtax-flow-links{margin:-2px 0}
+.wc-surtax-flow .wc-surtax-flow-link{display:flex;align-items:center;justify-content:center;gap:14px;min-height:26px}
+.wc-surtax-flow .wc-surtax-flow-link b{color:var(--green);font-size:20px;line-height:1}
+.wc-surtax-flow .wc-surtax-flow-link i{font-style:normal;color:#1f5f8b;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:#eaf2f8}
+.wc-surtax-flow .wc-surtax-flow-note{width:100%;margin-top:4px;padding:8px 12px;border-radius:10px;background:#fff;border:1px dashed rgba(0,98,49,.35);color:var(--navy);font-weight:700;text-align:center}
+.wc-surtax-flow .wc-surtax-flow-arrow{display:flex;flex-direction:column;align-items:center}
+.wc-surtax-flow .wc-surtax-flow-arrow em{display:inline-block;margin-top:6px;margin-bottom:4px;font-style:normal;font-size:12px;font-weight:700;color:#5b6573}
+.wc-surtax-flow .wc-surtax-flow-steplabel{display:block;width:100%;box-sizing:border-box;align-self:stretch;margin:2px 0 -2px;padding-left:calc(25% + 6px);text-align:center;font-size:12px;font-weight:800;color:#8a6a00;letter-spacing:.02em}
+.wc-surtax-flow .wc-surtax-flow-steplabel::before{content:"";display:block;height:6px;margin:0 6px 4px;border:2px solid #d9b44a;border-top:0;border-radius:0 0 8px 8px}
+@media (max-width:700px){.wc-surtax-flow .wc-surtax-flow-steplabel{padding-left:0}.wc-surtax-flow .wc-surtax-flow-steplabel::before{display:none}}
+.wc-surtax-flow .wc-surtax-flow-gov small{display:block;margin-top:2px;font-size:11.5px;font-weight:800;color:var(--navy)}
+.wc-surtax-flow .wc-surtax-flow-fund strong small{display:block;margin:3px 0 2px;font-size:12px;font-weight:800;color:var(--green)}
+
+.wc-dept-grants-intro{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;margin:0 0 18px}
+.wc-dept-grants-intro p{margin:0;flex:1 1 420px}
+.wc-dept-grants-updated{font-size:.88em;color:var(--muted,#5b6670);white-space:nowrap}
+.wc-dept-grant-project{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#e7f0ea;color:#0b4d2c;font-size:.82em;font-weight:700;text-decoration:none;vertical-align:1px}
+a.wc-dept-grant-project:hover{text-decoration:underline}
+span.wc-dept-grant-project{background:#eef1f3;color:#3d4a55}
+.wc-dept-grants .wc-dept-grant-group th{background:#eef4f0;color:#0b4d2c;font-size:.86em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:left;padding-top:10px;padding-bottom:10px}
+.wc-dept-grants .wc-dept-grant-subtotal th,.wc-dept-grants .wc-dept-grant-subtotal td{font-weight:700;background:#f7f9f8;border-top:1px solid #cfd8d3}
+.wc-dept-grants .wc-dept-grant-subtotal th{text-align:right}
+.wc-dept-grants .wc-dept-grant-total th,.wc-dept-grants .wc-dept-grant-total td{font-weight:800;border-top:2px solid #0b4d2c;background:#fff}
+.wc-dept-grants .wc-dept-grant-total th{text-align:right}
+.wc-dept-grants-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wc-dept-grants-head .wc-profile-section-title{margin:0}
+.wc-dept-grants-head+.wc-dept-grants-intro{margin-top:14px}
+.wc-dept-grants-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.wc-dept-grants-audit{font-size:12px;font-weight:700;color:#0b4d2c;text-decoration:underline;text-underline-offset:2px}
+.wc-dept-grants-toggle{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 10px;border:1px solid rgba(0,98,49,.14);border-radius:999px;background:#fff;color:var(--text);font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:600;font-style:italic;line-height:1;white-space:nowrap;cursor:pointer;transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease}
+.wc-dept-grants-toggle:hover{transform:translateY(-1px)}
+.wc-dept-grants-toggle.is-active{border-color:var(--green-deep);background:var(--green-deep);color:#fff}
+.wc-dept-grants-toggle-indicator{display:inline-flex;align-items:center;justify-content:center;width:11px;height:11px;border:2px solid currentColor;border-radius:4px;font-size:9px;font-weight:800;font-style:normal;line-height:1}
+.wc-dept-grant-pending{color:var(--muted,#5b6670);font-style:italic}
+.wc-dept-grants .wc-data-table td{vertical-align:top}
+.wc-dept-grant-sub{display:block;margin-top:3px;font-size:.86em;font-weight:400;line-height:1.45;color:var(--muted,#5b6670)}
+.wc-dept-grants .wc-data-table td:last-child,.wc-dept-grants .wc-data-table td:nth-child(5),.wc-dept-grants .wc-data-table th:nth-child(5),.wc-dept-grants .wc-data-table td.wc-dept-grant-depts{white-space:nowrap}
