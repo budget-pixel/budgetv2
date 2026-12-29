@@ -671,9 +671,7 @@
           item.classList.toggle('is-dimmed',isolatedIndex!==-1&&index!==isolatedIndex);
         });
       }
-      var totalFirst=showGrowth?datasets.reduce(function(sum,d){return sum+(Number(d.data[baseIndex])||0);},0):0;
-      var totalLast=datasets.reduce(function(sum,d){return sum+(Number(d.data[d.data.length-1])||0);},0);
-      var growthSummary=showGrowth&&totalFirst?'<span class="wc-snapshot-growth-total">Total '+growthLabel(totalFirst,totalLast)+' since FY '+baseYear+'</span>':'';
+      var growthSummary=showGrowth?growthSummaryHtml(datasets,baseIndex,baseYear):'';
       legendEl.innerHTML=growthSummary+datasets.map(function(dataset,index){return '<button type="button" class="wc-snapshot-chart-legend-item" data-legend-index="'+index+'"><i style="background:'+dataset.borderColor+'"></i>'+escapeHtml(dataset.label)+'</button>';}).join('');
       legendEl.querySelectorAll('.wc-snapshot-chart-legend-item').forEach(function(item,index){
         item.addEventListener('click',function(){
@@ -682,6 +680,24 @@
         });
       });
     }
+  }
+  // Overall change beside the legend. One-time capital purchases, and reserves
+  // with no actuals to compare against, are left out so they don't hide the
+  // change in the regular budget; the label says what is counted.
+  function growthSummaryHtml(datasets,baseIndex,baseYear){
+    var hasCapital=false,hasReserves=false;
+    var counted=datasets.filter(function(d){
+      if(d.label==='Capital Outlay'){hasCapital=true;return false;}
+      if(budgetOnlySeries(d,d.data[baseIndex])){hasReserves=true;return false;}
+      return true;
+    });
+    var sum=function(index){return counted.reduce(function(total,d){return total+(Number(d.data[index])||0);},0);};
+    var first=sum(baseIndex),last=counted.length?sum(counted[0].data.length-1):0;
+    if(!first) return '';
+    var names=counted.map(function(d){return d.label;}).join('+');
+    var left=[hasCapital?'capital':'',hasReserves?'reserves':''].filter(Boolean).join(' or ');
+    var label={'Personnel Services+Operating Expenditures':'Personnel and operating','Operating Expenditures':'Operating','Personnel Services':'Personnel'}[names]||('Total'+(left?' without '+left:''));
+    return '<span class="wc-snapshot-growth-total">'+label+' '+growthLabel(first,last)+' since FY '+baseYear+'</span>';
   }
   // Draws each line's change since the first year just right of its last
   // point, nudging labels apart so close lines stay readable.

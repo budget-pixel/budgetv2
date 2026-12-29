@@ -1814,6 +1814,7 @@
           var closedUrl = new URL(window.location.href);
           closedUrl.searchParams.delete("explorer");
           closedUrl.searchParams.delete("popup");
+          closedUrl.searchParams.delete("card");
           window.history.replaceState({}, "", closedUrl.pathname + closedUrl.search + closedUrl.hash);
         }catch(error){}
         trigger.focus();
@@ -1845,7 +1846,7 @@
         var frameUrl = new URL(frame.dataset.src || "budget-explorer.html?embed=landing", window.location.href);
         try{
           var landingParams = new URLSearchParams(window.location.search);
-          ["explorer", "popup"].forEach(function(name){
+          ["explorer", "popup", "card"].forEach(function(name){
             if(landingParams.has(name)) frameUrl.searchParams.set(name, landingParams.get(name));
           });
         }catch(error){}

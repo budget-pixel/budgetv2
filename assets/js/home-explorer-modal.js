@@ -1148,7 +1148,8 @@
     } catch (error) {}
   }
 
-  // Sets (or, with no value, removes) ?popup= / ?explorer= on this page and
+  // Sets (or, with no value, removes) ?popup=, ?explorer= or ?card= (a card
+  // summary open over an explorer, see budget-data.js) on this page and
   // on the homepage around it, whose address is the one readers see.
   function setAddressParam(name, value) {
     var targets = [window];
@@ -1467,6 +1468,7 @@
     }
     modalBody.innerHTML = "";
     setAddressParam("explorer", "");
+    setAddressParam("card", "");
     unlockBackgroundPage();
     if (activeCard) activeCard.focus();
     activeCard = null;
@@ -1807,6 +1809,7 @@
     closeDepartmentModal: closeDepartmentModal,
     openDepartmentModal: openDepartmentModal,
     openGlobalSearch: openGlobalSearch,
+    setAddressParam: setAddressParam,
     toggleDepartmentFullscreen: toggleDepartmentFullscreen
   };
 

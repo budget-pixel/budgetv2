@@ -5125,6 +5125,7 @@
     modal.classList.remove("is-open");
     document.body.classList.remove("wc-budget-detail-open");
     unlockBudgetDetailBackgroundScroll();
+    rememberOpenCard("");
     const body = modal.querySelector(".wc-budget-detail-body");
     if (body) {
       body.innerHTML = "";
@@ -5571,6 +5572,7 @@
       }
     }
     activeBudgetDetailToggle = opts.trigger || null;
+    rememberOpenCard(opts.card);
     if (modal.classList.contains("wc-budget-detail-modal")) placePanelInline(modal, activeBudgetDetailToggle);
     modal.hidden = false;
     requestAnimationFrame(() => modal.classList.add("is-open"));
@@ -5678,6 +5680,25 @@
     event.stopPropagation();
     openInfoPopupPage(link.href, link.getAttribute("data-info-popup-page"), link.getAttribute("data-info-popup-kicker"), link);
   }, true);
+
+  // The card summary open over an explorer (a department, a revenue source, a
+  // workforce group) is kept in the address as ?card=, so refreshing or
+  // sharing the link opens it again.
+  let requestedCard = "";
+  try {
+    const cardParams = new URLSearchParams(window.location.search);
+    if (!cardParams.has("popup")) requestedCard = cardParams.get("card") || "";
+  } catch (e) {}
+  function rememberOpenCard(value) {
+    const host = window.WCHomeExplorer;
+    if (host && host.setAddressParam && !isMobilePages()) host.setAddressParam("card", value || "");
+  }
+  function takeRequestedCard(type) {
+    if (isMobilePages() || !requestedCard.startsWith(type + ":")) return "";
+    const value = requestedCard.slice(type.length + 1);
+    requestedCard = "";
+    return value;
+  }
 
   let requestedBudgetLinesOpened = false;
 
@@ -15156,6 +15177,7 @@
           if (explorerDialogTitle) explorerDialogTitle.textContent = revenueLedgerSourceLabel(source.name);
           if (isMobilePages()) showRevenueSourcePage(target);
           else showDialogForDevice(explorerDialog, sourceCard);
+          rememberOpenCard("revenue:" + target);
           if (explorerDialogWave) {
             explorerDialogWave.defaultPlaybackRate = 0.25;
             explorerDialogWave.playbackRate = 0.25;
@@ -15180,7 +15202,12 @@
             .find((card) => card.dataset.revenueExplorerTarget === requestedSource);
           if (requestedCard) requestedCard.click();
         }
+        const requestedRevenue = takeRequestedCard("revenue");
+        const requestedRevenueCard = requestedRevenue && Array.from(concentrationContainer.querySelectorAll(".wc-revenue-snapshot [data-revenue-explorer-target]"))
+          .find((card) => card.dataset.revenueExplorerTarget === requestedRevenue);
+        if (requestedRevenueCard) requestedRevenueCard.click();
         explorerDialog.addEventListener("close", () => {
+          rememberOpenCard("");
           if (explorerDialogWave) {
             explorerDialogWave.pause();
             explorerDialogWave.currentTime = 0;
@@ -18512,8 +18539,12 @@
           if (!info) return;
           event.preventDefault();
           event.stopPropagation();
-          openInfoDialog({ kicker: 'Workforce Budget', title: info.name, html: personnelDeptPopupHtml(info), trigger: card, ledgerInHeader: true });
+          openInfoDialog({ kicker: 'Workforce Budget', title: info.name, html: personnelDeptPopupHtml(info), trigger: card, ledgerInHeader: true, card: 'workforce:' + slugifyId(info.name) });
         }, true);
+        const requestedGroup = takeRequestedCard('workforce');
+        const requestedGroupIndex = requestedGroup ? personnelDeptPopupData.findIndex((info) => slugifyId(info.name) === requestedGroup) : -1;
+        const requestedGroupCard = requestedGroupIndex >= 0 && explorer.querySelector('[data-personnel-dept-popup="' + requestedGroupIndex + '"]');
+        if (requestedGroupCard) requestedGroupCard.click();
         // The ledger button hands off to the full ledger popup; close this
         // summary first so the two don't stack.
         document.addEventListener('click', (event) => {
@@ -21913,7 +21944,7 @@
         const info = deptInfoData.get(key);
         if (!info || !info.officeInfos) return false;
         infoPopupReopen = null;
-        openInfoDialog({ kicker: "Choose an office", title: info.name, html: deptOfficePickerHtml(key, info), trigger });
+        openInfoDialog({ kicker: "Choose an office", title: info.name, html: deptOfficePickerHtml(key, info), trigger, card: "department:" + key });
         return true;
       };
       const openOfficeInfoPopup = (key, index, trigger) => {
@@ -21925,7 +21956,7 @@
         // Back from the office's full page returns to the department list,
         // not to this card.
         infoPopupReopen = null;
-        openInfoDialog({ kicker: office.isProgram ? parent.name + " · Program" : parent.name, title: office.name, html: office.isProgram ? programPopupHtml(office.name, info) : deptInfoPopupHtml(info), trigger, ledgerInHeader: !office.isProgram });
+        openInfoDialog({ kicker: office.isProgram ? parent.name + " · Program" : parent.name, title: office.name, html: office.isProgram ? programPopupHtml(office.name, info) : deptInfoPopupHtml(info), trigger, ledgerInHeader: !office.isProgram, card: "department:" + key + ":" + slugifyId(office.name) });
         return true;
       };
       document.addEventListener("click", (event) => {
@@ -21969,7 +22000,7 @@
         // Back from the department's full page returns to the department
         // list, not to this card.
         infoPopupReopen = null;
-        openInfoDialog({ kicker: "Board Department Budgets", title: info.name, html: deptInfoPopupHtml(info), trigger, ledgerInHeader: true });
+        openInfoDialog({ kicker: "Board Department Budgets", title: info.name, html: deptInfoPopupHtml(info), trigger, ledgerInHeader: true, card: "department:" + key });
         return true;
       };
       explorer.addEventListener("click", (event) => {
@@ -21985,6 +22016,17 @@
         event.preventDefault();
         event.stopPropagation();
       }, true);
+      const requestedDept = takeRequestedCard("department").split(":");
+      const requestedDeptCard = requestedDept[0] && Array.from(explorer.querySelectorAll(".wc-department-budget-cards [data-department-key]"))
+        .find((card) => card.getAttribute("data-department-key") === requestedDept[0]);
+      if (requestedDeptCard) {
+        const requestedInfo = deptInfoData.get(requestedDept[0]);
+        const offices = (requestedInfo && requestedInfo.officeInfos) || [];
+        const officeIndex = offices.findIndex((office) => slugifyId(office.name) === requestedDept[1]);
+        if (officeIndex >= 0) openOfficeInfoPopup(requestedDept[0], officeIndex, requestedDeptCard);
+        else if (offices.length) openDeptOfficePicker(requestedDept[0], requestedDeptCard);
+        else openDeptInfoPopup(requestedDept[0], requestedDeptCard);
+      }
       const departmentTotalCallout = explorer.querySelector(".wc-department-explorer-total");
       const departmentLedgerActions = explorer.querySelector(".wc-department-ledger-actions");
       const departmentLedgerButton = explorer.querySelector(".wc-department-ledger-trigger");
