@@ -797,7 +797,6 @@
         '<div class="wc-home-department-modal-context" aria-hidden="true"><strong data-department-popup-section></strong><span>Walton County FY 2027 Budget</span></div>' +
         '<h2 id="wcHomeDepartmentModalTitle" class="wc-sr-only">Code Compliance</h2>' +
         '<div class="wc-nav-search-bar-wrap"><form class="wc-nav-search-bar-form" role="search" aria-label="Search the Budget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m0 0A7.5 7.5 0 1 0 6.15 6.15a7.5 7.5 0 0 0 10.5 10.5Z"></path></svg><label class="wc-sr-only" for="wcDepartmentModalSearch">Search the Walton County budget</label><input id="wcDepartmentModalSearch" type="search" placeholder="Search the budget site" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="wcDepartmentModalSearchDropdown" aria-autocomplete="list"><button type="submit">Search</button></form><div id="wcDepartmentModalSearchDropdown" class="wc-nav-search-bar-dropdown" role="listbox" aria-label="Search suggestions" hidden></div></div>' +
-        copyLinkButtonHtml() +
         '<button type="button" class="wc-home-department-modal-close" data-department-popup-close aria-label="Close Code Compliance">&times;</button></header>' +
         '<iframe class="wc-home-department-modal-frame" aria-label="Code Compliance department page" allow="fullscreen" allowfullscreen></iframe>' +
       '</section>';
@@ -806,7 +805,8 @@
       window.WCBudgetNav.initNavSearchBar(departmentModal.querySelector(".wc-nav-search-bar-wrap"));
     }
     departmentFrame = departmentModal.querySelector("iframe");
-    initCopyLinkButton(departmentModal, departmentShareLink);
+    // Glossary, Privacy and similar pages show their title in this header.
+    departmentModal.querySelector("#wcHomeDepartmentModalTitle").after(createCopyLinkButton(document, departmentShareLink));
     departmentModal.querySelector("[data-department-popup-back]").addEventListener("click", function () {
       var target = departmentNavigationStack.pop();
       // A page opened from an Info Popup (e.g. TRIM ads from Supporting
@@ -869,6 +869,7 @@
       // the removal closeDepartmentModal just made).
       if (departmentFrame.src === "about:blank" || departmentModal.hidden) return;
       followFrameAddress();
+      addPageCopyLink();
         var isFollowOnNavigation = !departmentFrameAwaitingInitialLoad;
         departmentFrameAwaitingInitialLoad = false;
       try {
@@ -1194,35 +1195,51 @@
     return url.href;
   }
 
-  function copyLinkButtonHtml() {
-    return '<button type="button" class="wc-popup-copy-link" title="Copy a link to this page">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<g class="wc-copy-link-icon"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></g>' +
-      '<path class="wc-copy-link-check" d="m5 13 4 4L19 7"></path></svg>' +
-      '<span class="wc-copy-link-label" aria-live="polite">Copy link</span></button>';
-  }
-
-  function initCopyLinkButton(host, getLink) {
-    var button = host.querySelector(".wc-popup-copy-link");
-    var label = button.querySelector(".wc-copy-link-label");
+  // Small link icon beside a title. It holds no text, because page scripts
+  // read the page name from the title's text.
+  function createCopyLinkButton(doc, getLink) {
+    var button = doc.createElement("button");
     var resetTimer;
-    function show(text, copied) {
-      label.textContent = text;
-      button.classList.toggle("is-copied", copied);
-      window.clearTimeout(resetTimer);
-      resetTimer = window.setTimeout(function () {
-        label.textContent = "Copy link";
-        button.classList.remove("is-copied");
-      }, 2000);
-    }
+    button.type = "button";
+    button.className = "wc-copy-link";
+    button.title = "Copy link";
+    button.setAttribute("aria-label", "Copy link to this page");
+    button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<g class="wc-copy-link-icon"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></g>' +
+      '<path class="wc-copy-link-check" d="m5 13 4 4L19 7"></path></svg>';
     button.addEventListener("click", function () {
       var link = getLink();
-      var copying = navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject();
-      copying.then(function () { show("Link copied", true); }, function () {
+      var clipboard = doc.defaultView.navigator.clipboard;
+      (clipboard ? clipboard.writeText(link) : Promise.reject()).then(function () {
+        button.classList.add("is-copied");
+        button.setAttribute("aria-label", "Link copied");
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(function () {
+          button.classList.remove("is-copied");
+          button.setAttribute("aria-label", "Copy link to this page");
+        }, 2000);
+      }, function () {
         // Clipboard blocked: show the link so it can still be copied.
         window.prompt("Copy this link:", link);
       });
     });
+    return button;
+  }
+
+  // Puts the icon beside the loaded page's title, and back again when a page
+  // draws or redraws its title after loading.
+  function addPageCopyLink() {
+    try {
+      var doc = departmentFrame.contentDocument;
+      var content = doc.getElementById("content") || doc.querySelector("main");
+      if (!content || !/\/pages\//.test(doc.location.pathname)) return;
+      var place = function () {
+        var title = content.querySelector("h1:not(.wc-sr-only)");
+        if (title && !title.querySelector(".wc-copy-link")) title.appendChild(createCopyLinkButton(doc, departmentShareLink));
+      };
+      place();
+      new departmentFrame.contentWindow.MutationObserver(place).observe(content, { childList: true, subtree: true });
+    } catch (error) {}
   }
 
   // Every budget page opened in this popup carries the county seal beside
@@ -1527,7 +1544,6 @@
       '<div class="wc-home-explorer-modal-backdrop" aria-hidden="true"></div>' +
       '<div class="wc-home-explorer-modal-panel"><header class="wc-home-explorer-modal-head wc-popup-header"><div class="wc-home-explorer-modal-heading"><span class="wc-home-explorer-modal-seal wc-seal-mark" aria-hidden="true"></span><h2 id="wcHomeExplorerModalTitle"></h2></div>' +
         '<div class="wc-nav-search-bar-wrap"><form class="wc-nav-search-bar-form" role="search" aria-label="Search the Budget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m0 0A7.5 7.5 0 1 0 6.15 6.15a7.5 7.5 0 0 0 10.5 10.5Z"></path></svg><label class="wc-sr-only" for="wcExplorerModalSearch">Search the Walton County budget</label><input id="wcExplorerModalSearch" type="search" placeholder="Search the budget site" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="wcExplorerModalSearchDropdown" aria-autocomplete="list"><button type="submit">Search</button></form><div id="wcExplorerModalSearchDropdown" class="wc-nav-search-bar-dropdown" role="listbox" aria-label="Search suggestions" hidden></div></div>' +
-        copyLinkButtonHtml() +
         '<button type="button" class="wc-home-explorer-modal-close" aria-label="Close explorer">&times;</button></header><div class="wc-home-explorer-modal-body"></div>' +
       '<footer class="wc-home-explorer-modal-footer"><details class="wc-explorer-more-info" open><summary>More information</summary><nav aria-label="Explorer footer links"><button type="button" data-explorer-footer-action="glossary">Glossary &amp; FAQ</button><button type="button" data-explorer-footer-action="documentation">Supporting Documentation</button><button type="button" data-explorer-footer-action="transactions">Transaction Search</button><button type="button" data-explorer-footer-action="accessibility">Accessibility</button><button type="button" data-explorer-footer-action="privacy">Privacy</button></nav></details></footer></div>';
     document.body.appendChild(modal);
@@ -1605,7 +1621,9 @@
       openDepartmentModal(departmentHref.href, departmentTitle, link);
     }, true);
     modal.querySelector(".wc-home-explorer-modal-close").addEventListener("click", dismissModal);
-    initCopyLinkButton(modal, function () { return new URL("./?explorer=" + encodeURIComponent(activeExplorerType), window.location.href).href; });
+    modalTitle.after(createCopyLinkButton(document, function () {
+      return new URL("./?explorer=" + encodeURIComponent(activeExplorerType), window.location.href).href;
+    }));
     modal.querySelector(".wc-home-explorer-modal-footer").addEventListener("click", function (event) {
       var actionButton = event.target.closest("[data-explorer-footer-action]");
       if (!actionButton) return;

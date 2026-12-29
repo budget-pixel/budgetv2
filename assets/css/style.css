@@ -5137,17 +5137,19 @@ header.wc-popup-header form.wc-nav-search-bar-form:focus-within{outline:2px soli
 header.wc-popup-header button:is(.wc-budget-landing-close,.wc-home-explorer-modal-close,.wc-home-department-modal-close){display:grid!important;place-items:center!important;flex:0 0 44px!important;box-sizing:border-box!important;width:44px!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;border:1px solid #d7e2dc!important;border-radius:50%!important;background:#f5f8f6!important;color:#172033!important;font:400 24px/1 Arial,Helvetica,sans-serif!important;box-shadow:none!important;cursor:pointer}
 header.wc-popup-header button:is(.wc-budget-landing-close,.wc-home-explorer-modal-close,.wc-home-department-modal-close):hover{background:#eaf3ed!important}
 header.wc-popup-header button:is(.wc-budget-landing-close,.wc-home-explorer-modal-close,.wc-home-department-modal-close):focus-visible{outline:3px solid #79b99a!important;outline-offset:2px!important}
-/* Copy link, between the search bar and the close button. */
-header.wc-popup-header .wc-popup-copy-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;box-sizing:border-box;min-width:128px;height:44px;padding:0 16px;border:1px solid rgba(0,98,49,.14);border-radius:999px;background:#fff;color:var(--green);font:800 var(--fs-row)/1.2 Arial,Helvetica,sans-serif;white-space:nowrap;cursor:pointer}
-header.wc-popup-header .wc-popup-copy-link:hover{border-color:var(--green)}
-header.wc-popup-header .wc-popup-copy-link:focus-visible{outline:3px solid #79b99a;outline-offset:2px}
-.wc-popup-copy-link svg{width:16px;height:16px;flex:0 0 16px}
-.wc-popup-copy-link:not(.is-copied) .wc-copy-link-check,.wc-popup-copy-link.is-copied .wc-copy-link-icon{display:none}
-@media(max-width:1100px){
-  header.wc-popup-header .wc-popup-copy-link{min-width:44px;width:44px;padding:0}
-  .wc-copy-link-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-}
-@media(max-width:700px){header.wc-popup-header .wc-popup-copy-link{display:none}}
+/* Copy link icon beside a page or window title. The negative right margin
+   keeps it on the title's last line instead of wrapping by itself. */
+.wc-copy-link{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;box-sizing:border-box;height:36px;margin:0 -130px 0 8px;padding:0 8px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--muted,#5b6670);font:800 13px/1 Arial,Helvetica,sans-serif;letter-spacing:0;white-space:nowrap;vertical-align:middle;cursor:pointer}
+.wc-copy-link:hover,.wc-copy-link.is-copied{border-color:rgba(0,98,49,.25);background:#fff;color:var(--green)}
+.wc-copy-link:focus-visible{outline:3px solid #79b99a;outline-offset:2px}
+.wc-copy-link svg{width:18px;height:18px;flex:0 0 18px}
+.wc-copy-link:not(.is-copied) .wc-copy-link-check,.wc-copy-link.is-copied .wc-copy-link-icon{display:none}
+.wc-copy-link.is-copied::after{content:"Link copied"}
+.wc-home-explorer-modal-heading .wc-copy-link{margin:0 0 0 -4px}
+.wc-home-department-modal:not(.is-utility-page) .wc-home-department-modal-head .wc-copy-link{display:none}
+.wc-home-department-modal.is-utility-page .wc-home-department-modal-head h2{flex:0 1 auto}
+.wc-home-department-modal.is-utility-page .wc-home-department-modal-head .wc-copy-link{margin:0 auto 0 -8px}
+@media print{.wc-copy-link{display:none!important}}
 /* Popup title and back button share the theme type scale: 19px/800 title, 13px/800 button sized to the 44px close button. */
 header.wc-popup-header :is(#wcHomeExplorerModalTitle,#wcHomeDepartmentModalTitle){font:800 var(--fs-card-title)/1.3 Arial,Helvetica,sans-serif;color:var(--navy)}
 header.wc-popup-header .wc-home-department-modal-back{font:800 var(--fs-row)/1.2 Arial,Helvetica,sans-serif}
