@@ -224,20 +224,14 @@
     if (ledger.querySelector('.wc-print-budget-table-wrap')) ledger.classList.add('wc-change-has-print');
   }
 
-  // One line beside the tab's first ledger heading.
+  // Where some changes have a written reason, says how to read it.
   function addHelp(panel) {
     const ledger = panel.querySelector('.wc-change-ledger');
-    if (!ledger) return;
-    const text = 'Compares FY 2027 with FY 2026 where possible.' +
-      (panel.querySelector('[data-wc-change="itemized"]') ? ' Itemized accounts are compared by total.' : '') +
-      (panel.querySelector('.wc-change-reason') ? ' Click an underlined change to read why it changed.' : '');
-    let help = panel.querySelector('.wc-change-help');
-    if (!help) {
-      help = document.createElement('p');
-      help.className = 'wc-change-help';
-      ledger.querySelector('h2').after(help);
-    }
-    if (help.textContent !== text) help.textContent = text;
+    if (!ledger || !panel.querySelector('.wc-change-reason') || panel.querySelector('.wc-change-help')) return;
+    const help = document.createElement('p');
+    help.className = 'wc-change-help';
+    help.textContent = 'Click an underlined change to read why it changed.';
+    ledger.querySelector('h2').after(help);
   }
 
   function mount() {

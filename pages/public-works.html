@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Public Works — Walton County FY 2027 Budget</title>
-<link rel="stylesheet" href="../assets/css/style.min.css?v=7e242da353">
+<link rel="stylesheet" href="../assets/css/style.min.css?v=76c20c0e2d">
 <link rel="stylesheet" href="../assets/css/budget-change-beta.min.css?v=d8bb691c6c">
 </head>
 <body>
@@ -32,11 +32,11 @@
 <div id="department-staffing-table"></div>
 <div id="department-personnel-ledger"></div>
 
-<section class="public-works-map-section wc-road-lookup" data-road-lookup aria-labelledby="road-lookup-title">
-<h2 id="road-lookup-title">Who Maintains My Road?</h2>
+<section class="public-works-map-section wc-road-lookup" data-road-lookup data-projects-src="../assets/js/cip-projects-data.min.js?v=b87498b050" data-conditions-src="../assets/static-data/road-conditions.json?v=c6e001cae1" data-sections-src="../assets/static-data/road-sections.json?v=6bd8563fba" aria-labelledby="road-lookup-title">
+<h2 id="road-lookup-title">Look Up My Road</h2>
 <div class="wc-road-panel">
-<p id="road-lookup-help">Enter a street name or address to see whether the County, a city, the State or a private owner maintains the road.</p>
-<form role="search" aria-label="Road maintenance lookup">
+<p id="road-lookup-help">Enter a street name or address to see who maintains the road, its pavement condition and any County projects.</p>
+<form role="search" aria-label="Road lookup">
   <label class="wc-visually-hidden" for="road-lookup-input">Street name or address</label>
   <div class="wc-road-field">
     <input id="road-lookup-input" type="search" autocomplete="off" placeholder="e.g. Ben King Road or 483 Ben King Road" aria-describedby="road-lookup-help" aria-controls="road-lookup-results" aria-expanded="false">
@@ -45,36 +45,31 @@
   <ul class="wc-road-results" id="road-lookup-results" data-road-results aria-label="Matching streets" hidden></ul>
 </form>
 <p class="wc-road-status" data-road-status role="status"></p>
+<div class="wc-road-browse" data-road-browse>
+  <button type="button" class="wc-road-browse-toggle" aria-expanded="false" aria-controls="road-browse-panel">Browse roads by condition</button>
+  <div id="road-browse-panel" data-road-browse-panel hidden></div>
+</div>
 <div class="wc-road-answer" data-road-answer tabindex="-1" aria-live="polite" hidden></div>
-<p class="wc-road-source">Based on the County’s street records and the <a href="https://www.mywaltonfl.gov/DocumentCenter/View/45958/Approved-2026-CMR-Index" target="_blank" rel="noopener noreferrer">approved 2026 County Maintained Road list</a>.</p>
+<p class="wc-road-source">Based on the County’s street records and the <a href="https://www.mywaltonfl.gov/DocumentCenter/View/45958/Approved-2026-CMR-Index" target="_blank" rel="noopener noreferrer">approved 2026 County Maintained Road list</a>. Pavement ratings are from the County’s <a href="https://waltongis.maps.arcgis.com/apps/instant/basic/index.html?appid=ea8ce4a072a6498f8d445d6b599270b1" target="_blank" rel="noopener noreferrer">pavement assessment map</a>.</p>
 </div>
 </section>
 
-<section class="public-works-map-section" aria-labelledby="public-works-map-title">
-<h2 id="public-works-map-title">Walton County GIS Map</h2>
-<a class="public-works-iframe-link" href="https://waltongis.maps.arcgis.com/apps/instant/sidebar/index.html?appid=8129b07007bd4ee0a79cbef033934cd3" target="_blank" rel="noopener noreferrer" aria-label="Open Walton County GIS Map">
-  <div class="public-works-iframe-preview">
-    <iframe data-deferred-src="https://waltongis.maps.arcgis.com/apps/instant/sidebar/index.html?appid=8129b07007bd4ee0a79cbef033934cd3" title="Walton County GIS Map" loading="lazy" tabindex="-1"></iframe>
-    <div class="public-works-iframe-overlay">
-      <div class="public-works-iframe-button">Open Walton County GIS Map</div>
-    </div>
-  </div>
-</a>
-</section>
 </main>
 </div>
 
 <!-- nav.js will inject footer[role="contentinfo"] here -->
 
 <script src="../assets/js/budget-pages.min.js?v=be9f2f66ff"></script>
-<script src="../assets/js/performance-context.min.js?v=8abc16a486"></script><script src="../assets/js/budget-data.min.js?v=5aa887d063"></script>
-<script src="../assets/js/nav.min.js?v=0b9691d0f9"></script>
+<script src="../assets/js/performance-context.min.js?v=8abc16a486"></script><script src="../assets/js/budget-data.min.js?v=63575ec035"></script>
+<script src="../assets/js/nav.min.js?v=91ccace10f"></script>
 <script src="../assets/js/budget-comments.min.js?v=62d1df0aaf"></script>
-<script src="../assets/js/funding-sources.min.js?v=01f86f8735"></script><script src="../assets/js/department-services.min.js?v=1c8ed65387"></script>
+<script src="../assets/js/funding-sources.min.js?v=01f86f8735"></script><script src="../assets/js/department-services.min.js?v=1936e2d4f7"></script>
 <script src="../assets/js/department-comparisons.min.js?v=1ce0d52bdd"></script>
-<script src="../assets/js/department-beta.min.js?v=1e21f771c5" data-board-department-template></script>
-<script src="../assets/js/road-lookup.min.js?v=04155ec290"></script>
-<script src="../assets/js/budget-change-beta.min.js?v=7ba94cee79"></script>
+<script src="../assets/js/department-beta.min.js?v=426a76b0b3" data-board-department-template></script>
+<script src="../assets/js/cip-project-popup.min.js?v=3a6676755d"></script>
+<script src="../assets/js/road-map.min.js?v=91c9a6545d"></script>
+<script src="../assets/js/road-lookup.min.js?v=599ba00313"></script>
+<script src="../assets/js/budget-change-beta.min.js?v=ba8a7b5dc9"></script>
 <script src="../assets/js/job-descriptions.min.js?v=c49590ec83"></script>
 <script src="../assets/js/budget-pdf.min.js?v=9435604115"></script>
 </body>

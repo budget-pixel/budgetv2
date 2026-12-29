@@ -304,6 +304,108 @@ function renderProjectGrants(project){
           </section>`;
 }
 
+// Projects that resurface, pave over or rebuild a road, with the road as it is
+// named in road-conditions.json. Signals, turn lanes, sidewalks, drainage and
+// new roads are left out: a pavement rating doesn't explain them. So are 13th
+// Street and Dalton Drive, whose projects pave a dirt road, and roads that
+// neither pavement study rated.
+const PAVEMENT_PROJECT_ROADS = {
+  "allen-loop-roadway-and-drainage-improvement": ["ALLEN LOOP DR|SANTA ROSA BEACH"],
+  "chat-holley-road-resurfacing": ["CHAT HOLLY RD|SANTA ROSA BEACH"],
+  "cr-393-n-roadway-and-pedestrian-improvements-phase-2": ["N CO HIGHWAY 393|SANTA ROSA BEACH"],
+  "cr-395-roadway-and-pedestrian-improvements-us-98-to-bay": ["N CO HIGHWAY 395|SANTA ROSA BEACH"],
+  "driftwood-and-ellis-roadway-and-drainage-improvements": ["DRIFTWOOD RD|MIRAMAR BEACH", "ELLIS RD|MIRAMAR BEACH"],
+  "east-point-washington-roadway-and-pedestrian-improvements": ["E POINT WASHINGTON RD|SANTA ROSA BEACH"],
+  "poinciana-blvd-roadway-drainage-and-pedestrian-improvements": ["POINCIANA BLVD|MIRAMAR BEACH"],
+  "veterans-road-improvements-and-extensions": ["VETERANS RD|SANTA ROSA BEACH"],
+  // Finished after the south study was posted.
+  "carolyn-lane-resurfacing": ["CAROLYN LN|SANTA ROSA BEACH"],
+  "county-highway-83-south-resurfacing": ["S CO HIGHWAY 83|SANTA ROSA BEACH"],
+  "cr-283-s-resurfacing": ["CO HIGHWAY 283 S|SANTA ROSA BEACH"],
+  "cr-393-n-roadway-and-pedestrian-improvements-phase-i": ["N CO HIGHWAY 393|SANTA ROSA BEACH"],
+  "mack-bayou-road-resurfacing": ["MACK BAYOU RD|SANTA ROSA BEACH"],
+  "mack-bayou-roadway-and-pedestrian-improvements": ["MACK BAYOU RD|SANTA ROSA BEACH"],
+  "pisces-drive-resurfacing": ["PISCES DR|SANTA ROSA BEACH"],
+  // North Walton.
+  "cook-road-reconstruction": ["COOK RD|WESTVILLE"],
+  "county-line-road-paving-resurfacing": ["COUNTY LINE RD|LAUREL HILL"],
+  "cr-280-bob-sikes-roadway-resurfacing-project-phase-1": ["BOB SIKES RD|DEFUNIAK SPRINGS"],
+  "oak-grove-road-phase-2-reconstruction-resurfacing": ["OAK GROVE RD|WESTVILLE"],
+  "watson-road-paving-resurfacing": ["WATSON RD|DEFUNIAK SPRINGS"]
+};
+const PAVEMENT_CONDITIONS_URL = new URL("../static-data/road-conditions.json?v=c6e001cae1", new URL("./", document.currentScript.src)).href;
+
+// The study's own condition names and ranges (also in road-lookup.js).
+const PAVEMENT_SCALE = [["Failed", 0, 10], ["Serious", 11, 25], ["Very Poor", 26, 40], ["Poor", 41, 55], ["Fair", 56, 70], ["Satisfactory", 71, 85], ["Good", 86, 100]];
+function pavementCondition(score){
+  return PAVEMENT_SCALE.find(step => score <= step[2])[0];
+}
+// A thin bar from 0 to 100 with a mark at each road's rating, and the ranges
+// behind "See ratings".
+function pavementScaleHtml(scores){
+  const current = scores.map(pavementCondition);
+  return `<div class="wc-project-pavement-bar" aria-hidden="true">${scores.map(score => `<i style="left:${score}%"></i>`).join("")}</div>
+    <details class="wc-project-pavement-ratings"><summary>See ratings</summary><ul class="wc-road-scale wc-road-scale-list" aria-label="Rating scale">${PAVEMENT_SCALE.map(([name, low, high]) =>
+    `<li data-condition="${name.toLowerCase().replace(" ", "-")}"${current.includes(name) ? ' aria-current="true"' : ""}><span>${name}</span> <span>${low}–${high}</span></li>`).join("")}</ul></details>`;
+}
+
+function showPavementCondition(project){
+  const roads = PAVEMENT_PROJECT_ROADS[project.slug];
+  const details = app.querySelector("[data-project-details]");
+  if(!roads || !details) return;
+  fetch(PAVEMENT_CONDITIONS_URL).then(response => response.ok ? response.json() : Promise.reject(new Error("Pavement ratings are unavailable"))).then(data => {
+    const rated = roads.filter(road => data.roads[road]);
+    if(!rated.length) return;
+    const complete = String(project.sheet_status || "").trim().toLowerCase() === "complete";
+    const lines = rated.map(road => {
+      const score = data.roads[road][0];
+      const name = roads.length > 1 ? road.split("|")[0].toLowerCase().replace(/\brd$/, "road").replace(/\bln$/, "lane").replace(/\be\b/, "east").replace(/\bw\b/, "west").replace(/\b[a-z]/g, letter => letter.toUpperCase()) + ": " : "";
+      return `${escapeHtml(name)}${pavementCondition(score)}, ${score} out of 100`;
+    });
+    const study = data.studies[data.roads[rated[0]][4]];
+    const slot = document.createElement("div");
+    slot.className = "wc-project-list-item wc-project-pavement";
+    slot.innerHTML = `<span>${complete ? "Pavement Condition Before Work" : "Pavement Condition"}</span><strong>${lines.join("<br>")}${study ? `<small>${escapeHtml(study)}</small>` : ""}</strong>`;
+    details.appendChild(slot);
+    details.insertAdjacentHTML("beforeend", pavementScaleHtml(rated.map(road => data.roads[road][0])));
+  }).catch(() => { /* the page stands without it */ });
+}
+
+// The project's road on a map (road-map.js, project-roads-data.js). Rating colors
+// show only where the page gives the pavement condition too.
+const ROAD_SECTIONS_URL = new URL("../static-data/road-sections.json?v=6bd8563fba", new URL("./", document.currentScript.src)).href;
+function projectRoads(project){
+  return (!isStaffEditor() && window.wcRoadMap && window.wcProjectRoads && window.wcProjectRoads[project.slug]) || [];
+}
+// Intersections, turn lanes and bridges get a pin instead. Bridges open wider,
+// since most are out of town.
+function projectPins(project){
+  if(isStaffEditor() || !window.wcRoadMap) return null;
+  const crossing = (window.wcProjectIntersections || {})[project.slug];
+  const bridge = (window.wcProjectBridges || {})[project.slug];
+  return crossing ? { pins:crossing, zoom:16 } : bridge ? { pins:bridge, zoom:14 } : null;
+}
+function showRoadMap(project){
+  const panel = app.querySelector("[data-project-map]");
+  if(!panel) return;
+  const spots = projectPins(project);
+  if(spots) return wcRoadMap(panel.querySelector(".wc-road-map"), { label:escapeHtml(project.title), streets:[], focus:[], sections:[], ...spots });
+  const listed = projectRoads(project);
+  const roads = listed.filter(road => road !== "part");
+  const names = [...new Set(roads.map(road => `'${road.split("|")[0]}'`))].join(",");
+  const rated = PAVEMENT_PROJECT_ROADS[project.slug] || [];
+  const complete = String(project.sheet_status || "").trim().toLowerCase() === "complete";
+  Promise.all([wcRoadMap.sections(ROAD_SECTIONS_URL), wcRoadMap.streets({ where:`RoadFullName IN (${names})` })]).then(([sections, records]) => {
+    const streets = records.filter(({ row }) => roads.includes(row.RoadFullName.trim() + "|" + String(row.LMunicipality || row.RMunicipality || "").trim())).flatMap(street => street.paths);
+    const shown = rated.flatMap(sections);
+    if(!streets.length) return panel.remove();
+    wcRoadMap(panel.querySelector(".wc-road-map"), {
+      label:escapeHtml(project.title), streets, focus:streets, sections:shown,
+      note:[complete && shown.length ? "Ratings are from before the work." : "", listed.includes("part") ? `The map shows the full length of the road${roads.length > 1 ? "s" : ""}. This project may cover only part.` : ""].filter(Boolean).join(" ")
+    });
+  }).catch(() => panel.remove());
+}
+
 function renderUnifiedProjectTimeline(project){
   const startDate = formatTimelineDate(getProjectValue(project,["start_date","estimated_start_date"],""));
   const completionDate = formatTimelineDate(getProjectValue(project,["estimated_completion_date","est_completion_date","completion_date"],""));
@@ -404,13 +506,13 @@ function normalizeProjectImages(project){
         if(typeof image === "string"){
           return {
             url:image,
-            caption:"Project image"
+            caption:""
           };
         }
 
         return {
           url:image.url || image.src || "",
-          caption:image.caption || image.alt || "Project image"
+          caption:image.caption || image.alt || ""
         };
       })
       .filter(image => image.url);
@@ -419,7 +521,7 @@ function normalizeProjectImages(project){
   if(project.image_url){
     return [{
       url:project.image_url,
-      caption:project.image_caption || project.image_alt || "Project image"
+      caption:project.image_caption || project.image_alt || ""
     }];
   }
 
@@ -438,23 +540,8 @@ function normalizeProjectImages(project){
   if(fallbackSlugs.some(slug => /hu(?:ck|ch)aba/.test(slug) && /(?:^|-)r(?:oa)?d(?:-|$)|bridge/.test(slug))){
     return [{
       url:"../assets/images/project-images/huckaba-road-604114-bridge-replacement-featured.webp",
-      caption:"Project image"
+      caption:""
     }];
-  }
-
-  const uniqueSlugs = Array.from(new Set(fallbackSlugs));
-
-  if(uniqueSlugs.length){
-    return uniqueSlugs.flatMap(slug => [
-      {
-        url:`../assets/images/project-images/${slug}.jpg`,
-        caption:"Project image"
-      },
-      {
-        url:`../assets/images/${slug}.jpg`,
-        caption:"Project image"
-      }
-    ]);
   }
 
   return [];
@@ -518,8 +605,8 @@ function renderProjectImages(project){
   }
 
   return `
-    <section class="wc-project-panel">
-      <h2>Project Images</h2>
+    <section class="wc-project-panel" data-project-images>
+      <h2>${images.length === 1 ? "Project Image" : "Project Images"}</h2>
       <div class="wc-project-image-grid">
         ${images.map(image => `
           <figure class="wc-project-image-card">
@@ -565,7 +652,7 @@ function normalizeFundingBreakdown(project){
     .filter(item => item.year || item.amount);
 }
 
-function renderFundingBreakdown(project){
+function renderFundingBreakdown(project, heading, style){
   const yearlyFunding = normalizeFundingBreakdown(project);
 
   if(!yearlyFunding.length){
@@ -573,7 +660,7 @@ function renderFundingBreakdown(project){
   }
 
   return `
-    <h2 style="margin-top:26px;">Fiscal Year Breakdown</h2>
+    <h2${style ? ` style="${style}"` : ""}>${heading}</h2>
     <div class="wc-project-year-breakdown">
       ${yearlyFunding.map(item => `
         <div class="wc-project-year-row">
@@ -615,6 +702,55 @@ function renderStaffDeliveryValue(project){
       </div>
     </section>
   `;
+}
+
+// The staff update page draws this same page and puts its fields in the budget
+// and status boxes, so those boxes are kept there.
+function isStaffEditor(){
+  return window.wcCipRowsSupplied === true;
+}
+
+// The sheet's status. Where it is blank, the project's phase stands in for it.
+function projectStatusFact(project, statusText){
+  const status = String(statusText || "").trim();
+  const phase = String(project.phase_text || "").trim();
+  if(!hasDisplayValue(status) || /^(none|identification|status not specified)$/i.test(status)) return { label:"Planned", note:"" };
+  if(status === phase) return { label:phase + " phase", note:"" };
+  return { label:status, note:phase && !/^(none|identification)$/i.test(phase) && !(/^complete$/i.test(status) && /construction/i.test(phase)) ? phase + " phase" : "" };
+}
+
+function renderProjectFacts(project, facts){
+  const complete = facts.status.toLowerCase() === "complete";
+  const status = projectStatusFact(project, facts.status);
+  const completion = formatTimelineDate(getProjectValue(project,["estimated_completion_date","est_completion_date","completion_date"],""));
+  const hasDate = hasDisplayValue(completion) && !/^none$/i.test(completion);
+  const years = normalizeFundingBreakdown(project).map(item => String(item.year || "").replace(/^FY ?/, "FY ")).filter(Boolean);
+  const items = [
+    ["Status", status.label, status.note],
+    [complete ? "Completed" : "Est. Completion", hasDate ? completion : complete ? "Date not listed" : "No date set yet", ""],
+    ["Project Budget", facts.budget, years.length === 1 && !facts.showsYears ? years[0] : ""],
+    ["Funding Source", facts.funding, ""]
+  ].filter(item => hasDisplayValue(item[1]));
+  return `<dl class="wc-project-facts">${items.map(([label, value, note]) =>
+    `<div><dt>${label}</dt><dd>${escapeHtml(value)}${note ? `<small>${escapeHtml(note)}</small>` : ""}</dd></div>`).join("")}</dl>`;
+}
+
+// Long overviews show their first lines, with the rest behind "Read more".
+function foldOverview(){
+  const text = app.querySelector(".wc-project-overview-text");
+  if(!text || isStaffEditor()) return;
+  text.classList.add("is-folded");
+  if(text.scrollHeight < text.clientHeight + 60){
+    text.classList.remove("is-folded");
+    return;
+  }
+  text.id = "wcProjectOverview";
+  text.insertAdjacentHTML("afterend", '<button type="button" class="wc-project-read-more" aria-expanded="false" aria-controls="wcProjectOverview">Read more</button>');
+  text.nextElementSibling.addEventListener("click", event => {
+    const folded = text.classList.toggle("is-folded");
+    event.currentTarget.textContent = folded ? "Read more" : "Show less";
+    event.currentTarget.setAttribute("aria-expanded", String(!folded));
+  });
 }
 
 function renderProjectPage(){
@@ -663,9 +799,17 @@ function renderProjectPage(){
   const department = getProjectValue(project,["department","related_department","dept"]);
   const location = getProjectValue(project,["location","project_location","address"]);
 
+  const editing = isStaffEditor();
+  const budgetText = isInHouseWork ? "In-House" : displayBudgetValue(project.past_budget_value ? "$" + project.past_budget_value.toLocaleString("en-US") : budget);
+  // One year that holds the whole budget is already in the facts above.
+  const years = normalizeFundingBreakdown(project);
+  const showsYears = years.length > 1 || (years.length === 1 && !isInHouseWork && displayBudgetValue(years[0].amount) !== budgetText);
+  const phases = renderProjectPhases(project);
+  const hasMap = projectRoads(project).length || projectPins(project);
+
   app.innerHTML = `
 
-    <main class="wc-project-page">
+    <div class="wc-project-page">
 
       <section class="wc-project-hero">
         <div class="page-eyebrow">${displayValue(category, "Capital Projects")}</div>
@@ -673,6 +817,8 @@ function renderProjectPage(){
           ${displayValue(title)}
         </h1>
       </section>
+
+      ${editing ? "" : renderProjectFacts(project, { status:statusText, budget:budgetText, funding, showsYears })}
 
       <div class="wc-project-grid">
 
@@ -685,22 +831,22 @@ function renderProjectPage(){
 
           ${renderProjectVideo(project)}
 
-          ${renderProjectImages(project)}
-
-          <section class="wc-project-panel">
+          ${editing ? `<section class="wc-project-panel">
             <h2>Budget & Funding Summary</h2>
 
             <div class="wc-project-budget-highlight">
               <span>Project Budget</span>
-              <strong>${isInHouseWork ? "In-House" : displayBudgetValue(project.past_budget_value ? "$" + project.past_budget_value.toLocaleString("en-US") : budget)}</strong>
+              <strong>${budgetText}</strong>
             </div>
 
             <div class="wc-project-list">
               ${renderListItem("Funding Source", funding)}
             </div>
 
-            ${renderFundingBreakdown(project)}
-          </section>
+            ${renderFundingBreakdown(project, "Fiscal Year Breakdown", "margin-top:26px;")}
+          </section>` : showsYears ? `<section class="wc-project-panel">
+            ${renderFundingBreakdown(project, "Budget by Fiscal Year", "")}
+          </section>` : ""}
 
           ${renderStaffDeliveryValue(project)}
 
@@ -710,30 +856,41 @@ function renderProjectPage(){
 
           <section class="wc-project-panel">
             <h2>Project Details</h2>
-            <div class="wc-project-list">
+            <div class="wc-project-list" data-project-details>
               ${renderListItem("Project Number", project.project_code)}
               ${renderListItem("Department", department)}
               ${renderListItem("Project Manager", project.project_manager)}
               ${renderListItem("District", district)}
               ${renderListItem("Location", location)}
+              ${editing ? "" : renderListItem("Start Date", formatTimelineDate(getProjectValue(project,["start_date","estimated_start_date"],"")))}
             </div>
           </section>
 
-          <section class="wc-project-panel">
+          ${editing ? `<section class="wc-project-panel">
             <div class="wc-project-panel-heading">
               <h2>Status & Timeline</h2>
               <span class="wc-project-panel-status ${statusClass}">${displayValue(statusText)}</span>
             </div>
             <div class="wc-project-timeline">
               ${renderUnifiedProjectTimeline(project)}
-            </div>${renderProjectPhases(project)}
-          </section>
+            </div>${phases}
+          </section>` : phases ? `<section class="wc-project-panel">
+            <h2>Project Phases</h2>${phases}
+          </section>` : ""}
 ${renderProjectContracts(project)}
 ${renderProjectGrants(project)}
-
+${hasMap ? "" : renderProjectImages(project)}
         </div>
 
       </div>
+
+      ${hasMap ? `<div class="wc-project-media">
+        ${renderProjectImages(project)}
+        <section class="wc-project-panel" data-project-map>
+        <h2>${projectPins(project) ? "Location Map" : "Road Map"}</h2>
+        <div class="wc-road-map"></div>
+      </section>
+      </div>` : ""}
 
       <div id="wcProjectLightbox" class="wc-project-lightbox" aria-hidden="true">
         <div class="wc-project-lightbox-inner">
@@ -742,9 +899,35 @@ ${renderProjectGrants(project)}
           <div id="wcProjectLightboxCaption" class="wc-project-lightbox-caption"></div>
         </div>
       </div>
-      </main>
+      </div>
   `;
+  foldOverview();
+  showPavementCondition(project);
+  balanceColumns(project);
+  showRoadMap(project);
 
+}
+
+// Phases, contracts, grants and in-house engineering can sit in either column.
+// Each stays where it starts unless moving it brings the columns closer in height.
+function balanceColumns(project){
+  const [left, right] = app.querySelectorAll(".wc-project-stack");
+  if(isStaffEditor() || left.offsetTop !== right.offsetTop) return;
+  const engineering = left.querySelector(".wc-project-staff-value")?.closest(".wc-project-panel");
+  const boxes = [engineering, ...[...right.children].filter(panel => !panel.matches(":has([data-project-details]), [data-project-images]"))].filter(Boolean);
+  const bottom = stack => stack.lastElementChild.getBoundingClientRect().bottom;
+  // The pavement rating loads later and makes the details about this much taller.
+  const rating = PAVEMENT_PROJECT_ROADS[project.slug] ? 120 : 0;
+  const MOVE_COST = 60;
+  const arrange = choice => boxes.forEach((box, i) => ((box === engineering) === Boolean(choice >> i & 1) ? right : left).append(box));
+  let best = { choice:0, score:Infinity };
+  for(let choice = 0; choice < 2 ** boxes.length; choice++){
+    arrange(choice);
+    const moves = boxes.filter((box, i) => choice >> i & 1).length;
+    const score = Math.abs(bottom(left) - bottom(right) - rating) + moves * MOVE_COST;
+    if(score < best.score) best = { choice, score };
+  }
+  arrange(best.choice);
 }
 
 function initProjectPage(){

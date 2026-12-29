@@ -52,7 +52,7 @@ try {
   await page.waitForSelector('[data-dept-panel="overview"]');
   await page.waitForSelector('.wc-change-ledger', {state:'attached'});
   assert.equal(await page.locator('.wc-change-reason').count(), 0, 'No note where equipment did not go down');
-  assert.equal(await page.locator('.wc-change-help').innerText(), 'Compares FY 2027 with FY 2026 where possible.');
+  assert.equal(await page.locator('.wc-change-help').count(), 0, 'No help line without a reason to read');
   // Itemized accounts and capital items compare by total, never line by line.
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(base + '/pages/building-construction-and-maintenance.html?embed=department-popup', {waitUntil:'domcontentloaded'});

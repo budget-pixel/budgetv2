@@ -67,8 +67,8 @@ html.wc-embedded-budget-landing .wc-explorer-intro{padding-top:16px}
 .wc-home-search-form svg{width:19px;height:19px;flex:0 0 auto;color:var(--home-green)}
 .wc-home-search-form input{min-width:0;flex:1;padding:8px 11px;border:0;outline:0;background:transparent;color:var(--home-ink);font:inherit;font-size:.85rem}
 .wc-home-search-form input::placeholder{color:var(--muted);opacity:1}
-.wc-home-search-form button{flex:0 0 auto;padding:10px 20px;border:0;border-radius:999px;background:var(--home-green);color:#fff;cursor:pointer;font:inherit;font-size:.76rem;font-weight:850}
-.wc-home-search-form button:hover{background:var(--home-green-dark)}
+.wc-home-search-form button{flex:0 0 auto;padding:10px 20px;border:0;border-radius:999px;background:var(--green-deep);color:#fff;cursor:pointer;font:inherit;font-size:.76rem;font-weight:850}
+.wc-home-search-form button:hover{background:var(--green)}
 .wc-home-search-input-wrap{position:relative;min-width:0}
 .wc-home-search-dropdown{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:40;max-height:360px;overflow-y:auto;padding:6px;border:1px solid #b9cdc1;border-radius:14px;background:#fff;box-shadow:0 12px 32px rgba(0,63,40,.14)}
 .wc-home-search-dropdown[hidden]{display:none}

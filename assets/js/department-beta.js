@@ -425,9 +425,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       }).join("; ") + ".";
     }
     if (extraNote) note += " " + extraNote;
-    var intro = showTotalBudget ? "Compare FY 2027 budget totals and staffing." :
-      "Compare budgeted staffing and spending on personnel and operations, including contracted services.";
-    return heading + '<p>' + intro + '</p>' +
+    return heading +
       '<div class="wc-data-table-scroll" tabindex="0" role="region" aria-labelledby="dept-comparison-heading">' +
       '<table class="wc-data-table"><thead><tr><th scope="col">County</th><th scope="col">Office or division</th>' +
       (showTotalBudget ? '<th scope="col" class="wc-num">Total Budget</th>' :
@@ -1586,7 +1584,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       grantsPanel.innerHTML = '<section class="wc-dept-grants"><div class="wc-dept-grants-head"><h2 class="wc-profile-section-title">Grant Agreements</h2><div class="wc-dept-grants-actions">' +
         (window.wcGrantAudit ? '<a class="wc-dept-grants-audit" href="' + escapeHtml(window.wcGrantAudit.url) + '" target="_blank" rel="noopener" title="Schedule of Expenditures of Federal Awards and State Financial Assistance">' + escapeHtml(window.wcGrantAudit.label) + '</a>' : '') +
         (completedGrantRows.length ? '<button type="button" class="wc-dept-grants-toggle" data-grants-completed-toggle aria-pressed="false" aria-controls="wcCompletedGrants"><span class="wc-dept-grants-toggle-indicator" aria-hidden="true"></span><span>Show Completed Grants (' + completedGrantRows.length + ')</span></button>' : '') + '</div></div>' +
-        '<div class="wc-dept-grants-intro"><p data-grants-intro>Active grant agreements with state and federal agencies. The Office of Management and Budget tracks each grant&rsquo;s budget and reporting.</p>' +
+        '<div class="wc-dept-grants-intro"><p data-grants-intro>Active grant agreements with state and federal agencies.</p>' +
         (window.wcGrantAgreementsUpdated ? '<span class="wc-dept-grants-updated">Last updated ' + escapeHtml(window.wcGrantAgreementsUpdated) + '</span>' : '') + '</div>' +
         '<div class="wc-dept-grants-active">' + grantTableHtml(grantRows, "Active grant agreements", "Expires", "expires", true) + '</div>' +
         (completedGrantRows.length
@@ -1597,7 +1595,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       var completedToggle = grantsPanel.querySelector("[data-grants-completed-toggle]");
       // Same pill toggle as the CIP ledger's "Show Completed Projects": it swaps
       // the active list for the completed one in the same spot.
-      var activeIntro = "Active grant agreements with state and federal agencies. The Office of Management and Budget tracks each grant\u2019s budget and reporting.";
+      var activeIntro = "Active grant agreements with state and federal agencies.";
       var completedIntro = "Recently completed grants with state and federal agencies. This is not a complete list of every grant the County has completed.";
       if (completedToggle) completedToggle.addEventListener("click", function () {
         var on = completedToggle.getAttribute("aria-pressed") !== "true";
@@ -1701,7 +1699,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     if (contractRows.length) {
       var contractsSection = document.createElement("section");
       contractsSection.className = "wc-dept-beta-ledger wc-dept-beta-contracts";
-      contractsSection.innerHTML = '<h2 class="wc-profile-section-title">Contracted Services</h2><p class="wc-data-source-note">Department-reported contract and service lines with FY2027 budget funding.</p>';
+      contractsSection.innerHTML = '<h2 class="wc-profile-section-title">Contracted Services</h2>';
       var tableWrap = document.createElement("div");
       tableWrap.className = "wc-data-table-wrap";
       var table = document.createElement("table");

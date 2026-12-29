@@ -436,7 +436,7 @@
         bodyClassName:'wc-snapshot-chart-body',
         html:'<div class="wc-snapshot-chart-layout"><div class="wc-snapshot-chart-wrap"><canvas></canvas></div>'+
           '<div class="wc-snapshot-chart-legend" aria-label="Chart series"></div></div>'+
-          '<p class="wc-snapshot-chart-note">'+(showCombinedTotal?'Total spending by fiscal year.':'Personnel, operating, and capital spending by fiscal year.')+' Earlier years are actuals, FY 2026 is the adopted budget, and FY 2027 is the final budget.</p>',
+          '<p class="wc-snapshot-chart-note">Earlier years are actuals, FY 2026 is the adopted budget, and FY 2027 is the final budget.</p>',
         mounted:function(section){
           var canvas=section.querySelector('canvas');
           var legend=section.querySelector('.wc-snapshot-chart-legend');
