@@ -161,6 +161,7 @@ var PRINT_CSS = `
   .recreation-parks-section,
   .environmental-iframe-link,
   .public-works-iframe-link,
+  .wc-road-lookup,
   .lifeguard-iframe-link,
   .libraries-iframe-link{
     display:none !important;

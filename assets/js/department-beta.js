@@ -1575,7 +1575,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
               var sub = g.detail || "";
               return '<tr><td>' + projectTag + '<strong>' + escapeHtml(g.grant) + '</strong>' + (sub ? '<span class="wc-dept-grant-sub">' + escapeHtml(sub) + '</span>' : '') + '</td>' +
                 '<td class="wc-dept-grant-depts">' + ((g.departments || []).length ? g.departments.map(escapeHtml).join("<br>") : '<span class="wc-dept-grant-pending">Not assigned</span>') + '</td>' +
-                '<td>' + escapeHtml(g.grantor) + '<span class="wc-dept-grant-sub">' + escapeHtml(g.type) + '</span></td>' +
+                '<td>' + escapeHtml(g.grantor) + '</td>' +
                 '<td class="wc-num">' + escapeHtml(g.amount) + '</td>' + (dateHead ? '<td>' + escapeHtml(g[dateKey] || "") + '</td>' : '') +
                 (!showDocs ? '</tr>' : '<td>' + ((g.documents || []).length ? g.documents.map(function (doc) { return '<a href="' + doc[1] + '" target="_blank" rel="noopener">' + escapeHtml(doc[0]) + '</a>'; }).join("<br>") : '<span class="wc-dept-grant-pending">Not yet posted</span>') + '</td></tr>');
             }).join("") +

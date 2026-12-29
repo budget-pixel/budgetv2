@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Public Works — Walton County FY 2027 Budget</title>
-<link rel="stylesheet" href="../assets/css/style.min.css?v=6b53af0271">
+<link rel="stylesheet" href="../assets/css/style.min.css?v=de526c00e7">
 <link rel="stylesheet" href="../assets/css/budget-change-beta.min.css?v=d8bb691c6c">
 </head>
 <body>
@@ -32,6 +32,24 @@
 <div id="department-staffing-table"></div>
 <div id="department-personnel-ledger"></div>
 
+<section class="public-works-map-section wc-road-lookup" data-road-lookup aria-labelledby="road-lookup-title">
+<h2 id="road-lookup-title">Who Maintains My Road?</h2>
+<div class="wc-road-panel">
+<p id="road-lookup-help">Enter a street name or address to see whether the County, a city, the State or a private owner maintains the road.</p>
+<form role="search" aria-label="Road maintenance lookup">
+  <label class="wc-visually-hidden" for="road-lookup-input">Street name or address</label>
+  <div class="wc-road-field">
+    <input id="road-lookup-input" type="search" autocomplete="off" placeholder="e.g. Ben King Road or 483 Ben King Road" aria-describedby="road-lookup-help" aria-controls="road-lookup-results" aria-expanded="false">
+    <button type="submit">Look Up</button>
+  </div>
+  <ul class="wc-road-results" id="road-lookup-results" data-road-results aria-label="Matching streets" hidden></ul>
+</form>
+<p class="wc-road-status" data-road-status role="status"></p>
+<div class="wc-road-answer" data-road-answer tabindex="-1" aria-live="polite" hidden></div>
+<p class="wc-road-source">Based on the County’s street records and the <a href="https://www.mywaltonfl.gov/DocumentCenter/View/45958/Approved-2026-CMR-Index" target="_blank" rel="noopener noreferrer">approved 2026 County Maintained Road list</a>.</p>
+</div>
+</section>
+
 <section class="public-works-map-section" aria-labelledby="public-works-map-title">
 <h2 id="public-works-map-title">Walton County GIS Map</h2>
 <a class="public-works-iframe-link" href="https://waltongis.maps.arcgis.com/apps/instant/sidebar/index.html?appid=8129b07007bd4ee0a79cbef033934cd3" target="_blank" rel="noopener noreferrer" aria-label="Open Walton County GIS Map">
@@ -50,13 +68,14 @@
 
 <script src="../assets/js/budget-pages.min.js?v=be9f2f66ff"></script>
 <script src="../assets/js/performance-context.min.js?v=8abc16a486"></script><script src="../assets/js/budget-data.min.js?v=87e0bf8226"></script>
-<script src="../assets/js/nav.min.js?v=c8e98837d6"></script>
+<script src="../assets/js/nav.min.js?v=4c2066f88d"></script>
 <script src="../assets/js/budget-comments.min.js?v=62d1df0aaf"></script>
 <script src="../assets/js/funding-sources.min.js?v=01f86f8735"></script><script src="../assets/js/department-services.min.js?v=d042da1a50"></script>
 <script src="../assets/js/department-comparisons.min.js?v=1ce0d52bdd"></script>
-<script src="../assets/js/department-beta.min.js?v=3c2d199df3" data-board-department-template></script>
+<script src="../assets/js/department-beta.min.js?v=aa5c0c3c27" data-board-department-template></script>
+<script src="../assets/js/road-lookup.min.js?v=04155ec290"></script>
 <script src="../assets/js/budget-change-beta.min.js?v=7ba94cee79"></script>
 <script src="../assets/js/job-descriptions.min.js?v=c49590ec83"></script>
-<script src="../assets/js/budget-pdf.min.js?v=95fec4b4b9"></script>
+<script src="../assets/js/budget-pdf.min.js?v=9435604115"></script>
 </body>
 </html>
