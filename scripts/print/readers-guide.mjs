@@ -2,8 +2,8 @@
 //
 // One overall guide comes just before the table of contents, and each section opens
 // with its own guide right after its photo divider. Every guide uses the
-// same layout: a row of reading steps with page ranges, a table of what
-// each page answers, and optional notes.
+// same layout: a table of what each page answers, and optional notes. The
+// overall guide also lists the ten sections.
 //
 // Page numbers below are written in the book's earlier 134-page numbering
 // and converted with newPage(), so the content stays readable and the
@@ -71,7 +71,7 @@ export const GUIDES = [
   },
   {
     key: "introduction", insertAfter: 8, kicker: "Introduction and Our County", title: "Reader&rsquo;s Guide",
-    intro: "This section introduces Walton County and its government, then sets out the priorities and challenges the FY 2027 budget responds to.",
+    intro: "This section introduces Walton County and its government, then sets out the priorities and challenges behind the FY 2027 budget.",
     groups: [
       ["Meet the county", [
         ["Overview of Walton County", 9, "Geography, history, and growth"],
@@ -139,12 +139,12 @@ export const GUIDES = [
       ["Start with the totals", [
         ["Constitutional Officers and Board Office Ledger", 52, "Each office&rsquo;s budget, staffing, and change from FY 2026"]]],
       ["Then each office", [
-        ["Sheriff&rsquo;s Office", 53, "Function, leadership, staffing, and budget"],
-        ["Board of County Commissioners", 54, "Function, commissioners, staffing, and budget"],
-        ["Tax Collector", 55, "Function, leadership, staffing, and budget"],
-        ["Clerk of Courts &amp; County Comptroller", 56, "Function, leadership, staffing, and budget"],
-        ["Property Appraiser", 57, "Function, leadership, staffing, and budget"],
-        ["Supervisor of Elections", 58, "Function, leadership, staffing, and budget"]]]
+        ["Sheriff&rsquo;s Office", 53, "Law enforcement, jail, fire rescue, 911, and animal services"],
+        ["Board of County Commissioners", 54, "Policy decisions, tax rates, and adoption of the County budget"],
+        ["Tax Collector", 55, "Property taxes, vehicle titles and registrations, and driver licenses"],
+        ["Clerk of Courts &amp; County Comptroller", 56, "Board records, County finances, and Official Records"],
+        ["Property Appraiser", 57, "Property values, exemptions, and the annual tax roll"],
+        ["Supervisor of Elections", 58, "Voter registration and elections"]]]
     ]
   },
   {
@@ -164,10 +164,10 @@ export const GUIDES = [
       ["Start with public value", [
         ["What Residents Receive", 64, "How the budget connects to everyday services"]]],
       ["Then each service area", [
-        ["Public Safety and Effective Government", 65, "Purpose, full cost, funding, and FY 2027 targets"],
-        ["Visitors, Mobility and Infrastructure", 66, "Purpose, full cost, funding, and FY 2027 targets"],
-        ["Environment, Growth and Community Development", 67, "Purpose, full cost, funding, and FY 2027 targets"],
-        ["Quality of Life and Community Wellbeing", 68, "Purpose, full cost, funding, and FY 2027 targets"]]]
+        ["Public Safety and Effective Government", 65, "Sheriff services, fire stations, code compliance, and County support offices"],
+        ["Visitors, Mobility and Infrastructure", 66, "Tourism, beaches, roads, and other infrastructure"],
+        ["Environment, Growth and Community Development", 67, "Solid waste, mosquito control, conservation, planning, and building"],
+        ["Quality of Life and Community Wellbeing", 68, "Libraries, recreation, golf, and Extension"]]]
     ]
   },
   {
@@ -222,7 +222,7 @@ export const GUIDES = [
         ["Sheriff Capital Project Ledger", 117, "Public-safety facility projects"],
         ["Recreation Plat Fee Fund Capital Ledger", 118, "Recreation projects funded by developer assessments"],
         ["Sidewalk Fund Capital Ledger", 119, "Sidewalks funded by in-lieu assessments"],
-        ["Machinery, Vehicles, and Equipment Ledger", [120, 122], "Vehicles and equipment by department"]]]
+        ["Machinery, Vehicles, &amp; Equipment Ledger", [120, 122], "Vehicles and equipment by department"]]]
     ]
   },
   {
@@ -242,22 +242,10 @@ export const GUIDES = [
 // The new physical page of each guide.
 export const guidePage = (guide) => guide.replaces ? newPage(guide.replaces) : newPage(guide.insertAfter) + 1;
 
-const stepLabel = (i, count) => i === 0 ? "Start" : i === count - 1 ? "Finish" : "Then";
-
-function stepsHtml(guide) {
-  if (guide.sectionSteps) {
+const sectionsHtml = () => {
     return `<div class="rg-index">${SECTIONS.map(([title, divider, last, text], i) =>
       `<div class="rg-index-row"><i>${String(i + 1).padStart(2, "0")}</i><div><strong>${title}</strong><p>${text}</p></div><b>${newPage(divider)}&ndash;${newPage(last)}</b></div>`).join("")}</div>`;
-  }
-  const count = guide.groups.length;
-  return `<div class="step-row" style="grid-template-columns:repeat(${count},1fr)">${guide.groups.map(([stage, items], i) => {
-    const inRange = items.filter((item) => !(item[3] && item[3].outside));
-    const first = firstPage(inRange[0][1]);
-    const last = lastPage(inRange[inRange.length - 1][1]);
-    const range = first === last ? `${newPage(first)}` : `${newPage(first)}&ndash;${newPage(last)}`;
-    return `<div class="step"><b>${count > 1 ? stepLabel(i, count) + " &middot; " : ""}p. ${range}</b><strong>${stage}</strong><p>${items.map((item) => item[0]).join(", ")}</p></div>`;
-  }).join("")}</div>`;
-}
+};
 
 // For the overall guide a row is [question, page, where]; otherwise it is
 // [title, page, what it answers].
@@ -266,16 +254,15 @@ function tableHtml(guide) {
     `<div class="roadmap-row"><strong>${title}</strong><span>${text}</span><b>${pageLabel(page)}</b></div>`).join("")}</div>`).join("")}</div>`;
 }
 
-export const GUIDE_CSS = `.roadmap-page .rg-index{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:.32in;margin-top:.02in}.roadmap-page .rg-index-row{display:grid;grid-template-columns:.36in 1fr auto;column-gap:.06in;align-items:start;padding:.085in 0;border-bottom:1px solid #dbe5df}.roadmap-page .rg-index-row:nth-child(5n){border-bottom:0}.roadmap-page .rg-index-row i{color:#b89521;font:700 15pt/1 Georgia,serif}.roadmap-page .rg-index-row strong{display:block;color:#003f28;font:700 10pt/1.2 Georgia,serif}.roadmap-page .rg-index-row p{margin:.025in 0 0;color:#33453c;font-size:8pt;line-height:1.35}.roadmap-page .rg-index-row b{color:#003f28;font-size:8.5pt;line-height:1.4;white-space:nowrap}.roadmap-page .roadmap{display:grid;gap:.07in;margin:.06in 0 .1in}.roadmap-page .roadmap-group{padding:.06in .12in;border:1px solid #e4ebe7;border-left:4px solid #d1be78;border-radius:0 8px 8px 0;background:#fbfcfa}.roadmap-page .roadmap-group:nth-child(even){border-left-color:#0b7741}.roadmap-page .roadmap-stage{display:block;margin:.02in 0 .03in;color:#a88418;font-size:6.6pt;font-weight:900;letter-spacing:.08em;text-transform:uppercase}.roadmap-page .roadmap-row{display:grid;grid-template-columns:2.15in 1fr .55in;gap:.12in;align-items:baseline;padding:.035in 0;border-top:1px solid #eef1ee;font-size:8pt}.roadmap-page .roadmap-row strong{color:#003f28}.roadmap-page .roadmap-row span{color:#33453c}.roadmap-page .roadmap-row b{color:#003f28;text-align:right;white-space:nowrap}.roadmap-page .rg-sections{grid-template-columns:repeat(5,1fr)}.roadmap-page .rg-sections .step strong{font-size:7.6pt}.roadmap-page .rg-sections .step p{font-size:6.5pt}`;
+export const GUIDE_CSS = `.roadmap-page .rg-index{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:.32in;margin-top:.02in}.roadmap-page .rg-index-row{display:grid;grid-template-columns:.36in 1fr auto;column-gap:.06in;align-items:start;padding:.085in 0;border-bottom:1px solid #dbe5df}.roadmap-page .rg-index-row:nth-child(5n){border-bottom:0}.roadmap-page .rg-index-row i{color:#b89521;font:700 15pt/1 Georgia,serif}.roadmap-page .rg-index-row strong{display:block;color:#003f28;font:700 10pt/1.2 Georgia,serif}.roadmap-page .rg-index-row p{margin:.025in 0 0;color:#33453c;font-size:8pt;line-height:1.35}.roadmap-page .rg-index-row b{color:#003f28;font-size:8.5pt;line-height:1.4;white-space:nowrap}.roadmap-page .roadmap{display:grid;gap:.07in;margin:.06in 0 .1in}.roadmap-page .roadmap-group{padding:.06in .12in;border:1px solid #e4ebe7;border-left:4px solid #d1be78;border-radius:0 8px 8px 0;background:#fbfcfa}.roadmap-page .roadmap-group:nth-child(even){border-left-color:#0b7741}.roadmap-page .roadmap-stage{display:block;margin:.02in 0 .03in;color:#a88418;font-size:6.6pt;font-weight:900;letter-spacing:.08em;text-transform:uppercase}.roadmap-page .roadmap-row{display:grid;grid-template-columns:2.15in 1fr .55in;gap:.12in;align-items:baseline;padding:.035in 0;border-top:1px solid #eef1ee;font-size:8pt}.roadmap-page .roadmap-row strong{color:#003f28}.roadmap-page .roadmap-row span{color:#33453c}.roadmap-page .roadmap-row b{color:#003f28;text-align:right;white-space:nowrap}.rg-dense .roadmap{gap:.09in}.rg-dense .roadmap-row{padding:.045in 0;font-size:8.5pt}.rg-roomy .roadmap{gap:.15in;margin-top:.1in}.rg-roomy .roadmap-group{padding:.11in .18in}.rg-roomy .roadmap-stage{margin-bottom:.07in;font-size:7.5pt}.rg-roomy .roadmap-row{grid-template-columns:2.45in 1fr .6in;padding:.095in 0;font-size:9.6pt;line-height:1.3}`;
 
 // header(kicker, title, intro) and footer(number) come from the caller so
 // the guide matches the surrounding pages exactly.
 export function guidePageHtml(guide, header, footer) {
-  return `<section class="page roadmap-page">${header(guide.kicker, guide.title, guide.intro)}
-${guide.sectionSteps ? "" : stepsHtml(guide)}
+  return `<section class="page roadmap-page${guide.key === "overall" ? "" : guide.cards ? " rg-dense" : " rg-roomy"}">${header(guide.kicker, guide.title, guide.intro)}
 <h2>${guide.heading || (guide.key === "financial" ? "What each schedule answers" : "What each page answers")}</h2>
 ${tableHtml(guide)}
-${guide.sectionSteps ? `<h2>The ten sections</h2>\n${stepsHtml(guide)}` : ""}
+${guide.sectionSteps ? `<h2>The ten sections</h2>${sectionsHtml()}` : ""}
 ${guide.cards ? `${guide.cardsHeading ? `<h2>${guide.cardsHeading}</h2>` : ""}<div class="grid2"${guide.cardsHeading ? "" : ' style="margin-top:.12in"'}>${guide.cards.map(([tone, title, text]) => `<div class="card ${tone}"><strong>${title}</strong><p>${text}</p></div>`).join("")}</div>` : ""}
 <style>${GUIDE_CSS}</style>
 ${footer(guidePage(guide))}</section>`;

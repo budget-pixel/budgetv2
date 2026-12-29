@@ -157,6 +157,7 @@ const sharedCss = `
 
 const startPage = Number(process.argv[3] || 14);
 
+// Nothing on these pages is numbered: numbers read as a ranking.
 const page1 = `
   <section class="pair-page">
     <header><span>Walton County, Florida</span><em>Fiscal Year 2027</em></header>
@@ -166,7 +167,7 @@ const page1 = `
 
     <h2>Strategic Priority Areas, FY 2027&ndash;FY 2032</h2>
     <div class="pair-list">
-      ${PRIORITY_AREAS.map((a, i) => `<div class="pair-row"><div class="pair-head"><span class="pair-num">${String(i + 1).padStart(2, "0")}</span><small>Priority area</small><b>${a.t}</b></div><p class="pair-body">${a.d}</p></div>`).join("")}
+      ${PRIORITY_AREAS.map((a) => `<div class="pair-row"><div class="pair-head"><small>Priority area</small><b>${a.t}</b></div><p class="pair-body">${a.d}</p></div>`).join("")}
     </div>
 
     <p class="footnote">The priority areas and supporting direction are drawn from the Walton County Strategic Plan 2027&ndash;2032.</p>
@@ -176,8 +177,8 @@ const page1 = `
 `;
 
 // Organizational Challenges and Budget Response are a matched pair: the
-// same six numbered items, in the same order and with the same titles,
-// laid out in the same row format (number and title on the left, detail
+// same six items, in the same order and with the same titles,
+// laid out in the same row format (title on the left, detail
 // on the right; gold for community, green for organizational), so the
 // reader can move straight from each challenge to its response.
 const PAIRS = [
@@ -213,14 +214,14 @@ const PAIRS = [
     money: "$50.3M of $51.7M General Fund target; other fund targets fully funded", review: "FY 2027 monitoring and year-end close" }
 ];
 
-const pairHead = (item, i, withTag) => `<div class="pair-head"><span class="pair-num">${String(i + 1).padStart(2, "0")}</span><small>${item.kind === "org" ? "Organizational" : "Community"} challenge</small><b>${item.title}</b>${withTag ? `<span class="pair-tag">${item.tag}</span>` : ""}</div>`;
+const pairHead = (item, withTag) => `<div class="pair-head"><small>${item.kind === "org" ? "Organizational" : "Community"} challenge</small><b>${item.title}</b>${withTag ? `<span class="pair-tag">${item.tag}</span>` : ""}</div>`;
 
 const page2 = `
   <section class="pair-page">
     <header><span>Walton County, Florida</span><em>Fiscal Year 2027</em></header>
     <small class="kicker">Our County</small>
     <h1>Organizational Challenges</h1>
-    <p class="intro">The County must respond to growing service demand while protecting financial flexibility, coordinating major projects, and maintaining emergency readiness. Each numbered challenge below is matched by a funded response on the next page.</p>
+    <p class="intro">The County must respond to growing service demand while protecting financial flexibility, coordinating major projects, and maintaining emergency readiness. Each challenge below is matched by a funded response on the next page.</p>
 
     <div class="context-grid">
       <div class="context-card"><b>How the challenges were identified</b><p>The County used the Strategic Plan 2027&ndash;2032 process, online surveys and public workshops, FY 2027 budget workshops, departmental workload and staffing analysis, capital-condition needs, and the multi-year financial forecast. The review considered both the FY 2027 budget period and the longer strategic and capital horizon through FY 2032.</p></div>
@@ -229,7 +230,7 @@ const page2 = `
 
     <h2>What Is Creating Pressure</h2>
     <div class="pair-list">
-      ${PAIRS.map((item, i) => `<div class="pair-row ${item.kind}">${pairHead(item, i, false)}<p class="pair-body">${item.challenge}</p></div>`).join("")}
+      ${PAIRS.map((item) => `<div class="pair-row ${item.kind}">${pairHead(item, false)}<p class="pair-body">${item.challenge}</p></div>`).join("")}
     </div>
     <p class="pair-next">Continued: Budget Response, page ${startPage + 2} &rarr;</p>
 
@@ -242,11 +243,11 @@ const page3 = `
     <header><span>Walton County, Florida</span><em>Fiscal Year 2027</em></header>
     <small class="kicker">Our County</small>
     <h1>Budget Response</h1>
-    <p class="intro">The FY 2027 budget answers each numbered challenge on page ${startPage + 1} with a funded action, an expected result, and a scheduled review.</p>
+    <p class="intro">The FY 2027 budget answers each challenge on page ${startPage + 1} with a funded action, an expected result, and a scheduled review.</p>
 
     <h2>How the Budget Responds</h2>
     <div class="pair-list">
-      ${PAIRS.map((item, i) => `<div class="pair-row ${item.kind}">${pairHead(item, i, false)}<div class="pair-fields"><div><strong>Action</strong>${item.action}</div><div><strong>Expected result</strong>${item.result}</div><div><strong>Budget commitment</strong><span class="pair-money">${item.money}</span><strong class="pair-review">Review</strong><span class="pair-when">${item.review}</span></div></div></div>`).join("")}
+      ${PAIRS.map((item) => `<div class="pair-row ${item.kind}">${pairHead(item, false)}<div class="pair-fields"><div><strong>Action</strong>${item.action}</div><div><strong>Expected result</strong>${item.result}</div><div><strong>Budget commitment</strong><span class="pair-money">${item.money}</span><strong class="pair-review">Review</strong><span class="pair-when">${item.review}</span></div></div></div>`).join("")}
     </div>
     <p class="footnote">Dollar amounts and targets reconcile to the Capital, Workforce, Program and Service, Long-Term Outlook, and department sections of this final budget. Grant-dependent projects are shown separately and are not included in the $43.8 million funded capital program.</p>
 
@@ -266,9 +267,7 @@ const html = `<!doctype html>
   .pair-list{display:grid;gap:.09in;margin:.1in 0 0;}
   .pair-row{display:grid;grid-template-columns:2.25in 1fr;gap:.2in;align-items:start;padding:.12in .16in .12in .14in;border-left:4px solid #d1be78;border-radius:0 8px 8px 0;background:#f9f8f2;}
   .pair-row.org{border-left-color:#006231;background:#f3f8f5;}
-  .pair-head{position:relative;padding-left:.42in;}
-  .pair-num{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;width:.3in;height:.3in;border-radius:50%;background:#d1be78;color:#003f28;font:800 9pt/1 Georgia,serif;}
-  .pair-row.org .pair-num{background:#006231;color:#ffffff;}
+  .pair-head{padding-left:.04in;}
   .pair-head small{display:block;margin-bottom:.03in;color:#a88418;font-size:6.6pt;font-weight:900;letter-spacing:.08em;text-transform:uppercase;}
   .pair-row.org .pair-head small{color:#006231;}
   .pair-head b{display:block;color:#003f28;font:800 10.5pt/1.2 Georgia,serif;}

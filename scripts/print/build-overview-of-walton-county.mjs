@@ -65,7 +65,7 @@ const HISTORY_LINKS = [
   ["Walton County Bicentennial", "https://walton200.com/"]
 ];
 const historyLinkCards = (await Promise.all(HISTORY_LINKS.map(async ([label, url]) => {
-  const qr = await QRCode.toDataURL(url, { margin: 4, width: 160, color: { dark: "#003f28", light: "#ffffff" } });
+  const qr = await QRCode.toDataURL(url, { margin: 4, width: 320, color: { dark: "#003f28", light: "#ffffff" } });
   return `<div class="history-link"><img src="${qr}" alt="QR code linking to ${label}"><span>${label}</span></div>`;
 }))).join("");
 
@@ -316,7 +316,7 @@ const html = `<!doctype html>
   }
   .history-links{
     margin:.18in 0 0;
-    padding:.16in .22in;
+    padding:.2in .22in;
     border:1px solid #d1be78;
     border-radius:12px;
     background:#f9f8f2;
@@ -324,7 +324,7 @@ const html = `<!doctype html>
   .history-links h3{
     margin:0 0 .12in;
     color:#003f28;
-    font:800 10.5pt/1.2 Georgia, serif;
+    font:800 13pt/1.2 Georgia, serif;
     letter-spacing:.01em;
   }
   .history-links-grid{
@@ -341,15 +341,15 @@ const html = `<!doctype html>
   }
   .history-link img{
     display:block;
-    width:.62in;
-    height:.62in;
+    width:.9in;
+    height:.9in;
     box-sizing:border-box;
     border:1.5px solid #d1be78;
     border-radius:0;
     background:#fff;
   }
   .history-link span{
-    font-size:6.6pt;
+    font-size:8pt;
     line-height:1.25;
     font-weight:700;
     color:#3a4b41;
@@ -460,7 +460,7 @@ const html = `<!doctype html>
       <div class="hero-photo-wrap"><img src="${WATERWAY}" alt=""></div>
       <div class="hero-copy">
         <h2>Where natural resources, history, and growth meet.</h2>
-        <p class="hero-lead">Walton County is located in northwest Florida, bordered by rivers, forests, lakes, and the Gulf of Mexico. Established in 1824, the county has grown from early timber and agricultural communities into a diverse coastal and inland economy with a strong connection to place.</p>
+        <p class="hero-lead">Walton County is located in northwest Florida, bordered by rivers, forests, lakes, and the Gulf. Established in 1824, the county has grown from early timber and agricultural communities into a diverse coastal and inland economy with a strong connection to place.</p>
       </div>
     </div>
     <div class="fact-grid">
@@ -556,7 +556,7 @@ const html = `<!doctype html>
     </div>
 
     <div class="history-links">
-      <h3>Explore Walton County history <span style="color:#68786f;font:700 7pt Arial;text-transform:uppercase;letter-spacing:.08em">· Scan a code to continue</span></h3>
+      <h3>Explore Walton County history <span style="color:#68786f;font:700 7.5pt Arial;text-transform:uppercase;letter-spacing:.08em">· Scan a code to continue</span></h3>
       <div class="history-links-grid">
         ${historyLinkCards}
       </div>
