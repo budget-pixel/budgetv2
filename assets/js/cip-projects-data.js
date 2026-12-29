@@ -8,7 +8,7 @@
   const CIP_SCRIPT_SRC = (document.currentScript && document.currentScript.src) || window.location.href;
   const CAPITAL_PROJECTS_LIVE_URL =
     "https://docs.google.com/spreadsheets/d/e/2PACX-1vRc6KHhTwcdREn_SvLONy_cucXH8NxF45hgdyn8IoFGSeTbIVKtDGMMWsbgSFpMizxtxy_fE-pAMmiu/pub?gid=1388930304&single=true&output=csv";
-  const CAPITAL_PROJECTS_CSV_URL = new URL("../static-data/cip-projects.csv?v=3aefeec3ce", new URL("./", CIP_SCRIPT_SRC)).href;
+  const CAPITAL_PROJECTS_CSV_URL = new URL("../static-data/cip-projects.csv?v=06ec33926f", new URL("./", CIP_SCRIPT_SRC)).href;
   const FISCAL_YEARS = ["FY2027", "FY2028", "FY2029", "FY2030", "FY2031"];
   // Total budget of a past project whose sheet row carries no dollars in any
   // year. Shown on its project page and the Sheriff Past CIP ledger.

@@ -1340,7 +1340,7 @@
     const abs = Math.abs(n);
     const sign = n < 0 ? "-" : "";
     if (abs >= 1000000000) return sign + "$" + (abs / 1000000000).toFixed(1).replace(/\.0$/, "") + "B";
-    if (abs >= 1000000) return sign + "$" + (abs / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+    if (abs >= 1000000) return sign + "$" + (Math.round(abs / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M";
     if (abs >= 1000) return sign + "$" + (abs / 1000).toFixed(0) + "K";
     return sign + "$" + abs.toLocaleString("en-US", { maximumFractionDigits: 0 });
   }
@@ -9414,7 +9414,7 @@
     const sign = n < 0 ? "-" : "";
     const abs = Math.abs(n);
     if (abs >= 1000000000) return sign + "$" + (abs / 1000000000).toFixed(1).replace(/\.0$/, "") + "B";
-    if (abs >= 1000000) return sign + "$" + (abs / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+    if (abs >= 1000000) return sign + "$" + (Math.round(abs / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M";
     if (abs >= 1000) return sign + "$" + (abs / 1000).toFixed(0) + "K";
     return sign + "$" + abs.toLocaleString("en-US");
   }
@@ -22241,6 +22241,18 @@
     return String((row && row.Object_Code) || "").trim() === "566000";
   }
 
+  // Rows that make up the County Capital Budget. Left out: library materials
+  // (counted in the Libraries budget) and capital in the independently elected
+  // officers' own budgets (counted in the Constitutional Officers budget). With
+  // those out, the total equals the six ledgers on the Capital Budget screen.
+  const OFFICER_BUDGET_NAMES = new Set(["clerk of court", "property appraiser", "supervisor of elections", "tax collector", "walton county sheriffs office"]);
+  function isCapitalBudgetRow(row) {
+    return String((row && row.Object_Type) || "").trim().toLowerCase() === "capital outlay" &&
+      fundCodeForRow(row) !== "107" &&
+      !isLibraryMaterialsRow(row) &&
+      !OFFICER_BUDGET_NAMES.has(normalizeDeptName(row.Dept_Name));
+  }
+
   function getDepartmentBudgetTotal(data, field) {
     return getDepartmentBudgetBreakdown(data, field).reduce((sum, entry) => sum + entry.amount, 0);
   }
@@ -22480,6 +22492,7 @@
     downloadBudgetImportCsv,
     getDepartmentBudgetTotal,
     isLibraryMaterialsRow,
+    isCapitalBudgetRow,
     getContractualServicesBudgetTotal,
     getContractualServicesRowsFromExpenses,
     getDepartmentBudgetBreakdown,

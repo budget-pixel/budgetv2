@@ -1,6 +1,6 @@
 // Reader's Guide pages for the FY 2027 budget book.
 //
-// One overall guide follows the table of contents, and each section opens
+// One overall guide comes just before the table of contents, and each section opens
 // with its own guide right after its photo divider. Every guide uses the
 // same layout: a row of reading steps with page ranges, a table of what
 // each page answers, and optional notes.
@@ -15,7 +15,7 @@
 // that were already guides, so they are not listed here.
 // Old page 41 (Reserve Position) is followed by its continuation page,
 // added 2026-11-18; in a range it is written as 41.5.
-export const INSERT_AFTER = [7, 8, 41, 44, 51, 59, 63, 69, 103, 123];
+export const INSERT_AFTER = [4, 8, 41, 44, 51, 59, 63, 69, 103, 123];
 // Old pages removed from the book: the Capital Funding and Delivery
 // Dashboard (old page 112) repeated the Capital Improvement Plan's fund
 // reconciliation and largest commitments, so it was dropped.
@@ -48,8 +48,8 @@ const SECTIONS = [
 
 export const GUIDES = [
   {
-    key: "overall", insertAfter: 7, kicker: "Introduction and Budget Overview", title: "Reader&rsquo;s Guide to the FY 2027 Budget",
-    intro: "This book is organized in ten sections. Each opens with a photo divider and its own Reader&rsquo;s Guide, which lists its pages in reading order. For the whole budget on one page, start with the Budget in Brief; then turn to the section that answers your question.",
+    key: "overall", insertAfter: 4, kicker: "Introduction and Budget Overview", title: "Reader&rsquo;s Guide to the FY 2027 Budget",
+    intro: "New to the budget? Start with the Budget in Brief on page 20, which shows the whole budget on one page. If you have a specific question, look for it below. To browse by topic, choose one of the ten sections. Each section begins with its own guide.",
     sectionSteps: true,
     heading: "Where to find answers",
     groups: [
@@ -58,7 +58,8 @@ export const GUIDES = [
         ["What changed from FY 2026?", 23, "Budget Change Summary"],
         ["Where does the money come from?", 27, "Revenue Ledger"],
         ["How is my property tax dollar allocated?", 31, "Property Tax Allocation Ledger"],
-        ["How much is held in reserve?", 41, "Reserve Position"]]],
+        ["How much is held in reserve?", 41, "Reserve Position"],
+        ["How much does the County owe?", 40, "Debt Ledger"]]],
       ["The detail", [
         ["What does each constitutional officer receive?", 52, "Constitutional Officers and Board Office Ledger"],
         ["What does a Board department do and spend?", 70, "Department Operating Ledger and profiles"],
@@ -66,10 +67,6 @@ export const GUIDES = [
         ["Which projects are being built?", 109, "Capital Improvement Plan"],
         ["How could the public take part?", 48, "Public Participation and Decision Record"],
         ["What does a budget term mean?", 126, "Glossary of Budget Terms"]]]
-    ],
-    cards: [
-      ["green", "Start with the message", "The Transmittal Letter (page 3) summarizes the Board&rsquo;s decisions, the budget&rsquo;s principal commitments, and the figures that matter most."],
-      ["gold", "Follow the money in order", "Revenue is recorded by source, placed in funds, and spent on services and capital. The Financial Overview follows that same order."]
     ]
   },
   {
@@ -249,8 +246,8 @@ const stepLabel = (i, count) => i === 0 ? "Start" : i === count - 1 ? "Finish" :
 
 function stepsHtml(guide) {
   if (guide.sectionSteps) {
-    return `<div class="step-row rg-sections">${SECTIONS.map(([title, divider, last, text], i) =>
-      `<div class="step"><b>${String(i + 1).padStart(2, "0")} &middot; p. ${newPage(divider)}&ndash;${newPage(last)}</b><strong>${title}</strong><p>${text}</p></div>`).join("")}</div>`;
+    return `<div class="rg-index">${SECTIONS.map(([title, divider, last, text], i) =>
+      `<div class="rg-index-row"><i>${String(i + 1).padStart(2, "0")}</i><div><strong>${title}</strong><p>${text}</p></div><b>${newPage(divider)}&ndash;${newPage(last)}</b></div>`).join("")}</div>`;
   }
   const count = guide.groups.length;
   return `<div class="step-row" style="grid-template-columns:repeat(${count},1fr)">${guide.groups.map(([stage, items], i) => {
@@ -269,15 +266,16 @@ function tableHtml(guide) {
     `<div class="roadmap-row"><strong>${title}</strong><span>${text}</span><b>${pageLabel(page)}</b></div>`).join("")}</div>`).join("")}</div>`;
 }
 
-export const GUIDE_CSS = `.roadmap-page .roadmap{display:grid;gap:.07in;margin:.06in 0 .1in}.roadmap-page .roadmap-group{padding:.06in .12in;border:1px solid #e4ebe7;border-left:4px solid #d1be78;border-radius:0 8px 8px 0;background:#fbfcfa}.roadmap-page .roadmap-group:nth-child(even){border-left-color:#0b7741}.roadmap-page .roadmap-stage{display:block;margin:.02in 0 .03in;color:#a88418;font-size:6.6pt;font-weight:900;letter-spacing:.08em;text-transform:uppercase}.roadmap-page .roadmap-row{display:grid;grid-template-columns:2.15in 1fr .55in;gap:.12in;align-items:baseline;padding:.035in 0;border-top:1px solid #eef1ee;font-size:8pt}.roadmap-page .roadmap-row strong{color:#003f28}.roadmap-page .roadmap-row span{color:#33453c}.roadmap-page .roadmap-row b{color:#003f28;text-align:right;white-space:nowrap}.roadmap-page .rg-sections{grid-template-columns:repeat(5,1fr)}.roadmap-page .rg-sections .step strong{font-size:7.6pt}.roadmap-page .rg-sections .step p{font-size:6.5pt}`;
+export const GUIDE_CSS = `.roadmap-page .rg-index{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:.32in;margin-top:.02in}.roadmap-page .rg-index-row{display:grid;grid-template-columns:.36in 1fr auto;column-gap:.06in;align-items:start;padding:.085in 0;border-bottom:1px solid #dbe5df}.roadmap-page .rg-index-row:nth-child(5n){border-bottom:0}.roadmap-page .rg-index-row i{color:#b89521;font:700 15pt/1 Georgia,serif}.roadmap-page .rg-index-row strong{display:block;color:#003f28;font:700 10pt/1.2 Georgia,serif}.roadmap-page .rg-index-row p{margin:.025in 0 0;color:#33453c;font-size:8pt;line-height:1.35}.roadmap-page .rg-index-row b{color:#003f28;font-size:8.5pt;line-height:1.4;white-space:nowrap}.roadmap-page .roadmap{display:grid;gap:.07in;margin:.06in 0 .1in}.roadmap-page .roadmap-group{padding:.06in .12in;border:1px solid #e4ebe7;border-left:4px solid #d1be78;border-radius:0 8px 8px 0;background:#fbfcfa}.roadmap-page .roadmap-group:nth-child(even){border-left-color:#0b7741}.roadmap-page .roadmap-stage{display:block;margin:.02in 0 .03in;color:#a88418;font-size:6.6pt;font-weight:900;letter-spacing:.08em;text-transform:uppercase}.roadmap-page .roadmap-row{display:grid;grid-template-columns:2.15in 1fr .55in;gap:.12in;align-items:baseline;padding:.035in 0;border-top:1px solid #eef1ee;font-size:8pt}.roadmap-page .roadmap-row strong{color:#003f28}.roadmap-page .roadmap-row span{color:#33453c}.roadmap-page .roadmap-row b{color:#003f28;text-align:right;white-space:nowrap}.roadmap-page .rg-sections{grid-template-columns:repeat(5,1fr)}.roadmap-page .rg-sections .step strong{font-size:7.6pt}.roadmap-page .rg-sections .step p{font-size:6.5pt}`;
 
 // header(kicker, title, intro) and footer(number) come from the caller so
 // the guide matches the surrounding pages exactly.
 export function guidePageHtml(guide, header, footer) {
   return `<section class="page roadmap-page">${header(guide.kicker, guide.title, guide.intro)}
-${stepsHtml(guide)}
+${guide.sectionSteps ? "" : stepsHtml(guide)}
 <h2>${guide.heading || (guide.key === "financial" ? "What each schedule answers" : "What each page answers")}</h2>
 ${tableHtml(guide)}
+${guide.sectionSteps ? `<h2>The ten sections</h2>\n${stepsHtml(guide)}` : ""}
 ${guide.cards ? `${guide.cardsHeading ? `<h2>${guide.cardsHeading}</h2>` : ""}<div class="grid2"${guide.cardsHeading ? "" : ' style="margin-top:.12in"'}>${guide.cards.map(([tone, title, text]) => `<div class="card ${tone}"><strong>${title}</strong><p>${text}</p></div>`).join("")}</div>` : ""}
 <style>${GUIDE_CSS}</style>
 ${footer(guidePage(guide))}</section>`;

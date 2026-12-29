@@ -721,7 +721,7 @@
 <!-- nav.js will inject footer[role="contentinfo"] here -->
 
 <script src="../assets/js/budget-pages.min.js?v=be9f2f66ff"></script>
-<script src="../assets/js/performance-context.min.js?v=8abc16a486"></script><script src="../assets/js/budget-data.min.js?v=87e0bf8226"></script>
+<script src="../assets/js/performance-context.min.js?v=8abc16a486"></script><script src="../assets/js/budget-data.min.js?v=ba32ae9516"></script>
 <script>
 (function(){
   function escapeHtml(value){
@@ -782,7 +782,7 @@
         // Statutory & Other Agency Funding rolls up several small,
         // independent aid/grant recipients under their own raw Dept_Name
         // (see applyStatutoryExpenseOverrides/STATUTORY_EXPENSE_OVERRIDES
-        // in assets/js/budget-data.min.js?v=87e0bf8226"Other".
+        // in assets/js/budget-data.min.js?v=ba32ae9516"Other".
         "statutory agency funding", "statutory and other agency funding", "statutory and other agency fund", "statutory and other",
         "other agency funding", "defuniak springs cra", "state required health and human services", "other agency funding eda volunteer fire defuniak springs life enrichment center",
         "statutory other agency funding", "statutory other agency fund", "statutory other",
@@ -835,7 +835,7 @@
     const amount = Number(value) || 0;
     const abs = Math.abs(amount);
     if (abs >= 1000000000) return "$" + (amount / 1000000000).toFixed(1).replace(/\.0$/, "") + "B";
-    if (abs >= 1000000) return "$" + (amount / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+    if (abs >= 1000000) return "$" + (Math.round(amount / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M";
     if (abs >= 1000) return "$" + (amount / 1000).toFixed(0) + "K";
     return "$" + amount.toLocaleString();
   }
@@ -990,6 +990,6 @@
   });
 })();
 </script>
-<script src="../assets/js/nav.min.js?v=4c2066f88d"></script>
+<script src="../assets/js/nav.min.js?v=263e88f5ea"></script>
 </body>
 </html>

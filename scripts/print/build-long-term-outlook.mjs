@@ -179,7 +179,7 @@ const page1 = `
     <header><span>Walton County, Florida</span><em>Fiscal Year 2027</em></header>
     <small class="kicker">Financial Overview</small>
     <h1>Long-Term Outlook</h1>
-    <p class="intro">This chapter brings together Walton County's multi-year forecast, five-year capital plan, debt schedule, and the economic conditions that affect them.</p>
+    <p class="intro">This chapter brings together Walton County's multi-year forecast, five-year capital project plan, debt schedule, and the economic conditions that affect them.</p>
 
     <h2>Economic Conditions Driving the Outlook</h2>
     <p class="body">Walton County's budget planning happens against a backdrop of sustained population and visitor growth, detailed further in the Statistical &amp; Supplemental Information section of this book.</p>
@@ -232,15 +232,15 @@ const page2 = `
       <div class="info-card"><b>What Remains to Be Estimated</b><span>Capital ledgers identify whether operating effects are absorbed, immaterial, ongoing, or pending. Maintenance and operating costs marked pending &mdash; especially for future phases or newly selected projects &mdash; must be estimated before later funding decisions.</span></div>
     </div>
 
-    <p class="warn"><b>Deferred and Contingent Items</b>No project in the $43.8M funded FY 2027 capital program was deferred. Three groups of projects are tracked outside that total: $15.3M in grant projects ($10.1M awarded and $5.2M that will proceed only if requested grants are awarded), $2.0M budgeted by the Sheriff's Office, and $10.25M in tourism projects funded in prior years and still under way. A $600,000 recreation allocation and a $300,000 sidewalk allocation will be assigned to specific projects during the year. Future project phases are not funded in this budget.</p>
+    <p class="warn"><b>Deferred and Contingent Items</b>No project in the $43.8M funded FY 2027 capital program was deferred. Two groups of projects are tracked outside that total: $15.3M in grant projects ($10.1M awarded and $5.2M that will proceed only if requested grants are awarded) and $2.0M budgeted by the Sheriff's Office. A $600,000 recreation allocation and a $300,000 sidewalk allocation will be assigned to specific projects during the year. Future project phases are not funded in this budget.</p>
 
     <h2>Debt Payoff and Future Commitments</h2>
     <p class="body">The County's existing debt is scheduled to be paid off in FY 2030, reducing future debt-service commitments. See the Debt Ledger on page ${newPage(40)} for payment amounts and funding details.</p>
 
-    <h2>The Five-Year Capital Outlook</h2>
-    <p class="cip-chart-label" style="font-size:7pt;color:#68786f;margin:0 0 .04in;">FY 2027&ndash;FY 2031 funded capital plan</p>
+    <h2>The Five-Year Capital Project Outlook</h2>
+    <p class="cip-chart-label" style="font-size:7pt;color:#68786f;margin:0 0 .04in;">FY 2027&ndash;FY 2031 funded capital project plan</p>
     <div class="cip-chart">${CIP.map(([y, v, peak]) => `<div class="cip-bar-col"><div class="amt">$${v.toFixed(1)}M</div><div class="cip-bar${peak ? " peak" : ""}" style="height:${(v / Math.max(...CAPITAL_PLAN) * 100).toFixed(0)}%"></div><div class="yr">${y}</div></div>`).join("")}</div>
-    <p class="trend">The funded five-year plan moves from $43.8M in FY 2027 to $35.3M in FY 2031, with a temporary rise to $43.2M in FY 2030 as major facility and infrastructure phases are scheduled. The $51.1M FY 2027 capital budget adds vehicles, machinery, and equipment to the $43.8M in funded projects. See the Capital Improvement Plan for project detail.</p>
+    <p class="trend">The funded five-year capital project plan moves from $43.8M in FY 2027 to $35.3M in FY 2031, with a temporary rise to $43.2M in FY 2030 as major facility and infrastructure phases are scheduled. The $50.9M FY 2027 capital budget adds vehicles, machinery, and equipment to the $43.8M in funded projects. See the Capital Improvement Plan for project detail.</p>
 
     <p class="warn"><b>Forecast Risks and Annual Updates</b>The forecast assumes continued revenue growth, controlled spending, and transfers between funds at planned levels. Changes in state tax law, slower sales or tourism activity, delayed grants, insurance claims, or new operating costs could change these results. The County updates the forecast each year with actual results before relying on projected balances for new commitments.</p>
 

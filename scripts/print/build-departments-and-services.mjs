@@ -322,7 +322,7 @@ const DEPARTMENTS = [
       { service: "Professional Services (task order, capital improvement projects)", provider: "Not listed", amount: 100000 }
     ],
     pms: [
-      { q: "Was the five-year Capital Improvement Plan (CIP) updated and approved?", obj: "Update and gain approval of the five-year Capital Improvement Plan annually", y: ["N/A", "N/A", "Yes", "Yes"], target: "Yes", svc: 0 },
+      { q: "Was the five-year capital project plan updated and approved?", obj: "Update and gain approval of the five-year capital project plan annually", y: ["N/A", "N/A", "Yes", "Yes"], target: "Yes", svc: 0 },
       { q: "Has the department website been updated to reflect the current status of active projects?", obj: "Maintain the department website with current information on active projects", y: ["N/A", "N/A", "Yes", "Yes"], target: "Yes" }
     ]
   },

@@ -170,10 +170,10 @@
 </div>
 
 <script src="assets/js/search-data.min.js?v=8724358a25"></script>
-<script src="assets/js/cip-projects-data.min.js?v=32db841b40"></script>
-<script src="assets/js/performance-context.min.js?v=8abc16a486"></script><script src="assets/js/budget-data.min.js?v=87e0bf8226"></script>
+<script src="assets/js/cip-projects-data.min.js?v=b87498b050"></script>
+<script src="assets/js/performance-context.min.js?v=8abc16a486"></script><script src="assets/js/budget-data.min.js?v=ba32ae9516"></script>
 <script src="assets/js/independent-agencies-data.min.js?v=ee6a8f1e6e"></script>
-<script src="assets/js/nav.min.js?v=4c2066f88d"></script>
+<script src="assets/js/nav.min.js?v=263e88f5ea"></script>
 <script>
 (function(){
   "use strict";
@@ -201,7 +201,7 @@
     var amount = Math.abs(number(value));
     var sign = number(value) < 0 ? "−" : "";
     if(amount >= 1000000000) return sign + "$" + (amount / 1000000000).toFixed(1).replace(/\.0$/, "") + "B";
-    if(amount >= 1000000) return sign + "$" + (amount / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+    if(amount >= 1000000) return sign + "$" + (Math.round(amount / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M";
     if(amount >= 1000) return sign + "$" + Math.round(amount / 1000).toLocaleString("en-US") + "K";
     return sign + "$" + Math.round(amount).toLocaleString("en-US");
   }
@@ -263,7 +263,7 @@
     var staffing = data.staffing || [];
     var totalFte = staffing.reduce(function(total,row){ return total + number(row[2027]); },0);
 
-    var capitalRows = expenditures.filter(function(row){ return String(row.Object_Type || "").trim().toLowerCase() === "capital outlay" && fundCode(row) !== "107" && !window.WCBudgetData.isLibraryMaterialsRow(row); });
+    var capitalRows = expenditures.filter(window.WCBudgetData.isCapitalBudgetRow);
     var totalCapital = sum(capitalRows, "FY2027_Proposed");
     var departmentTotal = window.WCBudgetData.getDepartmentBudgetTotal(data);
     var constitutionalTotal = window.WCBudgetData.getConstitutionalOfficersBudgetTotal(data);
@@ -493,6 +493,6 @@
   });
 })();
 </script>
-<script src="assets/js/home-explorer-modal.min.js?v=c6af947b17"></script>
+<script src="assets/js/home-explorer-modal.min.js?v=bdfe976527"></script>
 </body>
 </html>

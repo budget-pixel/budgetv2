@@ -347,7 +347,7 @@
     var absolute = Math.abs(amount);
     var sign = amount < 0 ? "−" : "";
     if (absolute >= 1000000000) return sign + "$" + (absolute / 1000000000).toFixed(1).replace(/\.0$/, "") + "B";
-    if (absolute >= 1000000) return sign + "$" + (absolute / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+    if (absolute >= 1000000) return sign + "$" + (Math.round(absolute / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M";
     if (absolute >= 1000) return sign + "$" + Math.round(absolute / 1000).toLocaleString("en-US") + "K";
     return sign + "$" + Math.round(absolute).toLocaleString("en-US");
   }
@@ -407,9 +407,7 @@
     Promise.all([budgetReady, projectsReady]).then(function (results) {
       var data = results[0];
       var projects = Array.isArray(results[1]) ? results[1] : [];
-      var capitalRows = (data.expenditures || []).filter(function (row) {
-        return String(row.Object_Type || "").trim().toLowerCase() === "capital outlay" && fundCode(row) !== "107";
-      });
+      var capitalRows = (data.expenditures || []).filter(window.WCBudgetData.isCapitalBudgetRow);
       var total = capitalRows.reduce(function (sum, row) { return sum + (Number(row.FY2027_Proposed) || 0); }, 0);
       var prior = capitalRows.reduce(function (sum, row) { return sum + (Number(row.FY2026_Original_Budget || row.FY2026_Budget) || 0); }, 0);
       var byFund = {};
@@ -461,6 +459,13 @@
         if (touristBudgetedElsewhere.some(function (fragment) { return title.indexOf(fragment) !== -1; })) return false;
         return hasFy2027Funding(project);
       });
+      // Projects only, matching the ledger's own total. The fund's equipment
+      // purchases are on the Machinery, Vehicles, & Equipment card.
+      var touristProjectsTotal = touristProjects.reduce(function (sum, project) {
+        return sum + (project.funding_by_year || []).filter(function (year) {
+          return year.year === "FY2027";
+        }).reduce(function (yearSum, year) { return yearSum + (Number(year.amount_value) || 0); }, 0);
+      }, 0);
       var sheriffProjects = projects.filter(function (project) {
         return project && !project.is_legacy_in_house_engineering_row &&
           String(project.department_filter || "").trim().toLowerCase() === "sheriff" &&
@@ -469,7 +474,7 @@
       var sheriffFy2027Count = sheriffProjects.filter(hasFy2027Funding).length;
       var cards = [
         { title: "Transportation, Infrastructure and Facilities Capital Ledger", href: "pages/cip-capital-projects.html", amount: transportationInfrastructureTotal, badge: projectBadge(activeProjects) },
-        { title: "Tourist Development Fund Capital Ledger", href: "pages/cip-tourist-development.html", amount: byFund["111"] || 0, badge: projectBadge(touristProjects.length) },
+        { title: "Tourist Development Fund Capital Ledger", href: "pages/cip-tourist-development.html", amount: touristProjectsTotal, badge: projectBadge(touristProjects.length) },
         { title: "Sheriff Capital Project Ledger", href: "pages/cip-sheriff.html", amount: sheriffProjects.reduce(function (sum, project) {
           return sum + (project.funding_by_year || []).filter(function (year) {
             return year.year === "FY2027";
@@ -480,12 +485,12 @@
         { title: "Sidewalk Fund Capital Ledger", href: "pages/sidewalk-fund.html", amount: byFund["115"] || 0 }
       ];
       var cardHtml = cards.map(function (card) {
-        var scope = card.href.indexOf('cip-sheriff') !== -1 ? 'Capital Projects Fund projects; included in County capital outlay' : card.href.indexOf('machinery') !== -1 ? 'Equipment schedule; overlaps fund capital budgets' : 'Capital-outlay appropriations in the selected funds';
+        var scope = card.href.indexOf('cip-sheriff') !== -1 ? 'Capital Projects Fund projects; included in County capital outlay' : card.href.indexOf('machinery') !== -1 ? 'Vehicles, machinery, and equipment for County departments' : card.href.indexOf('cip-tourist-development') !== -1 ? 'Capital projects only; equipment is listed separately' : 'Capital-outlay appropriations in the selected funds';
         return '<a href="' + escapeHtml(card.href) + '" data-explorer-popup-trigger="' + escapeHtml(card.title) + '"><div class="wc-revenue-card-head"><div class="wc-revenue-card-head-main"><strong>' + escapeHtml(card.title) + '</strong><b class="wc-revenue-card-amount">' + escapeHtml(compactCurrency(card.amount)) + '</b><small class="wc-revenue-card-share">' + scope + '</small></div>' +
           (card.badge ? '<div class="wc-revenue-card-badge-stack"><span class="wc-personnel-dept-fte-badge">' + escapeHtml(card.badge) + '</span></div>' : '') +
           '</div></a>';
       }).join("");
-      modalBody.innerHTML = '<section class="wc-department-explorer"><div class="wc-department-explorer-head"><div><h2>Capital Budget</h2><p>Find a capital project or choose a ledger to explore infrastructure, facilities, machinery, and equipment. The machinery and equipment schedule can overlap fund capital budgets, so adding all ledger totals may double-count spending.</p>' +
+      modalBody.innerHTML = '<section class="wc-department-explorer"><div class="wc-department-explorer-head"><div><h2>Capital Budget</h2><p>Find a capital project or choose a ledger to explore infrastructure, facilities, machinery, and equipment. The six ledgers add up to the County capital outlay total. Library materials and the Constitutional Officers&rsquo; own capital are counted in those budgets instead.</p>' +
           '<div class="wc-capital-head-tools">' +
           '<div class="wc-home-search-input-wrap wc-capital-head-search">' +
             '<form class="wc-home-search-form" data-capital-project-search-form role="search" aria-label="Search capital projects">' +

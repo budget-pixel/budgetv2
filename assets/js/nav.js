@@ -304,7 +304,7 @@
       function(){
         loadWcScriptOnce(
           "wc-budget-search-script",
-          wcBudgetAssetBaseUrl + "js/search.js?v=c1d7396e77",
+          wcBudgetAssetBaseUrl + "js/search.js?v=c0a17c89e7",
           function(){
             var fallbackSlot = document.querySelector(".wc-nav-search-slot-fallback");
             if(fallbackSlot && fallbackSlot.parentNode){
@@ -2114,7 +2114,7 @@
       if(document.getElementById("wc-cip-projects-loader")) return;
       var script = document.createElement("script");
       script.id = "wc-cip-projects-loader";
-      script.src = wcBudgetAssetBaseUrl + "js/cip-projects-data.js?v=a5eab8b497";
+      script.src = wcBudgetAssetBaseUrl + "js/cip-projects-data.js?v=384e7d985b";
       script.onload = function(){
         Promise.resolve(window.wcCipProjectsReady).then(function(){ if(input.value) renderDropdown(input.value); });
       };
@@ -2153,6 +2153,17 @@
         hideDropdown();
       }
     });
+    // Picking a result ends the search: the page opens in the popup under this
+    // same header, so close the list and clear the box. Capture phase, because
+    // capital project links stop the click; deferred, so the link's own
+    // handling finishes before it is removed.
+    dropdown.addEventListener("click", function(event){
+      if(!event.target.closest(".wc-nav-search-bar-result")) return;
+      setTimeout(function(){
+        input.value = "";
+        hideDropdown();
+      }, 0);
+    }, true);
     form.addEventListener("submit", function(event){
       event.preventDefault();
       var resultLinks = getResultLinks();

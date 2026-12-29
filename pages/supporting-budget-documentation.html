@@ -315,7 +315,7 @@ window.wcBudgetPages = [
 ];
 </script>
 <script src="../assets/js/search-data.min.js?v=8724358a25"></script>
-<script src="../assets/js/nav.min.js?v=4c2066f88d"></script>
+<script src="../assets/js/nav.min.js?v=263e88f5ea"></script>
 <script>
 // FY 2028 cards open the OMB access pop-up at the top of the site (not
 // inside this pop-up); it opens the requests or workshop pop-up next.
@@ -376,7 +376,7 @@ document.addEventListener("click",function(event){
     if(window.WCBudgetData) return Promise.resolve();
     return new Promise(function(resolve,reject){
       var script=document.createElement("script");
-script.src="../assets/js/budget-data.min.js?v=87e0bf8226";
+script.src="../assets/js/budget-data.min.js?v=ba32ae9516";
       script.onload=resolve;
       script.onerror=reject;
       document.head.appendChild(script);

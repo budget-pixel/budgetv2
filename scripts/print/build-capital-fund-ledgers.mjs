@@ -63,7 +63,7 @@ const sharedCss = `
   .num{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
   tr.grand td{ border-top:1.5px solid #003f28; border-bottom:0; font-weight:800; color:#003f28; background:#fff; padding-top:5px; }
   .fund-table th:nth-child(1){ width:22%; } .fund-table th:nth-child(2){ width:44%; } .fund-table th:nth-child(3){ width:14%; text-align:right; } .fund-table th:nth-child(4){ width:20%; text-align:right; }
-  .dept-table th:nth-child(1){ width:46%; } .dept-table th:nth-child(2){ width:18%; text-align:right; } .dept-table th:nth-child(3){ width:36%; text-align:right; }
+  .dept-table th:nth-child(1){ width:64%; } .dept-table th:nth-child(2){ width:36%; text-align:right; }
   .item-table th:nth-child(1){ width:42%; } .item-table th:nth-child(2){ width:19%; } .item-table th:nth-child(3){ width:16%; } .item-table th:nth-child(4){ width:12%; } .item-table th:nth-child(5){ width:11%; text-align:right; }
   .item-table2{ margin-bottom:.06in; }
   .item-table2 th:nth-child(1){ width:78%; } .item-table2 th:nth-child(2){ width:22%; text-align:right; }
@@ -270,9 +270,9 @@ const EMERGENCY_MANAGEMENT_ITEMS = [
 ];
 
 function deptTable(rows) {
-  return `<table class="dept-table"><thead><tr><th>Department</th><th>Items</th><th>FY 2027 Amount</th></tr></thead><tbody>
-    ${rows.map((r) => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${money(r[2])}</td></tr>`).join("")}
-    <tr class="grand"><td>All Departments</td><td class="num">77</td><td class="num">${money(MACHINERY_TOTAL)}</td></tr>
+  return `<table class="dept-table"><thead><tr><th>Department</th><th>FY 2027 Amount</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr><td>${r[0]}</td><td class="num">${money(r[2])}</td></tr>`).join("")}
+    <tr class="grand"><td>All Departments</td><td class="num">${money(MACHINERY_TOTAL)}</td></tr>
   </tbody></table>`;
 }
 
@@ -499,12 +499,6 @@ const PROJECT_DETAILS = {
   "CR 280 Bob Sikes Roadway Resurfacing Project Phase 1": ["Rehabilitation", "Construction anticipated in 2027", "No material new operating cost; rehabilitation may reduce near-term repairs.", "Adds safety and drainage improvements while extending pavement life."]
   ,"Beach Renourishment (Additional Funds for Future Project)": ["Recurring capital commitment", "Future project reserve", "No new FY 2027 operating cost; future project costs will be defined with scope.", "Preserves shoreline, storm protection, public beaches, and the tourism asset.", "Funded in FY 2027"]
   ,"30A Gateway Improvements": ["Improvement", "Project development", "Operating impact will be evaluated with the final scope.", "Improves a major visitor gateway and supporting public infrastructure.", "Funded in FY 2027"]
-  ,"US 331 Bridge Lighting": ["Improvement", "Previously funded", "The state owns and operates the bridge. The lighting adds no County operating costs.", "Improves nighttime visibility and the appearance of a major gateway.", "Funded in a prior year"]
-  ,"Boardwalk Dune Walkover Repair/Replacement": ["Rehabilitation", "Previously funded", "Replacement may reduce near-term repair exposure.", "Preserves safe public beach access and protects sensitive dunes.", "Funded in a prior year"]
-  ,"Multi-use Path, 30A Rebuild 83 to 393": ["Rehabilitation", "Previously funded", "Path maintenance remains within the existing tourism infrastructure program.", "Preserves a heavily used pedestrian and bicycle connection.", "Funded in a prior year"]
-  ,"Transit Program, Gulfview &amp; Blue Mountain": ["Service infrastructure", "Previously funded", "Any continuing service cost is managed through the applicable tourism program.", "Supports visitor mobility and reduces parking and roadway pressure.", "Funded in a prior year"]
-  ,"Dune Allen Hardscaping Project": ["Improvement", "Previously funded", "Operating impact will follow the final project scope.", "Improves durability and function of public visitor infrastructure.", "Funded in a prior year"]
-  ,"Deer Lake Path Realignment": ["Rehabilitation", "Previously funded", "Maintenance remains within the existing tourism infrastructure program.", "Improves access and protects the surrounding natural resource.", "Funded in a prior year"]
   ,"Freeport 3280/Bear Creek Fire Station": ["New facility", "Project development", "Future facility and maintenance costs will be addressed through Sheriff operations.", "Improves fire and emergency-response coverage in the Freeport service area.", "Funded in FY 2027"]
   ,"Pleasant Ridge Fire Station": ["New facility", "Project development", "Future facility and maintenance costs will be addressed through Sheriff operations.", "Improves fire and emergency-response coverage in the service area.", "Funded in FY 2027"]
   ,"Sheriff Triumph Radio Project": ["Public-safety system", "Implementation", "Ongoing system maintenance and technology replacement will continue after completion.", "Improves countywide coverage, reliability, and interoperability for first responders.", "Grant funded"]
@@ -594,36 +588,22 @@ const TOURIST_ADOPTED = [
   ["30A Gateway Improvements", 600000]
 ];
 const TOURIST_ADOPTED_TOTAL = 11350000;
-const TOURIST_ADDITIONAL = [
-  ["US 331 Bridge Lighting", 6000000],
-  ["Boardwalk Dune Walkover Repair/Replacement", 1000000],
-  ["Multi-use Path, 30A Rebuild 83 to 393", 1000000],
-  ["Transit Program, Gulfview &amp; Blue Mountain", 1000000],
-  ["Dune Allen Hardscaping Project", 750000],
-  ["Deer Lake Path Realignment", 500000]
-];
-const TOURIST_ADDITIONAL_TOTAL = 10250000;
 
 const touristPage = `
   <section class="tourist-capital-page">
     <header><span>Walton County, Florida</span><em>Fiscal Year 2027</em></header>
     <small class="kicker">Capital Improvement Plan</small>
     <h1>Tourist Development Fund Capital Ledger</h1>
-    <p class="intro">The funded FY 2027 tourism capital program contains only beach renourishment and the 30A Gateway project. Other active projects, funded in prior years, are listed below for reference.</p>
-    <div class="stat-strip">
+    <p class="intro">The funded FY 2027 tourism capital program contains only beach renourishment and the 30A Gateway project.</p>
+    <div class="stat-strip" style="grid-template-columns:repeat(3,1fr)">
       <div class="stat-card"><b>${money(TOURIST_ADOPTED_TOTAL)}</b><span>FY 2027 Funded</span></div>
       <div class="stat-card"><b>2</b><span>FY 2027 Funded Projects</span></div>
-      <div class="stat-card"><b>${money(TOURIST_ADDITIONAL_TOTAL, true)}</b><span>Previously Funded</span></div>
       <div class="stat-card"><b>100%</b><span>Tourist Development Taxes</span></div>
     </div>
     <h2>Funding by Revenue Source</h2>
     ${fundTable([["Tourist Development Fund", "Tourist Development Taxes", "100.0%", TOURIST_ADOPTED_TOTAL]], TOURIST_ADOPTED_TOTAL)}
     <h2>FY 2027 Funded Projects</h2>
     ${decisionProfileTable(TOURIST_ADOPTED.map((r) => [r[0], "Tourist Development Fund &middot; Tourist Development Taxes", r[1]]), TOURIST_ADOPTED_TOTAL, true)}
-    <h2>Previously Funded Projects</h2>
-    <p class="intro">These Tourist Development Tax projects were funded in prior years. The $6,000,000 US 331 Bridge Lighting project and other amounts below are excluded from the $11,350,000 FY 2027 tourism total and the $43.8 million FY 2027 capital program.</p>
-    ${decisionProfileTable(TOURIST_ADDITIONAL.map((r) => [r[0], "Tourist Development Fund &middot; Tourist Development Taxes", r[1]]), TOURIST_ADDITIONAL_TOTAL, true)}
-    <p class="note">Beach renourishment is an ongoing capital commitment because shoreline restoration is periodically required. Its FY 2027 appropriation remains capital rather than operating spending; the previously funded projects above are shown for reference.</p>
     <footer><span>FY 2027 Final Budget</span><b>${"{{PAGE1}}"}</b></footer>
   </section>
 `;

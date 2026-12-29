@@ -250,7 +250,7 @@ const PROCESS = [
   ["Identify Need", "Departments identify infrastructure, facility, equipment, mobility, and public service needs."],
   ["Evaluate Funding", "OMB reviews available revenues, restrictions, grants, timing, and long-term financial impact."],
   ["Prioritize Projects", "Projects are reviewed against community needs, operational priorities, readiness, and policy direction."],
-  ["Adopt Budget", "Appropriated projects become part of the annual budget, while the five-year CIP remains a planning guide."]
+  ["Adopt Budget", "Appropriated projects become part of the annual budget, while the five-year capital project plan remains a planning guide."]
 ];
 
 const page1 = `
@@ -340,10 +340,10 @@ const page2 = `
     <h2>Is Capital Spending Going Up or Down?</h2>
     <div class="chart-wrap">
       <div class="chart">${CHART.map(([y, v, prior]) => `<div class="bar-col"><div class="amt">$${v.toFixed(1)}M</div><div class="bar ${prior ? "prior" : "adopted"}" style="height:${(v / CHART_MAX * 100).toFixed(0)}%"></div><div class="yr">${y}</div></div>`).join("")}</div>
-      <div class="legend"><span><i style="background:#c9d6cd"></i>Historical capital spending (FY 2023&ndash;FY 2026)</span><span><i style="background:#0b7741"></i>Final five-year plan (FY 2027&ndash;FY 2031)</span></div>
+      <div class="legend"><span><i style="background:#c9d6cd"></i>Historical capital spending (FY 2023&ndash;FY 2026)</span><span><i style="background:#0b7741"></i>Final five-year capital project plan (FY 2027&ndash;FY 2031)</span></div>
     </div>
-    <p class="trend">The five-year work plan moves from $43.8M in FY 2027 to $35.3M in FY 2031, an $8.5M or 19% decrease, with a temporary rise to $43.2M in FY 2030 as several major facility and infrastructure phases are scheduled.</p>
-    <p class="footnote">FY 2027-FY 2031 exclude grant-funded projects, Sheriff/Fine and Forfeiture Fund projects, and tourism projects already funded in prior years. FY 2023-FY 2026 are historical annual capital totals shown for context. All future-year amounts are planning estimates re-evaluated each budget cycle.</p>
+    <p class="trend">The five-year capital project plan moves from $43.8M in FY 2027 to $35.3M in FY 2031, an $8.5M or 19% decrease, with a temporary rise to $43.2M in FY 2030 as several major facility and infrastructure phases are scheduled.</p>
+    <p class="footnote">FY 2027-FY 2031 exclude grant-funded projects and Sheriff/Fine and Forfeiture Fund projects. FY 2023-FY 2026 are historical annual capital totals shown for context. All future-year amounts are planning estimates re-evaluated each budget cycle.</p>
 
     <footer><span>FY 2027 Final Budget</span><b>${startPage + 1}</b></footer>
   </section>
@@ -372,10 +372,10 @@ const page3 = `
         ["Funded FY 2027 Capital Program", "$43,795,734"]
       ].map(([name, amount], i, rows) => `<div class="prow${i === rows.length - 1 ? " total" : ""}"><div class="plabel">${name}</div><div class="pnum">${amount}</div></div>`).join("")}
     </div>
-    <p class="footnote"><b>Presented separately and excluded from the funded FY 2027 program:</b> $15,299,176 of grant projects ($10,076,335 awarded and $5,222,841 requested but not yet awarded); $2,000,000 in the Sheriff/Fine and Forfeiture Fund; and $10,250,000 of tourism projects funded in prior years. Including those items produces a broader identified project inventory of $71,344,910.</p>
+    <p class="footnote"><b>Presented separately and excluded from the funded FY 2027 program:</b> $15,299,176 of grant projects ($10,076,335 awarded and $5,222,841 requested but not yet awarded) and $2,000,000 in the Sheriff/Fine and Forfeiture Fund. Including those items produces a broader identified project inventory of $61,094,910.</p>
 
     <h2>The Largest Commitments in FY 2027</h2>
-    <p class="body">The largest funded FY 2027 commitments are shown first. Grant-funded projects, the Sheriff/Fine and Forfeiture project, and tourism projects funded in prior years are excluded from this ranking.</p>
+    <p class="body">The largest funded FY 2027 commitments are shown first. Grant-funded projects and the Sheriff/Fine and Forfeiture project are excluded from this ranking.</p>
     <div class="proj-table">
       <div class="prow head"><div class="plabel">Project</div><div class="pfund">Fund &middot; Department</div><div class="pnum">Amount</div></div>
       ${TOP_PROJECTS.map(([n, f, a]) => `<div class="prow"><div class="plabel">${n}</div><div class="pfund">${f}</div><div class="pnum">${a}</div></div>`).join("")}

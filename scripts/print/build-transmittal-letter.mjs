@@ -197,6 +197,7 @@ const html = `<!doctype html>
     font-size:8.6pt;
     font-weight:800;
   }
+  .fund-card small{ margin-left:4pt; color:#68786f; font-size:8.6pt; }
   .fund-card em.is-down{ color:#a24b1e; }
   .signature-block{
     margin-top:.06in;
@@ -240,13 +241,13 @@ const html = `<!doctype html>
         <h1>Transmittal Letter</h1>
         <p class="byline">A budget message from the Chief Financial Officer</p>
         <p class="salutation">To the Honorable Walton County Board of County Commissioners:</p>
-        <p>In accordance with Section 129.03(3), Florida Statutes, I am pleased to transmit Walton County&rsquo;s final budget for Fiscal Year 2027. The adopted plan totals $345.2 million. It maintains current services while funding public safety, infrastructure, and the staffing a growing county needs.</p>
+        <p>In accordance with Section 129.03(3), Florida Statutes, I am pleased to transmit Walton County&rsquo;s final budget for Fiscal Year 2027. The adopted net budget totals $345,223,508. It maintains current services while funding public safety, infrastructure, and the staffing a growing county needs.</p>
         <p>The Board shaped this budget most directly at the tentative hearing, where it reduced the proposed countywide operating millage from 3.4347 to 3.2500 mills. That change lowers estimated property tax revenue by about $8.6 million. Rather than reduce services to absorb it, the Board kept the expenditure plan as proposed and balanced the difference with about $8 million of General Fund balance. Because that draws on accumulated reserves rather than new recurring revenue, the County will need to watch reserve levels and future recurring costs closely.</p>
         <p>Within that framework, the final budget makes four principal commitments:</p>
         <ul>
           <li><strong>Services:</strong> maintain current service levels and fully fund the Sheriff, the other Constitutional Officers, and statutory obligations.</li>
-          <li><strong>Capital:</strong> invest $51.1 million in capital, including $43.8 million in funded projects for roads, drainage, facilities, and other public assets, along with vehicles, machinery, and equipment.</li>
-          <li><strong>Staffing:</strong> add a net 16 positions where workload requires it, fund a 3% cost-of-living adjustment, and increase the Self-Insurance Fund balance to meet the required 60-day claims reserve.</li>
+          <li><strong>Capital:</strong> invest $50.9 million in capital, including $43.8 million in funded projects for roads, drainage, facilities, and other public assets, along with $7.1 million in vehicles, machinery, and equipment.</li>
+          <li><strong>Staffing:</strong> add a net 16 positions where workload requires it (12 for the Board, 4 for Constitutional Officers), fund a 3% cost-of-living adjustment, and increase the Self-Insurance Fund to meet the required 60-day claims reserve.</li>
           <li><strong>Reserves:</strong> fund $50.3 million of the General Fund&rsquo;s $51.7 million target and fully fund the Tourist Development ($107.7 million), Transportation ($11.8 million), and Solid Waste ($11.2 million) reserve targets.</li>
         </ul>
         <p>The pages that follow detail the revenue assumptions, reserve effects, staffing changes, capital projects, and performance measures behind these commitments.</p>
@@ -271,7 +272,7 @@ const html = `<!doctype html>
             <i class="stat-page">p. ${newPage(52)}</i>
           </div>
           <div class="stat">
-            <b>$51.1M</b>
+            <b>$50.9M</b>
             <span>Capital Budget</span>
             <i class="stat-page">p. ${newPage(109)}</i>
           </div>
@@ -333,14 +334,14 @@ const html = `<!doctype html>
     <h2 style="margin-top:.4in">Budget Summary</h2>
     <p>The Board has adopted a $345.2 million FY 2027 final budget, an increase of $17.3 million, or 5.3%, over the FY 2026 final budget of $327.9 million. The County operating millage rate is reduced to 3.2500 mills, following rates of 3.6000 in FY 2024, 3.5750 in FY 2025, and 3.5190 in FY 2026. Property taxes remain the County&rsquo;s largest revenue source at $153.0 million. Public Safety remains the largest expenditure function at $126.6 million, reflecting the Sheriff&rsquo;s Office budget and the County&rsquo;s own public-safety operations.</p>
 
-    <h2>Fund Highlights</h2>
+    <h2>Spending by Function</h2>
     <div class="fund-grid">
-      <div class="fund-card"><strong>General Fund</strong><b>$81.2M</b><em class="is-down">&minus;2.7%</em></div>
-      <div class="fund-card"><strong>Transportation Fund</strong><b>$30.7M</b><em>+15.3%</em></div>
-      <div class="fund-card"><strong>Sheriff (Fine &amp; Forfeiture) Fund</strong><b>$114.1M</b><em>0.0%</em></div>
-      <div class="fund-card"><strong>Tourist Development Fund</strong><b>$59M</b><em>+14.5%</em></div>
-      <div class="fund-card"><strong>Solid Waste Fund</strong><b>$23.1M</b><em>+4.6%</em></div>
-      <div class="fund-card"><strong>Capital Projects Fund</strong><b>$27.6M</b><em>+35.8%</em></div>
+      <div class="fund-card"><strong>Public Safety</strong><b>$126.6M</b><em class="is-down">&minus;0.3%</em></div>
+      <div class="fund-card"><strong>Economic Environment</strong><b>$62.8M</b><em>+13.9%</em><small>mostly tourism</small></div>
+      <div class="fund-card"><strong>General Government</strong><b>$59.5M</b><em class="is-down">&minus;0.6%</em></div>
+      <div class="fund-card"><strong>Transportation</strong><b>$58.1M</b><em>+20.7%</em></div>
+      <div class="fund-card"><strong>Physical Environment</strong><b>$24.6M</b><em>+3.5%</em></div>
+      <div class="fund-card"><strong>All Other Functions</strong><b>$13.7M</b><em class="is-down">&minus;3.4%</em></div>
     </div>
 
     <h2>Investing in Our Workforce</h2>

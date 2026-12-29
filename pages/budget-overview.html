@@ -28,11 +28,11 @@
 </div>
 
 <script src="../assets/js/search-data.min.js?v=8724358a25"></script>
-<script src="../assets/js/performance-context.min.js?v=8abc16a486"></script><script src="../assets/js/budget-data.min.js?v=87e0bf8226"></script>
+<script src="../assets/js/performance-context.min.js?v=8abc16a486"></script><script src="../assets/js/budget-data.min.js?v=ba32ae9516"></script>
 <script src="../assets/js/independent-agencies-data.min.js?v=ee6a8f1e6e"></script>
-<script src="../assets/js/cip-projects-data.min.js?v=32db841b40"></script>
+<script src="../assets/js/cip-projects-data.min.js?v=b87498b050"></script>
 <script src="../assets/js/cip-overview.min.js?v=31f311433b"></script>
-<script src="../assets/js/nav.min.js?v=4c2066f88d"></script>
+<script src="../assets/js/nav.min.js?v=263e88f5ea"></script>
 <script src="../assets/js/budget-pdf.min.js?v=9435604115"></script>
 <script>
   (function(){
@@ -374,6 +374,9 @@
     // pageProjectMatches/ledgerCardStats), plus the same FY2027 capital
     // outlay by fund code it derives from budget-data.js, so the numbers
     // shown here always match what each ledger page itself reports.
+    // Funded in prior years, so not part of the FY2027 tourism total (same
+    // list as budgetedElsewhereTitles in cip-tourist-development.html).
+    var TOURIST_PREVIOUSLY_FUNDED = ["us 331 bridge lighting", "boardwalk dune walkover repair/replacement", "deer lake path realignment", "dune allen hardscaping project", "miramar beach parking facility", "multi-use path - 30a rebuild 395 to eastern lake", "multi-use path - 30a rebuild 83 to 393", "santa rosa beach performing arts park", "transit program gulfview & blue mountain", "walton dunes beach access"];
     var CAPITAL_LEDGER_PROJECT_MATCHERS = {
       capitalTransportation: function(project){
         if(String(project && project.department_filter || "").toLowerCase() === "sheriff") return false;
@@ -381,8 +384,9 @@
         return funding === "transportation fund" || funding === "capital projects fund" || funding === "general fund";
       },
       capitalTouristDevelopment: function(project){
+        var title = String(project && project.title || "").toLowerCase();
         return String(project && project.funding || "").toLowerCase() === "tourist development fund" &&
-          String(project && project.title || "").toLowerCase().indexOf("us 331 bridge lighting") === -1;
+          !TOURIST_PREVIOUSLY_FUNDED.some(function(name){ return title.indexOf(name) !== -1; });
       },
       capitalSheriff: function(project){
         return String(project && project.department_filter || "").toLowerCase() === "sheriff" &&

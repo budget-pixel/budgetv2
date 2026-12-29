@@ -133,6 +133,30 @@ for (const section of sections) {
   capitalBudget.items = capitalBudget.items.filter((item) => !(Array.isArray(item) && item[0] === "Capital Funding and Delivery Dashboard"));
   for (const section of sections) if (section.items) section.items.sort((a, b) => (Array.isArray(a) ? a[1] : 0) - (Array.isArray(b) ? b[1] : 0));
 }
+// Final listing (2026-12-29). Pages here are published page numbers.
+// The award, letter, and overall guide sit in their own group ahead of the
+// numbered sections. Section guides are not listed, because the overall
+// guide says every section begins with one. Names match each page's title.
+const FRONT_TITLES = ["GFOA Distinguished Budget Presentation Award", "Transmittal Letter", "Reader’s Guide to the FY 2027 Budget"];
+const frontItems = county.items.filter((item) => FRONT_TITLES.includes(item[0]));
+{
+  const omit = new Set([...FRONT_TITLES, "Reader’s Guide", "Budget Process (continued)", "Capital Budget Chapter Cover"]);
+  const rename = {
+    "Constitutional Officers Ledger": "Constitutional Officers and Board Office Ledger",
+    "Public Value": "What Residents Receive",
+    "Workforce Budget": "People, Cost and Capacity",
+    "Machinery, Vehicles and Equipment Ledger": "Machinery, Vehicles, & Equipment Ledger",
+    "Glossary, Acronyms and Frequently Asked Questions": "Glossary, Acronyms & FAQ",
+    "Statistical and Supplemental Information": "Statistical & Supplemental Information"
+  };
+  for (const section of sections) section.items = section.items.filter((item) => !omit.has(item[0])).map((item) => [rename[item[0]] || item[0], item[1], item[2]]);
+  const add = (title, ...items) => {
+    const section = sections.find((entry) => entry.title === title);
+    section.items = [...section.items, ...items].sort((a, b) => a[1] - b[1]);
+  };
+  add("Introduction and Our County", ["Discover Walton County", 11], ["County Commissioners and Constitutional Officers", 12]);
+  add("Glossary, Statistical, and Supplemental Information", ["Glossary of Budget Terms", 134]);
+}
 sections.forEach((section, index) => { section.number = String(index + 1).padStart(2, "0"); });
 // List department groups in the order their first page appears in the book.
 const firstPage = (g) => g[1] ?? Math.min(...g[2].map((c) => c[1]));
@@ -143,8 +167,8 @@ sections.forEach((section) => { if (section.groups) section.groups.sort((x, y) =
 // and Workforce Budget are each their own (shorter) chapter box.
 // Two printed pages now that the chapter descriptions are gone.
 const PAGE_GROUPS = [
-  { footer: 5, titles: ["Introduction and Our County", "Financial Overview", "Budget Process", "Constitutional Officer Budget", "Other Agencies and Court-Related Functions Budget"] },
-  { footer: 6, titles: ["Program and Service Budget", "Board Department Budgets", "Workforce Budget", "Capital Budget", "Glossary, Statistical, and Supplemental Information"] }
+  { footer: 6, titles: ["Introduction and Our County", "Financial Overview", "Budget Process", "Constitutional Officer Budget", "Other Agencies and Court-Related Functions Budget"] },
+  { footer: 7, titles: ["Program and Service Budget", "Board Department Budgets", "Workforce Budget", "Capital Budget", "Glossary, Statistical, and Supplemental Information"] }
 ];
 
 const css = `@page{size:letter portrait;margin:0}*{box-sizing:border-box}html,body{margin:0}body{font-family:Arial,Helvetica,sans-serif;color:#173229}.page{position:relative;width:8.5in;height:11in;padding:.5in .62in .56in;page-break-after:always}.page:last-child{page-break-after:auto}header{display:flex;justify-content:space-between;padding-bottom:9px;border-bottom:1px solid #63736b;color:#53665d;font-size:8pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase}header em{font-style:normal}.chapter{margin-top:.14in}.chapter:first-of-type{margin-top:.16in}.chapter-head{display:grid;grid-template-columns:.48in 1fr;align-items:center;min-height:.46in;padding:.05in .12in;background:#f6f4eb;border-left:4px solid #d1be78;border-radius:0 8px 8px 0}.chapter-number{color:#b89521;font:800 15pt/1 Georgia,serif}.chapter-title{color:#003f28;font:800 12.3pt/1.1 Georgia,serif;letter-spacing:-.01em}.chapter.draft .chapter-head{background:#fbf7e8;border:1px solid #d1be78;border-left:4px solid #d1be78}.subtitle{max-width:7in;margin:.04in .04in .07in;color:#52665c;font-size:7.2pt;line-height:1.25}.rows{column-count:2;column-gap:.36in}.row{display:flex;align-items:flex-end;gap:7px;min-height:19px;padding:3px 0;border-bottom:1px solid #e4ebe7;break-inside:avoid;font-size:7.3pt}.row span{font-weight:700}.row i{flex:1;margin-bottom:3px;border-bottom:1px dotted #a8b7af}.row b{min-width:.22in;color:#006231;font-size:7.4pt;text-align:right}.subhead{column-span:all;margin:5px 0 2px;padding-bottom:2px;border-bottom:1px solid #d1be78;color:#a88418;font-size:6.6pt;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.subhead:first-child{margin-top:0}.dept-groups{display:grid;grid-template-columns:1fr 1fr;gap:0 .34in;align-items:start}.dept-col .row{min-height:18px;padding:2.6px 0;font-size:7pt}.dept-group{break-inside:avoid;margin:0 0 4px}.dept-parent{display:flex;align-items:flex-end;gap:6px;min-height:17px;padding:2.2px 0;border-bottom:1px solid #426653;font-size:7pt}.dept-parent span{font-weight:900;color:#003f28}.dept-parent i,.dept-child i{flex:1;margin-bottom:3px;border-bottom:1px dotted #a8b7af}.dept-parent b,.dept-child b{min-width:.22in;color:#006231;font-size:6.9pt;text-align:right}.dept-parent em{display:inline-block;background:#f4ede0;color:#a88418;font-style:normal;font-size:5.4pt;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:8px}.row.overview{border-bottom:2px solid #d1be78;margin-bottom:5px;padding-bottom:5px}.row.overview span{font-style:italic;font-weight:400;color:#52665c}.dept-child{display:flex;align-items:flex-end;gap:6px;min-height:15px;padding:1.8px 0 1.8px .16in;border-bottom:1px solid #eef1ee;font-size:6.4pt}.dept-child span{font-weight:400;color:#41564c}.dept-child span:before{content:'\\2013  ';color:#b89521}footer{position:absolute;left:.62in;right:.62in;bottom:.28in;display:flex;justify-content:space-between;border-top:1px solid #cbd8d1;padding-top:7px;color:#68786f;font-size:7.5pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase}`;
@@ -164,11 +188,15 @@ function renderRows(s){
   return `<main class="dept-groups"><div class="dept-col">${summaryHtml}${groupHtml(left)}</div><div class="dept-col">${groupHtml(right)}</div></main>`;
 }
 const byTitle = Object.fromEntries(sections.map(s => [s.title, s]));
+const titleCss = `.page{padding-top:.5625in}.toc-title{margin:.17in 0 0;color:#003f28;font:700 23pt/1.1 Georgia,serif;letter-spacing:-.01em}.toc-title.continued{margin-top:.14in;font-size:16pt}.toc-title small{color:#68786f;font:400 9.5pt/1 Georgia,serif;letter-spacing:0}.toc-front{margin-top:.08in}.toc-page-2 .chapter:first-of-type{margin-top:.12in}`;
+const titleHtml = (index) => index
+  ? `<h2 class="toc-title continued">Table of Contents <small>(continued)</small></h2>`
+  : `<h1 class="toc-title">Table of Contents</h1><main class="rows toc-front">${frontItems.map(([label, number]) => `<div class="row"><span>${label}</span><i></i><b>${number}</b></div>`).join("")}</main>`;
 const renderChapter = (s) => `<div class="chapter${s.title.startsWith("Draft") ? " draft" : ""}"><div class="chapter-head"><span class="chapter-number">${s.number}</span><span class="chapter-title">${s.title}</span></div>${renderRows(s)}</div>`;
-const pages = PAGE_GROUPS.map((g,index) => `<section class="page toc-page-${index+1}"><header><span>Walton County, Florida</span><em>Fiscal Year 2027</em></header>${g.titles.map(t => renderChapter(byTitle[t])).join('')}<footer><span>FY 2027 Final Budget</span><b>${g.footer}</b></footer></section>`).join('');
+const pages = PAGE_GROUPS.map((g,index) => `<section class="page toc-page-${index+1}"><header><span>Walton County, Florida</span><em>Fiscal Year 2027</em></header>${titleHtml(index)}${g.titles.map(t => renderChapter(byTitle[t])).join('')}<footer><span>FY 2027 Final Budget</span><b>${g.footer}</b></footer></section>`).join('');
 const browser = await chromium.launch({headless:true});
 const page = await browser.newPage();
-await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Table of Contents</title><style>${css}${firstPageCss}${twoPageCss}</style></head><body>${pages}</body></html>`,{waitUntil:'networkidle'});
+await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Table of Contents</title><style>${css}${firstPageCss}${twoPageCss}${titleCss}</style></head><body>${pages}</body></html>`,{waitUntil:'networkidle'});
 await capturePublicationHtml(page, outPath);
 await page.pdf({path:outPath,format:'Letter',printBackground:true,preferCSSPageSize:true,tagged:true,outline:true});
 await browser.close();
