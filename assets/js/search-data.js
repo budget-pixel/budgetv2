@@ -539,7 +539,8 @@ var wcHiddenBudgetPageTitles = new Set([
     ],
 
     "Office of Management and Budget": [
-      "omb", "budget office", "management and budget", "budget", "financial planning", "budget development", "budget monitoring", "performance"
+      "omb", "budget office", "management and budget", "budget", "financial planning", "budget development", "budget monitoring", "performance",
+      "opioid", "opioid program", "opioid awards", "core network", "coordinated opioid recovery", "overdose prevention", "nwf health network"
     ],
 
     "Office of the County Attorney": [

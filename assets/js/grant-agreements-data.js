@@ -88,4 +88,106 @@
     {"grant": "JAG-C 2026: Safe Connections (JG181)", "financialCode": "10699", "grantor": "Florida Department of Law Enforcement", "departments": ["OMB"], "type": "Federal (passed through FDLE)", "amount": "$11,805.48", "fiscalYear": "2026", "closeOut": "Sept. 30, 2026", "documents": []}
   ]
   };
+
+  // Opioid Program tab on the same page (department-beta.js). Amounts and end
+  // dates come from the signed agreements and the 2026-27 implementation plan
+  // in Amendment No. 2 to agreement V0233. Settlement years
+  // follow the state fiscal year (July 1 to June 30): Year 1 is 2023-24.
+  var OPIOID_DOC = "https://www.mywaltonfl.gov/DocumentCenter/View/";
+  window.wcOpioidProgram = {
+    "office-of-management-and-budget": {
+      // Dates shown above each table; change one when its table changes.
+      fundingUpdated: "December 29, 2026",
+      awardsUpdated: "December 29, 2026",
+      links: [
+        ["Opioid Settlement Grant Program", "https://www.mywaltonfl.gov/1533/Opioid-Settlement-Grant-Program"],
+        ["Allowable Uses", OPIOID_DOC + "43950"]
+      ],
+      sources: [
+        {name: "Year 4 Non-Qualified Opioid Settlement", text: "Walton County\u2019s share of the national legal settlements with opioid makers, distributors and pharmacies. The statewide agreement limits the money to approved uses, such as overdose prevention, addiction treatment and recovery support. It is called non-qualified because the money comes through NWF Health Network instead of directly to the County.", amount: "$186,119", ends: "June 30, 2027", documents: [["Funding Agreement", OPIOID_DOC + "46417/NWFHN-Non-Qualified-Opioid-Agreement-FY26-27"], ["Statewide Settlement Agreement", OPIOID_DOC + "46404/Florida-Opioid-Allocation-and-Statewide-Response-Agreement-2022-06-15-Searchable-PDF-Copy-002"]]},
+        {name: "CORE Network Opioid", text: "The Coordinated Opioid Recovery (CORE) Network is a Florida Department of Children and Families program that connects emergency care, addiction treatment and long-term recovery support. The total is $387,500 for 2026-27 plus $498,270 carried over from 2025-26.", amount: "$885,770", ends: "June 30, 2027", documents: [["Funding Agreement", OPIOID_DOC + "46397/NWF-Health-Network-FY26-CORE-Agreement-V0316"]]}
+      ],
+      // NWF Health Network contracts linked beside each year in the Funding by
+      // Year table. Amendment No. 1 raised Year 3 from $235,864 to $239,094.
+      yearDocuments: {
+        "Year 1": [["Non-Qualified Agreement", OPIOID_DOC + "46400/BA_V0137_Walton_Opioid-Settlement_FY23-24"]],
+        "Year 2": [["Non-Qualified Amendment No. 1", OPIOID_DOC + "46403/BA_V0137_Walton_Opioid-Settlement_Amend01"]],
+        "Year 3": [["Non-Qualified Agreement", OPIOID_DOC + "46408/EXECUTED-Walton_V0233_2025"], ["Non-Qualified Amendment No. 1", OPIOID_DOC + "46388/BA_Walton_V0233_01"]],
+        "Year 4": [["Non-Qualified Agreement", OPIOID_DOC + "46417/NWFHN-Non-Qualified-Opioid-Agreement-FY26-27"], ["CORE Agreement", OPIOID_DOC + "46397/NWF-Health-Network-FY26-CORE-Agreement-V0316"]]
+      },
+      // From the Budget Office's Opioid Funding workbook, by fiscal year:
+      // [fiscal year, settlement year, non-qualified, City/County 15%, CORE].
+      // The table shows only the settlement year: 15% payments arrive in a
+      // different fiscal year than the others.
+      // Years 1 to 4 use the funding agreements, the 15% money received and the
+      // CORE funding. CORE shows the $498,270 carried over from 2025-26 (the
+      // County was not awarded $775,000) plus the 2026-27 allocation: $885,770. NWF
+      // Health Network managed the CORE money itself before it came to the County,
+      // so Years 1 and 2 say so instead of an amount; the workbook's CORE Year 2 is 2026-27. The table stops at
+      // settlement Year 18 (2040-41).
+      fundingByYear: [
+        {label: "Received or Under Contract", rows: [
+          ["2023-24", "Year 1", 455091, 57317, null, {4: "Managed by NWF"}],
+          ["2024-25", "Year 2", 217776, 125531, null, {4: "Managed by NWF"}],
+          ["2025-26", "Year 3", 239094, 79146, 498270],
+          ["2026-27", "Year 4", 186119, 68768, 387500]
+        ]},
+        {label: "Estimated Future Funding", rows: [
+          ["2027-28", "Year 5", 186881, 49208, 193750],
+          ["2028-29", "Year 6", 171965, 64124, 193750],
+          ["2029-30", "Year 7", 162556, 69321, 193750],
+          ["2030-31", "Year 8", 165443, 70559, 193750],
+          ["2031-32", "Year 9", 165443, 70559, 193750],
+          ["2032-33", "Year 10", 148167, 65027, 193750],
+          ["2033-34", "Year 11", 135149, 59340, 193750],
+          ["2034-35", "Year 12", 125075, 54953, 193750],
+          ["2035-36", "Year 13", 131855, 59709, 193750],
+          ["2036-37", "Year 14", 131855, 59709, 193750],
+          ["2037-38", "Year 15", 131855, 59709, 193750],
+          ["2038-39", "Year 16", 105632, 52655, 193750],
+          ["2039-40", "Year 17", 105632, 52655, 193750],
+          ["2040-41", "Year 18", 47338, 23562, 193750]
+        ]}
+      ],
+      awards: [
+        {label: "Year 4 Non-Qualified Opioid Settlement", totalNote: "$186,119 in Year 4 funding plus $68,070 carried over from Year 3", rows: [
+          {name: "BeGenerous, Inc.", service: "Prevention education and outreach for youth, families and community partners", detail: "$68,070 carried over from Year 3 and $11,930 from Year 4", amount: "$80,000", ends: "June 30, 2027", documents: [["Agreement", OPIOID_DOC + "46414/BeGenerous-Non-Qualified-Opioid-Agreement-FY26-27"]]},
+          {name: "Florida Department of Health in Walton County", service: "Overdose Prevention Task Force, naloxone education and community outreach", amount: "$35,000", ends: "June 30, 2027", documents: [["Agreement", OPIOID_DOC + "46413/WCHD-_Opioid_Settlement_Trust-MOA"], ["Addendum No. 1", OPIOID_DOC + "46418/26-1726-WCHD-Addendum-1-Non-Qualified-Opioid-Agreement-FY26-27"]]},
+          {name: "Freedom Life Compass, Inc.", service: "Recovery housing, case management, counseling and transportation", amount: "$75,000", ends: "June 30, 2027", documents: [["Agreement", OPIOID_DOC + "46409/Freedom-Life-Compass-Inc-MOA"], ["Addendum No. 1", OPIOID_DOC + "46393/FLC-FY27-CORE-Agreement-V0316"]]},
+          {name: "Lakeview Center, Inc.", service: "Case manager for pregnant and postpartum women at the JoAnn Birge Women and Children\u2019s Center", amount: "$45,000", ends: "June 30, 2027", documents: [["Agreement", OPIOID_DOC + "46412/MOU-Lakeview-fully-executed"], ["Addendum No. 1", OPIOID_DOC + "46419/26-1726_Lakeview_MOA_Amendment-1"]]},
+          {name: "North Walton Doctors Hospital", service: "Drug take-back kiosk in the hospital lobby", amount: "$6,300", ends: "June 30, 2027", documents: [["Agreement", OPIOID_DOC + "46416/NWDH-Non-Qualified-Opioid-Agreement-FY26-27"]]},
+          {name: "Program administration", service: "Florida Department of Health in Walton County", amount: "$11,793.20", ends: "June 30, 2027", documents: [["Agreement", OPIOID_DOC + "46411/MOA-Walton-County-and-WCHD-Admin-Svcs-Opioid-Abatement"]]},
+          {name: "Not yet assigned", service: "", amount: "$1,095.80", ends: "June 30, 2027", documents: []}
+        ]},
+        {label: "CORE Network Opioid", rows: [
+          {name: "BeGenerous, Inc.", service: "Community outreach, peer support, Narcan distribution and training, and the task force website", detail: "Carried over from 2025-26", amount: "$27,850", ends: "Dec. 31, 2026", documents: [["Agreement", OPIOID_DOC + "46390/BeGenerous-FY_26_Core_Fund"]]},
+          {name: "BeGenerous, Inc.", service: "Peer support specialists, an outreach coordinator, a mobile app and case management software", amount: "$41,185", ends: "June 30, 2027", documents: [["Agreement", OPIOID_DOC + "46391/BeGenerous-FY27_Core_Fund"]]},
+          {name: "Freedom Life Compass, Inc.", service: "Peer support ($68,000) and Freedom Farms recovery housing ($120,000)", amount: "$188,000", ends: "June 30, 2027", documents: [["Agreement", OPIOID_DOC + "46392/FLC-FY26-CORE-Agreement-V0316"]]},
+          {name: "Lakeview Center, Inc.", service: "Medication-assisted treatment and counseling for adults", detail: "Carried over from 2025-26", amount: "$75,760", ends: "Feb. 28, 2027", documents: [["Agreement", OPIOID_DOC + "46394/Lakeview-FY26-CORE-Agreement-V0316"]]},
+          {name: "Lakeview Center, Inc.", service: "Medication-assisted treatment, psychiatric services and naloxone", amount: "$50,000", ends: "June 30, 2027", documents: [["Agreement", OPIOID_DOC + "46395/Lakeview-FY27-CORE-Agreement-V0316"]]},
+          {name: "North Walton Doctors Hospital", service: "Emergency assessment and treatment, peer support and referral to long-term care", detail: "Carried over from 2025-26", amount: "$87,500", ends: "Jan. 31, 2027", documents: [["Agreement", OPIOID_DOC + "46396/NWDH-FY26-CORE-Agreement-V0316"]]},
+          {name: "PanCare of Florida, Inc.", service: "Mobile medication-assisted treatment, behavioral health services and naloxone", amount: "$250,000", ends: "June 30, 2027", documents: [["Agreement", OPIOID_DOC + "46420/PanCare-FY27-Core-Funding_Agr"]]},
+          {name: "Point Washington Medical Clinic, Inc.", service: "Mobile medical unit, substance use screening, naloxone and referral to treatment", amount: "$47,000", ends: "June 30, 2027", documents: [["Agreement", OPIOID_DOC + "46398/PWMC-FY26-CORE-Agreement-V0316"]]},
+          {name: "Not yet assigned", service: "", amount: "$118,475", ends: "June 30, 2027", documents: []}
+        ]}
+      ],
+      // Earlier provider agreements, newest first.
+      // `payments` links the amount to its published transactions. Only the
+      // Year 1 agreement has any so far.
+      prior: [
+        {label: "Year 3 Non-Qualified Opioid Settlement (2025-26)", rows: [
+          {name: "Florida Department of Health in Walton County", service: "Overdose prevention program", amount: "$30,000", documents: [["Agreement", OPIOID_DOC + "46413/WCHD-_Opioid_Settlement_Trust-MOA"]]},
+          {name: "Freedom Life Compass, Inc.", service: "Recovery support services", amount: "$50,000", documents: [["Agreement", OPIOID_DOC + "46409/Freedom-Life-Compass-Inc-MOA"]]},
+          {name: "Lakeview Center, Inc.", service: "Services for pregnant and postpartum women", amount: "$76,001", documents: [["Agreement", OPIOID_DOC + "46412/MOU-Lakeview-fully-executed"]]}
+        ]},
+        {label: "Year 2 Non-Qualified Opioid Settlement (2024-25)", rows: [
+          {name: "Walton County Sheriff\u2019s Office", service: "Jail treatment, warm hand-off and recovery services", amount: "$181,888", documents: [["Agreement", OPIOID_DOC + "46405/Opioid-MOA---WCSO---WCHD-20"]]},
+          {name: "Walton County Health Department", service: "Training on serving people in the justice system", amount: "$25,000", documents: [["Agreement", OPIOID_DOC + "46405/Opioid-MOA---WCSO---WCHD-20"]]}
+        ]},
+        {label: "Year 1 Non-Qualified Opioid Settlement (2023-24)", rows: [
+          {name: "Walton County Sheriff\u2019s Office", service: "Jail Bridge Program and expanded treatment", amount: "$455,091", payments: {org: "00102012", department: "Statutory & Other", object: "581000", project: "10493", label: "Opioid Settlement Year 1"}, documents: [["Agreement", OPIOID_DOC + "46401/Sheriffs-Dep"]]}
+        ]}
+      ]
+    }
+  };
 })();

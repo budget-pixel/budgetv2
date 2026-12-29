@@ -981,15 +981,10 @@
   .wc-mobile-budget-line.is-subtotal{background:#f3efd8;border-color:#d1be78}
   .wc-mobile-budget-line.is-total{background:#003f28;color:#fff;border-color:#003f28}
 }
-@media(max-width:700px){
-  .wc-profile-snapshot-card>.wc-profile-snapshot-actions{grid-template-columns:minmax(0,1fr);gap:8px}
-  .wc-profile-snapshot-card>.wc-profile-snapshot-sheet{width:100%;min-width:0;white-space:normal}
-}
 .wc-mobile-personnel-cards,.wc-mobile-personnel-view-toggle{display:none}
 @media(max-width:700px){
   html.wc-embedded-department{scroll-padding-top:20px}
   html.wc-embedded-department #content :is(section[id],h2[id],h3[id]){scroll-margin-top:20px}
-  html.wc-embedded-department .wc-profile-snapshot{scroll-margin-top:48px}
   .wc-budget-detail-body .wc-mobile-budget-table table .wc-mobile-budget-label-column{position:sticky!important;left:0!important;z-index:4!important;min-width:140px!important;width:140px!important;max-width:140px!important;white-space:normal!important;background:#f5f8f6!important}
   .wc-budget-detail-body .wc-mobile-budget-table table.wc-data-table thead th.wc-mobile-budget-label-column{z-index:85!important;background:#003f28!important}
   .wc-budget-detail-body .wc-mobile-budget-table .wc-table-subtotal-row .wc-mobile-budget-label-column{background:#f3efd8!important}

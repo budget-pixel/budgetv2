@@ -5251,60 +5251,49 @@
     if (body) body.scrollTop = 0;
   });
 
-  // Generic opener for the same modal shell, for callers (e.g.
-  // department-services.js's Department Snapshot popups) that build their
-  // own body HTML up front instead of copying it from an existing on-page
-  // <details> element the way openBudgetDetailModal does. Ported from the
-  // reference repo's identically-named function; adapted here to reuse
-  // this file's own prior-years state helpers (getShowPriorYears /
-  // bindRevenueYearPicker) instead of the reference's simpler
-  // applyPriorYearsState(false, body) call, so a panel opened this way
-  // respects whatever prior-years toggle state the rest of the site is
-  // already using.
-  function openBudgetDetailPanel(toggle, options) {
-    options = options || {};
-    const modal = ensureBudgetDetailModal();
-    const card = modal.querySelector(".wc-budget-detail-card");
-    const title = modal.querySelector("#wc-budget-detail-title");
-    const kicker = modal.querySelector(".wc-budget-detail-kicker");
-    const body = modal.querySelector(".wc-budget-detail-body");
-    modal.classList.remove("has-seal");
-    if (title) title.textContent = options.title || "Detail";
-    if (card) card.classList.toggle("wc-budget-detail-card--ledger", /ledger/i.test(options.title || ""));
-    if (kicker) kicker.textContent = options.kicker !== undefined ? options.kicker : "Budget Detail";
-    if (body) {
-      body.className = "wc-budget-detail-body" + (options.bodyClassName ? " " + options.bodyClassName : "");
-      body.innerHTML = options.html || "";
-      // Any budget-lines table gets the lines-card class, so its prior-year
-      // columns and summary rows stay hidden until prior years are shown --
-      // even a table rendered without its own toggle.
-      if (body.querySelector(".wc-fy-column-toggle-checkbox, .wc-fy-column-toggle-button, tr.wc-budget-line-detail-row")) {
-        body.classList.add("wc-budget-lines-card");
-      }
-      body.querySelectorAll(".wc-fy-column-toggle-checkbox").forEach((checkbox) => {
-        checkbox.removeAttribute("data-wc-prior-years-bound");
-      });
-      body.querySelectorAll(".wc-fy-column-toggle-button").forEach((button) => {
-        button.removeAttribute("data-wc-prior-years-bound");
-      });
-      bindPriorYearsToggle(body);
-      if (body.querySelector(".wc-revenue-year-picker")) bindRevenueYearPicker(body);
-      else applyPriorYearsState(getShowPriorYears("budget"), body);
+  // Puts a ledger's HTML into an element and turns on its controls: the
+  // prior-years toggle, the revenue year picker and the phone layouts.
+  function fillBudgetDetail(body, html) {
+    body.innerHTML = html || "";
+    // Any budget-lines table gets the lines-card class, so its prior-year
+    // columns and summary rows stay hidden until prior years are shown --
+    // even a table rendered without its own toggle.
+    if (body.querySelector(".wc-fy-column-toggle-checkbox, .wc-fy-column-toggle-button, tr.wc-budget-line-detail-row")) {
+      body.classList.add("wc-budget-lines-card");
     }
+    body.querySelectorAll(".wc-fy-column-toggle-checkbox, .wc-fy-column-toggle-button").forEach((control) => {
+      control.removeAttribute("data-wc-prior-years-bound");
+    });
+    bindPriorYearsToggle(body);
+    if (body.querySelector(".wc-revenue-year-picker")) bindRevenueYearPicker(body);
+    else applyPriorYearsState(getShowPriorYears("budget"), body);
     prepareMobileBudgetLines(body);
     prepareMobilePersonnel(body);
-    mountPriorYearsToggleInHeader(modal, body);
-    activeBudgetDetailToggle = toggle || null;
-    if (toggle) toggle.setAttribute("aria-expanded", "true");
-    if (modal.classList.contains("wc-budget-detail-modal")) placePanelInline(modal, activeBudgetDetailToggle);
-    modal.hidden = false;
-    requestAnimationFrame(() => modal.classList.add("is-open"));
-    document.body.classList.add("wc-budget-detail-open");
-    lockBudgetDetailBackgroundScroll();
-    requestAnimationFrame(() => scrollMobileBudgetComparison(modal));
-    const closeButton = modal.querySelector(".wc-budget-detail-close");
-    if (closeButton) closeButton.focus({ preventScroll: true });
-    return body;
+  }
+
+  // One titled ledger for a department page's tabs (department-beta.js).
+  // Returns null when there is nothing to show. A single "View Prior Years"
+  // toggle sits in the title row, except on phones, where it stays with the
+  // table.
+  function buildLedgerSection(options) {
+    if (!options || !options.html) return null;
+    const section = document.createElement("section");
+    section.className = "wc-dept-beta-ledger";
+    section.innerHTML = '<div class="wc-dept-beta-ledger-head"><h2 class="wc-profile-section-title"></h2><div class="wc-dept-beta-ledger-tools"></div></div><div></div>';
+    section.querySelector("h2").textContent = options.title || "";
+    const body = section.lastElementChild;
+    if (options.bodyClassName) body.className = options.bodyClassName;
+    fillBudgetDetail(body, options.html);
+    body.classList.add("wc-dept-beta-ledger-body");
+    const toggles = body.querySelectorAll(".wc-fy-column-toggle-button");
+    const wrap = toggles.length === 1 && !body.querySelector(".wc-revenue-year-picker") && window.matchMedia("(min-width:701px)").matches &&
+      toggles[0].closest(".wc-fy-column-toggle-wrap");
+    if (wrap) {
+      const slot = document.createElement("div");
+      slot.appendChild(wrap);
+      section.querySelector(".wc-dept-beta-ledger-tools").appendChild(slot);
+    }
+    return section;
   }
 
   // The position table that follows a toggle's title row. Other elements
@@ -5530,7 +5519,11 @@
     popup.modal.classList.remove("is-open");
     popup.modal.hidden = true;
     popup.frame.src = "about:blank";
-    if (!popup.wasOpen) closeBudgetDetailModal();
+    // Nothing else was open underneath, so clear the page blur and scroll lock.
+    if (!popup.wasOpen) {
+      document.body.classList.remove("wc-budget-detail-open");
+      unlockBudgetDetailBackgroundScroll();
+    }
     if (popup.trigger && typeof popup.trigger.focus === "function") popup.trigger.focus({ preventScroll: true });
     popup.trigger = null;
   }
@@ -14006,6 +13999,7 @@
           '<p class="wc-rev-lead"><strong>What the cities were owed back in 2026.</strong> After the landfill bills were paid, the Walton County Clerk of Court and County Comptroller calculated how much tax money was left and how much was due back to each city. The county owed the cities $3,166,837.75 in all. DeFuniak Springs was due $514,112.28, Freeport was due $2,507,177.70, and Paxton was due $145,547.77.</p>' +
           '<p><a href="https://www.mywaltonfl.gov/DocumentCenter/View/46329/Amendment-1-to-Solid-Waste-Interlocal-with-DFS-2" target="_blank" rel="noopener noreferrer">DeFuniak Springs Interlocal Agreement, Amendment No. 1</a><br>' +
           '<a href="https://www.mywaltonfl.gov/DocumentCenter/View/46014/Paxton-Interlocalpdf--Solid-Waste" target="_blank" rel="noopener noreferrer">Paxton Interlocal Agreement</a><br>' +
+          '<a href="https://www.mywaltonfl.gov/DocumentCenter/View/46421/Freeport-Interlocalpdf-Solid-Waste" target="_blank" rel="noopener noreferrer">Freeport Interlocal Agreement</a><br>' +
           '<a href="https://www.mywaltonfl.gov/1501/Curbside-Collection-Services" target="_blank" rel="noopener noreferrer">County trash collection service in Freeport and Paxton</a><br>' +
           '<a href="https://www.edr.state.fl.us/Content/local-government/data/county-municipal/LDSS26-27R1.pdf#page=11" target="_blank" rel="noopener noreferrer">Florida’s FY 2027 municipal surtax estimates</a><br>' +
           '<a href="https://flsenate.gov/Laws/Statutes/2026/212.055" target="_blank" rel="noopener noreferrer">Florida small county surtax law</a></p>';
@@ -16877,7 +16871,9 @@
     // Both helpers below are function declarations further down in this
     // function, so they're available here.
     const allRows = rows.concat(unfundedRows);
-    const MACHINERY_STATUS_OPTIONS = ["Not yet", "Encumbered", "Purchased", "Reduced by Board"];
+    const MACHINERY_REDUCED_LABEL = "Reduced by Board after budget adoption";
+    const MACHINERY_PAUSED_LABEL = "Paused by Board";
+    const MACHINERY_STATUS_OPTIONS = ["Not yet", "Encumbered", "Purchased", MACHINERY_PAUSED_LABEL, MACHINERY_REDUCED_LABEL];
     const requestTypes = uniqueSorted(allRows.map((r) => machineryRequestType(r)));
     const revenueSources = uniqueSorted(allRows.map((r) => revenueSourceText(r)));
 
@@ -17013,6 +17009,8 @@
     // invoiced, part open (also shown as Purchased). Site
     // amounts are budget allocations, not PO totals. Rules apply in data
     // order; a rule with `uses` matches only that many rows.
+    // Change this date whenever the statuses below are checked again.
+    const MACHINERY_STATUS_UPDATED = "December 29, 2026";
     const MACHINERY_PURCHASE_STATUS = [
       { dept: "11141010", re: /hunter 4-post lift/i, status: "encumbered", vendor: "Mohawk Lifts", po: "27001166" },
       { dept: "11141010", re: /change message board/i, asset: "8323", status: "encumbered", vendor: "American Signal", po: "27001259" },
@@ -17045,7 +17043,8 @@
       { dept: "11242000", re: /roll-off/i, status: "encumbered", vendor: "Wastequip", po: "27000879" },
       { dept: "11141000", re: /suv/i, status: "encumbered", vendor: "Bozard Ford", po: "27000947" }
     ];
-    // Items the Board removed from the FY 2027 list (struck through).
+    // Items funded in the adopted FY 2027 budget that the Board removed
+    // afterward (struck through).
     const MACHINERY_BOARD_REDUCTIONS = [
       { dept: "County Administration", re: /^suv$/i },
       { dept: "Emergency Management", re: /^utv/i },
@@ -17089,18 +17088,28 @@
       });
     })();
 
+    // At its last December 2026 meeting the Board paused vehicle purchases.
+    // Every vehicle without a purchase order was frozen except the Public
+    // Works service truck. A purchase entry above takes over once ordered.
+    function machineryPausedByBoard(row) {
+      return row.ME_Type === "Vehicle" && !machineryPurchaseByRow.has(row) && !machineryBoardReduction(row) &&
+        !/^service truck w\/lube body/i.test(String(row.Item_Description || ""));
+    }
     function machineryPurchaseStatusLabel(row) {
-      if (machineryBoardReduction(row)) return "Reduced by Board";
+      if (machineryBoardReduction(row)) return MACHINERY_REDUCED_LABEL;
       const rule = machineryPurchaseByRow.get(row);
-      if (!rule) return "Not yet";
+      if (!rule) return machineryPausedByBoard(row) ? MACHINERY_PAUSED_LABEL : "Not yet";
       return { actual: "Purchased", partial: "Purchased", encumbered: "Encumbered" }[rule.status];
     }
 
     function machineryPurchaseStatusHtml(row) {
-      if (machineryBoardReduction(row)) return "Reduced by Board";
+      if (machineryBoardReduction(row)) return MACHINERY_REDUCED_LABEL;
       const rule = machineryPurchaseByRow.get(row);
+      if (!rule && machineryPausedByBoard(row)) {
+        return '<span class="wc-me-status-text">' + MACHINERY_PAUSED_LABEL + '</span><span class="wc-me-vendor">December 2026</span>';
+      }
       if (!rule) return '<span class="wc-me-status-text">Not yet</span>';
-      // Every purchase status shows as plain text, like "Reduced by Board".
+      // Every purchase status shows as plain text, like the Board reductions.
       const statusHtml = '<span class="wc-me-status-text">' + (rule.status === "encumbered" ? "Encumbered" : "Purchased") + "</span>";
       return statusHtml + '<span class="wc-me-vendor">' + escapeHtml(rule.vendor) + "</span>" +
         (rule.note ? '<span class="wc-me-note' + (rule.shared ? " is-shared" : "") + '">' + escapeHtml(rule.note) + "</span>" : "");
@@ -17166,6 +17175,7 @@
           tableEl,
           renderTable({
             caption: deptName || "All Departments",
+            toggleHtml: '<span class="wc-table-updated">Last updated ' + MACHINERY_STATUS_UPDATED + "</span>",
             columns: columns,
             bodyRows: bodyRows
           })
@@ -22522,7 +22532,7 @@
     getDepartmentMachinery,
     getDepartmentPerformanceMeasures,
     getDepartmentNarrative,
-    openBudgetDetailPanel,
+    buildLedgerSection,
     getDepartmentPersonnelCostDetail,
     getDepartmentPositionCosts,
     getPersonnelCostFormula: () => cache.personnelCostFormula || PERSONNEL_COST_FORMULA_DEFAULTS,

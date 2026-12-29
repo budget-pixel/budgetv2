@@ -232,7 +232,7 @@
       mobileStylesheet.id = mobileStylesheetId;
       mobileStylesheet.rel = "stylesheet";
     }
-    mobileStylesheet.href = wcBudgetAssetBaseUrl + "css/mobile.css?v=1680b5ab0a";
+    mobileStylesheet.href = wcBudgetAssetBaseUrl + "css/mobile.css?v=45afdca181";
     document.head.appendChild(mobileStylesheet);
   }
   function loadWcScriptOnce(scriptId, src, onload){
@@ -300,7 +300,7 @@
   function loadWaltonBudgetSearchModules(onReady){
     loadWcScriptOnce(
       "wc-budget-search-data-script",
-      wcBudgetAssetBaseUrl + "js/search-data.js?v=e4e596a690",
+      wcBudgetAssetBaseUrl + "js/search-data.js?v=86f795f246",
       function(){
         loadWcScriptOnce(
           "wc-budget-search-script",

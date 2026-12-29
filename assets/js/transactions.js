@@ -39,7 +39,8 @@
 
   function formatDate(value) {
     if (!value) return "";
-    const date = new Date(value);
+    // A bare date is read as UTC, which shows the day before in local time.
+    const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + "T00:00:00" : value);
     if (Number.isNaN(date.getTime())) return String(value).split(" ")[0] || "";
     return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   }
@@ -198,7 +199,11 @@
       // this limits the list to this line's own payee.
       payee: param("payee"),
       kind: param("kind") || "expense",
-      selectedActual: parseAmount(param("selectedActual"))
+      selectedActual: parseAmount(param("selectedActual")),
+      // awardAmount: the amount of the agreement these payments were made
+      // under (OMB's Opioid Program tab). Its payments can span several
+      // years, so these links carry no fiscal year.
+      awardAmount: parseAmount(param("awardAmount"))
     };
     if (context.kind === "revenue" && context.objectCode === "334700" &&
         /^(county )?libraries$/i.test(String(context.departmentName || "").trim()) &&
@@ -217,10 +222,12 @@
 
     if (title) title.textContent = "Transactions";
     const accountHeading = document.getElementById('transaction-account-title');
-    if (accountHeading) accountHeading.textContent = objectLabel || 'Account transactions';
+    const award = context.awardAmount !== null;
+    if (accountHeading) accountHeading.textContent = (award && context.program) || objectLabel || 'Account transactions';
     if (intro) {
       intro.textContent = fundRevenue
         ? "Showing FY " + context.fy + " revenue account transactions for fund " + context.fundCode + ". These receipts support the fund as a whole."
+        : award ? "Payments made under this agreement."
         : "Review the transactions behind this budget account’s historical actuals.";
     }
 
@@ -228,10 +235,10 @@
       context.fy ? "FY " + context.fy : "",
       fundRevenue ? "Fund " + context.fundCode : "",
       context.departmentName || context.departmentCode,
-      context.program || context.projectCode
+      award ? "" : context.program || context.projectCode
     ]));
 
-    if (!context.fy || (!context.org && !fundRevenue) || !context.objectCode) {
+    if ((!context.fy && !award) || (!context.org && !fundRevenue) || !context.objectCode) {
       if (status) status.textContent = "Missing year, account code, or department/fund filter.";
       return;
     }
@@ -299,8 +306,9 @@
 
     if (status) {
       const metrics = '<div class="wc-transaction-metrics"><div><span>Transactions</span><strong>' + rows.length.toLocaleString("en-US") + '</strong></div><div><span>Transaction total</span><strong>' + formatCurrency(transactionTotal) + '</strong></div>' +
-        (hasSelectedActual ? '<div><span>Selected actual</span><strong>' + formatCurrency(context.selectedActual) + '</strong></div>' : '') + '</div>';
-      const reconciliation = fundRevenue || allocatedRevenue ? "" : hasSelectedActual
+        (hasSelectedActual ? '<div><span>Selected actual</span><strong>' + formatCurrency(context.selectedActual) + '</strong></div>' : '') +
+        (award ? '<div><span>Agreement amount</span><strong>' + formatCurrency(context.awardAmount) + '</strong></div>' : '') + '</div>';
+      const reconciliation = fundRevenue || allocatedRevenue || award ? "" : hasSelectedActual
         ? '<div class="wc-transaction-reconciliation ' + (withinTolerance ? 'is-match' : 'is-mismatch') + '"><strong>' +
           (withinTolerance ? 'Matches selected actual' : 'Transaction total does not match') + '</strong>' +
           (!withinTolerance ? '<span>Difference: ' + formatCurrency(difference) + ' (transaction total minus selected actual).</span>' : '') + '</div>'

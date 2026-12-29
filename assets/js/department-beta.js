@@ -248,9 +248,9 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       {
         title: "Freeport Solid Waste Interlocal Agreement",
         partner: "City of Freeport",
-        support: "Residential solid waste in Freeport is collected under the County's franchise agreement and disposed of at the County landfill.",
-        term: "Term: ongoing.",
-        documentUrl: ""
+        support: "Walton County provides weekly pick-up for each home in Freeport through the franchise hauler and a disposal site at the County landfill. The County waives tipping fees for solid waste City residents bring from Freeport, excluding construction and demolition debris and tires. In return, Freeport turns over sales-tax proceeds it receives under the one-cent tax during the agreement term; remaining funds are distributed at each fiscal year-end under the state sales-tax formula.",
+        term: "Dated Jan. 31, 1995. Term: renews each year. Either party may end it with 60 days' written notice before the end of a fiscal year.",
+        documentUrl: "https://www.mywaltonfl.gov/DocumentCenter/View/46421/Freeport-Interlocalpdf-Solid-Waste"
       },
       {
         title: "DeFuniak Springs Solid Waste Disposal Interlocal Agreement",
@@ -299,9 +299,11 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
   // "Departments"); anything else is an independent office or agency.
   var independent = !/^(board )?departments$/i.test(profileType || "");
 
+  // department-services.js hands over the page's ledgers when its own pass is
+  // done; the tabs are built from them.
   function ready() {
-    return (independent || content.querySelector(".wc-dept-function-services")) &&
-      content.querySelector(".wc-board-department-profile:not(.wc-profile-snapshot--office)");
+    return !!(window.WCDepartmentLedgers && window.WCDepartmentLedgers.page) &&
+      (independent || content.querySelector(".wc-dept-function-services"));
   }
 
   function money(value) {
@@ -731,31 +733,21 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     });
   }
 
-  // Opens a snapshot button's ledger popup, moves what it rendered into a
-  // page section (nodes are moved, so toggles keep their handlers), and
-  // closes the popup. Used to show every ledger open on its tab.
-  function ledgerSection(button, title) {
-    if (!button) return null;
-    button.click();
-    var modal = document.querySelector(".wc-budget-detail-modal:not(.wc-project-popup-modal)");
-    var body = modal && modal.querySelector(".wc-budget-detail-body");
-    // Some buttons fill the popup before it is shown, so check for content
-    // rather than visibility.
-    if (!body || !body.firstChild) return null;
-    var section = document.createElement("section");
-    section.className = "wc-dept-beta-ledger";
-    section.innerHTML = '<div class="wc-dept-beta-ledger-head"><h2 class="wc-profile-section-title"></h2><div class="wc-dept-beta-ledger-tools"></div></div><div></div>';
-    section.querySelector("h2").textContent = title;
-    var tools = section.querySelector(".wc-dept-beta-ledger-tools");
-    Array.prototype.forEach.call(modal.querySelectorAll(".wc-budget-detail-header-toggle, .wc-budget-detail-header-action"), function (el) {
-      el.classList.remove("wc-budget-detail-header-toggle", "wc-budget-detail-header-action");
-      tools.appendChild(el);
-    });
-    var holder = section.lastElementChild;
-    holder.className = String(body.className).replace(/\bwc-budget-detail-body\b/, "").trim() + " wc-dept-beta-ledger-body";
-    while (body.firstChild) holder.appendChild(body.firstChild);
-    var close = modal.querySelector(".wc-budget-detail-close");
-    if (close) close.click();
+  // Builds one ledger from department-services.js as a titled page section.
+  function ledgerSection(build, title) {
+    var ledger = build && build();
+    var section = ledger && window.WCBudgetData.buildLedgerSection({ title: title, html: ledger.html, bodyClassName: ledger.bodyClassName });
+    if (!section) return null;
+    if (ledger.mounted) ledger.mounted(section);
+    return section;
+  }
+
+  // The graph's legend goes in its heading row so the chart can use the full
+  // width.
+  function graphSection(build, title) {
+    var section = ledgerSection(build, title);
+    var legend = section && section.querySelector(".wc-snapshot-chart-legend");
+    if (legend) section.querySelector(".wc-dept-beta-ledger-tools").appendChild(legend);
     return section;
   }
 
@@ -1249,10 +1241,10 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           '</ul>' +
           '<h3 class="wc-profile-section-title">Opioid Settlement Program</h3>' +
           '<p>Walton County receives yearly payments from national legal settlements with opioid makers, distributors and pharmacies, shared with Florida counties under the statewide opioid settlement agreement. The money can only be used for approved purposes, such as overdose prevention, addiction treatment and recovery support. The FY 2027 budget includes $254,887 from these payments: $186,119 (Opioid Settlement Year 4) and $68,768 (15% Opioid Settlement Year 4).</p>' +
-          '<p>The County awards the money through its Opioid Settlement Grant Program. An advisory committee, the Opioid and Substance Use Disorder Grants Committee, reviews and scores applications and recommends awards to the Board, which makes the final decision. The Florida Department of Health in Walton County helps run the application process.</p>' +
+          '<p>The County awards the money through its Opioid Settlement Grant Program. The Florida Department of Health in Walton County coordinates the application process. Members of the Walton County Overdose Prevention Task Force score the applications, and the recommended awards go to the full task force and then to the Board of County Commissioners, which makes the final decision.</p>' +
           '<ul>' +
+            '<li><a href="office-of-management-and-budget.html#opioid">Current opioid program awards and agreements</a></li>' +
             '<li>' + authorityLink(["Opioid Settlement Grant Program", "https://www.mywaltonfl.gov/1533/Opioid-Settlement-Grant-Program"]) + '</li>' +
-            '<li>' + authorityLink(["Walton County Opioid Settlement Grant Program Policy", "https://www.mywaltonfl.gov/DocumentCenter/View/43926/Opioid-Settlement-Grant-Program-22525"]) + '</li>' +
             '<li>' + authorityLink(["Opioid Settlement Funding: Strategies and Allowable Uses", "https://www.mywaltonfl.gov/DocumentCenter/View/43950"]) + '</li>' +
           '</ul>' +
         '</div>');
@@ -1264,8 +1256,10 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     var servicesHead = goalChain && goalChain.querySelector(".wc-dept-core-services-head");
     var serviceNote = goalChain && goalChain.querySelector(".wc-profile-service-note");
     var measureList = goalChain && goalChain.querySelector(".wc-dept-service-measure-list");
-    var snapshot = content.querySelector(".wc-board-department-profile:not(.wc-profile-snapshot--office)");
-    var officeSnapshots = Array.from(content.querySelectorAll(".wc-profile-snapshot--office"));
+    content.classList.add("wc-dept-page");
+    var ledgers = window.WCDepartmentLedgers;
+    var pageLedgers = ledgers.page;
+    var officeLedgers = ledgers.offices;
     // A single Tourism office popup (?office=...) is laid out exactly like a
     // one-office department; the combined page names each office.
     var singleTourismOffice = false;
@@ -1315,7 +1309,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         officeServiceBlocks.push(block);
       });
     });
-    var narrativeBlock = document.getElementById("department-narrative") || functionSection || snapshot;
+    var narrativeBlock = document.getElementById("department-narrative") || functionSection;
     while (narrativeBlock.parentElement !== content) narrativeBlock = narrativeBlock.parentElement;
     var placeholder = content.querySelector("#department-performance-table");
 
@@ -1326,6 +1320,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       var amount = function (g) { return Number(String(g.amount).replace(/[^\d.]/g, "")) || 0; };
       return a.grantor.localeCompare(b.grantor) || amount(b) - amount(a);
     });
+    var opioidProgram = (window.wcOpioidProgram || {})[pageSlug];
     // Tabs
     var tabs = [
       ["overview", "Overview"],
@@ -1383,10 +1378,10 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     var contractRows = [];
     var budgetApi = window.WCBudgetData;
     if (budgetApi && typeof budgetApi.getContractualServicesRowsFromExpenses === "function") {
-      if (officeSnapshots.length && typeof budgetApi.getCombinedDepartmentOffices === "function") {
+      if (officeLedgers.length && typeof budgetApi.getCombinedDepartmentOffices === "function") {
         var officeData = budgetApi.getCombinedDepartmentOffices(departmentName) || [];
-        officeSnapshots.forEach(function (officeSnapshot) {
-          var office = officeSnapshot.closest(".tourism-admin-section");
+        officeLedgers.forEach(function (officeLedger) {
+          var office = officeLedger.section;
           var officeDataItem = officeData.find(function (item) { return office && item.id === office.id; });
           budgetApi.getContractualServicesRowsFromExpenses(officeDataItem && officeDataItem.expenses || []).forEach(function (row) {
             contractRows.push({ row: row, office: officeDataItem.label || "" });
@@ -1411,6 +1406,10 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     if (grantRows.length) {
       var revenueAt = tabs.findIndex(function ([key]) { return key === "revenue"; });
       tabs.splice(revenueAt >= 0 ? revenueAt + 1 : tabs.length, 0, ["grants", "Grants"]);
+    }
+    if (opioidProgram) {
+      var grantsAt = tabs.findIndex(function ([key]) { return key === "grants"; });
+      tabs.splice(grantsAt >= 0 ? grantsAt + 1 : tabs.length, 0, ["opioid", "Opioid Program"]);
     }
     // Funded programs with no staff of their own (lifeguard services, beach
     // safety) skip the contracts, comparison, and staffing tabs.
@@ -1610,6 +1609,88 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         grantsPanel.querySelector("[data-grants-intro]").textContent = on ? completedIntro : activeIntro;
       });
     }
+    // Opioid Program: where the money comes from, then who receives it. Each
+    // table has a toggle that swaps in the prior years in the same spot.
+    var opioidPanel = panel("opioid");
+    if (opioidProgram) {
+      var opioidDocs = function (list) {
+        return list.length ? list.map(function (doc) { return '<a href="' + escapeHtml(doc[1]) + '" target="_blank" rel="noopener">' + escapeHtml(doc[0]) + '</a>'; }).join("<br>") : "";
+      };
+      var opioidToggleHtml = function (label, target) {
+        return '<button type="button" class="wc-dept-grants-toggle" aria-pressed="false" aria-controls="' + target + '"><span class="wc-dept-grants-toggle-indicator" aria-hidden="true"></span><span>' + label + '</span></button>';
+      };
+      var opioidYearsHtml = function (groups, documents) {
+        var cell = function (value, note) { return '<td class="wc-num">' + (value === null ? (note ? escapeHtml(note) : "&mdash;") : grantMoney(value)) + (note && value !== null ? '<span class="wc-dept-grant-sub">' + escapeHtml(note) + '</span>' : '') + '</td>'; };
+        return '<div class="wc-data-table-scroll" tabindex="0" role="region" aria-label="Opioid program funding by year"><table class="wc-data-table"><thead><tr><th scope="col">Settlement Year</th><th scope="col">Contracts</th><th scope="col" class="wc-num">Non-Qualified Opioid Settlement</th><th scope="col" class="wc-num">City/County 15% Opioid Settlement</th><th scope="col" class="wc-num">CORE Network Opioid</th><th scope="col" class="wc-num">Total</th></tr></thead><tbody>' +
+          groups.map(function (group) {
+            var totals = [2, 3, 4].map(function (at) { return group.rows.reduce(function (sum, row) { return sum + (row[at] || 0); }, 0); });
+            return '<tr class="wc-dept-grant-group"><th scope="rowgroup" colspan="6">' + escapeHtml(group.label) + '</th></tr>' +
+              group.rows.map(function (row) { var notes = row[5] || {}; return '<tr><td><strong>' + escapeHtml(row[1]) + '</strong></td><td>' + opioidDocs(documents[row[1]] || []) + '</td>' + cell(row[2], notes[2]) + cell(row[3], notes[3]) + cell(row[4], notes[4]) + cell(row[2] + row[3] + row[4]) + '</tr>'; }).join("") +
+              '<tr class="wc-dept-grant-subtotal"><th scope="row" colspan="2">Total</th>' + totals.concat(totals[0] + totals[1] + totals[2]).map(function (value) { return cell(value); }).join("") + '</tr>';
+          }).join("") + '</tbody></table></div>';
+      };
+      // An amount with published payments opens them in the transaction popup.
+      var opioidAmount = function (row) {
+        if (!row.payments) return escapeHtml(row.amount);
+        var params = new URLSearchParams({
+          kind: "expense", objectCode: row.payments.object, org: row.payments.org, departmentName: row.payments.department,
+          projectCode: row.payments.project, program: row.payments.label, awardAmount: String(grantAmount(row))
+        });
+        return '<a class="wc-actual-drilldown-link" href="transactions.html?' + escapeHtml(params.toString()) + '" aria-label="View payments to ' + escapeHtml(row.name) + ' under this ' + escapeHtml(row.amount) + ' agreement">' + escapeHtml(row.amount) + '</a>';
+      };
+      var opioidTable = function (label, groups, current) {
+        return '<div class="wc-data-table-scroll" tabindex="0" role="region" aria-label="' + label + '"><table class="wc-data-table"><thead><tr><th scope="col">' + "Provider" + '</th><th scope="col">Service</th><th scope="col" class="wc-num">' + (current ? "Award Amount" : "Amount") + '</th>' + (current ? '<th scope="col">Funding Ends</th>' : '') + '<th scope="col">Documents</th></tr></thead><tbody>' +
+          groups.map(function (group) {
+            var total = Math.round(group.rows.reduce(function (sum, row) { return sum + grantAmount(row); }, 0) * 100) / 100;
+            return '<tr class="wc-dept-grant-group"><th scope="rowgroup" colspan="' + (current ? 5 : 4) + '">' + escapeHtml(group.label) + '</th></tr>' +
+              group.rows.map(function (row) {
+                return '<tr><td><strong>' + escapeHtml(row.name) + '</strong></td><td>' + escapeHtml(row.service) + (row.detail ? '<span class="wc-dept-grant-sub">' + escapeHtml(row.detail) + '</span>' : '') + '</td><td class="wc-num">' + opioidAmount(row) + '</td>' + (current ? '<td class="wc-dept-grant-depts">' + escapeHtml(row.ends) + '</td>' : '') + '<td>' + opioidDocs(row.documents) + '</td></tr>';
+              }).join("") +
+              (current ? '<tr class="wc-dept-grant-subtotal"><th scope="row" colspan="2">' + escapeHtml(group.label) + ' total' + (group.totalNote ? '<span class="wc-dept-grant-sub">' + escapeHtml(group.totalNote) + '</span>' : '') + '</th><td class="wc-num">' + grantMoney(total) + '</td><td colspan="2"></td></tr>' : '');
+          }).join("") + '</tbody></table></div>';
+      };
+      opioidPanel.innerHTML = '<section class="wc-dept-grants wc-dept-opioid"><h2 class="wc-profile-section-title">Opioid Program</h2>' +
+        '<div class="wc-dept-opioid-about"><p>Walton County funds local organizations that prevent overdoses, treat addiction and support recovery. The Office of Management and Budget manages the agreements and payments.</p>' +
+        '<p>The Walton County Overdose Prevention Task Force, led by the Florida Department of Health in Walton County, reviews applications and recommends awards. The Board of County Commissioners gives final approval.</p>' +
+        '<p class="wc-dept-opioid-links"><span>Learn more</span>' + opioidProgram.links.map(function (link) { return '<a class="wc-dept-grants-audit" href="' + escapeHtml(link[1]) + '" target="_blank" rel="noopener">' + escapeHtml(link[0]) + '</a>'; }).join("") + '</p></div>' +
+        '<div class="wc-dept-grants-head wc-dept-opioid-sources"><h3 class="wc-profile-section-title" data-opioid-title>Funding Sources</h3><div class="wc-dept-grants-actions">' + opioidToggleHtml("Show Funding by Year", "wcOpioidFundingByYear") + '</div></div>' +
+        '<div class="wc-dept-grants-intro"><p>Both sources reach the County through NWF Health Network, which manages the funding for the Florida Department of Children and Families.</p><span class="wc-dept-grants-updated">Last updated ' + escapeHtml(opioidProgram.fundingUpdated) + '</span></div>' +
+        '<div class="wc-data-table-scroll" tabindex="0" role="region" data-opioid-current aria-label="Opioid program funding sources"><table class="wc-data-table"><thead><tr><th scope="col">Source</th><th scope="col">About the Funding</th><th scope="col" class="wc-num">2026-27 Funding</th><th scope="col">Funding Ends</th><th scope="col">Documents</th></tr></thead><tbody>' +
+        opioidProgram.sources.map(function (row) { return '<tr><td><strong>' + escapeHtml(row.name) + '</strong></td><td>' + escapeHtml(row.text) + '</td><td class="wc-num">' + escapeHtml(row.amount) + '</td><td class="wc-dept-grant-depts">' + escapeHtml(row.ends) + '</td><td>' + opioidDocs(row.documents) + '</td></tr>'; }).join("") + '</tbody></table></div>' +
+        '<div id="wcOpioidFundingByYear" hidden>' + opioidYearsHtml(opioidProgram.fundingByYear, opioidProgram.yearDocuments) + '</div>' +
+        '<div class="wc-dept-grants-head wc-dept-opioid-awards"><h3 class="wc-profile-section-title" data-opioid-title>Current Awards</h3><div class="wc-dept-grants-actions">' + opioidToggleHtml("Show Prior Agreements", "wcOpioidPrior") + '</div></div>' +
+        '<div class="wc-dept-grants-intro"><p>Who was awarded money this year and what it pays for.</p><span class="wc-dept-grants-updated">Last updated ' + escapeHtml(opioidProgram.awardsUpdated) + '</span></div>' +
+        '<div data-opioid-current>' + opioidTable("Current opioid program awards", opioidProgram.awards, true) + '</div>' +
+        '<div id="wcOpioidPrior" hidden>' + opioidTable("Prior opioid program agreements", opioidProgram.prior, false) + '</div></section>';
+      // Each section shows one table at a time: the current one, or the one
+      // whose toggle is on. The heading and intro line follow the table.
+      [
+        { title: "Funding Sources", tables: { wcOpioidFundingByYear: { title: "Funding by Year", intro: "Future amounts are estimates and may change. The City/County 15% is the part of the settlements set aside for Florida\u2019s cities and counties. It is paid to the County directly from the company settlements, not through NWF Health Network." } } },
+        { title: "Current Awards", tables: { wcOpioidPrior: { title: "Prior Agreements", intro: "Who was awarded money in earlier years and what it paid for." } } }
+      ].forEach(function (section) {
+        var ids = Object.keys(section.tables);
+        var toggles = ids.map(function (id) { return opioidPanel.querySelector('[aria-controls="' + id + '"]'); });
+        var head = toggles[0].closest(".wc-dept-grants-head");
+        var intro = head.nextElementSibling.querySelector("p");
+        var currentIntro = intro.textContent;
+        var current = opioidPanel.querySelector("#" + ids[0]).previousElementSibling;
+        toggles.forEach(function (toggle, at) {
+          toggle.addEventListener("click", function () {
+            var shown = toggle.getAttribute("aria-pressed") !== "true" ? ids[at] : "";
+            ids.forEach(function (id, n) {
+              var on = id === shown;
+              toggles[n].setAttribute("aria-pressed", on ? "true" : "false");
+              toggles[n].classList.toggle("is-active", on);
+              toggles[n].querySelector(".wc-dept-grants-toggle-indicator").textContent = on ? "\u2713" : "";
+              opioidPanel.querySelector("#" + id).hidden = !on;
+            });
+            current.hidden = !!shown;
+            head.querySelector("[data-opioid-title]").textContent = shown ? section.tables[shown].title : section.title;
+            intro.textContent = shown && section.tables[shown].intro || currentIntro;
+          });
+        });
+      });
+    }
     var submitted = panel("submitted");
     // Constitutional officers and agencies: the request form lives on the
     // OMB Budget Entry tab, with only the account-by-account section.
@@ -1724,44 +1805,20 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     else intro.classList.add("wc-dept-beta-intro--text");
     overview.appendChild(intro);
 
-    // Budget: the expenditures card. Revenue: the revenue card with its
-    // source and the revenue ledger shown inline. Staffing: the personnel
-    // ledger shown inline in place of the position card.
-    var cards = Array.prototype.slice.call(snapshot.querySelectorAll(".wc-profile-snapshot-card"));
-    var cardWithKicker = function (pattern) {
-      return cards.find(function (card) {
-        var kicker = card.querySelector(".wc-profile-snapshot-kicker");
-        return kicker && pattern.test(kicker.textContent);
-      });
-    };
-    var revenueCard = cardWithKicker(/revenue/i);
-    var positionCard = cardWithKicker(/position/i);
+    // Budget: the Budget Ledger, with its graph on its own tab. Revenue: the
+    // revenue ledger. Staffing: the personnel ledger.
     var revenueMount = document.getElementById("department-revenue-table");
-    var secondarySnapshot = independent && content.querySelector(".court-innovations-supplemental-tables .wc-independent-office-snapshot");
-    // Budget: every expenditure ledger open as its own section, in place
-    // of the Expenditures Summary card. The snapshot section stays (hidden)
-    // because it holds the page's ledger mounts.
-    var expenseCard = cardWithKicker(/expend/i);
-    if (expenseCard && !officeSnapshots.length) {
-      var budgetSections = {};
-      Array.prototype.forEach.call(expenseCard.querySelectorAll(".wc-profile-snapshot-actions button, .wc-profile-snapshot-actions a"), function (button) {
-        var title = button.textContent.replace(/^\s*View\s+/i, "").trim();
-        var section = ledgerSection(button, title);
-        if (!section) return;
-        budgetSections[title.toLowerCase()] = section;
-        (title.toLowerCase() === "budget graph" ? budgetGraph : budget).appendChild(section);
-      });
-      if (!budgetSections["budget ledger"] && !snapshot.hidden) {
-        budget.appendChild(expenseCard);
-      }
-      // The graph's legend goes in its heading row so the chart can use the
-      // full width (its buttons keep their show/hide handlers).
-      var graph = budgetSections["budget graph"];
-      var legend = graph && graph.querySelector(".wc-snapshot-chart-legend");
-      if (legend) graph.querySelector(".wc-dept-beta-ledger-tools").appendChild(legend);
+    if (!officeLedgers.length) {
+      var ledger = ledgerSection(pageLedgers.budget, "Budget Ledger");
+      if (ledger) budget.appendChild(ledger);
+      var graph = graphSection(pageLedgers.graph, "Budget Graph");
+      if (graph) budgetGraph.appendChild(graph);
       // Capital items and contracts are shown as lines in the Budget Ledger
       // rather than as separate tables.
-      var ledger = budgetSections["budget ledger"];
+      var capitalSection = ledgerSection(pageLedgers.capital, "Capital Investments");
+      var contractSection = ledgerSection(pageLedgers.contracts, "Contractual Services");
+      if (capitalSection) budget.appendChild(capitalSection);
+      if (contractSection) budget.appendChild(contractSection);
       // A department whose lines span a second program (Planning's
       // Short-Term Rental) gets a second expense card that the Budget Ledger
       // popup leaves out. Show each one as its own ledger after the main one,
@@ -1785,16 +1842,14 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           last.after(section);
           extraLedgers.push(section);
         });
-        foldIntoLedger(ledger, budgetSections["contractual services"],
-          budgetSections["capital investments"], window.WCBudgetData.getDepartmentExpenses(departmentName), extraLedgers);
+        foldIntoLedger(ledger, contractSection, capitalSection,
+          window.WCBudgetData.getDepartmentExpenses(departmentName), extraLedgers);
       }
     }
-    budget.appendChild(snapshot);
 
-    // Built from the same popup content as the Budget Ledger so the two
-    // look alike (the page's own hidden copy uses smaller table styles).
-    // The page finishes that hidden copy a moment after it first renders,
-    // so retry briefly until it has content; it always goes first on the tab.
+    // The page finishes its own hidden revenue table a moment after it first
+    // renders, so retry briefly until it has content; the ledger always goes
+    // first on the tab.
     var whoPaysSection = null;
     // Lifeguard services and beach safety have no revenue lines of their
     // own: they are paid for entirely with Tourist Development Tax.
@@ -1836,7 +1891,8 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       if (PROGRAM_PAGE_RE.test(location.pathname) && stats) { revenue.innerHTML = programFundingHtml(); return; }
       var toggle = revenueMount && revenueMount.querySelector(".wc-view-budget-lines-toggle");
       var detail = toggle && document.getElementById(toggle.getAttribute("data-target"));
-      var section = detail && detail.querySelector("table") ? ledgerSection(toggle, "Revenue Budget Ledger") : null;
+      var section = detail && detail.querySelector("table")
+        ? window.WCBudgetData.buildLedgerSection({ title: "Revenue Budget Ledger", html: detail.innerHTML }) : null;
       if (section) {
         revenue.insertBefore(section, revenue.firstChild);
         // Who Pays becomes a column on the revenue ledger instead of its
@@ -1848,26 +1904,17 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       else if (whoPaysSection) revenue.appendChild(whoPaysSection);
       else revenue.innerHTML = '<p class="wc-data-empty">No revenue ledger is available for this department.</p>';
     }
-    // Revenue shows only the ledger, with View Who Pays under it (the
-    // button keeps its click handler when moved).
-    if (revenueCard && !officeSnapshots.length) {
-      var whoPays = Array.prototype.find.call(revenueCard.querySelectorAll("button, a"), function (el) { return /who pays/i.test(el.textContent); });
-      whoPaysSection = ledgerSection(whoPays, "Who Pays Ledger");
-      revenueCard.remove();
-    }
-    // Hide the emptied snapshot only after every ledger has been captured
-    // (its buttons ignore clicks while hidden).
-    snapshot.hidden = true;
+    if (!officeLedgers.length) whoPaysSection = ledgerSection(pageLedgers.whoPays, "Who Pays Ledger");
     if (independent) {
       var revenueLedger = revenueMount?.querySelector(".wc-budget-lines-detail table") &&
-        ledgerSection(revenueCard?.querySelector("[data-independent-revenue-sheet-trigger]"), "Revenue Budget Ledger");
+        ledgerSection(pageLedgers.revenue, "Revenue Budget Ledger");
       if (revenueLedger) {
         revenue.appendChild(revenueLedger);
         mergeWhoPays(revenueLedger, whoPaysSection);
       } else if (whoPaysSection?.querySelector("table")) {
         revenue.appendChild(whoPaysSection);
       }
-    } else if (!officeSnapshots.length) {
+    } else if (!officeLedgers.length) {
       window.setTimeout(function () { addRevenueLedger(0); }, 0);
     }
 
@@ -1889,25 +1936,8 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       }).filter(Boolean)));
       if (staffingDeptNames.length === 1) personnelHtml = window.WCBudgetData.getDepartmentPersonnelCostDetail(staffingDeptNames[0]) || "";
     }
-    content.querySelectorAll(".wc-profile-snapshot-fte-requests").forEach(function (callout) {
-      callout.remove();
-    });
-    var isCircuitCourtPage = /(?:^|\/)circuit-court\.html$/i.test(location.pathname);
-    var useOfficeStaffingSummary = independent && departmentName !== "Board of County Commissioners" && !isCircuitCourtPage;
-    if (useOfficeStaffingSummary) {
-      var positionButton = positionCard?.querySelector("[data-independent-personnel-ledger-trigger]");
-      var positionLedger = ledgerSection(positionButton, "Personnel Ledger");
-      if (positionCard) {
-        if (positionLedger) positionButton.remove();
-        staffing.appendChild(positionCard);
-      }
-      if (positionLedger) staffing.appendChild(positionLedger);
-    } else if (personnelHtml && !officeSnapshots.length) {
-      if (positionCard) {
-        positionCard.querySelectorAll(".wc-profile-snapshot-director").forEach(function (detail) {
-          staffing.appendChild(detail);
-        });
-      }
+    if (personnelHtml && !officeLedgers.length) {
+      if (pageLedgers.directorHtml) staffing.insertAdjacentHTML("beforeend", pageLedgers.directorHtml);
       var staffingLedger = document.createElement("section");
       staffingLedger.className = "wc-dept-beta-ledger";
       staffingLedger.innerHTML = '<h2 class="wc-profile-section-title">Personnel Ledger</h2><div class="wc-dept-beta-ledger-body"></div>';
@@ -1922,7 +1952,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       staffing.appendChild(staffingLedger);
       // Phones: the two ledger toggles sit to the right of the director
       // name instead of on their own rows above the table.
-      var staffingDirector = staffing.querySelector(":scope > .wc-profile-snapshot-director");
+      var staffingDirector = staffing.querySelector(":scope > .wc-dept-director");
       var staffingNote = staffingBody.querySelector(":scope > .wc-data-source-note");
       if (staffingDirector && staffingNote) {
         var staffingDirectorRow = document.createElement("div");
@@ -1948,35 +1978,27 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         staffingTopRow.appendChild(staffingToggles);
         if (staffingHeadingRow && !staffingHeadingRow.children.length) staffingHeadingRow.remove();
       }
-    } else if (positionCard && !officeSnapshots.length) {
-      staffing.appendChild(positionCard);
-    } else if (!officeSnapshots.length) {
+    } else if (!independent && !officeLedgers.length) {
       staffing.insertAdjacentHTML("beforeend", '<p class="wc-data-empty">No position detail is available for this department.</p>');
     }
 
-    // Combined Tourism pages have independently budgeted offices. Use the
-    // already-bound office actions rather than the empty combined mounts.
-    officeSnapshots.forEach(function (officeSnapshot) {
-      var office = officeSnapshot.closest(".tourism-admin-section");
+    // Combined Tourism pages have independently budgeted offices, each with
+    // its own ledgers.
+    officeLedgers.forEach(function (officeLedger) {
+      var office = officeLedger.section;
       var officeHeading = office && office.querySelector(".tourism-admin-section-title");
       var label = officeHeading ? officeHeading.textContent.trim() : (office && TOURISM_OFFICE_LABELS[office.id]) || departmentName;
       // One office on its own uses the plain titles every department uses.
       var titlePrefix = singleTourismOffice ? "" : label + " · ";
-      var captured = new Set();
-      function addOfficeSection(target, selector, title) {
-        var section = ledgerSection(officeSnapshot.querySelector(selector), titlePrefix + title);
-        if (section) {
-          target.appendChild(section);
-          captured.add(selector);
-        }
+      function addOfficeSection(target, name, title, create) {
+        var section = (create || ledgerSection)(officeLedger[name], titlePrefix + title);
+        if (section) target.appendChild(section);
         return section;
       }
-      var officeBudget = addOfficeSection(budget, "[data-office-operating-budget-sheet-trigger]", "Budget Ledger");
-      var officeGraph = addOfficeSection(budgetGraph, "[data-office-graph-trigger]", "Budget Graph");
-      var officeLegend = officeGraph && officeGraph.querySelector(".wc-snapshot-chart-legend");
-      if (officeLegend) officeGraph.querySelector(".wc-dept-beta-ledger-tools").appendChild(officeLegend);
-      var officeCapital = addOfficeSection(budget, "[data-office-capital-trigger]", "Capital Investments");
-      var officeContracts = addOfficeSection(budget, "[data-office-contracts-trigger]", "Contractual Services");
+      var officeBudget = addOfficeSection(budget, "budget", "Budget Ledger");
+      addOfficeSection(budgetGraph, "graph", "Budget Graph", graphSection);
+      var officeCapital = addOfficeSection(budget, "capital", "Capital Investments");
+      var officeContracts = addOfficeSection(budget, "contracts", "Contractual Services");
       if (officeBudget) {
         var officeData = window.WCBudgetData.getCombinedDepartmentOffices(departmentName).find(function (data) {
           return office && data.id === office.id;
@@ -1986,9 +2008,8 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       // Tourism Administration's Revenue tab shows only its own office's
       // revenue, not every tourism office's.
       var revenueOffice = pageSlug !== "tourism-administration" || singleTourismOffice || (office && office.id === "tourism-administration");
-      var officeRevenue = revenueOffice ? addOfficeSection(revenue, "[data-office-revenue-sheet-trigger]", "Revenue Budget Ledger") : null;
-      var officePayers = revenueOffice ? addOfficeSection(revenue, "[data-office-who-pays-trigger]", "Who Pays") : null;
-      if (!revenueOffice) { captured.add("[data-office-revenue-sheet-trigger]"); captured.add("[data-office-who-pays-trigger]"); }
+      var officeRevenue = revenueOffice ? addOfficeSection(revenue, "revenue", "Revenue Budget Ledger") : null;
+      var officePayers = revenueOffice ? addOfficeSection(revenue, "whoPays", "Who Pays") : null;
       if (mergeWhoPays(officeRevenue, officePayers, label) && officePayers) officePayers.remove();
       var officeProfile = office && officeProfileFor(office.id);
       var officePersonnelHtml = officeProfile && window.WCBudgetData.getDepartmentPersonnelCostDetail
@@ -2009,29 +2030,10 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           officeStaffingTitle.replaceWith(officeStaffing.querySelector("h2"));
         } else if (officeStaffingTitle) officeStaffingTitle.remove();
         staffing.appendChild(officeStaffing);
-        captured.add("[data-office-personnel-ledger-trigger]");
       } else {
-        officeStaffing = addOfficeSection(staffing, "[data-office-personnel-ledger-trigger]", "Personnel Ledger");
+        officeStaffing = addOfficeSection(staffing, "personnel", "Personnel Ledger");
       }
-      if (Array.from(officeSnapshot.querySelectorAll(".wc-profile-snapshot-actions button")).every(function (button) {
-        return Array.from(captured).some(function (selector) { return button.matches(selector); });
-      })) officeSnapshot.hidden = true;
     });
-
-    if (secondarySnapshot) {
-      [
-        [budget, "[data-court-innovations-ledger-trigger]", "Court Innovations · Budget Ledger"],
-        [budgetGraph, "[data-court-innovations-graph-trigger]", "Court Innovations · Budget Graph"],
-        [revenue, "[data-court-innovations-revenue-trigger]", "Court Innovations · Revenue Ledger"]
-      ].forEach(function ([target, selector, label]) {
-        var ledger = ledgerSection(secondarySnapshot.querySelector(selector), label);
-        if (ledger) {
-          target.appendChild(ledger);
-          if (target === revenue) mergeWhoPays(ledger, ledgerSection(secondarySnapshot.querySelector("[data-court-innovations-who-pays]"), "Who Pays"), "court innovations");
-        }
-      });
-      secondarySnapshot.hidden = true;
-    }
 
     // Each service heads its own description and performance measures.
     if (servicesHead) servicesHead.remove();
@@ -6691,7 +6693,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     });
     buildOrgChartTab(orgChartPanel);
     var staffingKept = false;
-    var panels = { "org-chart": orgChartPanel, "omb-entry": requested, overview: overview, submitted: submitted, budget: budget, contracts: contracts, grants: grantsPanel, "state-aid": stateAidPanel, "budget-graph": budgetGraph, revenue: revenue, staffing: staffing, services: services, comparison: comparison };
+    var panels = { "org-chart": orgChartPanel, "omb-entry": requested, overview: overview, submitted: submitted, budget: budget, contracts: contracts, grants: grantsPanel, opioid: opioidPanel, "state-aid": stateAidPanel, "budget-graph": budgetGraph, revenue: revenue, staffing: staffing, services: services, comparison: comparison };
     tabs = tabs.filter(function ([key]) {
       if (requestFormOn) return key === (ombEntryMode ? "omb-entry" : "submitted");
       if (key === "omb-entry") return false;
@@ -6745,14 +6747,14 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     // without requiring an edit or an asynchronous CIP refresh.
     updateRequestTotal();
     // Keep remaining narrative content, including office sections, maps and
-    // program snapshots that were not part of the Emergency Management page.
+    // programs that were not part of the Emergency Management page.
     if (goalChain) {
       if (serviceNote) serviceNote.remove();
       if (goalChain.textContent.trim()) services.appendChild(goalChain);
       else goalChain.remove();
     }
     if (serviceNote) services.appendChild(serviceNote);
-    if (narrativeBlock !== snapshot) overview.appendChild(narrativeBlock);
+    if (narrativeBlock) overview.appendChild(narrativeBlock);
     var taxCollectorSchoolNote = document.getElementById("tax-collector-school-note");
     if (taxCollectorSchoolNote) overview.appendChild(taxCollectorSchoolNote.content.cloneNode(true));
     if (independent) {
@@ -6765,10 +6767,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       var boardAuthority = commissionerCards && overview.querySelector(".wc-dept-funding-authority");
       if (boardAuthority) commissionerCards.insertAdjacentElement("afterend", boardAuthority);
     }
-    var publicSafety = snapshot.querySelector(".wc-program-safety-section");
-    if (publicSafety) budget.appendChild(publicSafety);
-    var lifeguardMap = snapshot.querySelector(".wc-lifeguard-summary-map");
-    if (lifeguardMap) overview.appendChild(lifeguardMap);
+    if (pageLedgers.mapHtml) overview.insertAdjacentHTML("beforeend", pageLedgers.mapHtml);
     content.querySelectorAll(".public-works-map-section").forEach(function (section) {
       overview.appendChild(section);
     });
@@ -6828,8 +6827,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         innovationsText.querySelectorAll("p, .wc-dept-funding-authority").forEach(function (block) { innovationsOverview.appendChild(block); });
         overview.appendChild(innovationsOverview);
       }
-      var innovationDetails = courtInnovations.querySelectorAll(".wc-budget-lines-detail");
-      innovationDetails.forEach(function (detail) {
+      courtInnovations.querySelectorAll(".wc-budget-lines-detail").forEach(function (detail) {
         var isRevenue = !!detail.closest(".wc-print-kind-revenue");
         (isRevenue ? revenue : budget).appendChild(movedLedgerSection(detail, isRevenue ? "Court Innovations Revenue Ledger" : "Court Innovations Budget Ledger"));
       });
@@ -6863,7 +6861,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         select(buttons[next].getAttribute("data-dept-tab"), true);
       });
     });
-    if (officeSnapshots.length && !staffing.textContent.trim()) {
+    if (officeLedgers.length && !staffing.textContent.trim()) {
       staffing.innerHTML = '<p class="wc-data-empty">No position detail is available for this department.</p>';
     }
     if (!independent && !services.textContent.trim()) {
@@ -6885,12 +6883,5 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
   }
 
   if (ready()) { build(); return; }
-  var observer = new MutationObserver(function () {
-    if (!ready()) return;
-    observer.disconnect();
-    // Let department-services.js finish its own pass first.
-    window.setTimeout(build, 60);
-  });
-  observer.observe(content, { childList: true, subtree: true });
-  window.setTimeout(function () { observer.disconnect(); }, 15000);
+  document.addEventListener("wc-department-ledgers-ready", function () { if (ready()) build(); }, { once: true });
 })();

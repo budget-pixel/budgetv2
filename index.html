@@ -1940,7 +1940,7 @@
             if(event.key === 'Escape' && !event.defaultPrevented &&
               !embeddedDocument.body.classList.contains('wc-home-explorer-open') &&
               !embeddedDocument.body.classList.contains('wc-global-search-open') &&
-              !embeddedDocument.querySelector('dialog[open]')){
+              !embeddedDocument.querySelector('dialog[open], #wcHomeSearchDropdown:not([hidden])')){
               event.preventDefault(); closeOrGoBack();
             }
           }, true);

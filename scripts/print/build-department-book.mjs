@@ -7,7 +7,7 @@ const browser = await chromium.launch({ headless: true });
 for (const [index, department] of departments.entries()) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
   await page.goto(`http://127.0.0.1:8765/pages/${department}.html`, { waitUntil: "networkidle", timeout: 120000 });
-  await page.waitForFunction(() => document.querySelector(".statement-of-function") && document.querySelector(".wc-board-department-profile"), { timeout: 60000 });
+  await page.waitForFunction(() => document.querySelector(".statement-of-function") && window.WCDepartmentLedgers?.page, { timeout: 60000 });
   await page.evaluate(() => {
     document.body.classList.add("wc-book-use-source-tables");
     document.querySelectorAll("details").forEach((detail) => { detail.open = true; });
