@@ -628,7 +628,7 @@
       var at = open.dataset.roadListed;
       closeBrowse();
       show(listed[at].road, null);
-      answer.insertAdjacentHTML("afterbegin", '<button type="button" class="wc-road-browse-toggle wc-road-back" data-road-back="' + at + '">← Back to ' + picked + " roads</button>");
+      answer.insertAdjacentHTML("afterbegin", '<button type="button" class="wc-road-link wc-road-back" data-road-back="' + at + '">← Back to ' + picked + " roads</button>");
       answer.focus({ preventScroll: true });
     }
   });

@@ -5274,6 +5274,8 @@ main.wc-dept-page .wc-dept-measure-trend span b{font-size:16px}
 .wc-road-results span{color:var(--muted);font-size:var(--fs-small)}
 .wc-road-panel .wc-road-source{margin:14px 0 0;color:var(--muted);font-size:var(--fs-small)}
 .wc-road-source a{color:var(--green);font-weight:700}
+/* The condition list carries its own source line. */
+.wc-road-panel:has([data-road-browse-panel]:not([hidden])) .wc-road-source{display:none}
 .wc-road-answer{margin-top:16px}
 .wc-road-answer:focus{outline:none}
 .wc-road-cards{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}
@@ -5340,14 +5342,22 @@ main.wc-dept-page .wc-dept-measure-trend span b{font-size:16px}
 .wc-road-map .wc-road-note{margin:8px 0 0;color:var(--muted);font-size:var(--fs-small)}
 .wc-road-map .wc-road-note strong{margin-right:4px;color:var(--navy)}
 @media(max-width:760px){.wc-road-map-view,.wc-road-map:not(:has(.wc-road-map-view)){height:300px}}
-.wc-road-browse{margin-top:12px}
 .wc-road-browse-toggle{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid #b9cbc1;border-radius:999px;background:#fff;color:var(--green-deep);font:700 14px/1.2 Arial,Helvetica,sans-serif;cursor:pointer}
-.wc-road-browse-toggle:hover,.wc-road-browse-toggle[aria-expanded="true"]{border-color:var(--green-deep);background:var(--green-deep);color:#fff}
+.wc-road-browse-toggle:hover{border-color:var(--green-deep);background:var(--green-deep);color:#fff}
 .wc-road-browse-toggle:focus-visible,.wc-road-picks button:focus-visible,.wc-road-open:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .wc-road-browse [data-road-browse-panel]{margin-top:14px}
 .wc-road-browse .wc-road-note{margin:10px 0 0;color:var(--muted);font-size:var(--fs-small)}
 .wc-road-list + .wc-road-browse-toggle{margin-top:12px}
-.wc-road-back{margin-bottom:12px}
+/* "Browse roads by condition" and "Back to ... roads" share one spot: the right
+   end of the instruction line, or just under the search box on phones. */
+.wc-road-panel{position:relative}
+.wc-road-link{padding:4px 0;border:0;background:none;color:var(--green);font:700 14px/1.4 Arial,Helvetica,sans-serif;cursor:pointer}
+.wc-road-link:hover{text-decoration:underline;text-underline-offset:3px}
+.wc-road-link:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wc-road-link[aria-expanded]::after{content:"";display:inline-block;width:7px;height:7px;margin:0 6px 0 9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
+.wc-road-link[aria-expanded="true"]::after{transform:translateY(1px) rotate(225deg)}
+@media(min-width:761px){.wc-road-link{position:absolute;top:22px;right:24px}#road-lookup-help{padding-right:240px}}
+@media(max-width:760px){.wc-road-link{display:block;min-height:44px;margin-top:6px}.wc-road-back{margin-top:0}}
 .wc-road-browse:has(+ .wc-road-answer:not([hidden]) .wc-road-back){display:none}
 .wc-road-scale.wc-road-picks{gap:8px}
 .wc-road-scale.wc-road-picks li{display:block;padding:0;overflow:hidden;border:1px solid var(--border);border-top:6px solid var(--scale);border-radius:8px;background:#fff}
