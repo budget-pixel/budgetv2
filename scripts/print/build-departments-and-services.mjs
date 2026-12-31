@@ -414,7 +414,7 @@ const DEPARTMENTS = [
     ]
   },
   {
-    name: "Libraries", fte: 22.5, personnel: 1625655, operating: 320000, contractual: 60000, capital: 150000,
+    name: "Libraries", fte: 22.5, personnel: 1625655, operating: 349910, contractual: 30090, capital: 150000,
     deltaP: 272392, deltaO: 10300, deltaC: -22000, video: "gJ7QNzqj8ks", fund: "General Fund",
     sof: "The Public Library System supports free access to library services throughout Walton County with facilities in Flowersview, DeFuniak Springs, Freeport, and Santa Rosa Beach, plus a bookmobile serving schools and assisted living facilities. Libraries provide circulation, maker equipment, digital resources, Interlibrary Loan, and Career Online High School diploma programs for adult learners.",
     goal: "Deliver high-quality library services, resources, and programs that foster learning, literacy, and community engagement.",
@@ -422,7 +422,7 @@ const DEPARTMENTS = [
     revenue: "Intergovernmental Revenues &mdash; Local Government 1/2 Cent Sales Tax $2.1M &middot; Charges for Services & Miscellaneous $21K",
     capitalItems: [{ item: "Books and library materials", amount: 150000 }],
     contracts: [
-      { service: "Integrated Library System (ILS)", provider: "The Library Corporation", amount: 60000 }
+      { service: "Integrated Library System (ILS)", provider: "ByWater Solutions LLC", amount: 30090 }
     ],
     pms: [
       { q: "Total number of visitors and program attendees annually", obj: "Provide diverse on-site programs and outreach services to engage visitors of all ages", y: ["136,843", "143,477", "215,223", "220,000"], target: "230,000" },
@@ -504,7 +504,7 @@ const DEPARTMENTS = [
     ]
   },
   {
-    name: "Planning", fte: 47, ftePrior: 45, ftePositions: ["Code Compliance Officer - STR", "Livability & Tourism Technician I"], personnel: 4945497, operating: 656025, contractual: 1222000, capital: 209000,
+    name: "Planning", fte: 47, ftePrior: 45, ftePositions: ["Code Compliance Officer - STR", "Livability & Tourism Technician I"], personnel: 4945497, operating: 690110, contractual: 1187915, capital: 209000,
     deltaP: 331453, deltaO: -78017, deltaC: 0, video: "lKTWu2Q-6ug", fund: "General Fund",
     sof: "The Walton County Planning & Development Services Department serves as staff and provides professional land use planning advice to the Board of County Commissioners, implementing and updating the Comprehensive Plan and Land Development Code, concurrency and floodplain management, and development review. The Department also staffs the Planning Commission, Zoning Board of Adjustments, Design Review Board, and Affordable Housing Committee.",
     goal: "Provide timely, customer-focused planning and permitting services that promote sustainable growth, protect natural resources, and ensure compliance.",
@@ -525,7 +525,7 @@ const DEPARTMENTS = [
       { service: "South Walton Fire District STR Fire Code Compliance", provider: "South Walton Fire District", amount: 220000 },
       { service: "Call-Line 24/Service & Short-Term Rental Software", provider: "OpenGov, Inc; GovOS", amount: 460000 },
       { service: "Local Mitigation Strategy (LMS) Update", provider: "Not listed", amount: 150000 },
-      { service: "Continuing Maintenance Services", provider: "Not listed", amount: 110000 }
+      { service: "Concurrency Management System (CMS) Update", provider: "DRMP, Inc.", amount: 75915 }
     ],
     pms: [
       { q: "Percentage of development projects that meet MS4 permitting requirements", obj: "Ensure development projects meet MS4 permitting requirements to protect water quality", y: ["100%", "100%", "100%", "100%"], target: "100%", svc: 1 },
@@ -540,7 +540,7 @@ const DEPARTMENTS = [
     challenges: "Four positions manage changing caseloads, court appearances, compliance reporting, referrals, and direct supervision of probationers.",
     revenue: "Charges for Services &mdash; Probation Fees $215K &middot; Intergovernmental Revenues $156K",
     contracts: [
-      { service: "Spanish Interpretation Services", provider: "Maria O'Camo", amount: 7000 },
+      { service: "Spanish Interpretation Services", provider: "Maria M. Ocampo", amount: 7000 },
       { service: "Caseload Software", provider: "Tyler Technologies", amount: 12000 }
     ],
     pms: [
@@ -562,8 +562,8 @@ const DEPARTMENTS = [
     revenue: "Other Sources &mdash; Small County Surtax Transfer & Balance Forward $19.5M &middot; Intergovernmental Revenues $3.4M &middot; General Government Taxes $2.4M &middot; Miscellaneous Revenue $2.5M",
     contracts: [
       { service: "Guardrail Services", provider: "Grading & Bush Hog Services, Inc", amount: 200000 },
-      { service: "Thermo-striping Services", provider: "Emerald Coast Striping, LLC", amount: 200000 },
-      { service: "Traffic Signal Services", provider: "Murdock Investments, LLC", amount: 125000 },
+      { service: "Thermo-striping Services", provider: "McShea Contracting, LLC d/b/a Emerald Coast Striping, LLC", amount: 200000 },
+      { service: "Traffic Signal Services", provider: "Griffin Traffic Signals, LLC (formerly Murdock Investments, LLC)", amount: 125000 },
       { service: "Task Order Professional Services", provider: "Multiple providers as authorized", amount: 100000 },
       { service: "DeFuniak Springs Interlocal Road Maintenance", provider: "City of DeFuniak Springs", amount: 50000 },
     ],
@@ -730,7 +730,7 @@ const DEPARTMENTS = [
     challenges:"Keep beach and bay access sites clean during peak season while completing repairs at heavily used facilities.", changeNote:"Funding for other purchased services increases by $704,875 from FY 2026.",
     revenue:"Tourist Development Tax on eligible short-term lodging stays",
     capitalItems:[{item:"Beach Operations vehicles, machinery and equipment",amount:1902500}],
-    contracts:[{service:"SR 83 (US 331) Landscaping Improvements",provider:"C&A Landscape Maintenance, LLC · Contract 25-26",amount:515000},{service:"US Highway 331 Median & Right-of-Way Maintenance",provider:"Harper Landscaping, LLC · Contract 22-028",amount:455000},{service:"Highway 98 Median & Right-of-Way Maintenance",provider:"ZIIC Outdoors, LLC · Contract 020-016",amount:300000},{service:"Task Order Services",provider:"Multiple providers as authorized",amount:200000}],
+    contracts:[{service:"SR 83 (US 331) Landscaping Improvements",provider:"Ameripro Outdoors of NWF, LLC · Contract 25-26",amount:515000},{service:"US Highway 331 Median & Right-of-Way Maintenance",provider:"New procurement",amount:455000},{service:"Highway 98 Median & Right-of-Way Maintenance",provider:"Harper Landscaping, LLC and ZIIC Outdoors, LLC · Contracts 24-16A, B and C",amount:300000},{service:"Task Order Services",provider:"Multiple providers as authorized",amount:200000}],
     sideCards: [{ label: "Beach Renourishment", amount: 11000000, detail: "$10,750,000 capital program plus $250,000 in task-order services to preserve and restore Walton County's 26 miles of beach, tracked separately from Beach Operations' totals above." }],
     pms:[{q:"Beach and bay public access facilities cleaned daily",obj:"Clean all beach and bay public access facilities daily during peak season",y:["60","60","62","63"],target:"66",svc:0},{q:"Maintenance work orders completed",obj:"Complete at least 6,000 maintenance work orders annually",y:["4,177","5,111","5,970","6,000"],target:"6,000",svc:2}]
   },

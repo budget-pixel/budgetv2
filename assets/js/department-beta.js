@@ -604,6 +604,10 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     }
   };
 
+  function documentClips(documents, owner) {
+    return window.WCBudgetData.documentClips(documents, owner);
+  }
+
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; });
   }
@@ -1574,7 +1578,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
                 '<td class="wc-dept-grant-depts">' + ((g.departments || []).length ? g.departments.map(escapeHtml).join("<br>") : '<span class="wc-dept-grant-pending">Not assigned</span>') + '</td>' +
                 '<td>' + escapeHtml(g.grantor) + '</td>' +
                 '<td class="wc-num">' + escapeHtml(g.amount) + '</td>' + (dateHead ? '<td>' + escapeHtml(g[dateKey] || "") + '</td>' : '') +
-                (!showDocs ? '</tr>' : '<td>' + ((g.documents || []).length ? g.documents.map(function (doc) { return '<a href="' + doc[1] + '" target="_blank" rel="noopener">' + escapeHtml(doc[0]) + '</a>'; }).join("<br>") : '<span class="wc-dept-grant-pending">Not yet posted</span>') + '</td></tr>');
+                (!showDocs ? '</tr>' : '<td>' + ((g.documents || []).length ? documentClips(g.documents, g.grant) : '<span class="wc-dept-grant-pending">Not yet posted</span>') + '</td></tr>');
             }).join("") +
             '<tr class="wc-dept-grant-subtotal"><th scope="row" colspan="3">' + group.label + ' subtotal (' + group.rows.length + ' grants)</th><td class="wc-num">' + grantMoney(group.total) + '</td>' + tailCell + '</tr>';
         }).join("") + '</tbody><tfoot><tr class="wc-dept-grant-total"><th scope="row" colspan="3">Total (' + rows.length + ' grants)</th><td class="wc-num">' + grantMoney(total) + '</td>' + tailCell + '</tr></tfoot></table></div>';
@@ -1611,9 +1615,6 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
     // table has a toggle that swaps in the prior years in the same spot.
     var opioidPanel = panel("opioid");
     if (opioidProgram) {
-      var opioidDocs = function (list) {
-        return list.length ? list.map(function (doc) { return '<a href="' + escapeHtml(doc[1]) + '" target="_blank" rel="noopener">' + escapeHtml(doc[0]) + '</a>'; }).join("<br>") : "";
-      };
       var opioidToggleHtml = function (label, target) {
         return '<button type="button" class="wc-dept-grants-toggle" aria-pressed="false" aria-controls="' + target + '"><span class="wc-dept-grants-toggle-indicator" aria-hidden="true"></span><span>' + label + '</span></button>';
       };
@@ -1623,7 +1624,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
           groups.map(function (group) {
             var totals = [2, 3, 4].map(function (at) { return group.rows.reduce(function (sum, row) { return sum + (row[at] || 0); }, 0); });
             return '<tr class="wc-dept-grant-group"><th scope="rowgroup" colspan="6">' + escapeHtml(group.label) + '</th></tr>' +
-              group.rows.map(function (row) { var notes = row[5] || {}; return '<tr><td><strong>' + escapeHtml(row[1]) + '</strong></td><td>' + opioidDocs(documents[row[1]] || []) + '</td>' + cell(row[2], notes[2]) + cell(row[3], notes[3]) + cell(row[4], notes[4]) + cell(row[2] + row[3] + row[4]) + '</tr>'; }).join("") +
+              group.rows.map(function (row) { var notes = row[5] || {}; return '<tr><td><strong>' + escapeHtml(row[1]) + '</strong></td><td>' + documentClips(documents[row[1]] || [], row[1]) + '</td>' + cell(row[2], notes[2]) + cell(row[3], notes[3]) + cell(row[4], notes[4]) + cell(row[2] + row[3] + row[4]) + '</tr>'; }).join("") +
               '<tr class="wc-dept-grant-subtotal"><th scope="row" colspan="2">Total</th>' + totals.concat(totals[0] + totals[1] + totals[2]).map(function (value) { return cell(value); }).join("") + '</tr>';
           }).join("") + '</tbody></table></div>';
       };
@@ -1642,7 +1643,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
             var total = Math.round(group.rows.reduce(function (sum, row) { return sum + grantAmount(row); }, 0) * 100) / 100;
             return '<tr class="wc-dept-grant-group"><th scope="rowgroup" colspan="' + (current ? 5 : 4) + '">' + escapeHtml(group.label) + '</th></tr>' +
               group.rows.map(function (row) {
-                return '<tr><td><strong>' + escapeHtml(row.name) + '</strong></td><td>' + escapeHtml(row.service) + (row.detail ? '<span class="wc-dept-grant-sub">' + escapeHtml(row.detail) + '</span>' : '') + '</td><td class="wc-num">' + opioidAmount(row) + '</td>' + (current ? '<td class="wc-dept-grant-depts">' + escapeHtml(row.ends) + '</td>' : '') + '<td>' + opioidDocs(row.documents) + '</td></tr>';
+                return '<tr><td><strong>' + escapeHtml(row.name) + '</strong></td><td>' + escapeHtml(row.service) + (row.detail ? '<span class="wc-dept-grant-sub">' + escapeHtml(row.detail) + '</span>' : '') + '</td><td class="wc-num">' + opioidAmount(row) + '</td>' + (current ? '<td class="wc-dept-grant-depts">' + escapeHtml(row.ends) + '</td>' : '') + '<td>' + documentClips(row.documents, row.name) + '</td></tr>';
               }).join("") +
               (current ? '<tr class="wc-dept-grant-subtotal"><th scope="row" colspan="2">' + escapeHtml(group.label) + ' total' + (group.totalNote ? '<span class="wc-dept-grant-sub">' + escapeHtml(group.totalNote) + '</span>' : '') + '</th><td class="wc-num">' + grantMoney(total) + '</td><td colspan="2"></td></tr>' : '');
           }).join("") + '</tbody></table></div>';
@@ -1654,7 +1655,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         '<div class="wc-dept-grants-head wc-dept-opioid-sources"><h3 class="wc-profile-section-title" data-opioid-title>Funding Sources</h3><div class="wc-dept-grants-actions">' + opioidToggleHtml("Show Funding by Year", "wcOpioidFundingByYear") + '</div></div>' +
         '<div class="wc-dept-grants-intro"><p>Both sources reach the County through NWF Health Network, which manages the funding for the Florida Department of Children and Families.</p><span class="wc-dept-grants-updated">Last updated ' + escapeHtml(opioidProgram.fundingUpdated) + '</span></div>' +
         '<div class="wc-data-table-scroll" tabindex="0" role="region" data-opioid-current aria-label="Opioid program funding sources"><table class="wc-data-table"><thead><tr><th scope="col">Source</th><th scope="col">About the Funding</th><th scope="col" class="wc-num">2026-27 Funding</th><th scope="col">Funding Ends</th><th scope="col">Documents</th></tr></thead><tbody>' +
-        opioidProgram.sources.map(function (row) { return '<tr><td><strong>' + escapeHtml(row.name) + '</strong></td><td>' + escapeHtml(row.text) + '</td><td class="wc-num">' + escapeHtml(row.amount) + '</td><td class="wc-dept-grant-depts">' + escapeHtml(row.ends) + '</td><td>' + opioidDocs(row.documents) + '</td></tr>'; }).join("") + '</tbody></table></div>' +
+        opioidProgram.sources.map(function (row) { return '<tr><td><strong>' + escapeHtml(row.name) + '</strong></td><td>' + escapeHtml(row.text) + '</td><td class="wc-num">' + escapeHtml(row.amount) + '</td><td class="wc-dept-grant-depts">' + escapeHtml(row.ends) + '</td><td>' + documentClips(row.documents, row.name) + '</td></tr>'; }).join("") + '</tbody></table></div>' +
         '<div id="wcOpioidFundingByYear" hidden>' + opioidYearsHtml(opioidProgram.fundingByYear, opioidProgram.yearDocuments) + '</div>' +
         '<div class="wc-dept-grants-head wc-dept-opioid-awards"><h3 class="wc-profile-section-title" data-opioid-title>Current Awards</h3><div class="wc-dept-grants-actions">' + opioidToggleHtml("Show Prior Agreements", "wcOpioidPrior") + '</div></div>' +
         '<div class="wc-dept-grants-intro"><p>Who was awarded money this year and what it pays for.</p><span class="wc-dept-grants-updated">Last updated ' + escapeHtml(opioidProgram.awardsUpdated) + '</span></div>' +
@@ -1704,7 +1705,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       tableWrap.className = "wc-data-table-wrap";
       var table = document.createElement("table");
       table.className = "wc-data-table";
-      table.innerHTML = '<thead><tr><th scope="col">Service</th><th scope="col">Vendor / Payee</th><th scope="col">Status</th><th scope="col">Agreement</th><th scope="col" class="num">FY2027 Budget</th></tr></thead><tbody></tbody>';
+      table.innerHTML = '<thead><tr><th scope="col">Service</th><th scope="col">Vendor / Payee</th><th scope="col">Status</th><th scope="col">Expires</th><th scope="col">Agreement</th><th scope="col" class="num">FY2027 Budget</th></tr></thead><tbody></tbody>';
       var tableBody = table.querySelector("tbody");
       contractRows.forEach(function (entry) {
         var row = entry.row;
@@ -1712,12 +1713,12 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         if (entry.office) item = entry.office + " · " + item;
         var isNewProcurement = row.Contract_Status === "New Procurement";
         var vendor = String(row.Vendor || "").trim() || (isNewProcurement ? "New Procurement" : "Not listed");
-        var agreement = String(row.Contract_No || "").trim() || (isNewProcurement ? "New Procurement" : "Not provided");
-        var agreementHtml = row.Contract_Link
-          ? '<a class="wc-contract-document-link" href="' + escapeHtml(row.Contract_Link) + '" target="_blank" rel="noopener">View document</a>'
+        var agreement = String(row.Contract_No || "").trim() || (isNewProcurement ? "New Procurement" : "");
+        var agreementHtml = row.Contract_Links ? documentClips(row.Contract_Links, item) : row.Contract_Link
+          ? '<a class="wc-document-clip" href="' + escapeHtml(row.Contract_Link) + '" target="_blank" rel="noopener" title="View document" aria-label="View document: ' + escapeHtml(item) + ' (opens in a new tab)"></a>'
           : escapeHtml(agreement);
         var tr = document.createElement("tr");
-        tr.innerHTML = '<td>' + escapeHtml(item) + '</td><td>' + escapeHtml(vendor) + '</td><td>' + escapeHtml(row.Contract_Status) + '</td><td>' + agreementHtml + '</td><td class="num">' + escapeHtml(window.WCBudgetData.formatCurrency(row.Amount)) + '</td>';
+        tr.innerHTML = '<td>' + escapeHtml(item) + '</td><td>' + escapeHtml(vendor) + '</td><td>' + escapeHtml(row.Contract_Status) + '</td><td class="wc-contract-expires">' + escapeHtml(row.Contract_Expires || "") + '</td><td>' + agreementHtml + '</td><td class="num">' + escapeHtml(window.WCBudgetData.formatCurrency(row.Amount)) + '</td>';
         tableBody.appendChild(tr);
       });
       // Same rounded, bordered frame as the other ledgers.
@@ -1741,11 +1742,9 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
       var agreementsBody = agreementsTable.querySelector("tbody");
       departmentAgreements.forEach(function (agreement) {
         var documentCell = agreement.documentLinks && agreement.documentLinks.length
-          ? agreement.documentLinks.map(function (document) {
-            return '<a class="wc-contract-document-link" href="' + escapeHtml(document.url) + '" target="_blank" rel="noopener">' + escapeHtml(document.label) + '</a>';
-          }).join("<br>")
+          ? documentClips(agreement.documentLinks.map(function (document) { return [document.label, document.url]; }), agreement.title)
           : agreement.documentUrl
-            ? '<a class="wc-contract-document-link" href="' + escapeHtml(agreement.documentUrl) + '" target="_blank" rel="noopener">View document</a>'
+            ? '<a class="wc-document-clip" href="' + escapeHtml(agreement.documentUrl) + '" target="_blank" rel="noopener" title="View document" aria-label="View document: ' + escapeHtml(agreement.title || "agreement") + ' (opens in a new tab)"></a>'
             : "Document link to be added";
         var tr = document.createElement("tr");
         tr.innerHTML = '<th scope="row">' + escapeHtml(agreement.title) + '</th><td>' + escapeHtml(agreement.partner) + '</td><td>' + escapeHtml(agreement.support) + '</td><td>' + escapeHtml(agreement.term) + '</td><td>' + documentCell + '</td>';
@@ -6121,7 +6120,7 @@ var PROGRAM_PAGE_RE = /(?:^|\/)(tourism-lifeguard-services-and-beach-safety|tour
         description: String(row.Note || row.Project_Name || row.Object_Name || "Contracted service").trim(),
         vendorName: String(row.Vendor || "").trim(),
         amount: (Math.round(amount * 100) / 100).toFixed(2),
-        notes: "Current contract" + (number ? " " + number : "") + (String(row.Contract_Status || "").trim() ? " (" + String(row.Contract_Status).trim() + ")" : "")
+        notes: /^(Annual Subscription|Annual Membership|As Needed|New Procurement)$/.test(String(row.Contract_Status || "").trim()) ? String(row.Contract_Status).trim().replace(/ (\w)/, function (m) { return m.toLowerCase(); }) : "Current contract" + (number ? " " + number : "") + (String(row.Contract_Status || "").trim() ? " (" + String(row.Contract_Status).trim() + ")" : "")
       };
     }
     // Drafts saved before contracts were preloaded get each account's

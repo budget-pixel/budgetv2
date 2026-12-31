@@ -104,7 +104,7 @@ const OFFICES = [
     revenue: "General Government Taxes $4.7M &middot; Miscellaneous Revenue $4.3M &middot; Intergovernmental Revenues $2.4M &middot; Permits, Fees &amp; Special Assessments $1.5M",
     contracts: [
       { service: "Board ERP Finance, HR, Planning &amp; Permit Software", provider: "Tyler Technologies", amount: 420000 },
-      { service: "Enhanced South Walton Right-of-Way Landscaping (portion paid by Tourist Fund)", provider: "ZIIC Outdoors, LLC; Harper Landscaping, LLC", amount: 1175000 },
+      { service: "Highway 98 Median &amp; Right-of-Way Maintenance (portion paid by Tourist Fund)", provider: "ZIIC Outdoors, LLC; Harper Landscaping, LLC", amount: 1175000 },
       { service: "Comprehensive Annual Financial Audit Services", provider: "Carr, Riggs, &amp; Ingram", amount: 310000 },
       { service: "Insurance Brokerage Services", provider: "Arthur J. Gallagher &amp; Co.", amount: 132066 },
       { service: "Employee Benefits Consultant", provider: "RSC Insurance Brokerage, Inc.", amount: 95000 },

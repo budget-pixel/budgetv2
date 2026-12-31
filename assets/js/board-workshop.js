@@ -30,7 +30,7 @@ window.startBoardWorkshop = function ({endpoint, codeKey, merge}) {
     if(accounts) return accounts.some(a=>!missing(a.currentBudget))?sum(accounts,"currentBudget"):null;
     if("adopted2027" in d) return d.adopted2027;
     // Older forms did not save the comparison. Only use a unique matching department.
-    snapshot ||= fetch("../assets/static-data/budget.json?v=ba8c90ab63").then(res=>res.json()).then(x=>x.data.expenditures).catch(()=>[]);
+    snapshot ||= fetch("../assets/static-data/budget.json?v=359d4a85d9").then(res=>res.json()).then(x=>x.data.expenditures).catch(()=>[]);
     const matches=(await snapshot).filter(a=>a.Dept_Name===r.department && (/^(personnel|operating)/i.test(a.Object_Type)||/^564/.test(a.Object_Code)||a.ME_Type));
     return matches.length && new Set(matches.map(a=>a.Dept_Code)).size===1 ? sum(matches,"FY2027_Proposed") : null;
   }

@@ -14,7 +14,7 @@
   const HISTORICAL_ACTUAL_YEARS = [2020, 2021, 2022, 2023, 2024, 2025];
   const currentScriptSrc = document.currentScript && document.currentScript.src;
   const assetBaseUrl = currentScriptSrc ? currentScriptSrc.replace(/js\/[^/]+$/, "") : "assets/";
-  const STATIC_BUDGET_URL = assetBaseUrl + "static-data/budget.json?v=ba8c90ab63";
+  const STATIC_BUDGET_URL = assetBaseUrl + "static-data/budget.json?v=359d4a85d9";
   // Adopted budgets FY 2020-2027, built by scripts/data/build-adopted-budget-workbook.py.
   const ADOPTED_BUDGET_XLSX_URL = assetBaseUrl + "static-data/walton-county-adopted-budgets-fy2020-2027.xlsx?v=1df26c81a7";
   const ADOPTED_BUDGET_XLSX_LINK = '<a class="wc-view-budget-lines-toggle wc-ledger-download" href="' + ADOPTED_BUDGET_XLSX_URL + '" download aria-label="Download adopted budgets, FY 2020 to FY 2027, as an Excel workbook">Download Excel</a>';
@@ -1178,6 +1178,15 @@
     });
   }
 
+  // Paper clip links for a list of [name, url] documents. The name shows on hover
+  // and is read aloud; "No. 2" amendments carry a small 2 to tell them apart.
+  function documentClips(documents, owner) {
+    return documents.map(function (doc) {
+      var number = /No\. (\d+)/.exec(doc[0]);
+      return '<a class="wc-document-clip" href="' + escapeHtml(doc[1]) + '" target="_blank" rel="noopener" title="' + escapeHtml(doc[0]) + '" aria-label="' + escapeHtml(doc[0] + ": " + owner) + ' (opens in a new tab)">' + (number ? '<span aria-hidden="true">' + number[1] + '</span>' : '') + '</a>';
+    }).join("");
+  }
+
   function escapeHtml(value) {
     return String(value === undefined || value === null ? "" : value)
       .replace(/&/g, "&amp;")
@@ -2103,6 +2112,9 @@
       Vendor: (row.Vendor || "").trim(),
       Contract_No: (row.Contract_No || "").trim(),
       Contract_Link: (row.Contract_Link || "").trim(),
+      // Optional [name, url] list for a line with more than one agreement.
+      Contract_Links: row.Contract_Links || null,
+      Contract_Expires: (row.Contract_Expires || "").trim(),
       Project_Code: (row.Project_Code || "").trim(),
       Project_Name: (row.Project_Name || "").trim(),
       Object_Code: (row.Object_Code || "").trim(),
@@ -2374,6 +2386,8 @@
           Vendor: row.Vendor || "",
           Contract_No: row.Contract_No || "",
           Contract_Link: row.Contract_Link || "",
+          Contract_Links: row.Contract_Links || null,
+          Contract_Expires: row.Contract_Expires || "",
           Contract_Status: contractStatusLabel(row.Contract_Status),
           Is_Cip: false
         };
@@ -2410,6 +2424,8 @@
         Vendor: entry.row.Vendor || "",
         Contract_No: entry.row.Contract_No || "",
         Contract_Link: entry.row.Contract_Link || "",
+        Contract_Links: entry.row.Contract_Links || null,
+        Contract_Expires: entry.row.Contract_Expires || "",
         Contract_Status: contractStatusLabel(entry.row.Contract_Status)
       });
     });
@@ -2438,6 +2454,8 @@
           Vendor: primary.Vendor || "",
           Contract_No: primary.Contract_No || "",
           Contract_Link: primary.Contract_Link || "",
+          Contract_Links: primary.Contract_Links || null,
+          Contract_Expires: primary.Contract_Expires || "",
           Contract_Status: contractStatusLabel(primary.Contract_Status)
         });
       }
@@ -17475,10 +17493,10 @@
       const showDeptColumn = !deptName;
       // Department?, Service -- then the FY 2027 numeric column, followed
       // by status, provider, and one combined contract/document column.
-      // Every linked contract reads "View document" (the contract number
+      // Every linked contract shows a paper clip icon (the contract number
       // only shows, unlinked, when there is no document to open).
       const leadingCols = showDeptColumn ? 2 : 1;
-      const trailingCols = 3;
+      const trailingCols = 4;
       const colCount = leadingCols + 1 + trailingCols;
 
       // Capital Projects Fund, when it shows up here, is pushed to the end
@@ -17505,9 +17523,9 @@
         fundItems.forEach((r) => {
           fundAmount += r.Amount || 0;
           const isNewProcurement = r.Contract_Status === "New Procurement";
-          const contractLabel = r.Contract_Link ? "View document" : (r.Contract_No || (isNewProcurement ? "New Procurement" : ""));
-          const contractDocument = r.Contract_Link
-            ? '<a class="wc-contract-document-link" href="' + escapeHtml(r.Contract_Link) + '" target="_blank" rel="noopener">' + escapeHtml(contractLabel) + "</a>"
+          const contractLabel = r.Contract_No || (isNewProcurement ? "New Procurement" : "");
+          const contractDocument = r.Contract_Links ? documentClips(r.Contract_Links, r.Item_Description || "contract") : r.Contract_Link
+            ? '<a class="wc-document-clip" href="' + escapeHtml(r.Contract_Link) + '" target="_blank" rel="noopener" title="View document" aria-label="View document: ' + escapeHtml(r.Item_Description || "contract") + ' (opens in a new tab)"></a>'
             : escapeHtml(contractLabel);
           bodyRows.push(
             "<tr>" +
@@ -17516,6 +17534,7 @@
             '<td class="wc-num">' + formatCurrency(r.Amount || 0) + "</td>" +
             "<td>" + escapeHtml(r.Contract_Status || "") + "</td>" +
             "<td>" + escapeHtml(r.Vendor || (isNewProcurement ? "New Procurement" : "")) + "</td>" +
+            '<td class="wc-contract-expires">' + escapeHtml(r.Contract_Expires || "") + "</td>" +
             "<td>" + contractDocument + "</td></tr>"
           );
         });
@@ -17544,6 +17563,7 @@
           { label: "FY 2027", num: true },
           { label: "Procurement / Contract Status" },
           { label: "Current Service Provider" },
+          { label: "Expires" },
           { label: "Contract / Document" }
         ]);
 
@@ -17631,11 +17651,9 @@
       if (!departmentName) return;
       (agreementsByDepartment[departmentSlug] || []).forEach((agreement) => {
         const documentCell = agreement.documentLinks && agreement.documentLinks.length
-          ? agreement.documentLinks.map((document) =>
-            '<a class="wc-contract-document-link" href="' + escapeHtml(document.url) + '" target="_blank" rel="noopener">' + escapeHtml(document.label) + '</a>'
-          ).join("<br>")
+          ? documentClips(agreement.documentLinks.map((document) => [document.label, document.url]), agreement.title)
           : agreement.documentUrl
-            ? '<a class="wc-contract-document-link" href="' + escapeHtml(agreement.documentUrl) + '" target="_blank" rel="noopener">View document</a>'
+            ? '<a class="wc-document-clip" href="' + escapeHtml(agreement.documentUrl) + '" target="_blank" rel="noopener" title="View document" aria-label="View document: ' + escapeHtml(agreement.title || "agreement") + ' (opens in a new tab)"></a>'
             : "Document link to be added";
         rows.push(
           "<tr>" +
@@ -22562,6 +22580,7 @@
     loadBudgetData,
     parseCSV,
     formatCurrency,
+    documentClips,
     formatNumber,
     getDepartmentNameFromPage,
     getDepartmentExpenses,

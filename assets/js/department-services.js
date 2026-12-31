@@ -514,11 +514,11 @@
   function contractsLedger(expenses,unit){
     return function(){
       var rows=expenses.filter(function(row){return String(row.Contract_Status||'').trim()&&(Number(row.FY2027_Proposed)||0)!==0;});
-      return {bodyClassName:'wc-contract-sheet-body',html:rows.length?'<div class="wc-data-table-scroll wc-profile-contract-sheet"><table class="wc-data-table"><thead><tr><th>Service</th><th>Provider</th><th>Contract / Agreement</th><th>Status</th><th class="wc-num">FY 2027 Final</th></tr></thead><tbody>'+rows.map(function(row){
+      return {bodyClassName:'wc-contract-sheet-body',html:rows.length?'<div class="wc-data-table-scroll wc-profile-contract-sheet"><table class="wc-data-table"><thead><tr><th>Service</th><th>Provider</th><th>Contract / Agreement</th><th>Status</th><th>Expires</th><th class="wc-num">FY 2027 Final</th></tr></thead><tbody>'+rows.map(function(row){
         var description=row.Note||row.Project_Name||row.Object_Name||'Contractual service';
-        var contractCell=row.Contract_Link?'<a href="'+escapeHtml(row.Contract_Link)+'" target="_blank" rel="noopener noreferrer">View document <span aria-hidden="true">&rarr;</span></a>':escapeHtml(row.Contract_No||'Not provided');
-        return '<tr><td>'+escapeHtml(description)+'</td><td>'+escapeHtml(row.Vendor||'Not listed')+'</td><td>'+contractCell+'</td><td>'+escapeHtml(row.Contract_Status||'Not listed')+'</td><td class="wc-num">'+money(row.FY2027_Proposed)+'</td></tr>';
-      }).join('')+'<tr class="wc-table-total-row"><td colspan="4">Total</td><td class="wc-num">'+money(sum(rows,'FY2027_Proposed'))+'</td></tr></tbody></table></div>':'<p class="wc-profile-finance-note">No contractual services are identified for this '+unit+'.</p>'};
+        var contractCell=row.Contract_Links?window.WCBudgetData.documentClips(row.Contract_Links,description):row.Contract_Link?'<a class="wc-document-clip" href="'+escapeHtml(row.Contract_Link)+'" target="_blank" rel="noopener noreferrer" title="View document" aria-label="View document: '+escapeHtml(description)+' (opens in a new tab)"></a>':escapeHtml(row.Contract_No||'');
+        return '<tr><td>'+escapeHtml(description)+'</td><td>'+escapeHtml(row.Vendor||'Not listed')+'</td><td>'+contractCell+'</td><td>'+escapeHtml(row.Contract_Status||'Not listed')+'</td><td class="wc-contract-expires">'+escapeHtml(row.Contract_Expires||'')+'</td><td class="wc-num">'+money(row.FY2027_Proposed)+'</td></tr>';
+      }).join('')+'<tr class="wc-table-total-row"><td colspan="5">Total</td><td class="wc-num">'+money(sum(rows,'FY2027_Proposed'))+'</td></tr></tbody></table></div>':'<p class="wc-profile-finance-note">No contractual services are identified for this '+unit+'.</p>'};
     };
   }
   // Personnel Services can grow either because pay/benefits went up for
